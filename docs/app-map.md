@@ -163,7 +163,8 @@ within 0..1; every frame named is in `frames`; scene, build and twist name real 
 only parent lines and never repeats a format or line back to back; a cue shares no word with its
 line; a decoy is not one of the line's words; each `accept` has the same words as `hu`; every twist
 path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adjacent repeats; and
-`public/art/<art>/` and `public/audio/<audio>/` hold every frame and line when they exist; M15 every
+`public/art/<art>/` and `public/audio/<audio>/` hold every frame and line when they exist
+(a line marked `noClip` has no recording and uses the phone's own Hungarian voice); M15 every
 frame has a non-empty `alt`; M16 `hours` are valid `[from, to)` pairs in 0..24, `weekdaysOnly` is a
 boolean, and every hour of a weekday and of a weekend has at least one scene; M17 a find question can be
 answered on the picture it is asked on, and `after` is a later picture than `frame`.

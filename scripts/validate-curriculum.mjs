@@ -344,7 +344,7 @@ function validateMoments(moments) {
     const audioDir = path.join(ROOT, "public/audio", m.audio || "");
     if (m.audio && fs.existsSync(audioDir))
       for (const l of m.lines)
-        if (!fs.existsSync(path.join(audioDir, `${l.id}.mp3`))) note(where, "M14", `missing public/audio/${m.audio}/${l.id}.mp3`);
+        if (!l.noClip && !fs.existsSync(path.join(audioDir, `${l.id}.mp3`))) note(where, "M14", `missing public/audio/${m.audio}/${l.id}.mp3`);
   }
 }
 

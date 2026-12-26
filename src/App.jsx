@@ -644,7 +644,7 @@ const MOMENTS=[
       {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
       {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
       {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rodt VO-dyok",en:"I'm tired!"},
-      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!"},
+      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!",noClip:true},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
     ],
     scene:["sit","tired"],
@@ -1595,6 +1595,7 @@ function playLine(moment,line,{onEnd,onFail}={}){
   const run=audioRun;
   const once=fn=>{let done=false;return()=>{if(done||run!==audioRun)return;done=true;fn();};};
   const fallback=once(()=>{speakHu(line.hu);onFail?.();if(onEnd)setTimeout(once(onEnd),1600);});
+  if(line.noClip){fallback();return;} // no recording that says the words clearly: use the phone's voice
   if(!sharedAudio)sharedAudio=new Audio();
   const a=sharedAudio;
   a.onended=once(()=>onEnd?.());
