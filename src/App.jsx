@@ -4,14 +4,14 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 const BANDS=["A1","A2","B1","B2","C1"];
 const BAND_LABELS={"A1":"A1 — Foundation","A2":"A2 — Developing","B1":"B1 — Building","B2":"B2 — Expanding","C1":"C1 — Mastery"};
 const TRACKS = [
-  { id:"bath-time",     title:"Bath Time",              emoji:"🛁", color:"#4A9ECC" },
-  { id:"bed-time",      title:"Bed Time",               emoji:"🌙", color:"#7B61C1" },
-  { id:"getting-ready", title:"Getting Ready",          emoji:"🌅", color:"#E8913A" },
-  { id:"mealtimes",     title:"Mealtimes",              emoji:"🍽️", color:"#3A8F6E" },
-  { id:"school-run",    title:"School Run",             emoji:"🎒", color:"#C1513A" },
-  { id:"park",          title:"Going to the Park",      emoji:"🌳", color:"#5C9E4A" },
-  { id:"homework",      title:"Homework & School Prep", emoji:"📚", color:"#8F6E3A" },
-  { id:"playing",       title:"Playing",                emoji:"🧩", color:"#C13A8F" },
+  { id:"bath-time",     title:"Bath Time",              emoji:"🛁", color:"#2A6F95" },
+  { id:"bed-time",      title:"Bed Time",               emoji:"🌙", color:"#7256BD" },
+  { id:"getting-ready", title:"Getting Ready",          emoji:"🌅", color:"#9D5812" },
+  { id:"mealtimes",     title:"Mealtimes",              emoji:"🍽️", color:"#2F7459" },
+  { id:"school-run",    title:"School Run",             emoji:"🎒", color:"#AD4934" },
+  { id:"park",          title:"Going to the Park",      emoji:"🌳", color:"#447436" },
+  { id:"homework",      title:"Homework & School Prep", emoji:"📚", color:"#826435" },
+  { id:"playing",       title:"Playing",                emoji:"🧩", color:"#B53686" },
 ];
 
 const LESSONS = [
@@ -484,13 +484,6 @@ const MOMENTS=[
 ];
 
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
-function getRecommendedNext(stats){
-  const {lastActiveLessonId,lessonScores}=stats;
-  const ref=lastActiveLessonId?LESSONS.find(l=>l.id===lastActiveLessonId):LESSONS[0];
-  if(!ref)return null;
-  const trackLessons=LESSONS.filter(l=>l.trackId===ref.trackId).sort((a,b)=>BANDS.indexOf(a.band)-BANDS.indexOf(b.band)||a.seq-b.seq);
-  return trackLessons.find(l=>!lessonScores[String(l.id)]?.passed&&isUnlocked(l,lessonScores))||null;
-}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 // Reorder so no two adjacent questions drill the same phrase. Greedy: repeatedly take the
 // phrase with the most questions left, unless that is the phrase just placed, in which case
@@ -972,7 +965,7 @@ function speakHu(text,band="A1"){
 }
 function SpeakBtn({text,band="A1",color,size=18}){
   return <button onClick={e=>{e.stopPropagation();speakHu(text,band);}} title="Hear pronunciation"
-    style={{background:"none",border:"none",cursor:"pointer",fontSize:size,padding:"2px 4px",color:color||C.sub,lineHeight:1,flexShrink:0}}>🔊</button>;
+    style={{background:"none",border:"none",cursor:"pointer",fontSize:size,padding:"2px 4px",color:color||C.sub,lineHeight:1,flexShrink:0,minWidth:44,minHeight:44}}>🔊</button>;
 }
 function useHuVoiceAvailable(){
   const [avail,setAvail]=useState(null);
@@ -987,8 +980,8 @@ function useHuVoiceAvailable(){
 
 // ─── SMALL COMPONENTS ─────────────────────────────────────────────────────
 function Header({title,sub,onBack,right}){
-  return <div style={{padding:"14px 16px 10px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.border}`}}>
-    {onBack&&<button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px"}}>←</button>}
+  return <div style={{padding:"14px 16px 10px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.line}`}}>
+    {onBack&&<button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>←</button>}
     <div style={{flex:1}}>
       <div style={{fontSize:16,fontWeight:700,color:C.text}}>{title}</div>
       {sub&&<div style={{fontSize:12,color:C.sub}}>{sub}</div>}
@@ -997,7 +990,7 @@ function Header({title,sub,onBack,right}){
   </div>;
 }
 function ProgressBar({pct,color}){
-  return <div style={{width:"100%",height:4,background:C.border,borderRadius:2,overflow:"hidden"}}>
+  return <div style={{width:"100%",height:4,background:C.line,borderRadius:2,overflow:"hidden"}}>
     <div style={{width:`${Math.min(100,pct)}%`,height:"100%",background:color,borderRadius:2,transition:"width 0.4s"}}/>
   </div>;
 }
@@ -1078,11 +1071,11 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
         </div>)}
       </div>}
       {offerRemedial&&<button onClick={()=>onRemedial&&onRemedial(missed)}
-        style={{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.text,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
+        style={{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.white,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
         {mode==="remedial"?"Try the Remedial again":"Try the Remedial"} · 8 questions
       </button>}
       {offerBandReview&&<button onClick={()=>onBandReview&&onBandReview(lesson)}
-        style={{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.text,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
+        style={{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.white,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
         Review {lesson.band} before moving on →
       </button>}
       {/* Primary once passed — unless a Band Review is being offered, which stays primary
@@ -1090,7 +1083,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       {canGoNext&&<button onClick={()=>onNextLesson&&onNextLesson(nextLesson)}
         style={offerBandReview
           ?{width:"100%",padding:"13px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:10}
-          :{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.text,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
+          :{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.white,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
         Next lesson → {nextLesson.title}
         <span style={{display:"block",fontSize:11,fontWeight:600,opacity:0.75,marginTop:2}}>{BAND_LABELS[nextLesson.band]}</span>
       </button>}
@@ -1110,7 +1103,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
   const mcBtn=(opt,i,isAns,isSel)=>{
     let st=null;if(ans!==null){if(isAns)st="correct";else if(isSel)st="wrong";}
     return <button key={i} disabled={ans!==null} onClick={()=>{setAns(opt);advance(isAns);}}
-      style={{width:"100%",padding:"13px 15px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?"#5FD4A0":st==="wrong"?"#FF8888":C.text,fontSize:15,fontWeight:600,cursor:ans?"default":"pointer",marginBottom:6,textAlign:"left"}}>{opt}</button>;
+      style={{width:"100%",padding:"13px 15px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,fontSize:15,fontWeight:600,cursor:ans?"default":"pointer",marginBottom:6,textAlign:"left"}}>{opt}</button>;
   };
 
   const typeCheck=()=>{
@@ -1144,7 +1137,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
         {q.options.map((o,i)=>{let st=null;if(ans!==null){if(o.hu===q.answer)st="correct";else if(o.hu===ans)st="wrong";}
           return <button key={i} disabled={ans!==null} onClick={()=>{setAns(o.hu);advance(o.hu===q.answer);}}
-            style={{padding:"14px 8px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?"#5FD4A0":st==="wrong"?"#FF8888":C.text,cursor:ans?"default":"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:6,minHeight:44}}>
+            style={{padding:"14px 8px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,cursor:ans?"default":"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:6,minHeight:44}}>
             <Icon name={o.icon} color={color} size={60}/>
             <span style={{fontSize:14,fontWeight:700}}>{o.hu}</span>
           </button>;})}
@@ -1160,11 +1153,11 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       </div>
       <div style={{fontSize:12,color:C.dim,textAlign:"center",fontStyle:"italic",marginBottom:6}}>{q.promptPr}</div>
       <div style={{fontSize:13,color:C.sub,textAlign:"center",marginBottom:3}}>mean:</div>
-      <div style={{fontSize:17,fontWeight:700,color:"#9A9BAA",textAlign:"center",marginBottom:16}}>"{q.shown}"</div>
+      <div style={{fontSize:17,fontWeight:700,color:C.sub,textAlign:"center",marginBottom:16}}>"{q.shown}"</div>
       <div style={{display:"flex",gap:8}}>
         {[true,false].map(v=>{let st=null;if(ans!==null){if(v===q.answer)st="correct";else if(v===ans)st="wrong";}
           return <button key={String(v)} disabled={ans!==null} onClick={()=>{setAns(v);advance(v===q.answer);}}
-            style={{flex:1,padding:"14px",borderRadius:14,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?"#5FD4A0":st==="wrong"?"#FF8888":C.text,fontSize:17,fontWeight:800,cursor:ans?"default":"pointer"}}>{v?"True ✓":"False ✗"}</button>;})}
+            style={{flex:1,padding:"14px",borderRadius:14,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,fontSize:17,fontWeight:800,cursor:ans?"default":"pointer"}}>{v?"True ✓":"False ✗"}</button>;})}
       </div>
     </div>}
 
@@ -1179,9 +1172,9 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       <div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",marginBottom:10}}>
         {q.options.map((opt,i)=>{let st=null;if(ans!==null){if(opt===q.answer)st="correct";else if(opt===ans)st="wrong";}
           return <button key={i} disabled={ans!==null} onClick={()=>{setAns(opt);advance(opt===q.answer);}}
-            style={{padding:"10px 16px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?"#5FD4A0":st==="wrong"?"#FF8888":C.text,fontSize:15,fontWeight:700,cursor:ans?"default":"pointer"}}>{opt}</button>;})}
+            style={{padding:"10px 16px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,fontSize:15,fontWeight:700,cursor:ans?"default":"pointer"}}>{opt}</button>;})}
       </div>
-      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans===q.answer?"#5FD4A0":"#FF8888"}}>{ans===q.answer?`✓ ${q.fullHu}`:`✗ ${q.answer} — ${q.fullHu}`}</div>}
+      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans===q.answer?C.green:C.red}}>{ans===q.answer?`✓ ${q.fullHu}`:`✗ ${q.answer} — ${q.fullHu}`}</div>}
     </div>}
 
     {q.type==="fill_typed"&&<div>
@@ -1191,7 +1184,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
         style={{width:"100%",padding:"13px 15px",borderRadius:12,border:`2px solid ${ans===null?C.border:ans==="correct"?C.green:C.red}`,background:C.card,color:C.text,fontSize:16,fontWeight:600,outline:"none",boxSizing:"border-box"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!ans&&typed.trim())typeCheck();}}/>
       {!ans&&typed.trim()&&<button onClick={typeCheck} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:8}}>Check</button>}
-      {ans!==null&&<div style={{textAlign:"center",marginTop:10,fontSize:13,fontWeight:600,color:ans==="correct"?"#5FD4A0":"#FF8888"}}>{ans==="correct"?`✓ ${q.answer}`:`✗ ${q.answer}`}{q.pr&&` — ${q.pr}`}</div>}
+      {ans!==null&&<div style={{textAlign:"center",marginTop:10,fontSize:13,fontWeight:600,color:ans==="correct"?C.green:C.red}}>{ans==="correct"?`✓ ${q.answer}`:`✗ ${q.answer}`}{q.pr&&` — ${q.pr}`}</div>}
     </div>}
 
     {q.type==="match"&&<div>
@@ -1207,7 +1200,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
             if(pair){const nm=[...ms.matched,pair.hu+"hu",pair.hu+"en"];setMs({sel:null,matched:nm,wrong:null});
               if(nm.length===q.pairs.length*2){q.pairs.forEach(p=>statsApi.recordPhrase(p.hu,true));setScore(s=>s+1);setAns("match_done");}}
             else{setMs({...ms,sel:null,wrong:item.text});setTimeout(()=>setMs(m=>({...m,wrong:null})),600);}
-          }} style={{padding:"12px 8px",borderRadius:11,border:`2px solid ${matched?C.green:sel?color:wr?C.red:C.border}`,background:matched?`${C.green}10`:sel?`${color}10`:wr?`${C.red}10`:C.card,color:matched?"#5FD4A0":C.text,fontSize:13,fontWeight:600,cursor:matched?"default":"pointer",opacity:matched?0.4:1,textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center"}}>{item.icon?<Icon name={item.icon} color={color} size={38}/>:item.text}</button>;
+          }} style={{padding:"12px 8px",borderRadius:11,border:`2px solid ${matched?C.green:sel?color:wr?C.red:C.border}`,background:matched?`${C.green}10`:sel?`${color}10`:wr?`${C.red}10`:C.card,color:matched?C.green:C.text,fontSize:13,fontWeight:600,cursor:matched?"default":"pointer",opacity:matched?0.4:1,textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center"}}>{item.icon?<Icon name={item.icon} color={color} size={38}/>:item.text}</button>;
         })}
       </div>
     </div>}
@@ -1218,18 +1211,18 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       <div style={{minHeight:44,padding:"8px",borderRadius:11,border:`2px solid ${ans!==null?(ans==="sb_correct"?C.green:C.red):color+"60"}`,background:C.card,display:"flex",flexWrap:"wrap",gap:6,marginBottom:10,alignItems:"center"}}>
         {placed.length===0?<span style={{fontSize:12,color:C.dim,padding:"2px 4px"}}>tap tiles below to build the sentence</span>:
           placed.map((ti,pos)=><button key={pos} disabled={ans!==null} onClick={()=>setPlaced(p=>p.filter((_,j)=>j!==pos))}
-            style={{padding:"6px 10px",borderRadius:8,border:`1.5px solid ${color}60`,background:`${color}15`,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{q.tiles[ti]}</button>)}
+            style={{padding:"6px 10px",minHeight:44,borderRadius:8,border:`1.5px solid ${color}60`,background:`${color}15`,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{q.tiles[ti]}</button>)}
       </div>
       <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:12}}>
         {q.tiles.map((tile,ti)=>placed.includes(ti)?null:
           <button key={ti} disabled={ans!==null} onClick={()=>setPlaced(p=>[...p,ti])}
-            style={{padding:"6px 10px",borderRadius:8,border:`1.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{tile}</button>)}
+            style={{padding:"6px 10px",minHeight:44,borderRadius:8,border:`1.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{tile}</button>)}
       </div>
       {ans===null&&placed.length===q.tiles.length&&<button onClick={()=>{
         const correct=JSON.stringify(placed.map(i=>q.tiles[i]))===JSON.stringify(q.correctTiles);
         advance(correct);setAns(correct?"sb_correct":"sb_wrong");speakHu(q.phrase.hu,lesson.band);
       }} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer"}}>Check</button>}
-      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans==="sb_correct"?"#5FD4A0":"#FF8888",marginBottom:6}}>{ans==="sb_correct"?"✓ Correct!":"✗ "+q.correctTiles.join(" ")}</div>}
+      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans==="sb_correct"?C.green:C.red,marginBottom:6}}>{ans==="sb_correct"?"✓ Correct!":"✗ "+q.correctTiles.join(" ")}</div>}
     </div>}
 
     </div>
@@ -1244,15 +1237,15 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){re
 // ─── SCREENS ──────────────────────────────────────────────────────────────
 function GrammarCard({lesson,track,onDismiss,onBack}){
   return <div style={{padding:"16px 16px 80px"}}>
-    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20,paddingBottom:12,borderBottom:`1px solid ${C.border}`}}>
-      <button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px"}}>←</button>
+    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20,paddingBottom:12,borderBottom:`1px solid ${C.line}`}}>
+      <button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>←</button>
       <div style={{flex:1,fontSize:16,fontWeight:700,color:C.text}}>Grammar Note</div>
       <span style={{fontSize:12,color:track.color,fontWeight:700,background:`${track.color}18`,padding:"3px 9px",borderRadius:8}}>{lesson.band}</span>
     </div>
     <div style={{background:C.card,border:`1px solid ${track.color}30`,borderRadius:14,padding:"18px 16px",marginBottom:24}}>
       <div style={{fontSize:15,color:C.text,lineHeight:1.65}}>{lesson.grammar}</div>
     </div>
-    <button onClick={onDismiss} style={{width:"100%",padding:"14px",borderRadius:14,background:track.color,border:"none",color:"#fff",fontSize:15,fontWeight:800,cursor:"pointer"}}>Got it →</button>
+    <button onClick={onDismiss} style={{width:"100%",padding:"14px",borderRadius:14,background:track.color,border:"none",color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>Got it →</button>
   </div>;
 }
 
@@ -1271,13 +1264,13 @@ function BandReview({trackId,band,statsApi,huVoiceAvail,onDone}){
   const synthetic={id:null,trackId,band,seq:0,title:`${band} Review`,types,phrases:items};
 
   return <div>
-    <div style={{padding:"14px 16px 12px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.border}`}}>
+    <div style={{padding:"14px 16px 12px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.line}`}}>
       <div style={{fontSize:20}}>{track.emoji}</div>
       <div style={{flex:1}}>
         <div style={{fontSize:16,fontWeight:700,color:C.text}}>{band} Review</div>
         <div style={{fontSize:12,color:C.sub}}>{BAND_LABELS[band]} · {passedCount} lessons passed</div>
       </div>
-      <button onClick={onDone} style={{background:"none",border:"none",color:C.sub,fontSize:13,fontWeight:700,cursor:"pointer",padding:"4px 6px"}}>Skip for now</button>
+      <button onClick={onDone} style={{background:"none",border:"none",color:C.sub,fontSize:13,fontWeight:700,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>Skip for now</button>
     </div>
     <div style={{margin:"10px 16px 0",padding:"10px 12px",borderRadius:10,background:`${track.color}10`,border:`1px solid ${track.color}22`,fontSize:12,color:C.text,lineHeight:1.5}}>
       Five quick questions on the trickiest phrases from {band}. Just practice — your score here doesn't affect anything.
@@ -1298,8 +1291,8 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack}){
           <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>Speak Hungarian automatically when a question appears. The 🔊 button always works either way.</div>
         </div>
         <button onClick={()=>setSetting("autoPlayAudio",!on)} role="switch" aria-checked={on} aria-label="Auto-play audio"
-          style={{width:48,height:28,borderRadius:14,border:"none",background:on?C.green:C.border,cursor:"pointer",padding:2,flexShrink:0,transition:"background 0.2s"}}>
-          <div style={{width:24,height:24,borderRadius:12,background:C.text,transform:`translateX(${on?20:0}px)`,transition:"transform 0.2s"}}/>
+          style={{width:72,height:44,borderRadius:22,border:"none",background:on?C.green:C.line,cursor:"pointer",padding:4,flexShrink:0,transition:"background 0.2s"}}>
+          <div style={{width:36,height:36,borderRadius:18,background:C.card,transform:`translateX(${on?28:0}px)`,transition:"transform 0.2s"}}/>
         </button>
       </div>
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8}}>
@@ -1319,68 +1312,54 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack}){
   </div>;
 }
 
-function HomeScreen({statsApi,onOpenTrack,onOpenLesson,onOpenSettings}){
-  const {stats}=statsApi;
-  const rec=getRecommendedNext(stats);
-  const recTrack=rec?TRACKS.find(t=>t.id===rec.trackId):null;
-  const trackHasContent=t=>LESSONS.some(l=>l.trackId===t.id);
-  const trackPassed=t=>LESSONS.filter(l=>l.trackId===t.id).filter(l=>stats.lessonScores[String(l.id)]?.passed).length;
-  const trackTotal=t=>LESSONS.filter(l=>l.trackId===t.id).length;
+function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
+  const {stats,answerTonight}=statsApi;
+  const moment=MOMENTS[0];
+  const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
+  const pending=getPendingTonight(stats);
+  const hour=new Date().getHours();
+  const greet=hour<10?["Jó reggelt!","Good morning"]:hour<18?["Jó napot!","Good afternoon"]:["Jó estét!","Good evening"];
+  const said=countSaid(stats);
+  const lineCount=sayLines(moment).length;
 
   return <div>
-    <div style={{padding:"18px 16px 14px",borderBottom:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:10}}>
+    <div style={{padding:"18px 16px 14px",display:"flex",alignItems:"center",gap:10}}>
       <div style={{flex:1}}>
-        <div style={{fontSize:24,fontWeight:900,color:C.text,letterSpacing:-0.5}}>Magyar Otthon</div>
-        <div style={{fontSize:12,color:C.sub,marginTop:2}}>Tanulj minden nap</div>
+        <div style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{greet[0]}</div>
+        <div style={{fontSize:14,color:C.sub,marginTop:2}}>{greet[1]}</div>
       </div>
       <button onClick={onOpenSettings} title="Settings" aria-label="Settings"
-        style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",flexShrink:0}}>⚙️</button>
+        style={{background:"none",border:"none",color:C.sub,fontSize:22,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44,flexShrink:0}}>⚙️</button>
     </div>
-    <div style={{padding:"12px 16px 80px"}}>
-      {rec&&recTrack&&<div style={{marginBottom:16}}>
-        <div style={{fontSize:11,fontWeight:800,color:C.sub,letterSpacing:0.5,textTransform:"uppercase",marginBottom:6}}>Recommended Next</div>
-        <div onClick={()=>onOpenLesson(rec)} style={{background:`${recTrack.color}12`,border:`1px solid ${recTrack.color}40`,borderRadius:12,padding:"14px 16px",cursor:"pointer",display:"flex",alignItems:"center",gap:12}}>
-          <div style={{fontSize:28,lineHeight:1}}>{recTrack.emoji}</div>
-          <div style={{flex:1}}>
-            <div style={{fontSize:13,fontWeight:800,color:recTrack.color}}>{recTrack.title}</div>
-            <div style={{fontSize:15,fontWeight:700,color:C.text,marginTop:1}}>{rec.title}</div>
-            <div style={{fontSize:11,color:C.sub,marginTop:1}}>{rec.band} · {rec.sub}</div>
-          </div>
-          <span style={{color:recTrack.color,fontSize:18}}>›</span>
+    <div style={{padding:"4px 16px 80px"}}>
+      {pending&&answered!==pending.moment.id&&<div style={{background:C.mustard,borderRadius:16,padding:"16px",marginBottom:16}}>
+        <div style={{fontSize:14,color:C.text}}>Last time you picked</div>
+        <div style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
+        <div style={{display:"flex",gap:8,marginTop:12}}>
+          <button onClick={()=>{answerTonight(pending.moment.id,true);setAnswered(pending.moment.id);}}
+            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:"none",background:C.teal,color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>I said it</button>
+          <button onClick={()=>{answerTonight(pending.moment.id,false);setAnswered(pending.moment.id);}}
+            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:`2px solid ${C.border}`,background:C.card,color:C.text,fontSize:15,fontWeight:800,cursor:"pointer"}}>Not yet</button>
         </div>
       </div>}
-      {!rec&&stats.lastActiveLessonId&&<div style={{marginBottom:16}}>
-        <div style={{fontSize:11,fontWeight:800,color:C.sub,letterSpacing:0.5,textTransform:"uppercase",marginBottom:6}}>Recommended Next</div>
-        <div style={{background:`${C.green}12`,border:`1px solid ${C.green}40`,borderRadius:12,padding:"14px 16px",display:"flex",alignItems:"center",gap:12}}>
-          <div style={{fontSize:28,lineHeight:1}}>🎉</div>
-          <div style={{flex:1}}>
-            <div style={{fontSize:15,fontWeight:700,color:C.green}}>Track Complete!</div>
-            <div style={{fontSize:11,color:C.sub,marginTop:1}}>All lessons passed</div>
-          </div>
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
+        <img src={`${import.meta.env.BASE_URL}art/${moment.art}/refuse.webp`}
+          alt="A child with folded arms stands by the bath while a parent waits in the water with a duck"
+          style={{width:"100%",height:200,objectFit:"cover",display:"block",background:C.line}}/>
+        <div style={{padding:"16px"}}>
+          <div style={{fontSize:20,fontWeight:800,color:C.text}}>{moment.title}</div>
+          <div style={{fontSize:14,color:C.sub,marginTop:2}}>{lineCount} lines · about 4 minutes</div>
+          <button onClick={()=>onStartMoment(moment)}
+            style={{width:"100%",minHeight:48,marginTop:14,padding:"13px",borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer"}}>Start</button>
         </div>
+      </div>
+      {said>0&&<div style={{textAlign:"center",fontSize:14,color:C.sub,marginTop:18}}>
+        {said===1?"1 line said for real at home":`${said} lines said for real at home`}
       </div>}
-      <div style={{fontSize:11,fontWeight:800,color:C.sub,letterSpacing:0.5,textTransform:"uppercase",marginBottom:8}}>Tracks</div>
-      {TRACKS.map(t=>{
-        const hasContent=trackHasContent(t);
-        const passed=hasContent?trackPassed(t):0;
-        const total=hasContent?trackTotal(t):0;
-        const allDone=hasContent&&passed===total&&total>0;
-        return <div key={t.id} onClick={()=>{if(hasContent)onOpenTrack(t);}}
-          style={{background:C.card,border:`1px solid ${allDone?C.green:C.border}`,borderRadius:12,padding:"14px 16px",marginBottom:8,cursor:hasContent?"pointer":"default",display:"flex",alignItems:"center",gap:14,opacity:hasContent?1:0.45}}>
-          <div style={{fontSize:26,lineHeight:1,width:36,textAlign:"center",flexShrink:0}}>{t.emoji}</div>
-          <div style={{flex:1}}>
-            <div style={{fontSize:15,fontWeight:700,color:hasContent?C.text:C.sub}}>{t.title}</div>
-            {hasContent&&<div style={{marginTop:5}}>
-              <div style={{height:4,borderRadius:2,background:C.border,overflow:"hidden"}}>
-                <div style={{height:"100%",width:`${total>0?passed/total*100:0}%`,background:allDone?C.green:t.color,borderRadius:2,transition:"width 0.3s"}}/>
-              </div>
-              <div style={{fontSize:10,color:C.sub,marginTop:3}}>{passed}/{total} passed</div>
-            </div>}
-            {!hasContent&&<div style={{fontSize:11,color:C.dim,marginTop:2}}>Coming soon</div>}
-          </div>
-          <span style={{fontSize:15,color:C.dim}}>{hasContent?(allDone?"✓":"›"):"🔒"}</span>
-        </div>;
-      })}
+      <div style={{textAlign:"center",marginTop:18}}>
+        <button onClick={onOpenPractice}
+          style={{minHeight:44,padding:"10px 16px",background:"none",border:"none",color:C.teal,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer"}}>Word practice</button>
+      </div>
     </div>
   </div>;
 }
@@ -1394,14 +1373,14 @@ function TrackDetail({track,statsApi,onOpenLesson,onBack}){
   const presentBands=[...new Set(lessons.map(l=>l.band))];
 
   return <div>
-    <div style={{padding:"14px 16px 12px",borderBottom:`1px solid ${C.border}`}}>
+    <div style={{padding:"14px 16px 12px",borderBottom:`1px solid ${C.line}`}}>
       <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-        <button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px"}}>←</button>
+        <button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>←</button>
         <div style={{fontSize:20}}>{track.emoji}</div>
         <div style={{flex:1,fontSize:17,fontWeight:800,color:C.text}}>{track.title}</div>
         <span style={{fontSize:12,color:track.color,fontWeight:700}}>{passed}/{total}</span>
       </div>
-      <div style={{height:5,borderRadius:3,background:C.border,overflow:"hidden",marginLeft:46}}>
+      <div style={{height:5,borderRadius:3,background:C.line,overflow:"hidden",marginLeft:46}}>
         <div style={{height:"100%",width:`${total>0?passed/total*100:0}%`,background:track.color,borderRadius:3,transition:"width 0.3s"}}/>
       </div>
     </div>
@@ -1441,6 +1420,9 @@ export default function App(){
   // returns to the parent lesson rather than resuming a half-finished Remedial.
   const [remedialPhrases,setRemedialPhrases]=useState(null);
   const [reviewBand,setReviewBand]=useState(null);
+  const [momentId,setMomentId]=useState(null);
+  // Captured once when Start is tapped, so the warm-up does not reshuffle as answers change stats.
+  const [warmup,setWarmup]=useState([]);
   const [runId,setRunId]=useState(0);   // remounts QuizEngine so questions regenerate
   const statsApi=useStats();
   const huVoiceAvail=useHuVoiceAvailable();
@@ -1450,7 +1432,6 @@ export default function App(){
   const quizTrack=lesson?TRACKS.find(t=>t.id===lesson.trackId):null;
   const needsGrammarCard=!!(lesson?.grammar&&!statsApi.stats.lessonScores[String(lesson.id)]?.grammarSeen);
 
-  function openTrack(t){setTrackId(t.id);setScreen("track");}
   function openLesson(l){
     setLessonId(l.id);setTrackId(l.trackId);setRemedialPhrases(null);
     setRunId(r=>r+1);setScreen("quiz");
@@ -1459,19 +1440,21 @@ export default function App(){
   function startBandReview(l){setReviewBand({trackId:l.trackId,band:l.band});setScreen("bandreview");}
   function backToTrack(){setRemedialPhrases(null);setReviewBand(null);setScreen("track");}
   function backToHome(){setScreen("home");}
+  function startMoment(m){setMomentId(m.id);setWarmup(getDueLines(statsApi.stats));setScreen("moment");}
+  function openPractice(){setTrackId("bath-time");setScreen("track");}
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
 
-    {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenTrack={openTrack} onOpenLesson={openLesson} onOpenSettings={()=>setScreen("settings")}/>}
+    {screen==="home"&&<HomeScreen statsApi={statsApi} onStartMoment={startMoment} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
+    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome}/>}
     {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToHome}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack}/>}
     {screen==="quiz"&&lesson&&quizTrack&&(needsGrammarCard
       ?<GrammarCard lesson={lesson} track={quizTrack} onDismiss={()=>statsApi.markGrammarSeen(lesson.id)} onBack={backToTrack}/>
       :<div>
-        <div style={{padding:"14px 16px 10px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.border}`}}>
-          <button onClick={backToTrack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px"}}>←</button>
+        <div style={{padding:"14px 16px 10px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.line}`}}>
+          <button onClick={backToTrack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>←</button>
           <div style={{flex:1}}>
             <div style={{fontSize:16,fontWeight:700,color:C.text}}>{lesson.title}</div>
             <div style={{fontSize:12,color:C.sub}}>{quizTrack.emoji} {quizTrack.title} · {lesson.band}</div>
