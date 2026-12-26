@@ -54,6 +54,15 @@ make a child voice is not implemented; only do it if someone has listened and it
 Before adopting any voice, read its `MODEL_CARD` and record the licence and dataset wording
 in the CREDITS. If the card is unclear or says non-commercial, stop and say so; do not guess.
 
+### Licence
+
+The Hungarian recordings behind all three voices are CC0. The models were fine-tuned from Piper's
+English `lessac` voice, whose data has a research licence that rules out commercial use
+(https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html). Whether that
+carries over to clips made with a fine-tuned voice is not settled. Treat these clips as
+**non-commercial**: fine for this app, which is not monetised (`CLAUDE.md`). If that ever changes,
+replace the clips first.
+
 ## Generate
 
 ```bash
@@ -95,8 +104,6 @@ hosts most models and may be blocked; if so, skip it and say so in the report.
 - Whether the child and parent voices are distinct enough to a child. Only a listen can settle that.
 - Whether the loudness feels even across clips. Short clips do not reach -16 LUFS exactly
   (current range is about -16.4 to -18.8 LUFS), because the true-peak ceiling limits gain.
-- Licence suitability beyond what the model card says. The card names the dataset licence; the
-  upstream base model (lessac) is not described on the card, so ask before relying on that.
 - Whether a clip matches its cue, or whether a child will understand it. That is a product judgement.
 
 ## When a line changes
