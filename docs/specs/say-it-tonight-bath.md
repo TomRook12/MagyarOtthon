@@ -227,7 +227,7 @@ The first step would be adding a small backend, not moving the app.
 
 - [x] Check the seven Hungarian lines with the `hungarian-teacher` skill, extended to cover `MOMENTS[]`
 - [x] Draw `bath-curious`, `bath-eyes`, `bath-shampoo`; export all five frames to `public/art/bath/`
-- [ ] Create the `hungarian-voice` skill and generate the seven clips with an open-source voice
+- [x] Create the `hungarian-voice` skill and generate the seven clips with an open-source voice
 - [x] Replace the palette in `C`, move the 17 hardcoded colours in, check every existing screen
 - [x] Bundle Nunito and remove the Google Fonts link
 - [x] Add `MOMENTS[]`, extend `useStats` with `moments` and `lines`, add the schedule helper

@@ -20,17 +20,17 @@ other seven get. The scene player does not change: each scene is new data, pictu
 ## Requirements
 
 ### Must have
-- [ ] One scene for each of the seven tracks below, with four parent lines, two child lines and
+- [x] One scene for each of the seven tracks below, with four parent lines, two child lines and
       "Ügyes vagy!"
-- [ ] Every scene passes the existing `MOMENTS[]` rules (M1 to M14)
-- [ ] Four or five pictures per scene, drawn with the shared characters in `art/cast.ts`
+- [x] Every scene passes the existing `MOMENTS[]` rules (M1 to M14)
+- [x] Four or five pictures per scene, drawn with the shared characters in `art/cast.ts`
 - [ ] Every line has a recorded clip, made and checked with the `hungarian-voice` skill
-- [ ] Home suggests one scene for the time of day, and lists all eight below it
-- [ ] Every picture has its own description for screen readers, stored with its scene
+- [x] Home suggests one scene for the time of day, and lists all eight below it
+- [x] Every picture has its own description for screen readers, stored with its scene
 - [ ] The whole app still works offline, and an app update keeps earlier progress
 
 ### Nice to have
-- [ ] A small mark on scenes whose lines have been said at home
+- [x] A small mark on scenes whose lines have been said at home
 
 ### Out of scope
 - Second scenes within a track, locked scenes, streaks or points
@@ -154,14 +154,14 @@ About 2.5 MB of pictures and sound are added in total, all saved for offline use
 Sub-agents work in parallel, on the lowest model and reasoning level that passes, with every job
 logged. Below 85% passing, reasoning goes up first, then the model.
 
-- [ ] Add `alt` and `hours` to `MOMENTS[]`, with validator rules, and convert the bath scene
-- [ ] Home: suggestion, list of scenes
-- [ ] Draw the seven scenes (one job each)
-- [ ] Record the clips for all seven scenes
-- [ ] Add the seven scenes to `MOMENTS[]`
+- [x] Add `alt` and `hours` to `MOMENTS[]`, with validator rules, and convert the bath scene
+- [x] Home: suggestion, list of scenes
+- [x] Draw the seven scenes (one job each)
+- [x] Record the clips for all seven scenes (one child line, homework `nopencil`, has none: see Changes made while building)
+- [x] Add the seven scenes to `MOMENTS[]`
 - [ ] Independent test: every scene start to finish on a phone-sized screen, right and wrong answers,
       offline, and with progress saved by the current version
-- [ ] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
+- [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
 
 ## Open questions
 
@@ -174,3 +174,15 @@ logged. Below 85% passing, reasoning goes up first, then the model.
 - [ ] Each clip is recognised as its written line by speech recognition, or listened to and accepted
 - [ ] In every picture, hands and props read correctly at phone size
 - [ ] Progress saved by the bath-only version is still there after the update
+
+## Changes made while building
+
+- **Speech sits under the picture**, not in bubbles over it. At 375 px wide the bubbles covered faces
+  in every scene. Bath Time changed too.
+- **Meet shows each line's own picture**, so the ring is always on something that is there.
+- **One line has no recording.** The voice never said `Nincs ceruzám!` clearly enough to be recognised.
+  It is marked `noClip` and uses the phone's Hungarian voice. It is a child line, never tested.
+- **New rule M17:** a tap question can be answered on its picture, and a right answer never moves the
+  story backwards. Both faults were found in testing.
+- **Known and accepted:** the browser's Back button in the middle of a scene leaves the app. That run
+  is lost, saved progress is not.
