@@ -5,11 +5,34 @@
 
 ---
 
+## Path
+The learning order on Home: four Levels and twenty-one Steps, with each Word lesson before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010.
+
+## Level
+A group of Steps on the Path, such as "First words" or "Your things". A Level is not a Band. A Band is a CEFR stage inside one Track of Word practice, and Bands gate lessons. A Level only orders the Path and locks nothing. Do not confuse a Level with the four learning levels below.
+
+## Step
+One item on the Path: a Word lesson or a Scene. A Step is done once it has been run once.
+
+## Word lesson
+A short lesson of 4 to 7 words and a few phrases, run before the Scene that uses them. Each word is taught in one Word lesson only. A Word lesson is not a Lesson: a Lesson is a Word practice quiz. Its words are not Items either; an Item is a phrase tracked by Word practice.
+
+## Ending
+A reply in a Scene's Twist that ends the exchange. A Scene has one or more. Each is found the first time it is reached and stays found.
+
+## Complete
+A Scene is Complete when every one of its parent lines is at Known and every Ending is found. The date is kept, so a line that is later forgotten does not undo it.
+
+## Learning level
+How well a word or a parent line is known: New, Learning, Sticking or Known. These are the schedule boxes of ADR 0009 under four names. Learning is boxes 1 and 2, Sticking is boxes 3 and 4, and Known is box 5. Complete needs every line at Known.
+
+---
+
 ## Track (Theme Track)
 A daily home-life activity that forms the top-level curriculum unit (e.g. Bath Time, Bed Time, Getting Ready). Each Track contains a full A1–C1 learning arc, independent of other Tracks. A user can begin any Track, though Bath Time is the recommended entry point.
 
 ## Band
-A CEFR proficiency level (A1, A2, B1, B2, C1) within a Track. Each Band contains 3–5 Lessons. Bands are sequential — a user must complete a Band before the next one unlocks. Each Band has a stated communicative goal (e.g. "I can name things and follow simple instructions").
+A CEFR proficiency level (A1, A2, B1, B2, C1) within a Track. Each Band contains 3–5 Lessons. Bands are sequential — a user must complete a Band before the next one unlocks. Each Band has a stated communicative goal (e.g. "I can name things and follow simple instructions"). A Band is not a Level on the Path.
 
 ## Lesson
 A single unit of learning within a Band. Contains 15–20 questions. Lessons unlock sequentially: a user must pass the current Lesson (score ≥ 80%) to unlock the next. A Lesson is the smallest completable unit in the progression.
@@ -33,7 +56,7 @@ A Lesson's position (1–7) on the progression ladder within its Track, from bar
 A Lesson outcome achieved by scoring ≥ 80%. Unlocks the next Lesson in sequence.
 
 ## Recommended Next
-The persistent home-screen card pointing to the user's most recent in-progress or just-unlocked Lesson. On first launch, it points to Bath Time Lesson 1.1. Updated after each Lesson is completed.
+Retired as a card. Home's card now shows the **Next Step** on the Path (see Path and Step, ADR 0010). `lastActiveLessonId` still records the last Word practice lesson opened.
 
 ---
 
@@ -84,24 +107,29 @@ A named area of a Frame, as fractions of the picture (`{x, y, w, h}`, each 0 to 
 The child's reply in step 5 of a Moment, and the parent's choices after it. Each choice either ends the exchange, moves to a later exchange (`next`), or hides itself and asks again.
 
 ## Tonight
-The last step of a Moment: the parent chooses one Line to use that evening. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said.
+The last step of a Moment: the parent chooses one Line to use that evening. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said. Then the Scene finished screen opens.
 
 ## Suggestion
-The Moment Home puts in its large card. It depends on the time of day (`hours`), and on weekends it leaves out `weekdaysOnly` Moments. Between the rest, the Moment whose lines were said at home least recently is chosen, and a Moment never said at home comes first.
+The scene card on Home that suits the time of day. It shows only a Scene already played, beside the next Step and not instead of it. The hour (`hours`) narrows the scenes, and on weekends `weekdaysOnly` scenes drop out. Of those, the one whose lines were said at home least recently wins, never-said first. If none fit the time, any played Scene is used. Only when every Step is done does the card fall back to all scenes. Saved progress has no said-date, so "least recently" compares each scene's last run date.
+
 
 ## Word practice
 The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home during the one-week trial. The terms below (Lesson, Question, Remedial, Band Review and the rest) describe Word practice.
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the eight Moments, shown on Home. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, speech scoring, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
+The main experience is the Path on Home: Word lessons and Scenes, in four Levels (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, speech scoring, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
 
 ## Screen Inventory
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch / back navigation. One large card for the suggested Moment, a grid of all eight Moments, one link to Word practice |
-| Moment player | The Home card or a grid tile. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
+| Home | App launch / back navigation. The next Step as a large card with Start; a played Scene for this time of day; the four Levels as lists of Steps; links to Progress, Word practice and Settings |
+| Word lesson | Start, or a tap on a word-lesson Step. Steps: meet and hear, pick, phrases, then finished |
+| Moment player | Start, or a tap on a Scene Step. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
+| Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Play again, or the next Step |
+| Progress | Home link. Words and lines by learning level, and Scenes played. Leads to Practice when items are due |
+| Practice | From Progress. Due lines and words, oldest first |
 | Word practice | The "Word practice" link on Home |
 | → Track Detail | Tapping a Track in Word practice |
 | → Lesson flow | Tapping a Lesson card (unlocked) |
@@ -110,7 +138,7 @@ The main experience is the eight Moments, shown on Home. The old quiz lessons st
 | → Results Screen | After final question answered |
 | → Remedial Quiz | "Try the Remedial" from Results (failed lesson) |
 | Band Review | After passing final Lesson of a Band (advisory, skippable) |
-| Settings | Accessible from Home (audio auto-play toggle) |
+| Settings | Home ⚙️. Audio auto-play toggle, and a temporary mic test |
 
 No phrase-browse or flashcard mode. The Word practice lesson flow is quiz-only. The Moment player is designed not to be quiz-only: each step changes the picture or is answered in it.
 
@@ -176,7 +204,7 @@ Speech rate: 0.85 at A1/A2, 1.0 at B1+.
 
 ## Storage Key
 
-`"magyar-otthon-stats-v3"` — bumped from v2 because the Bath Time progression-ladder rebuild (`docs/specs/progression-ladder.md`) makes Lesson ids 4–21 denote materially different content; see `docs/adr/0006-storage-key-v3.md`. Existing v2 data is abandoned (no migration).
+`"magyar-otthon-stats-v3"` — bumped from v2 because the Bath Time progression-ladder rebuild (`docs/specs/progression-ladder.md`) makes Lesson ids 4–21 denote materially different content; see `docs/adr/0006-storage-key-v3.md`. Existing v2 data is abandoned (no migration). The Path added `words`, `wordLessons` and `days` without a bump (ADR 0010).
 
 ## Valid Question Type Names
 

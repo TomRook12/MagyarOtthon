@@ -14,12 +14,12 @@ is in the phone's `localStorage`.
 | `src/App.jsx` | The whole app: data, logic, styles, components |
 | `index.html` | Shell. Links `public/manifest.json` |
 | `public/` | Copied as-is into the build: `manifest.json`, icons, and the pictures and audio for the Moment (`public/art/`, `public/audio/`) |
-| `scripts/validate-curriculum.mjs` | Checks the lesson data and the Moment data. Run by `npm run validate:curriculum` |
+| `scripts/validate-curriculum.mjs` | Checks the lesson, Moment and path data. Run by `npm run validate:curriculum` |
 | `vite.config.js` | `base: '/MagyarOtthon/'`, plus the build stamp shown on screen |
 
 ## Data
 
-Two data arrays sit in `// ─── LESSON DATA` in `App.jsx`:
+Data sits in `// ─── LESSON DATA` in `App.jsx`:
 
 - `LESSONS[]`: the 30 Bath Time quiz lessons, now called **Word practice**. Each has phrases,
   question types and a rung on the progression ladder.
@@ -27,8 +27,11 @@ Two data arrays sit in `// ─── LESSON DATA` in `App.jsx`:
   (`frames`), a screen-reader description for each picture (`alt`), the hours Home may suggest it
   (`hours`, with `weekdaysOnly` where it is for weekdays), lines of speech, a build sequence and a
   twist. Its shape is in `docs/app-map.md` (section C2).
+- `WORDS[]`, `WORD_LESSONS[]` and `LEVELS[]` (`// ── Path: words first`): the words, the short word lessons that teach
+  them, and the Path that orders word lessons and Scenes into four Levels. A word lesson comes before every Scene that
+  uses its words. Shape in `docs/app-map.md` (section C3).
 
-Both are checked by `validate-curriculum.mjs`, which imports `App.jsx` up to the `// ─── STYLES`
+The lesson, Moment and path data are checked by `validate-curriculum.mjs`, which imports `App.jsx` up to the `// ─── STYLES`
 banner. Nothing below that banner may be needed at import time.
 
 ## State
@@ -38,7 +41,11 @@ banner. Nothing below that banner may be needed at import time.
 - Word practice keeps `lessonScores`, `phraseScores` and `lastActiveLessonId`.
 - The Moment keeps `moments` (per scene: runs, last visit, the line chosen for tonight) and
   `lines` (per line, keyed `"<moment>.<line>"`: a schedule box, a due date and a count of times said).
-  The shape is unchanged by the eight scenes; `STORAGE_KEY` stays `magyar-otthon-stats-v3`.
+  The shape of `moments` and `lines` is unchanged by the eight scenes.
+- Each scene also keeps `endings` (the Twist endings reached) and `complete` (the date it became complete; never removed).
+- The path keeps `words` (per word: schedule box and due date, as for `lines`) and `wordLessons` (runs and last date).
+  `days` lists the dates practised, for the week strip only.
+- `STORAGE_KEY` stays `magyar-otthon-stats-v3`. The new keys merge over the defaults (ADR 0010).
 - `loadStats()` merges the stored object over the defaults, so new keys need no version bump.
 
 ## Word practice
@@ -52,6 +59,8 @@ banner. Nothing below that banner may be needed at import time.
 
 `MomentPlayer` runs one `MOMENTS[]` entry through its steps: warm-up (when lines are due), Scene,
 Meet, Build, Your turn, Twist and Tonight. The design is in `docs/specs/say-it-tonight-bath.md`.
+After Tonight comes `SceneFinished`: what moved up, any new Ending, then Done, Play again or the next Step.
+Reaching a Twist Ending saves it straight away (`recordEnding`), so closing the scene does not lose it.
 
 - The rules (queue, answers, schedule) are pure helpers under `// ── Moments:`, above `STYLES`, so
   the validator can simulate them. The components only draw.
@@ -62,17 +71,33 @@ Meet, Build, Your turn, Twist and Tonight. The design is in `docs/specs/say-it-t
   and last `frames`, and the spot buttons are the scene's own `spots`. A scene can therefore use any
   frame names. Alt text comes from the scene's `alt`.
 
+## Word lesson player
+
+`WordLessonPlayer` runs one `WORD_LESSONS[]` entry, built by `buildWordLesson()`. Each pair of words is met and heard,
+then every word is picked from three options, then the phrases are built from tiles. A word missed once comes back
+once. `WordFinish` writes the result: each word's schedule (`markWord`) and one run of the lesson (`finishWordLesson`).
+A word that has a picture shows a crop of a Scene picture (`WordPic`). Audio goes
+through `playWord()` and `playPhrase()`, which reuse a Scene clip where a phrase names one.
+
 ## Home
 
-`HomeScreen` shows one large card and a grid of all scenes.
+Home is the Path (ADR 0010), not a grid. `HomeScreen` shows:
 
-- The card is `suggestMoment(stats, now)`: the hour and, at weekends, `weekdaysOnly` narrow the
-  scenes, then the one whose lines were said at home least recently wins, never-said first. The rule
-  is pure and is checked for all 168 hours of a week.
-- The grid lists every scene in `MOMENTS[]` order, two columns. Each tile is one button that starts
-  that scene, with its first picture and a "said at home" mark once any of its lines has been said.
-- `ScenePicture` draws the first picture. If the file is missing, a tinted box stays in its place.
-  The title still reads, so the tile looks tidy without the picture.
+- A card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
+  locked: any Step can be opened from its row.
+- A row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`
+  fit now (on weekends `weekdaysOnly` scenes drop out), least recently said at home first. Not shown when it is the
+  next Step.
+- A "Last time you picked" prompt when a Tonight line is waiting for an answer (`getPendingTonight`).
+- The four Levels, each a list of Steps. Only the Level you are on starts open. `PathStep` shows a word lesson's known
+  words, or a Scene's Endings, its lines' learning levels and a Complete mark.
+- Links to Progress, Word practice and Settings.
+
+When every Step has been run, the card reads "You've been through the whole path" and offers `suggestMoment`.
+
+`ProgressScreen` counts words and lines by learning level and leads to Practice, which runs what is due
+(`getDuePractice`, in `PracticeSession`). `ScenePicture` and `NextPic` draw the pictures. If a file is missing, a
+tinted box stays in its place, so the title still reads.
 
 ## Pictures, audio and offline
 

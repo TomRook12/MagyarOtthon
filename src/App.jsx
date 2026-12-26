@@ -1859,6 +1859,12 @@ function WordPic({word,style}){
     <img src={`${B}art/${m.art}/${frame}.webp`} alt="" draggable={false} style={{position:"absolute",width:`${W/side*100}%`,maxWidth:"none",left:`${-x/side*100}%`,top:`${-y/side*100}%`}}/>
   </div>;
 }
+// Buttons share one place on screen, so a double tap would land on the next screen's button.
+// Wraps a handler so that it ignores taps in the first 400 ms after its screen appears.
+function useSettled(){
+  const at=useRef(Date.now());
+  return fn=>(...a)=>{if(Date.now()-at.current>=400)fn(...a);};
+}
 function playWord(word,opts){playLine({audio:"words"},word,opts);}
 function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:"words"},p,opts);}
 
@@ -2926,8 +2932,9 @@ function WordIntro({lesson,ctx,onStart}){
   </LessonFrame>;
 }
 function WordMeet({word,ctx,onNext}){
+  const settled=useSettled();
   useEffect(()=>{if(ctx.auto)playWord(word);},[]);
-  return <LessonFrame ctx={ctx} footer={<button onClick={onNext} style={bigBtn("primary")}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     {word.pic&&<WordPic word={word} style={{width:200,height:200,alignSelf:"center",flexShrink:0}}/>}
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label={`Play ${word.hu}`} onClick={()=>playWord(word)}/>
@@ -3026,22 +3033,23 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
   </LessonFrame>;
 }
 function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
+  const settled=useSettled();
   const level=levelOf("w",lesson.id);
   const step=nextStep(stats);
   const doneN=level?levelDone(stats,level):0;
   return <LessonFrame ctx={ctx}
     footer={step
       ?<div style={{display:"flex",flexDirection:"column",gap:10}}>
-        <button onClick={()=>onNext(step)} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>
-        <button onClick={onDone} style={bigBtn("card")}>Done</button>
+        <button onClick={settled(()=>onNext(step))} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>
+        <button onClick={settled(onDone)} style={bigBtn("card")}>Done</button>
       </div>
-      :<button onClick={onDone} style={bigBtn("primary")}>Done</button>}>
+      :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>Lesson finished</div>
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
-      {lesson.words.map(id=>{const w=getWord(id);return <div key={id} style={{display:"flex",alignItems:"center",gap:12,minHeight:44}}>
+      {lesson.words.map(id=>{const w=getWord(id);return <div key={id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
         <div style={{flex:1,minWidth:0}}>
           <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text}}>{w.hu}</div>
-          <div style={{fontSize:15,color:C.sub}}>{w.en}{missed[id]&&<b style={{color:C.text}}> · back tomorrow</b>}</div>
+          <div style={{fontSize:15,color:C.sub}}>{w.en} · {LEVEL_NAMES[boxLevel(stats.words[id])]}{missed[id]&&<b style={{color:C.text}}> · needs another go</b>}</div>
         </div>
         <LevelBar level={boxLevel(stats.words[id])}/>
       </div>;})}
@@ -3128,30 +3136,32 @@ function NextPic({step}){
   </div>;
 }
 
-// A small square for a path step: the scene's first picture, a word's picture, or the first two letters of a word.
+// A small square for a path step: the scene's first picture, a word's picture, or a short word.
 function PathThumb({step}){
   const box={width:48,height:48,flexShrink:0,borderRadius:10,overflow:"hidden",boxSizing:"border-box"};
   if(step.kind==="m")return <ScenePicture moment={step.item} style={box}/>;
   const words=step.item.words.map(getWord), pic=words.find(w=>w.pic);
   if(pic)return <WordPic word={pic} style={box}/>;
-  return <span style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:800}}>{words[0].hu.slice(0,2)}</span>;
+  const short=words.map(w=>w.hu.split(" ")[0]), text=short.find(t=>t.length>2&&t.length<6)||short.find(t=>t.length===6)||short[0];
+  return <span lang="hu" style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:text.length>5?11:14,fontWeight:800}}>{text}</span>;
 }
 
 function PathStep({step,stats,isNext,first,last,onOpen}){
   const done=stepDone(stats,[step.kind,step.id]);
   const pill={fontSize:12,fontWeight:800,color:C.text,background:C.mustard,borderRadius:8,padding:"2px 7px"};
+  const blocks=(levels,what)=><span role="img" aria-label={`${what}: ${levels.map(n=>LEVEL_NAMES[n]).join(", ")}`} style={{display:"inline-flex",gap:3}}>
+    {levels.map((n,i)=><span key={i} aria-hidden style={{width:12,height:12,borderRadius:3,background:LEVEL_COLOURS[n],border:`1px solid ${C.sub}`}}/>)}
+  </span>;
   let detail;
   if(step.kind==="w"){
     const ws=step.item.words;
-    detail=<span>{done?`${ws.filter(id=>boxLevel(stats.words[id])===3).length} of ${ws.length} known`:"Words"}</span>;
+    detail=<><span>{plural(ws.length,"word")}</span>{done&&blocks(ws.map(id=>boxLevel(stats.words[id])),"Words")}</>;
   } else {
     const m=step.item, played=(stats.moments[m.id]?.runs||0)>0, levels=lineLevels(stats,m);
     const total=sceneEndings(m).length, found=foundEndings(stats,m).length;
     detail=played?<>
       <span>{found} of {total} {total===1?"ending":"endings"}</span>
-      <span role="img" aria-label={`Lines: ${levels.map(n=>LEVEL_NAMES[n]).join(", ")}`} style={{display:"inline-flex",gap:3}}>
-        {levels.map((n,i)=><span key={i} aria-hidden style={{width:12,height:12,borderRadius:3,background:LEVEL_COLOURS[n],border:`1px solid ${C.sub}`}}/>)}
-      </span>
+      {blocks(levels,"Lines")}
       {stats.moments[m.id]?.complete&&<span style={pill}>Complete</span>}
     </>:<span>Scene</span>;
     if(saidAtHome(stats,m)>0)detail=<>{detail}<span style={pill}>said at home</span></>;
@@ -3234,9 +3244,12 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
       </button>}
 
-      <button onClick={onOpenProgress} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,width:"100%",minHeight:52,marginTop:12,padding:"10px 16px",boxSizing:"border-box",background:C.card,border:`2px solid ${C.border}`,borderRadius:14,fontFamily:"inherit",color:C.text,fontSize:16,fontWeight:800,cursor:"pointer"}}>
-        <span>{[stats.days.length>0&&`${plural(daysWeek,"day")} this week`,due>0&&`${due} due today`].filter(Boolean).join(" · ")||"Progress"}</span>
-        <span style={{color:C.teal}}>Your Hungarian →</span>
+      <button onClick={onOpenProgress} style={{...rowBtn,marginTop:12,padding:"8px 12px"}}>
+        <span style={{flex:1,minWidth:0}}>
+          <span style={{display:"block",fontSize:16,fontWeight:800}}>Your Hungarian</span>
+          <span style={{display:"block",fontSize:14,color:C.sub}}>{[stats.days.length>0&&`${plural(daysWeek,"day")} this week`,due>0&&`${due} due today`].filter(Boolean).join(" · ")||"See what you've learned"}</span>
+        </span>
+        <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
       </button>
 
       <h2 style={{fontSize:18,fontWeight:800,color:C.text,margin:"24px 0 10px"}}>Your path</h2>
@@ -3344,6 +3357,7 @@ function ProgressScreen({statsApi,onBack,onPractise}){
 // ── Scene finished: shown after "That's my line". `before` is the line levels when the scene was opened.
 function SceneFinished({moment,ending,before,statsApi,onDone,onAgain,onNext}){
   const {stats}=statsApi;
+  const settled=useSettled();
   const today=localDate();
   const levels=lineLevels(stats,moment);
   const total=sceneEndings(moment).length, found=foundEndings(stats,moment).length;
@@ -3351,16 +3365,16 @@ function SceneFinished({moment,ending,before,statsApi,onDone,onAgain,onNext}){
   const lvl=levelOf("m",moment.id);
   // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Play again.
   const row=[
-    next&&<button key="done" onClick={onDone} style={{...bigBtn("card"),flex:1}}>Done</button>,
-    found<total&&<button key="again" onClick={onAgain} style={{...bigBtn("card"),flex:1}}>Play again</button>,
+    next&&<button key="done" onClick={settled(onDone)} style={{...bigBtn("card"),flex:1}}>Done</button>,
+    found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Play again</button>,
   ].filter(Boolean);
 
   return <LessonFrame ctx={{onExit:onDone,filled:6}}
     stage={<Stage moment={moment} frame={ending.frame}/>}
     footer={<div style={{display:"flex",flexDirection:"column",gap:8}}>
       {next
-        ?<button onClick={()=>onNext(next)} style={bigBtn("primary")}>{`Next: ${next.title}`}</button>
-        :<button onClick={onDone} style={bigBtn("primary")}>Done</button>}
+        ?<button onClick={settled(()=>onNext(next))} style={bigBtn("primary")}>{`Next: ${next.title}`}</button>
+        :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}
       {row.length>0&&<div style={{display:"flex",gap:10}}>{row}</div>}
     </div>}>
     <div style={{fontSize:24,fontWeight:900,color:C.text,lineHeight:1.2}}>

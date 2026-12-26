@@ -30,19 +30,21 @@ Grep the exact banner text to jump to any region of App.jsx.
 
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
-| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]`, `MOMENTS[]` (eight scenes) |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block) |
-| `// ─── STATS HOOK`                      | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments`, `lines`) |
+| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice), `MOMENTS[]` (eight scenes), then `// ── Path: words first` (`WORDS[]`, `WORD_LESSONS[]`, `LEVELS[]`) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `getDuePractice()`, `buildWordLesson()`) |
+| `// ─── STATS HOOK`                            | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments` with `endings` and `complete`, `lines`, `words`, `wordLessons`, `days`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
 | `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
-| `// ─── MOMENT PLAYER`                  | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer` |
+| `// ─── MOMENT PLAYER`                         | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `playWord()`, `playPhrase()` |
 | `// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md)` | Temporary microphone test for one adult, opened from Settings (`mictest` screen): `MicTest`, the copied `MicMatch` matcher, clip decoding and the results text. Delete this section, the Settings card and the `mictest` route together |
-| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `HomeScreen` (suggestion card, "All scenes" grid), `TrackDetail` |
-| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`), screen routing |
+| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail` |
+| `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
+| `// ─── PATH SCREENS`                    | `HomeScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` |
+| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `remedialPhrases`, `reviewBand`, `practice`, `runId`), screen routing. Screens: `home`, `moment`, `words`, `progress`, `practise`, `settings`, `mictest`, `track`, `bandreview`, `quiz` |
 
 ---
 
@@ -197,19 +199,66 @@ spot is never inside another spot in the same picture.
 
 ---
 
+## C3. Path: WORDS, WORD_LESSONS, LEVELS
+
+`// ── Path: words first` in `// ─── LESSON DATA`. Home is the Path: four Levels, each a list of Steps. A Step is
+a Word lesson or a Scene. Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
+
+```js
+// WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a crop of that picture.
+{ id:"kacsa", hu:"kacsa", pr:"KO-cho", en:"duck", pic:["bath-in","curious","duck"] },
+
+// WORD_LESSONS[]: 4 to 7 words, then a few phrases. Each word is taught in exactly one lesson.
+// A phrase `clip` is [audio folder, line id] and reuses that line's clip.
+{ id:"first-things", title:"First things", sub:"…", words:["kacsa","zokni","maci","labda","cica"],
+  phrases:[ /* from another lesson */ { id:"p-here-where-1", hu:"Itt a kacsa!", pr:"itt o KO-cho", en:"Here's the duck!", clip:["bath","duck"] } ] },
+
+// LEVELS[]: four levels, 21 steps. A step is ["w", word lesson id] or ["m", moment id].
+{ id:"first", title:"First words", sub:"Start here if it's all new", steps:[["w","first-things"], …] },
+```
+
+A word plays `public/audio/words/<id>.mp3` unless a phrase names a clip.
+
+**Rules** (checked by `validate-curriculum.mjs`, P1–P6): ids unique; every word has `hu`, `pr`, `en`; each word
+is taught in exactly one word lesson; every `LEVELS` step exists and every word lesson and scene is on the path
+once; in path order, every word a scene's parent lines use was taught in that word lesson or earlier (P4); a `pic`
+names a real moment, frame and visible spot (P2); `buildWordLesson` gives valid options and tiles over 200 seeded
+runs each way (P5); every clip file exists (P6).
+
+**Helpers** (`// ── Path and progress.` in `// ─── UTILITIES`, all pure):
+
+| Helper | Does |
+|---|---|
+| `LEVEL_NAMES` | `["New","Learning","Sticking","Known"]`, the four learning levels |
+| `boxLevel(rec)` | Schedule box to learning level: 0 → New (0), 1–2 → Learning (1), 3–4 → Sticking (2), 5 → Known (3) |
+| `getWord(id)`, `getWordLesson(id)` | Lookup |
+| `sceneEndings(m)`, `foundEndings(stats, m)` | A scene's Endings (Twist replies with `end`, id `"<child line>.<reply line>"`) and those found |
+| `lineLevels(stats, m)` | Learning level of each parent line of a scene |
+| `isSceneComplete(stats, m)` | Every parent line is Known and every Ending is found |
+| `stampComplete(stats, today)` | Sets `moments[id].complete` the first time a scene completes. Never removed |
+| `addDay(stats, today)`, `weekDays(stats, today)` | Records a practised day; Monday to Sunday flags for the week strip |
+| `getStep([kind, id])`, `stepDone`, `levelDone`, `levelOf`, `nextStep` | A step is done after one run. `nextStep` is the first undone step on the path |
+| `getDuePractice(stats, today, max=8)` | Due lines and due words, oldest first. Used by Practice |
+| `closestToComplete(stats)` | The played, unfinished scene with least left to do |
+| `buildWordLesson(lesson, known=false)` | Steps: meet and hear in pairs, then pick each word, then phrase tiles. Options come from this lesson, then earlier words. `known` skips meeting |
+
+---
+
 ## D. Stats / localStorage Schema
 
 **Storage key:** `"magyar-otthon-stats-v3"` (constant `STORAGE_KEY`). Unchanged by the Moment work.
 
 ```js
 {
-  lastActiveLessonId: null,   // number | null — drives Recommended Next
+  lastActiveLessonId: null,   // number | null — last Word practice lesson opened
 
   lessonScores: { /* as before */ },
   phraseScores: { /* as before, keyed by phrase.hu */ },
 
   moments: {                  // keyed by moment id; `last` also orders Home's suggestion
-    "bath-in": { runs: 1, last: "2026-12-26", tonight: { line: "duck", at: 1798300000000, said: null } },
+    "bath-in": { runs: 1, last: "2026-12-26", tonight: { line: "duck", at: 1798300000000, said: null },
+                 endings: ["where.duck"], complete: "2026-12-26" },
+    // endings: Twist Endings reached. complete: date every line is Known and every Ending found (never removed)
     // tonight.said: null = not asked yet, true = said, `at` restarts when "Not yet"
   },
   lines: {                    // keyed by "<moment>.<line>", so corrections keep progress
@@ -217,13 +266,21 @@ spot is never inside another spot in the same picture.
     // box 0 = never scheduled; said = times the parent said it
   },
 
+  words: {                    // keyed by word id; same box and due fields as lines
+    "kacsa": { box: 2, due: "2026-12-28" },
+  },
+  wordLessons: {              // keyed by word lesson id
+    "first-things": { runs: 1, last: "2026-12-26" },
+  },
+  days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
+
   settings: { autoPlayAudio: true },   // see DEFAULT_SETTINGS
 }
 ```
 
 `loadStats()` merges the stored object over `defaultStats()`, and merges `settings` over
 `DEFAULT_SETTINGS` key-by-key. New keys such as `moments` and `lines` therefore need **no
-`STORAGE_KEY` bump**. Existing v3 data is kept.
+`STORAGE_KEY` bump**. Existing v3 data is kept. `words`, `wordLessons` and `days` were added this way (ADR 0010).
 
 ---
 
@@ -244,6 +301,10 @@ const {
   markLine,            // (key: string, gotIt: boolean) => void — key = lineKey(); "Got it" climbs a box if due, "Nearly" returns tomorrow
   finishMoment,        // (id: string, lineId: string) => void — counts a run, picks the Tonight line, starts its wait
   answerTonight,       // (id: string, said: boolean) => void — "I said it" logs said; "Not yet" restarts the wait
+  recordEnding,        // (id: string, endingId: string) => void — saves an Ending when the Twist reaches it; completes the scene if it was the last
+  markWord,            // (id: string, gotIt: boolean) => void — schedules a word in the same boxes as a line
+  finishWordLesson,    // (id: string) => void — counts a run of a word lesson, and the day
+  finishPractice,      // () => void — records the day as practised
 } = useStats();
 ```
 
