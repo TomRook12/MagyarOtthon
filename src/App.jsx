@@ -516,9 +516,9 @@ const MOMENTS=[
     build:[
       {type:"find",line:"found",frame:"cat"},
       {type:"make",line:"come",frame:"refuse"},
-      {type:"which",line:"where",frame:"search",after:"refuse"},
+      {type:"which",line:"where",frame:"refuse",after:"search"},
       {type:"find",line:"trousers",frame:"dressed"},
-      {type:"make",line:"found",frame:"cat",after:"search"},
+      {type:"make",line:"found",frame:"search",after:"cat"},
     ],
     twistIntro:"Next morning. Same pyjamas, same missing sock.",
     twist:[
@@ -550,7 +550,7 @@ const MOMENTS=[
     },
     lines:[
       {id:"hurry",who:"parent",hu:"Gyere, elkésünk!",pr:"DYE-re, EL-ké-shünk",en:"Come on, we'll be late!",cue:"The clock says go. Get them moving.",frame:"refuse",targets:["door"],decoy:"kabátod"},
-      {id:"shoes",who:"parent",hu:"Vedd fel a cipőd!",pr:"vedd fel o TSI-pőd",en:"Put your shoes on!",cue:"Still in socks, sitting on the floor.",frame:"refuse",targets:["shoes"],decoy:"táskád"},
+      {id:"shoes",who:"parent",hu:"Vedd fel a cipőd!",pr:"vedd fel o TSI-pőd",en:"Put your shoes on!",cue:"Still in socks, and not moving.",frame:"refuse",targets:["shoes"],decoy:"táskád"},
       {id:"coat",who:"parent",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",cue:"The coat's still on the hook. Offer it to them.",frame:"shoes",targets:["coat"],decoy:"cipőd"},
       {id:"bag",who:"parent",hu:"Itt a táskád!",pr:"itt o TÁSH-kád",en:"Here's your bag!",cue:"The school bag is on the floor. Hand it over.",frame:"coat",targets:["bag"],decoy:"kabátod"},
       {id:"wont",who:"child",hu:"Nem megyek!",pr:"nem ME-dyek",en:"I'm not going!"},
@@ -561,9 +561,9 @@ const MOMENTS=[
     build:[
       {type:"make",line:"hurry",frame:"refuse"},
       {type:"find",line:"shoes",frame:"refuse"},
-      {type:"which",line:"coat",frame:"shoes",after:"refuse"},
-      {type:"make",line:"bag",frame:"coat"},
-      {type:"find",line:"coat",frame:"shoes"},
+      {type:"which",line:"coat",frame:"shoes",after:"coat"},
+      {type:"make",line:"bag",frame:"coat",after:"bag"},
+      {type:"find",line:"coat",frame:"shoes",after:"coat"},
     ],
     twistIntro:"Next morning. Same hallway, same clock.",
     twist:[
@@ -575,10 +575,10 @@ const MOMENTS=[
       {says:"where", frame:"bag", replies:[
         {line:"bag",frame:"bag",note:"They twist round and find it on their own back. Oops.",end:true},
         {line:"hurry",frame:"door",note:"They are already at the open door, waving. Now you are the slow one.",end:true},
-        {line:"shoes",frame:"refuse",note:"Shoes kicked off again. They flop onto the floor.",end:true},
+        {line:"shoes",frame:"refuse",note:"Shoes kicked off again. Arms folded. Back to the start.",end:true},
       ]},
     ] },
-  { id:"park-home", title:"Time to leave the park", intro:"Late afternoon. They won't come off the swing.",
+  { id:"park-home", title:"Time to leave the park", intro:"At the park. They won't come off the swing.",
     art:"park", frames:["refuse","more","ball","hand","home"], audio:"park", hours:[[10,16]],
     alt:{
       refuse:"A child sits on a still wooden swing with arms folded and a cross face, while a parent stands beside it holding out one hand; a red and cream ball lies in the grass.",
@@ -605,8 +605,8 @@ const MOMENTS=[
     build:[
       {type:"find",line:"ball",frame:"refuse"},
       {type:"make",line:"come",frame:"refuse",after:"ball"},
-      {type:"which",line:"last",frame:"more",after:"refuse"},
-      {type:"make",line:"ball",frame:"ball",after:"more"},
+      {type:"which",line:"last",frame:"refuse",after:"more"},
+      {type:"make",line:"ball",frame:"more",after:"ball"},
       {type:"find",line:"hand",frame:"hand",after:"home"},
     ],
     twistIntro:"Next visit. Same park, same swing.",
@@ -650,10 +650,10 @@ const MOMENTS=[
     scene:["sit","tired"],
     build:[
       {type:"make",line:"sit",frame:"slump"},
-      {type:"which",line:"where",frame:"look",after:"slump"},
+      {type:"which",line:"where",frame:"slump",after:"look"},
       {type:"find",line:"found",frame:"found"},
-      {type:"make",line:"cat",frame:"cat",after:"found"},
-      {type:"which",line:"found",frame:"done",after:"cat"},
+      {type:"make",line:"cat",frame:"found",after:"cat"},
+      {type:"which",line:"found",frame:"cat",after:"done"},
     ],
     twistIntro:"Next evening. Homework again.",
     twist:[
@@ -694,20 +694,20 @@ const MOMENTS=[
     build:[
       {type:"find",line:"soup",frame:"seated"},
       {type:"make",line:"come",frame:"refuse"},
-      {type:"which",line:"taste",frame:"seated",after:"refuse"},
-      {type:"make",line:"more",frame:"taste",after:"seated"},
-      {type:"which",line:"come",frame:"refuse"},
+      {type:"which",line:"taste",frame:"seated",after:"taste"},
+      {type:"make",line:"more",frame:"taste",after:"empty"},
+      {type:"which",line:"come",frame:"refuse",after:"seated"},
     ],
     twistIntro:"Next evening. Soup again.",
     twist:[
       {says:"wont", frame:"refuse", replies:[
         {line:"come",frame:"refuse",note:"Arms fold tighter. They stay in the corner."},
-        {line:"taste",frame:"refuse",note:"They stick their tongue out at the air. Tasted. Nothing there."},
+        {line:"taste",frame:"refuse",note:"From over there? The spoon won't reach."},
         {line:"soup",frame:"seated",note:"They lean over to look. Hmm. It does smell good.",next:1},
       ]},
       {says:"seconds", frame:"taste", replies:[
         {line:"more",frame:"empty",note:"The bowl goes up in the air. Scraped clean.",end:true},
-        {line:"taste",frame:"seated",note:"They taste it again and pull a face. Still good, though."},
+        {line:"taste",frame:"taste",note:"Another spoonful goes in. Still good, then."},
         {line:"praise",frame:"empty",note:"They beam, then go looking for the cat's bowl too.",end:true},
       ]},
     ] },
@@ -739,15 +739,15 @@ const MOMENTS=[
     build:[
       {type:"make",line:"where",frame:"behind"},
       {type:"find",line:"see",frame:"cat"},
-      {type:"which",line:"found",frame:"found",after:"cat"},
-      {type:"make",line:"hide",frame:"swap",after:"found"},
+      {type:"which",line:"found",frame:"cat",after:"found"},
+      {type:"make",line:"hide",frame:"found",after:"swap"},
       {type:"which",line:"where",frame:"behind"},
     ],
     twistIntro:"Another game. Here we go again.",
     twist:[
       {says:"nope", frame:"behind", replies:[
         {line:"where",frame:"behind",note:"They giggle and wriggle, but stay hidden."},
-        {line:"see",frame:"cat",note:"They peek out to check. Too late: the cat has found the sock."},
+        {line:"see",frame:"cat",note:"The foot wriggles. Too late: the cat has found the sock."},
         {line:"hide",frame:"swap",note:"You dash behind the sofa while they count.",next:1},
       ]},
       {says:"caught", frame:"swap", replies:[
@@ -756,7 +756,7 @@ const MOMENTS=[
         {line:"hide",frame:"swap",note:"Back behind the sofa, but your hair sticks out. Caught at once."},
       ]},
     ] },
-  { id:"bed-in", title:"Getting into bed", intro:"Bedtime. They're wide awake and bouncing.",
+  { id:"bed-in", title:"Getting into bed", intro:"Bedtime. They're wide awake, and they know it.",
     art:"bed", frames:["refuse","bounce","teddy","tucked","asleep"], audio:"bed", hours:[[18,24],[0,5]],
     alt:{
       refuse:"The child stands in striped pyjamas with arms folded and a cross face, left of the bed, while the parent points towards the bed with a hand on hip, and the teddy sits on the rug at the far left.",
@@ -772,7 +772,7 @@ const MOMENTS=[
       teddy: {x:.04,y:.68,w:.16,h:.23,en:"the teddy",frames:["refuse","bounce"]},
     },
     lines:[
-      {id:"come",who:"parent",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",cue:"Bedtime. They're still bouncing about. Call them over.",frame:"refuse",targets:["bed"],decoy:"maci"},
+      {id:"come",who:"parent",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",cue:"Bedtime, and they have other plans. Call them over.",frame:"refuse",targets:["bed"],decoy:"maci"},
       {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for their teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
       {id:"tuck",who:"parent",hu:"Takarózz be!",pr:"TO-ko-rózz be",en:"Tuck yourself in!",cue:"Teddy's in. Now the blanket.",frame:"teddy",targets:["blanket"],decoy:"maci"},
       {id:"night",who:"parent",hu:"Jó éjt!",pr:"yó éyt",en:"Goodnight!",cue:"Lights down. One last thing to say.",frame:"asleep",targets:["lamp"],decoy:"ágyba"},
@@ -785,19 +785,19 @@ const MOMENTS=[
       {type:"make",line:"come",frame:"refuse"},
       {type:"find",line:"teddy",frame:"bounce"},
       {type:"which",line:"tuck",frame:"teddy"},
-      {type:"make",line:"night",frame:"asleep",after:"tucked"},
+      {type:"make",line:"night",frame:"tucked",after:"asleep"},
       {type:"which",line:"come",frame:"bounce"},
     ],
     twistIntro:"Next evening. Still wide awake.",
     twist:[
       {says:"wont", frame:"refuse", replies:[
         {line:"come",frame:"refuse",note:"The arms fold tighter."},
-        {line:"tuck",frame:"tucked",note:"They wrap themselves up like a parcel. On the floor. But where's teddy?",next:1},
-        {line:"teddy",frame:"teddy",note:"They hug the teddy, then go on bouncing with it."},
+        {line:"tuck",frame:"refuse",note:"The blanket? Not without teddy.",next:1},
+        {line:"teddy",frame:"teddy",note:"They hug teddy tight. Still not in bed, though."},
       ]},
       {says:"where", frame:"bounce", replies:[
         {line:"teddy",frame:"tucked",note:"Teddy found! Under the blanket they dive.",end:true},
-        {line:"come",frame:"bounce",note:"They keep bouncing. Teddy is still missing."},
+        {line:"come",frame:"bounce",note:"They keep bouncing. Teddy is still on the rug."},
         {line:"night",frame:"asleep",note:"They shut their eyes very loudly, pretending to sleep. Caught out, they giggle.",end:true},
       ]},
     ] },
