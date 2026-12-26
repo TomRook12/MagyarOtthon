@@ -9,6 +9,7 @@ description: |
   - Asks to add, edit, update, or rewrite any lesson or phrase in src/App.jsx
   - Reports that a Hungarian or English phrase "doesn't sound right", "is missing a word", or "needs reviewing"
   - Uses words like "lesson", "phrase", "Hungarian", "translate/translation" in the context of making changes
+  - A line in `MOMENTS[]` is added, or its `hu` text is changed (see the MOMENTS section below)
 
   Do NOT wait to be explicitly asked — invoke this skill proactively whenever lesson content in src/App.jsx is being modified or translation quality is questioned.
 ---
@@ -169,6 +170,36 @@ silently weaken a curriculum threshold to accommodate a translation fix.
 
 If a spine word gains a new surface form as a result of a fix, add that form to
 `scripts/curriculum.config.json`.
+
+## MOMENTS[] lines
+
+`MOMENTS[]` (src/App.jsx, banner `// ── Moments`) holds the scene-based lessons. Each line
+in `lines[]` is a phrase with these fields:
+
+- `hu`, `pr`, `en`: as for lesson phrases. Review them with the checklist above.
+- `who`: `parent`, `child` or `praise`. Parent lines are what the learner says; child lines are
+  what the child says in the scene. Judge register from the scene, not from the lesson title alone.
+- `cue`: the on-screen prompt that tells the learner what to say. **A cue must not give away the
+  Hungarian.** Flag any cue that contains the target word or a recognisable form of it
+  (for example, a cue of "Get into the bath" for `Gyere a kádba!`). Describe the situation,
+  not the answer. Checking the cue against `hu` is your job; no validator does it.
+- `accept`: alternative correct answers the learner may type or say. Each one must be
+  grammatical, natural, and mean the same thing as `hu`. A wrong alternative is a defect.
+- `decoy`: a distractor word offered in a multiple-choice question. It must be a plausible
+  but clearly wrong answer for that moment. A decoy that is also correct for the scene, or one
+  that is a different form of the target, is a defect.
+- `twist` notes (`twist`, `twistIntro`, reply `note` text): the story beats in the second
+  evening. Check that the notes match what the child says and that the Hungarian used in them
+  is correct. Notes are English and should not quote Hungarian without a translation.
+
+**Changing `hu` means regenerating audio.** Any edit to a line's `hu` text makes its clip in
+`public/audio/<moment.audio>/` stale. After approving the new `hu`, run the hungarian-voice skill
+to regenerate that clip, then run its `--check`. Say so in the review so the change is not shipped
+with the old audio.
+
+Review a moment by reading the whole `lines[]` array together. Lines are a scene, so check that
+the parent and child lines answer each other and that the `build` and `twist` references point at
+lines that exist.
 
 ## Output Format
 
