@@ -130,8 +130,8 @@ after one visit, and an update from the live version with saved progress still t
 ## Also in progress
 
 - **Speech:** scoping whether the app could listen to the learner, in
-  `docs/specs/speech-evaluation.md`. Do not make a reward depend on it: it may never be
-  reliable enough.
+  [speech-evaluation](../specs/speech-evaluation.md) (draft). Do not make a reward depend on it:
+  the trial shows software cannot tell whether a word was said well.
 - **Known fault:** the browser's Back button in the middle of a scene leaves the app and loses that run.
 - Open issue #56 asks for levels so that not everything is offered at once. Read it before proposing
   locks or levels; it was written about the old lessons.

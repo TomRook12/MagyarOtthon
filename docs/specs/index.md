@@ -20,6 +20,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 15/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Built; one-week trial at home |
 | [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 7/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
+| [speech-evaluation](speech-evaluation.md) | Draft | 0/5 | Whether the app can listen to the learner: findings, a measured trial, and a recommendation in steps | Tom to review |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
@@ -74,7 +75,7 @@ All eight scenes are live since 2026-12-26 and now need a week of real use.
 
 - **Gamification:** ready for an agent to pick up, starting from
   [the hand-off](../handoffs/gamification.md). First result: a spec for approval.
-- **Speech:** whether the app could listen to the learner is being scoped. Nothing is approved.
+- **Speech:** scoped in [speech-evaluation](speech-evaluation.md). Draft, nothing is approved.
 - **Known fault:** the browser's Back button in the middle of a scene leaves the app.
 
 ## Pre-rewrite (historical record)
