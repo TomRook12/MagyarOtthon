@@ -1,0 +1,1373 @@
+[
+ {
+  "scene": "bath-in",
+  "id": "come",
+  "hu": "Gyere a kádba!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "kádba",
+    "variants": [
+     [
+      "k",
+      "aː",
+      "d",
+      "b",
+      "ɑ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bath-in",
+  "id": "warm",
+  "hu": "Jó meleg a víz!",
+  "words": [
+   {
+    "text": "Jó",
+    "variants": [
+     [
+      "j",
+      "oː"
+     ]
+    ]
+   },
+   {
+    "text": "meleg",
+    "variants": [
+     [
+      "m",
+      "ɛ",
+      "l",
+      "ɛ",
+      "ɡ"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "víz",
+    "variants": [
+     [
+      "v",
+      "iː",
+      "z"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bath-in",
+  "id": "duck",
+  "hu": "Itt a kacsa!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "kacsa",
+    "variants": [
+     [
+      "k",
+      "ɑ",
+      "tʃ",
+      "ɑ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bath-in",
+  "id": "eyes",
+  "hu": "Csukd be a szemed!",
+  "words": [
+   {
+    "text": "Csukd",
+    "variants": [
+     [
+      "tʃ",
+      "u",
+      "ɡ",
+      "d"
+     ],
+     [
+      "tʃ",
+      "u",
+      "k",
+      "d"
+     ]
+    ]
+   },
+   {
+    "text": "be",
+    "variants": [
+     [
+      "b",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "szemed",
+    "variants": [
+     [
+      "s",
+      "ɛ",
+      "m",
+      "ɛ",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dress-up",
+  "id": "come",
+  "hu": "Gyere, öltözz fel!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "öltözz",
+    "variants": [
+     [
+      "ø",
+      "l",
+      "t",
+      "ø",
+      "sː"
+     ],
+     [
+      "ø",
+      "l",
+      "t",
+      "ø",
+      "zː"
+     ],
+     [
+      "ø",
+      "l",
+      "t",
+      "ø",
+      "z"
+     ]
+    ]
+   },
+   {
+    "text": "fel",
+    "variants": [
+     [
+      "f",
+      "ɛ",
+      "l"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dress-up",
+  "id": "where",
+  "hu": "Hol a zokni?",
+  "words": [
+   {
+    "text": "Hol",
+    "variants": [
+     [
+      "h",
+      "o",
+      "l"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "zokni",
+    "variants": [
+     [
+      "z",
+      "o",
+      "k",
+      "n",
+      "i"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dress-up",
+  "id": "found",
+  "hu": "Itt a zokni!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "zokni",
+    "variants": [
+     [
+      "z",
+      "o",
+      "k",
+      "n",
+      "i"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dress-up",
+  "id": "trousers",
+  "hu": "Vedd fel a nadrágod!",
+  "words": [
+   {
+    "text": "Vedd",
+    "variants": [
+     [
+      "v",
+      "ɛ",
+      "tː"
+     ],
+     [
+      "v",
+      "ɛ",
+      "dː"
+     ],
+     [
+      "v",
+      "ɛ",
+      "d"
+     ]
+    ]
+   },
+   {
+    "text": "fel",
+    "variants": [
+     [
+      "f",
+      "ɛ",
+      "l"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "nadrágod",
+    "variants": [
+     [
+      "n",
+      "ɑ",
+      "d",
+      "r",
+      "aː",
+      "ɡ",
+      "o",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "out-door",
+  "id": "hurry",
+  "hu": "Gyere, elkésünk!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "elkésünk",
+    "variants": [
+     [
+      "ɛ",
+      "l",
+      "k",
+      "eː",
+      "ʃ",
+      "y",
+      "n",
+      "k"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "out-door",
+  "id": "shoes",
+  "hu": "Vedd fel a cipőd!",
+  "words": [
+   {
+    "text": "Vedd",
+    "variants": [
+     [
+      "v",
+      "ɛ",
+      "tː"
+     ],
+     [
+      "v",
+      "ɛ",
+      "dː"
+     ],
+     [
+      "v",
+      "ɛ",
+      "d"
+     ]
+    ]
+   },
+   {
+    "text": "fel",
+    "variants": [
+     [
+      "f",
+      "ɛ",
+      "l"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "cipőd",
+    "variants": [
+     [
+      "ts",
+      "i",
+      "p",
+      "øː",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "out-door",
+  "id": "coat",
+  "hu": "Itt a kabátod!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "kabátod",
+    "variants": [
+     [
+      "k",
+      "ɑ",
+      "b",
+      "aː",
+      "t",
+      "o",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "out-door",
+  "id": "bag",
+  "hu": "Itt a táskád!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "táskád",
+    "variants": [
+     [
+      "t",
+      "aː",
+      "ʃ",
+      "k",
+      "aː",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "park-home",
+  "id": "come",
+  "hu": "Gyere, menjünk haza!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "menjünk",
+    "variants": [
+     [
+      "m",
+      "ɛ",
+      "ɲ",
+      "y",
+      "n",
+      "k"
+     ],
+     [
+      "m",
+      "ɛ",
+      "ɲː",
+      "y",
+      "n",
+      "k"
+     ]
+    ]
+   },
+   {
+    "text": "haza",
+    "variants": [
+     [
+      "h",
+      "ɑ",
+      "z",
+      "ɑ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "park-home",
+  "id": "last",
+  "hu": "Még egyszer, aztán megyünk!",
+  "words": [
+   {
+    "text": "Még",
+    "variants": [
+     [
+      "m",
+      "eː",
+      "ɡ"
+     ]
+    ]
+   },
+   {
+    "text": "egyszer",
+    "variants": [
+     [
+      "ɛ",
+      "ɟ",
+      "s",
+      "ɛ",
+      "r"
+     ],
+     [
+      "ɛ",
+      "ɟː",
+      "s",
+      "ɛ",
+      "r"
+     ],
+     [
+      "ɛ",
+      "tsː",
+      "ɛ",
+      "r"
+     ]
+    ]
+   },
+   {
+    "text": "aztán",
+    "variants": [
+     [
+      "ɑ",
+      "s",
+      "t",
+      "aː",
+      "n"
+     ],
+     [
+      "ɑ",
+      "z",
+      "t",
+      "aː",
+      "n"
+     ]
+    ]
+   },
+   {
+    "text": "megyünk",
+    "variants": [
+     [
+      "m",
+      "ɛ",
+      "ɟ",
+      "y",
+      "n",
+      "k"
+     ],
+     [
+      "m",
+      "ɛ",
+      "ɟː",
+      "y",
+      "n",
+      "k"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "park-home",
+  "id": "ball",
+  "hu": "Itt a labda!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "labda",
+    "variants": [
+     [
+      "l",
+      "ɑ",
+      "b",
+      "d",
+      "ɑ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "park-home",
+  "id": "hand",
+  "hu": "Fogd meg a kezem!",
+  "words": [
+   {
+    "text": "Fogd",
+    "variants": [
+     [
+      "f",
+      "o",
+      "ɡ",
+      "d"
+     ],
+     [
+      "f",
+      "o",
+      "ɡ"
+     ]
+    ]
+   },
+   {
+    "text": "meg",
+    "variants": [
+     [
+      "m",
+      "ɛ",
+      "ɡ"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "kezem",
+    "variants": [
+     [
+      "k",
+      "ɛ",
+      "z",
+      "ɛ",
+      "m"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "homework",
+  "id": "sit",
+  "hu": "Gyere, ülj ide!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "ülj",
+    "variants": [
+     [
+      "y",
+      "l",
+      "j"
+     ],
+     [
+      "y",
+      "j"
+     ],
+     [
+      "y",
+      "jː"
+     ]
+    ]
+   },
+   {
+    "text": "ide",
+    "variants": [
+     [
+      "i",
+      "d",
+      "ɛ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "homework",
+  "id": "where",
+  "hu": "Hol a ceruzád?",
+  "words": [
+   {
+    "text": "Hol",
+    "variants": [
+     [
+      "h",
+      "o",
+      "l"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "ceruzád",
+    "variants": [
+     [
+      "ts",
+      "ɛ",
+      "r",
+      "u",
+      "z",
+      "aː",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "homework",
+  "id": "found",
+  "hu": "Itt a ceruzád!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "ceruzád",
+    "variants": [
+     [
+      "ts",
+      "ɛ",
+      "r",
+      "u",
+      "z",
+      "aː",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "homework",
+  "id": "cat",
+  "hu": "De szép cica!",
+  "words": [
+   {
+    "text": "De",
+    "variants": [
+     [
+      "d",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "szép",
+    "variants": [
+     [
+      "s",
+      "eː",
+      "p"
+     ]
+    ]
+   },
+   {
+    "text": "cica",
+    "variants": [
+     [
+      "ts",
+      "i",
+      "ts",
+      "ɑ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dinner",
+  "id": "come",
+  "hu": "Gyere enni!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "enni",
+    "variants": [
+     [
+      "ɛ",
+      "nː",
+      "i"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dinner",
+  "id": "soup",
+  "hu": "Itt a leves!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "leves",
+    "variants": [
+     [
+      "l",
+      "ɛ",
+      "v",
+      "ɛ",
+      "ʃ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dinner",
+  "id": "taste",
+  "hu": "Kóstold meg!",
+  "words": [
+   {
+    "text": "Kóstold",
+    "variants": [
+     [
+      "k",
+      "oː",
+      "ʃ",
+      "t",
+      "o",
+      "l",
+      "d"
+     ]
+    ]
+   },
+   {
+    "text": "meg",
+    "variants": [
+     [
+      "m",
+      "ɛ",
+      "ɡ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "dinner",
+  "id": "more",
+  "hu": "Egyél még!",
+  "words": [
+   {
+    "text": "Egyél",
+    "variants": [
+     [
+      "ɛ",
+      "ɟ",
+      "eː",
+      "l"
+     ]
+    ]
+   },
+   {
+    "text": "még",
+    "variants": [
+     [
+      "m",
+      "eː",
+      "ɡ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "hide-seek",
+  "id": "where",
+  "hu": "Hol vagy?",
+  "words": [
+   {
+    "text": "Hol",
+    "variants": [
+     [
+      "h",
+      "o",
+      "l"
+     ]
+    ]
+   },
+   {
+    "text": "vagy",
+    "variants": [
+     [
+      "v",
+      "ɑ",
+      "ɟ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "hide-seek",
+  "id": "see",
+  "hu": "Látom a lábad!",
+  "words": [
+   {
+    "text": "Látom",
+    "variants": [
+     [
+      "l",
+      "aː",
+      "t",
+      "o",
+      "m"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "lábad",
+    "variants": [
+     [
+      "l",
+      "aː",
+      "b",
+      "ɑ",
+      "d"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "hide-seek",
+  "id": "found",
+  "hu": "Megvagy! Itt vagy!",
+  "words": [
+   {
+    "text": "Megvagy",
+    "variants": [
+     [
+      "m",
+      "ɛ",
+      "ɡ",
+      "v",
+      "ɑ",
+      "ɟ"
+     ]
+    ]
+   },
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "vagy",
+    "variants": [
+     [
+      "v",
+      "ɑ",
+      "ɟ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "hide-seek",
+  "id": "hide",
+  "hu": "Most én bújok el!",
+  "words": [
+   {
+    "text": "Most",
+    "variants": [
+     [
+      "m",
+      "o",
+      "ʃ",
+      "t"
+     ],
+     [
+      "m",
+      "o",
+      "ʃ"
+     ]
+    ]
+   },
+   {
+    "text": "én",
+    "variants": [
+     [
+      "eː",
+      "n"
+     ],
+     [
+      "eː",
+      "m"
+     ]
+    ]
+   },
+   {
+    "text": "bújok",
+    "variants": [
+     [
+      "b",
+      "uː",
+      "j",
+      "o",
+      "k"
+     ],
+     [
+      "b",
+      "u",
+      "j",
+      "o",
+      "k"
+     ]
+    ]
+   },
+   {
+    "text": "el",
+    "variants": [
+     [
+      "ɛ",
+      "l"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bed-in",
+  "id": "come",
+  "hu": "Gyere az ágyba!",
+  "words": [
+   {
+    "text": "Gyere",
+    "variants": [
+     [
+      "ɟ",
+      "ɛ",
+      "r",
+      "ɛ"
+     ]
+    ]
+   },
+   {
+    "text": "az",
+    "variants": [
+     [
+      "ɑ",
+      "z"
+     ]
+    ]
+   },
+   {
+    "text": "ágyba",
+    "variants": [
+     [
+      "aː",
+      "ɟ",
+      "b",
+      "ɑ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bed-in",
+  "id": "teddy",
+  "hu": "Itt a maci!",
+  "words": [
+   {
+    "text": "Itt",
+    "variants": [
+     [
+      "i",
+      "tː"
+     ],
+     [
+      "i",
+      "t"
+     ]
+    ]
+   },
+   {
+    "text": "a",
+    "variants": [
+     [
+      "ɑ"
+     ]
+    ]
+   },
+   {
+    "text": "maci",
+    "variants": [
+     [
+      "m",
+      "ɑ",
+      "ts",
+      "i"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bed-in",
+  "id": "tuck",
+  "hu": "Takarózz be!",
+  "words": [
+   {
+    "text": "Takarózz",
+    "variants": [
+     [
+      "t",
+      "ɑ",
+      "k",
+      "ɑ",
+      "r",
+      "oː",
+      "zː"
+     ],
+     [
+      "t",
+      "ɑ",
+      "k",
+      "ɑ",
+      "r",
+      "oː",
+      "z"
+     ]
+    ]
+   },
+   {
+    "text": "be",
+    "variants": [
+     [
+      "b",
+      "ɛ"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "scene": "bed-in",
+  "id": "night",
+  "hu": "Jó éjt!",
+  "words": [
+   {
+    "text": "Jó",
+    "variants": [
+     [
+      "j",
+      "oː"
+     ]
+    ]
+   },
+   {
+    "text": "éjt",
+    "variants": [
+     [
+      "eː",
+      "j",
+      "t"
+     ]
+    ]
+   }
+  ]
+ }
+]
