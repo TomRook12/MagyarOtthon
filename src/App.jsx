@@ -436,7 +436,7 @@ const LESSONS = [
 
 // Moments — the "say it tonight" lessons (docs/specs/say-it-tonight-bath.md). One illustrated
 // scene, four lines to say. Pure data: the validator imports it. `spots` are fractions of the
-// 1080x1000 frame; `frames` limits a spot to the pictures it is true for. `targets` lists every spot that is a right answer; the first is the one ringed.
+// 1080x1000 frame; `frames` limits a spot to the pictures it is true for. `targets` lists every spot that is a right answer; the first one true for the picture shown is ringed (none if none is).
 // `accept` lists other correct orderings of the same tiles.
 const MOMENTS=[
   { id:"bath-in", title:"Getting into the bath", intro:"Bath's ready. Someone isn't keen.",
@@ -449,10 +449,12 @@ const MOMENTS=[
       in:"The child sits happily in the bath with foam on their head, next to the duck.",
     },
     spots:{
-      duck: {x:.435,y:.465,w:.15, h:.13, en:"the duck"},
+      duck: {x:.435,y:.465,w:.15, h:.13, en:"the duck",frames:["refuse","curious","eyes"]},
       water:{x:.555,y:.52, w:.30, h:.075,en:"the water"},
       tub:  {x:.43, y:.595,w:.51, h:.26, en:"the bath"},
-      face: {x:.145,y:.43, w:.15, h:.16, en:"their face",frames:["refuse"]},   // the child moves
+      face: {x:.145,y:.43, w:.15, h:.16, en:"their face",frames:["refuse","eyes"]},   // the child and the duck move
+      soapy:{x:.465,y:.40,w:.14, h:.15, en:"their face",frames:["shampoo","in"]},   // drawn over the water, so later in the list
+      floating:{x:.67,y:.47,w:.14,h:.12,en:"the duck",frames:["shampoo","in"]},
     },
     lines:[
       {id:"come",who:"parent",hu:"Gyere a kádba!",    pr:"DYE-re o KÁD-bo",     en:"Come into the bath!",
@@ -460,9 +462,9 @@ const MOMENTS=[
       {id:"warm",who:"parent",hu:"Jó meleg a víz!",   pr:"yó ME-leg o víz",     en:"The water's nice and warm!",
         cue:"They think it'll be cold. Reassure them.",frame:"curious",targets:["water","tub"],decoy:"kacsa",accept:["A víz jó meleg!"]},
       {id:"duck",who:"parent",hu:"Itt a kacsa!",      pr:"itt o KO-cho",        en:"Here's the duck!",
-        cue:"They want their favourite toy. You've found it.",frame:"curious",targets:["duck"],decoy:"meleg"},
+        cue:"They want their favourite toy. You've found it.",frame:"curious",targets:["duck","floating"],decoy:"meleg"},
       {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"chukd be o SE-med",   en:"Close your eyes!",
-        cue:"Here comes the shampoo.",frame:"shampoo",targets:["face"],decoy:"kádba"},
+        cue:"Here comes the shampoo.",frame:"shampoo",targets:["face","soapy"],decoy:"kádba"},
       {id:"wont", who:"child", hu:"Nem akarok!",      pr:"nem O-ko-rok",        en:"I don't want to!"},
       {id:"where",who:"child", hu:"Hol a kacsa?",     pr:"hol o KO-cho",        en:"Where's the duck?"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",     pr:"Ü-dyesh vody",        en:"Well done!"},
@@ -1613,20 +1615,29 @@ const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"
 function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
-function Bubble({side,text}){
-  const child=side==="child";
-  return <div lang="hu" style={{position:"absolute",left:child?"6%":"44%",top:child?"30%":"8%",maxWidth:child?"44%":"52%",background:C.card,border:`2.5px solid ${C.border}`,borderRadius:14,padding:"6px 10px",fontSize:15,fontWeight:700,color:C.text,lineHeight:1.25,boxSizing:"border-box"}}>
-    {text}
-    <span aria-hidden style={{position:"absolute",left:child?"30%":"24%",bottom:-8,width:12,height:12,background:C.card,borderRight:`2.5px solid ${C.border}`,borderBottom:`2.5px solid ${C.border}`,transform:"rotate(45deg)"}}/>
+// The conversation sits under the picture, never over it: the child on the left, the parent on the right.
+// Its room is always reserved (TALK_H), so the controls below never move when a line appears.
+const TALK_H=90, TALK_BARE=70;   // with labels / without (the tail needs 8px above the card)
+function Talk({child,parent,labels=true}){
+  const card=(left,text)=><div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:left?"flex-start":"flex-end",gap:10,paddingTop:labels?0:8}}>
+    {labels&&<div style={{fontSize:13,fontWeight:700,color:C.sub}}>{left?"Your child":"You"}</div>}
+    {text&&<div lang="hu" style={{position:"relative",maxWidth:"100%",boxSizing:"border-box",background:C.card,border:`2.5px solid ${C.border}`,borderRadius:14,padding:"6px 10px",fontSize:18,fontWeight:700,color:C.text,lineHeight:1.25}}>
+      {text}
+      <span aria-hidden style={{position:"absolute",top:-8,[left?"left":"right"]:16,width:12,height:12,background:C.card,borderLeft:`2.5px solid ${C.border}`,borderTop:`2.5px solid ${C.border}`,transform:"rotate(45deg)"}}/>
+    </div>}
+  </div>;
+  return <div aria-live="polite" style={{display:"flex",gap:10,alignItems:"flex-start",height:labels?TALK_H:TALK_BARE,flexShrink:0}}>
+    {card(true,child)}{card(false,parent)}
   </div>;
 }
-function Stage({moment,frame,bubbles=[],ring,onSpot}){
+function Stage({moment,frame,targets=[],onSpot}){
   const reduce=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The red ring: the first right answer that is in the picture shown; none if no target is.
+  const ringed=targets.find(k=>moment.spots[k]&&(!moment.spots[k].frames||moment.spots[k].frames.includes(frame)));
   return <div style={{position:"relative",width:"min(100%, max(230px, 100dvh - 390px))",margin:"0 auto",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
     {moment.frames.map(f=>{const on=f===frame;return <img key={f} src={`${B}art/${moment.art}/${f}.webp`} alt={on?moment.alt?.[f]||"":""} aria-hidden={!on} draggable={false}
       style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:on?1:0,transition:reduce?"none":"opacity 200ms ease"}}/>;})}
-    {ring&&moment.spots[ring]&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"border-box",border:`3px solid ${C.red}`,borderRadius:"50%",...spotBox(moment.spots[ring])}}/>}
-    {bubbles.map(b=><Bubble key={b.key} side={b.side} text={b.text}/>)}
+    {ringed&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"border-box",border:`3px solid ${C.red}`,borderRadius:"50%",...spotBox(moment.spots[ringed])}}/>}
     {onSpot&&Object.keys(moment.spots).filter(k=>(moment.spots[k].frames||moment.frames).includes(frame)).map(k=>
       <button key={k} aria-label={k} onClick={()=>onSpot(k)} style={{position:"absolute",background:"transparent",border:"none",padding:0,cursor:"pointer",minWidth:44,minHeight:44,...spotBox(moment.spots[k])}}/>)}
   </div>;
@@ -1689,10 +1700,12 @@ function SceneStep({moment,ctx,onNext}){
   const lines=moment.scene.map(id=>getLine(moment,id));
   const [n,setN]=useState(0);
   const playFrom=i=>{setN(i+1);playLine(moment,lines[i],{onEnd:i+1<lines.length?()=>playFrom(i+1):undefined});};
-  const bubbles=lines.slice(0,n).map(l=>({key:l.id,side:l.who==="parent"?"parent":"child",text:l.hu}));
+  const said=lines.slice(0,n);
+  const parent=said.find(l=>l.who==="parent"), child=said.find(l=>l.who!=="parent");
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame={firstFrame(moment)} bubbles={bubbles}/>}
+    stage={<Stage moment={moment} frame={firstFrame(moment)}/>}
     footer={<button onClick={onNext} style={bigBtn(n?"primary":"card")}>Learn what to say</button>}>
+    <Talk child={child?.hu} parent={parent?.hu}/>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label="Play the scene" onClick={()=>playFrom(0)}/>
       <div style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{moment.intro}</div>
@@ -1705,7 +1718,7 @@ function MeetStep({moment,line,ctx,onNext}){
   const [en,setEn]=useState(false);
   useEffect(()=>{if(ctx.auto)playLine(moment,line);},[]);
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame={firstFrame(moment)} ring={line.targets[0]}/>}
+    stage={<Stage moment={moment} frame={line.frame} targets={line.targets}/>}
     footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>I said it</button>}>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label={`Play ${line.hu}`} onClick={()=>playLine(moment,line)}/>
@@ -1798,7 +1811,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
   }
 
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame={frame} ring={answered?line.targets[0]:null} onSpot={q.type==="find"&&!answered?tapSpot:null}/>}
+    stage={<Stage moment={moment} frame={frame} targets={answered?line.targets:[]} onSpot={q.type==="find"&&!answered?tapSpot:null}/>}
     footer={answered?<button onClick={onNext} style={bigBtn("primary")}>Next</button>:null}>
     {controls}
     <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
@@ -1841,8 +1854,6 @@ function TwistExchange({moment,ex,ctx,go}){
   const [chosen,setChosen]=useState(null);
   const [used,setUsed]=useState([]);
   useEffect(()=>{if(ctx.auto)playLine(moment,child);},[]);
-  const bubbles=[{key:"c",side:"child",text:child.hu}];
-  if(chosen)bubbles.push({key:"p",side:"parent",text:getLine(moment,chosen.line).hu});
   const left=ex.replies.filter(r=>!used.includes(r.line));
   const pick=r=>{setChosen(r);playLine(moment,getLine(moment,r.line));};
   let footer=null;
@@ -1852,8 +1863,9 @@ function TwistExchange({moment,ex,ctx,go}){
     else footer=<button onClick={()=>{setUsed([...used,chosen.line]);setChosen(null);}} style={bigBtn("card")}>Try something else</button>;
   }
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame={chosen?chosen.frame:ex.frame} bubbles={bubbles}/>}
+    stage={<Stage moment={moment} frame={chosen?chosen.frame:ex.frame}/>}
     footer={footer}>
+    <Talk child={child.hu} parent={chosen?getLine(moment,chosen.line).hu:null} labels={false}/>
     {chosen
       ?<div aria-live="polite" style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{chosen.note}</div>
       :<>
@@ -1875,12 +1887,15 @@ function TonightStep({moment,ctx,statsApi,onDone}){
   const praise=getLine(moment,"praise");
   useEffect(()=>{if(ctx.auto)playLine(moment,praise);},[]);
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame={lastFrame(moment)} bubbles={[{key:"p",side:"parent",text:praise.hu}]}/>}
+    stage={<Stage moment={moment} frame={lastFrame(moment)}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
+    <Talk parent={praise.hu} labels={false}/>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say tonight</div>
-    {sayLines(moment).map(l=><button key={l.id} lang="hu" aria-pressed={pick===l.id}
-      onClick={()=>{setPick(l.id);playLine(moment,l);}}
-      style={{...bigBtn(pick===l.id?"mustard":"card"),minHeight:48,textAlign:"left",fontSize:17}}>{l.hu}</button>)}
+    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+      {sayLines(moment).map(l=><button key={l.id} lang="hu" aria-pressed={pick===l.id}
+        onClick={()=>{setPick(l.id);playLine(moment,l);}}
+        style={{...bigBtn(pick===l.id?"mustard":"card"),minHeight:48,textAlign:"left",fontSize:16,padding:"8px 12px"}}>{l.hu}</button>)}
+    </div>
   </LessonFrame>;
 }
 

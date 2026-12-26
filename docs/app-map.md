@@ -157,6 +157,13 @@ can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`
             { line:"duck", frame:"in", note:"…", end:true } ] } ] }    // ends the exchange
 ```
 
+**On screen** (`// ─── MOMENT PLAYER`). A line's Hungarian is never drawn over the picture. `Talk` shows it
+under the picture: the child on the left, the parent on the right, with "Your child" / "You" labels
+(dropped in the twist and Tonight steps, where three replies or four choices need the room). Its height
+is reserved (`TALK_H`, `TALK_BARE`), so the controls below never move. The red ring in `Stage` is the first
+spot in `targets` whose `frames` include the picture shown (a spot with no `frames` is in every picture);
+if none is, no ring. Meet steps show the line's own picture, `line.frame`.
+
 **Rules** (checked by `validate-curriculum.mjs`, M1–M17): ids unique; every line has `hu`, `pr`,
 `en`; parent lines have `cue`, `frame`, `targets`, `decoy`; targets exist in `spots`; spots lie
 within 0..1; every frame named is in `frames`; scene, build and twist name real lines; build asks
