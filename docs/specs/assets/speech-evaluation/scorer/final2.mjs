@@ -1,0 +1,6 @@
+import fs from 'fs';import {judgeSpeech} from './judge2.mjs';const J=f=>JSON.parse(fs.readFileSync(f)),lex=J('../lexicon.json'),lim=J('limits.json');
+const R=['z0','z1','z2'].flatMap(f=>J(f+'.json')).map(r=>({...r,o:judgeSpeech(r.r,lex.find(l=>l.scene===r.scene&&l.id===r.id),lim)}));
+const K=k=>R.filter(r=>r.kind===k),n=(k,s)=>{const X=K(k),a=X.filter(r=>s.includes(r.o.status)).length;return `${a}/${X.length} ${(100*a/X.length).toFixed(1)}%`};
+console.log(R.length,'undeserved hint',n('correct',['hint']),'| good told missing',n('correct',['missing']),'| good unheard',n('correct',['unheard']),'| wrong line',n('wrongline',['unheard','missing']),'| missing word',n('missingword',['unheard','missing']),'| noise as speech',n('nonspeech',['hint','missing','clear']));
+const T={};for(const r of K('error')){const e=r.error,k=e.from+'>'+e.to;(T[k]??=[0,0,0])[1]++;const o=r.o;if(o.status==='hint'&&o.word===e.word&&o.phone===e.phone)T[k][0]++;else if(o.status!=='clear')T[k][2]++}console.log('caught/total/other',Object.entries(T).map(([k,v])=>k+' '+v.join('/')).join('  '));
+const F={},V={};for(const r of K('correct')){(V[r.voice]??=[0,0])[1]++;if(r.o.status!=='clear'){V[r.voice][0]++;const k=r.o.status+' '+(r.o.from?r.o.from+'>'+r.o.to:'')+' '+r.scene+'.'+r.id+' w'+r.o.word;F[k]=(F[k]||0)+1}}console.log(F,V);

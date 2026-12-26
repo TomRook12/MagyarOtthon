@@ -1,6 +1,6 @@
 # Spec: Listening to the learner
 
-> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. Tom asked on 2026-12-26 for our own scorer from open source tools: approved, and approved to go live once the tests below pass
+> **Status:** In progress. Scorer approved, built and passed its tests on 2026-12-26. Approved to go live once the app checks pass
 > **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
@@ -112,6 +112,41 @@ and room noise.
 | The app: offline, nothing sent, progress unchanged, scenes play to the end | All |
 
 If the scorer misses the bar it stays out, and "Hear yourself" goes live without it.
+
+### Results (2026-12-26)
+
+| Check | Bar | Test 1 | Test 2 |
+|---|---|---|---|
+| Undeserved hint on a good recording | ≤ 10% | **17%, failed** | 6.3% (12 of 192) |
+| Any complaint about a good recording | none set | 22% | 8.3% (16 of 192) |
+| Wrong line noticed | ≥ 80% | 94% | 93% (78 of 84) |
+| Missing word noticed | ≥ 80% | 84% | 86% (55 of 64) |
+| Noise scored as speech | ≤ 5% | 4% | 0% (0 of 40) |
+
+**Test 1** used the four scenes kept apart, with one limit per kind of mistake. It failed, because the same sound
+behaves differently from line to line. **Change:** each sound in each line now has its own limit, taken from 1,452
+good recordings. The app only ever scores these lines. **Test 2** used new recordings of all 32 lines in the voice
+`imre`, which took no part in setting the limits, and was run once with everything fixed first.
+
+| Mistake | Caught in test 2 | In the app |
+|---|---|---|
+| `á` said as `a` | 7 of 11 | Yes |
+| `e` said as `é` | 28 of 44 | Yes |
+| `é` said as `e` | 5 of 7 | Yes |
+| `s` ("sh") said as "s" | 5 of 5 | Yes |
+| `sz` ("s") said as "sh" | 7 of 8 | Yes |
+| `cs` ("ch") said as "ts" | 3 of 4 | Yes |
+| `ö`, `ő` said as `o` | 5 of 6 | Yes |
+| `gy` said as `d` or `g` | 5 of 27 | No |
+| `ü` said as `i` or `u` | 0 of 16 | No |
+| `ö`, `ő` said as `e` | 0 of 6 | No |
+| Double consonants, `o` and `ó`, `i` and `í`, a sound left out | Weak while setting up | No |
+
+Whenever it pointed at the right sound, it also named the right mistake (60 of 60).
+
+**Limits of these figures.** Three computer voices, no real person. Some kinds have only 4 to 8 test cases. `ø>ɛ`,
+`gy` and the others marked No are missed silently: "Nothing to point out" does not mean the line was right. How
+often it is wrong about Tom's voice is not known, so the app calls it a trial.
 
 ## Earlier recommendation: a speaking coach in "Your turn"
 
