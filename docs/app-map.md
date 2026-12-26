@@ -40,6 +40,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── MOMENT PLAYER`                  | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer` |
+| `// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md)` | Temporary microphone test for one adult, opened from Settings (`mictest` screen): `MicTest`, the copied `MicMatch` matcher, clip decoding and the results text. Delete this section, the Settings card and the `mictest` route together |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `HomeScreen` (suggestion card, "All scenes" grid), `TrackDetail` |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`), screen routing |
 

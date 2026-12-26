@@ -1928,6 +1928,717 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){
   return <TonightStep key={k} moment={moment} ctx={ctx} statsApi={statsApi} onDone={onDone}/>;
 }
 
+// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md) ───
+// Step 0 of the speech spec: a microphone test for one adult, run on their own phone from Settings.
+// It is temporary. To remove it, delete this section, the Settings card and the "mictest" route.
+// Nothing is saved: no localStorage. The one recording is held in memory and revoked when the page is
+// left. Nothing is sent anywhere. The clips are the parent lines, played on the lesson player's audio.
+
+// ── Matcher: MFCC + DTW, copied from docs/specs/assets/speech-evaluation/mfcc_dtw.mjs.
+// Logic unchanged. Only `export` is dropped, and the functions sit in one object so their names cannot clash.
+const MicMatch=(()=>{
+// mfcc_dtw.mjs: MFCC + DTW utterance matcher, no dependencies (plain JavaScript).
+// Input is 16 kHz mono PCM as Float32Array in [-1, 1]. Browser or node: nothing here touches the
+// file system, so the app can feed it AudioContext.decodeAudioData output (resampled to 16 kHz).
+//
+// Pipeline: pre-emphasis -> 25 ms Hamming frames, 10 ms hop -> power spectrum (radix-2 FFT, 512)
+// -> 26 mel bands -> log -> DCT-II -> c0..c12 -> energy endpointing -> cepstral mean normalisation
+// -> deltas and delta-deltas (39 dims) -> per-dimension scale from the reference set.
+// Distance: banded DTW (Sakoe-Chiba, symmetric steps), Euclidean local cost, divided by (n + m).
+
+const CFG = {
+  sr: 16000, frame: 400, hop: 160, nfft: 512, nmel: 26, ncep: 13,
+  vadDb: 30,      // keep frames within 30 dB of the loudest frame
+  vadPad: 5,      // frames of context kept either side of the speech span
+  band: 0.3,      // DTW window as a fraction of the longer sequence
+};
+const DIM = CFG.ncep * 3;
+
+const HAMMING = Float64Array.from({ length: CFG.frame }, (_, n) =>
+  0.54 - 0.46 * Math.cos((2 * Math.PI * n) / (CFG.frame - 1)));
+
+const hzToMel = (f) => 2595 * Math.log10(1 + f / 700);
+const melToHz = (m) => 700 * (10 ** (m / 2595) - 1);
+
+// Triangular mel filters over the one-sided power spectrum (nfft/2 + 1 bins).
+const MEL_FB = (() => {
+  const { sr, nfft, nmel } = CFG;
+  const lo = hzToMel(0), hi = hzToMel(sr / 2);
+  const bin = Array.from({ length: nmel + 2 }, (_, i) =>
+    Math.floor(((nfft + 1) * melToHz(lo + ((hi - lo) * i) / (nmel + 1))) / sr));
+  const fb = [];
+  for (let m = 1; m <= nmel; m++) {
+    const row = new Float64Array(nfft / 2 + 1);
+    const l = bin[m - 1], c = bin[m], r = bin[m + 1];
+    for (let k = l; k < c; k++) row[k] = (c - l) ? (k - l) / (c - l) : 0;
+    for (let k = c; k <= r; k++) row[k] = (r - c) ? (r - k) / (r - c) : 0;
+    fb.push(row);
+  }
+  return fb;
+})();
+
+// DCT-II basis, c_k = sum_m cos(pi k (m + 0.5) / M) * logmel_m
+const DCT = Array.from({ length: CFG.ncep }, (_, k) =>
+  Float64Array.from({ length: CFG.nmel }, (_, m) => Math.cos((Math.PI * k * (m + 0.5)) / CFG.nmel)));
+
+// In-place iterative radix-2 FFT on a real frame zero-padded to nfft; returns |X|^2 for bins 0..nfft/2.
+function powerSpectrum(frame, re, im) {
+  const n = CFG.nfft;
+  re.fill(0); im.fill(0);
+  re.set(frame);
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      let t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    const half = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let j = 0; j < half; j++) {
+        const a = i + j, b = a + half;
+        const vr = re[b] * cr - im[b] * ci, vi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - vr; im[b] = im[a] - vi;
+        re[a] += vr; im[a] += vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+  const p = new Float64Array(n / 2 + 1);
+  for (let k = 0; k <= n / 2; k++) p[k] = re[k] * re[k] + im[k] * im[k];
+  return p;
+}
+
+// Static MFCCs for every frame: returns { cep: Float64Array(nf*13), energyDb: Float64Array(nf), nf }.
+function staticFrames(pcm) {
+  const n = pcm.length;
+  const y = new Float64Array(n);
+  y[0] = pcm[0];
+  for (let i = 1; i < n; i++) y[i] = pcm[i] - 0.97 * pcm[i - 1];
+  const nf = n >= CFG.frame ? 1 + Math.floor((n - CFG.frame) / CFG.hop) : 0;
+  const cep = new Float64Array(nf * CFG.ncep), energyDb = new Float64Array(nf);
+  const buf = new Float64Array(CFG.nfft), re = new Float64Array(CFG.nfft), im = new Float64Array(CFG.nfft);
+  const logmel = new Float64Array(CFG.nmel);
+  for (let t = 0; t < nf; t++) {
+    const off = t * CFG.hop;
+    let e = 0;
+    buf.fill(0);
+    for (let i = 0; i < CFG.frame; i++) {
+      const v = y[off + i];
+      e += v * v;
+      buf[i] = v * HAMMING[i];
+    }
+    energyDb[t] = 10 * Math.log10(e + 1e-10);
+    const P = powerSpectrum(buf, re, im);
+    for (let m = 0; m < CFG.nmel; m++) {
+      const row = MEL_FB[m];
+      let s = 0;
+      for (let k = 0; k < row.length; k++) if (row[k]) s += row[k] * P[k];
+      logmel[m] = Math.log(Math.max(s, 1e-10));
+    }
+    for (let k = 0; k < CFG.ncep; k++) {
+      let s = 0;
+      const basis = DCT[k];
+      for (let m = 0; m < CFG.nmel; m++) s += basis[m] * logmel[m];
+      cep[t * CFG.ncep + k] = s;
+    }
+  }
+  return { cep, energyDb, nf };
+}
+
+// Regression deltas over a window of 2 frames (edges clamped).
+function deltas(x, nf, dim) {
+  const out = new Float64Array(nf * dim);
+  const denom = 2 * (1 + 4);
+  for (let t = 0; t < nf; t++) {
+    for (let k = 0; k < dim; k++) {
+      let s = 0;
+      for (let i = 1; i <= 2; i++) {
+        const a = Math.min(nf - 1, t + i), b = Math.max(0, t - i);
+        s += i * (x[a * dim + k] - x[b * dim + k]);
+      }
+      out[t * dim + k] = s / denom;
+    }
+  }
+  return out;
+}
+
+// Full front end. Returns { data: Float32Array(n*DIM), n } for the speech span only; n = 0 if silent.
+function mfccFeatures(pcm) {
+  const { cep, energyDb, nf } = staticFrames(pcm);
+  if (nf === 0) return { data: new Float32Array(0), n: 0 };
+  let maxE = -Infinity;
+  for (let t = 0; t < nf; t++) if (energyDb[t] > maxE) maxE = energyDb[t];
+  let a = -1, b = -1;
+  for (let t = 0; t < nf; t++) if (energyDb[t] > maxE - CFG.vadDb) { if (a < 0) a = t; b = t; }
+  if (a < 0) return { data: new Float32Array(0), n: 0 };
+  a = Math.max(0, a - CFG.vadPad);
+  b = Math.min(nf - 1, b + CFG.vadPad);
+  const n = b - a + 1;
+  const c = cep.slice(a * CFG.ncep, (b + 1) * CFG.ncep);
+  // cepstral mean normalisation over the span
+  const mean = new Float64Array(CFG.ncep);
+  for (let t = 0; t < n; t++) for (let k = 0; k < CFG.ncep; k++) mean[k] += c[t * CFG.ncep + k];
+  for (let k = 0; k < CFG.ncep; k++) mean[k] /= n;
+  for (let t = 0; t < n; t++) for (let k = 0; k < CFG.ncep; k++) c[t * CFG.ncep + k] -= mean[k];
+  const d1 = deltas(c, n, CFG.ncep);
+  const d2 = deltas(d1, n, CFG.ncep);
+  const data = new Float32Array(n * DIM);
+  for (let t = 0; t < n; t++) {
+    for (let k = 0; k < CFG.ncep; k++) {
+      data[t * DIM + k] = c[t * CFG.ncep + k];
+      data[t * DIM + CFG.ncep + k] = d1[t * CFG.ncep + k];
+      data[t * DIM + 2 * CFG.ncep + k] = d2[t * CFG.ncep + k];
+    }
+  }
+  return { data, n };
+}
+
+// Per-dimension scale (std over all reference frames); stored with the reference set.
+function scaleFor(refs) {
+  const sum = new Float64Array(DIM), sq = new Float64Array(DIM);
+  let count = 0;
+  for (const r of refs) {
+    for (let t = 0; t < r.n; t++) {
+      count++;
+      for (let k = 0; k < DIM; k++) { const v = r.data[t * DIM + k]; sum[k] += v; sq[k] += v * v; }
+    }
+  }
+  const scale = new Float32Array(DIM);
+  for (let k = 0; k < DIM; k++) {
+    const m = sum[k] / count;
+    scale[k] = Math.sqrt(Math.max(1e-6, sq[k] / count - m * m));
+  }
+  return scale;
+}
+
+function applyScale(feat, scale) {
+  const out = new Float32Array(feat.data.length);
+  for (let i = 0; i < feat.data.length; i++) out[i] = feat.data[i] / scale[i % DIM];
+  return { data: out, n: feat.n };
+}
+
+// Banded DTW between two feature sequences. Returns the path cost per step: D(n, m) / (n + m).
+function dtwDistance(a, b) {
+  const na = a.n, nb = b.n;
+  if (na === 0 || nb === 0) return Infinity;
+  const A = a.data, B = b.data;
+  const band = Math.max(Math.abs(na - nb), Math.ceil(CFG.band * Math.max(na, nb)));
+  let prev = new Float64Array(nb + 1).fill(Infinity);
+  let cur = new Float64Array(nb + 1);
+  prev[0] = 0;
+  for (let i = 1; i <= na; i++) {
+    cur.fill(Infinity);
+    const centre = Math.round((i * nb) / na);
+    const jlo = Math.max(1, centre - band), jhi = Math.min(nb, centre + band);
+    const oa = (i - 1) * DIM;
+    for (let j = jlo; j <= jhi; j++) {
+      const ob = (j - 1) * DIM;
+      let s = 0;
+      for (let k = 0; k < DIM; k++) { const d = A[oa + k] - B[ob + k]; s += d * d; }
+      let best = prev[j - 1];
+      if (prev[j] < best) best = prev[j];
+      if (cur[j - 1] < best) best = cur[j - 1];
+      cur[j] = Math.sqrt(s) + best;
+    }
+    const t = prev; prev = cur; cur = t;
+  }
+  return prev[nb] / (na + nb);
+}
+return {CFG,DIM,mfccFeatures,scaleFor,applyScale,dtwDistance};
+})();
+
+const MIC_SURE=1.08;     // second-best distance / best distance at which a match counts as "sure"
+const MIC_FLOOR_DB=-30;  // 95th-percentile loudness of 25 ms frames (dBFS). Quieter is "too quiet"
+const MIC_MAX_MS=5000;   // a recording stops by itself after this long
+const MIC_LINES=MOMENTS.flatMap(m=>sayLines(m).map(line=>({key:lineKey(m,line),scene:m,line})));
+const MIC_TOTAL=MIC_LINES.length;
+const MIC_CHECK={m:getMoment("hide-seek"),line:getLine(getMoment("hide-seek"),"where")};  // "Hol vagy?"
+
+const micPad={padding:"14px 16px 80px",display:"flex",flexDirection:"column",gap:12};
+const micCard={background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px"};
+const micP={fontSize:15,color:C.text,lineHeight:1.5,margin:"0 0 10px"};
+const micSub={fontSize:13,color:C.sub,lineHeight:1.45};
+const micBtn={minHeight:44,padding:"10px 14px",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:15,fontWeight:700,fontFamily:"inherit",cursor:"pointer"};
+const micChoice=on=>({...micBtn,flex:"1 1 0",background:on?C.teal:C.card,color:on?C.white:C.text});
+const micTimes=n=>n===1?"once":n===2?"twice":`${n} times`;
+
+// Plays a clip or a recording on the lesson player's shared element, as playLine does. `onEnd` runs once
+// when it finishes; `onFail` runs if it cannot play. A newer play or stop cancels the older one.
+function micPlay(src,onEnd,onFail){
+  stopAudio();
+  const run=audioRun;
+  const once=fn=>{let done=false;return()=>{if(done||run!==audioRun)return;done=true;fn();};};
+  if(!sharedAudio)sharedAudio=new Audio();
+  const a=sharedAudio;
+  const fail=once(()=>onFail?.());
+  a.onended=once(()=>onEnd?.());
+  a.onerror=fail;
+  a.src=src;
+  a.play()?.catch(fail);
+}
+
+// Loudness: the 95th-percentile RMS of 25 ms frames, in dBFS. One click cannot raise it much.
+function micLoudness(pcm){
+  const w=400,arr=[];
+  for(let a=0;a+w<=pcm.length;a+=w){let s=0;for(let i=a;i<a+w;i++)s+=pcm[i]*pcm[i];arr.push(Math.sqrt(s/w));}
+  if(!arr.length)return -Infinity;
+  arr.sort((x,y)=>x-y);
+  return 20*Math.log10(arr[Math.floor(arr.length*0.95)]+1e-12);
+}
+
+function micMono(buf){
+  const n=buf.length,ch=buf.numberOfChannels,out=new Float32Array(n);
+  for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)out[i]+=d[i]/ch;}
+  return out;
+}
+
+// Each output sample is the average of the input span it covers: a simple low-pass, then decimation.
+function micResample(x,from,to){
+  if(from===to)return x;
+  const r=from/to,n=Math.floor(x.length/r),out=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const a=i*r,b=Math.min(x.length,(i+1)*r);
+    let s=0,k=0;
+    for(let j=Math.floor(a);j<Math.min(x.length,Math.ceil(b));j++){s+=x[j];k++;}
+    out[i]=k?s/k:0;
+  }
+  return out;
+}
+
+// Decodes an mp3 or a recording to 16 kHz mono. Tries an OfflineAudioContext at 16 kHz first; if the phone
+// refuses that rate, decodes at its own rate and resamples. Throws if the bytes are not audio.
+async function micDecode(bytes){
+  const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(Off){
+    try{
+      const ctx=new Off(1,1,16000);
+      return micMono(await ctx.decodeAudioData(bytes.slice(0)));
+    }catch{/* fall through to the phone's own rate */}
+  }
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ac=new AC();
+  try{
+    const buf=await ac.decodeAudioData(bytes.slice(0));
+    return micResample(micMono(buf),buf.sampleRate,16000);
+  }finally{ac.close?.();}
+}
+
+// Loads the 32 clips into features. `feats` keeps what has loaded, so a retry carries on from the failure.
+async function micLoadRefs(feats,onN){
+  for(let i=0;i<MIC_LINES.length;i++){
+    const {key,scene,line}=MIC_LINES[i];
+    if(feats.has(key))continue;
+    onN(i+1);
+    let pcm;
+    try{
+      const res=await fetch(`${B}audio/${scene.audio}/${line.id}.mp3`);
+      if(!res.ok)throw new Error(`status ${res.status}`);
+      pcm=await micDecode(await res.arrayBuffer());
+    }catch{
+      throw new Error(`I couldn't load clip ${i+1} of ${MIC_TOTAL}. Check the connection, then try again.`);
+    }
+    const feat=MicMatch.mfccFeatures(pcm);
+    if(feat.n===0)throw new Error(`Clip ${i+1} of ${MIC_TOTAL} has no speech in it. Try again.`);
+    feats.set(key,feat);
+  }
+}
+
+function micErrorText(e){
+  const n=e&&e.name;
+  if(n==="NotAllowedError"||n==="SecurityError")return "The microphone is not allowed for this page. To allow it: on iPhone, Settings, Apps, Safari, Microphone. On Android, tap the icon next to the address, Permissions. Then try again.";
+  if(n==="NotFoundError"||n==="OverconstrainedError")return "No microphone was found on this phone. You can still go on.";
+  if(n==="NotReadableError"||n==="AbortError")return "The microphone could not be opened. Close other apps that use it, then try again.";
+  return "The microphone could not be opened. You can still go on.";
+}
+
+// Phone, system version and browser name only, from the user agent.
+function micDevice(ua){
+  let phone="Unknown",ver="";
+  const dev=ua.match(/(iPhone|iPad|iPod)/),ios=ua.match(/OS (\d+)[_.](\d+)/),and=ua.match(/Android (\d+(?:\.\d+)?)/);
+  if(dev){phone=dev[1];if(ios)ver=`iOS ${ios[1]}.${ios[2]}`;}
+  else if(and){phone="Android";ver=`Android ${and[1]}`;}
+  else if(/Macintosh/.test(ua))phone="Mac";
+  else if(/Windows/.test(ua))phone="Windows";
+  else if(/Linux/.test(ua))phone="Linux";
+  let browser="Unknown";
+  if(/EdgA|EdgiOS|Edg\//.test(ua))browser="Edge";
+  else if(/SamsungBrowser/.test(ua))browser="Samsung Internet";
+  else if(/OPR\//.test(ua))browser="Opera";
+  else if(/FxiOS|Firefox\//.test(ua))browser="Firefox";
+  else if(/CriOS|Chrome\//.test(ua))browser="Chrome";
+  else if(/Safari\//.test(ua)&&/Version\//.test(ua))browser="Safari";
+  return {phone:ver?`${phone}, ${ver}`:phone,browser};
+}
+
+// The text to copy. Numbers only: no recordings, no words the person said.
+function micReport({rows,opens,info,check,asked}){
+  const dev=micDevice(navigator.userAgent||"");
+  const standalone=!!(window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone);
+  const speech="SpeechRecognition" in window||"webkitSpeechRecognition" in window;
+  const ms=[...opens].sort((a,b)=>a-b);
+  const median=!ms.length?"-":ms.length%2?ms[(ms.length-1)/2]:Math.round((ms[ms.length/2-1]+ms[ms.length/2])/2);
+  const counted=rows.filter(r=>r.first);
+  const right=counted.filter(r=>r.first.right).length;
+  const sure=counted.filter(r=>r.first.sure).length;
+  const wrong=counted.filter(r=>r.first.sure&&!r.first.right).length;
+  const quiet=rows.reduce((n,r)=>n+r.quiet,0);
+  const retries=rows.reduce((n,r)=>n+r.retries,0);
+  const none=rows.length-counted.length;
+  const head=[
+    `Microphone test, build ${__BUILD_SHA__} ${__BUILD_DATE__}`,
+    `Phone: ${dev.phone}`,
+    `Browser: ${dev.browser}`,
+    `Opened from home screen: ${standalone?"yes":"no"}`,
+    `Recording type: ${info.mime??"none"}`,
+    `Sample rate: ${info.rate?`${info.rate} Hz`:"unknown"}`,
+    `SpeechRecognition exists: ${speech?"yes":"no"} (never used)`,
+    `Milliseconds to open the microphone: first ${ms.length?opens[0]:"-"}, median ${median}, max ${ms.length?ms[ms.length-1]:"-"}`,
+    `Sound check: clip sounded ${check.q1??"not answered"}; could hear self ${check.q2??"not answered"}`,
+    `Totals: right line ${right} of ${counted.length}; sure ${sure}; wrong when sure ${wrong}; too quiet ${quiet} (not counted); retries ${retries}; no counted attempt ${none}`,
+    `Phone asked for the microphone: ${asked??"not answered"}`,
+    "Lines: scene.line | best | ratio | distances | seconds | loudness | retries",
+  ];
+  const body=rows.map((r,i)=>{
+    const key=MIC_LINES[i].key;
+    if(r.first){const f=r.first;return `${key} | ${f.best} | ${f.ratio.toFixed(2)} | ${f.dists.map(d=>`${d.id} ${d.d.toFixed(2)}`).join(", ")} | ${f.sec.toFixed(1)} s | ${f.db.toFixed(1)} dB | ${r.retries}`;}
+    if(r.quiet)return `${key} | too quiet | ${r.quietDb.toFixed(1)} dB | ${r.quiet} quiet`;
+    return `${key} | not recorded`;
+  });
+  return [...head,...body].join("\n");
+}
+
+function MicTest({onBack}){
+  const ref=useRef(null);
+  if(!ref.current)ref.current={alive:true,state:"idle",rec:null,cancelOpen:false,loading:false,feats:new Map(),scale:null,refs:null,latest:null};
+  const M=ref.current;
+  const [phase,setPhase]=useState("start");
+  const [loadN,setLoadN]=useState(0);
+  const [loadErr,setLoadErr]=useState("");
+  const [mic,setMic]=useState({kind:"idle",msg:""});   // kind: idle | opening | recording | working
+  const [playing,setPlaying]=useState("");             // "" | "clip" | "yours"
+  const [note,setNote]=useState("");
+  const [latest,setLatest]=useState(null);             // {key,url}: the one recording kept
+  const [check,setCheck]=useState({q1:null,q2:null});
+  const [idx,setIdx]=useState(0);
+  const [rows,setRows]=useState(()=>MIC_LINES.map(()=>({first:null,retries:0,quiet:0,quietDb:null,shown:null})));
+  const [opens,setOpens]=useState([]);
+  const [info,setInfo]=useState({rate:null,mime:null});
+  const [asked,setAsked]=useState(null);
+  const [copied,setCopied]=useState("");
+
+  const setIdle=msg=>{M.state="idle";setMic({kind:"idle",msg:msg||""});};
+
+  // Closes the microphone at once. `keep` false throws the take away.
+  function micStop(keep){
+    if(M.state==="opening")M.cancelOpen=true;
+    const r=M.rec;
+    if(!r)return;
+    if(r.timer){clearTimeout(r.timer);r.timer=null;}
+    r.keep=keep;
+    r.stream.getTracks().forEach(t=>t.stop());
+    if(r.recorder.state!=="inactive"){try{r.recorder.stop();}catch{/* already stopped */}}
+  }
+
+  function keepLatest(key,blob){
+    if(M.latest)URL.revokeObjectURL(M.latest.url);
+    const url=URL.createObjectURL(blob);
+    M.latest={key,url};
+    setLatest({key,url});
+  }
+  function clearLatest(){
+    if(M.latest)URL.revokeObjectURL(M.latest.url);
+    M.latest=null;
+    setLatest(null);
+  }
+
+  // Opens the microphone after a tap, records until a second tap or 5 s, then decodes and hands over.
+  async function startRecording(onDone){
+    if(M.state!=="idle")return;
+    M.state="opening";M.cancelOpen=false;
+    stopAudio();setPlaying("");
+    setMic({kind:"opening",msg:""});
+    if(typeof MediaRecorder==="undefined"){setIdle("This browser can't record sound, so this test can't record here. You can still go on.");return;}
+    if(!navigator.mediaDevices?.getUserMedia){setIdle("This browser can't open the microphone here. You can still go on.");return;}
+    const t0=performance.now();
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false}});}
+    catch(e){setIdle(micErrorText(e));return;}
+    const openMs=Math.round(performance.now()-t0);
+    if(!M.alive||M.cancelOpen||document.hidden){
+      stream.getTracks().forEach(t=>t.stop());
+      setIdle(M.alive&&document.hidden?"The page was hidden, so nothing was recorded.":"");
+      return;
+    }
+    const rate=stream.getAudioTracks()[0]?.getSettings?.().sampleRate??null;
+    let rec,mime="";
+    try{rec=new MediaRecorder(stream);}   // the browser's default type first
+    catch{
+      mime=MediaRecorder.isTypeSupported?.("audio/mp4")?"audio/mp4":"audio/webm";
+      try{rec=new MediaRecorder(stream,{mimeType:mime});}
+      catch{stream.getTracks().forEach(t=>t.stop());setIdle("This browser can't record sound here. You can still go on.");return;}
+    }
+    const chunks=[];
+    const r={recorder:rec,stream,timer:null,keep:true};
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    rec.onstop=async()=>{
+      if(r.timer){clearTimeout(r.timer);r.timer=null;}
+      stream.getTracks().forEach(t=>t.stop());   // the microphone is closed before any clip can play
+      if(M.rec===r)M.rec=null;
+      const blob=new Blob(chunks,{type:rec.mimeType||mime||""});
+      setInfo(p=>({rate:p.rate??rate,mime:p.mime??(rec.mimeType||"default")}));
+      setOpens(p=>[...p,openMs]);
+      if(!M.alive)return;
+      if(!r.keep){setIdle("The recording was stopped, so nothing was counted.");return;}
+      if(!blob.size){setIdle("Nothing was recorded. Try again.");return;}
+      M.state="working";setMic({kind:"working",msg:""});
+      let pcm=null;
+      try{pcm=await micDecode(await blob.arrayBuffer());}catch{pcm=null;}
+      if(!M.alive)return;
+      if(!pcm||!pcm.length){setIdle("I couldn't read that recording. Try again.");return;}
+      setIdle("");
+      onDone({blob,pcm});
+    };
+    M.rec=r;M.state="recording";setMic({kind:"recording",msg:""});
+    try{rec.start();}
+    catch{stream.getTracks().forEach(t=>t.stop());M.rec=null;setIdle("The recording could not start. Try again.");return;}
+    r.timer=setTimeout(()=>micStop(true),MIC_MAX_MS);
+  }
+
+  // One line's attempt against the four lines of its scene. Too quiet is decided before any comparison.
+  function judge(i,pcm){
+    const L=MIC_LINES[i],sc=L.scene;
+    const db=micLoudness(pcm),sec=pcm.length/16000;
+    if(!(db>=MIC_FLOOR_DB))return {quiet:true,db};
+    const feat=MicMatch.mfccFeatures(pcm);
+    if(feat.n===0)return {quiet:true,db};
+    const f=MicMatch.applyScale(feat,M.scale);
+    const dists=sayLines(sc).map(l=>({id:l.id,d:MicMatch.dtwDistance(f,M.refs.get(lineKey(sc,l)))}));
+    const sorted=[...dists].sort((a,b)=>a.d-b.d);
+    const ratio=sorted[1].d/sorted[0].d;
+    return {quiet:false,db,sec,dists,best:sorted[0].id,ratio,sure:ratio>=MIC_SURE,right:sorted[0].id===L.line.id};
+  }
+
+  function lineDone(i,out){
+    if(!M.alive)return;
+    keepLatest(MIC_LINES[i].key,out.blob);
+    const a=judge(i,out.pcm);
+    setRows(prev=>prev.map((r,k)=>{
+      if(k!==i)return r;
+      if(a.quiet)return {...r,quiet:r.quiet+1,quietDb:a.db,shown:a};
+      return {...r,first:r.first||a,retries:r.first?r.retries+1:r.retries,shown:a};
+    }));
+  }
+
+  function recordLine(i){
+    if(M.state==="recording"){micStop(true);return;}
+    startRecording(out=>lineDone(i,out));
+  }
+  function recordCheck(){
+    if(M.state==="recording"){micStop(true);return;}
+    startRecording(out=>{if(M.alive)keepLatest("check",out.blob);});
+  }
+
+  function playClip(m,line){
+    if(M.state!=="idle")return;
+    setNote("");setPlaying("clip");
+    micPlay(`${B}audio/${m.audio}/${line.id}.mp3`,()=>setPlaying(""),()=>{setPlaying("");setNote("The clip wouldn't play. Check the connection, then try again.");});
+  }
+  function playBoth(m,line){
+    const now=M.latest;
+    if(M.state!=="idle"||!now)return;
+    setNote("");setPlaying("clip");
+    micPlay(`${B}audio/${m.audio}/${line.id}.mp3`,()=>{
+      setPlaying("yours");
+      micPlay(now.url,()=>setPlaying(""),()=>{setPlaying("");setNote("Your recording wouldn't play. Try recording again.");});
+    },()=>{setPlaying("");setNote("The clip wouldn't play. Check the connection, then try again.");});
+  }
+
+  async function loadRefs(){
+    if(M.loading)return;
+    M.loading=true;setPhase("loading");setLoadErr("");setLoadN(0);
+    try{
+      await micLoadRefs(M.feats,n=>{if(M.alive)setLoadN(n);});
+      if(!M.alive)return;
+      const raw=MIC_LINES.map(l=>M.feats.get(l.key));
+      M.scale=MicMatch.scaleFor(raw);
+      M.refs=new Map(MIC_LINES.map((l,i)=>[l.key,MicMatch.applyScale(raw[i],M.scale)]));
+      setPhase("check");
+    }catch(e){
+      if(M.alive)setLoadErr(e.message||"The clips could not be loaded. Try again.");
+    }finally{M.loading=false;}
+  }
+
+  function nextLine(){
+    micStop(false);
+    clearLatest();setPlaying("");stopAudio();setNote("");
+    if(idx>=MIC_TOTAL-1)setPhase("results");else setIdx(idx+1);
+  }
+  function finish(){
+    micStop(false);
+    clearLatest();setPlaying("");stopAudio();setNote("");
+    setPhase("results");
+  }
+  function copyReport(text){
+    navigator.clipboard.writeText(text)
+      .then(()=>setCopied("Copied. Paste it into the chat."))
+      .catch(()=>setCopied("Couldn't copy. Select the text in the box below and copy it."));
+  }
+
+  // Leaving the page or hiding it closes the microphone and stops any clip.
+  useEffect(()=>{
+    M.alive=true;
+    const hide=()=>{if(document.hidden)micStop(false);};
+    document.addEventListener("visibilitychange",hide);
+    window.addEventListener("pagehide",hide);
+    return()=>{
+      M.alive=false;
+      document.removeEventListener("visibilitychange",hide);
+      window.removeEventListener("pagehide",hide);
+      micStop(false);
+      stopAudio();
+      if(M.latest)URL.revokeObjectURL(M.latest.url);
+      M.latest=null;
+    };
+  },[]);
+
+  const busy=mic.kind==="opening"||mic.kind==="working";
+  const recLabel=mic.kind==="recording"?"Recording… tap to stop":mic.kind==="opening"?"Opening the microphone…":mic.kind==="working"?"Working…":null;
+  const recBtn=(label,onClick)=><button onClick={onClick} disabled={busy} style={{...bigBtn("teal",busy),marginTop:4}}>{recLabel||label}</button>;
+  const statusLine=<div role="status" aria-live="polite" style={{fontSize:14,color:C.text,lineHeight:1.45,minHeight:0}}>
+    {mic.msg&&<div style={{fontWeight:700}}>{mic.msg}</div>}
+    {note&&<div style={{fontWeight:700}}>{note}</div>}
+    {playing&&<div style={micSub}>{playing==="clip"?"Playing the clip…":"Playing your recording…"}</div>}
+  </div>;
+
+  if(phase==="start")return <div>
+    <Header title="Microphone test" onBack={onBack}/>
+    <div style={micPad}>
+      <div style={micCard}>
+        <p style={micP}>About five minutes. For you, not the children.</p>
+        <p style={{...micP,margin:0}}>Your recordings stay on this phone and are gone when you leave this page. Nothing is sent.</p>
+      </div>
+      <button onClick={loadRefs} style={bigBtn("teal")}>Start</button>
+    </div>
+  </div>;
+
+  if(phase==="loading")return <div>
+    <Header title="Microphone test" onBack={loadErr?onBack:undefined}/>
+    <div style={micPad}>
+      {loadErr
+        ?<>
+          <div role="alert" style={{...micCard,fontSize:15,fontWeight:700,color:C.text,lineHeight:1.5}}>{loadErr}</div>
+          <button onClick={loadRefs} style={bigBtn("teal")}>Try again</button>
+          <button onClick={onBack} style={bigBtn("card")}>Back to Settings</button>
+        </>
+        :<div aria-live="polite" style={{fontSize:16,color:C.text}}>{loadN?`Getting the clips ready. ${loadN} of ${MIC_TOTAL}.`:"Getting the clips ready…"}</div>}
+    </div>
+  </div>;
+
+  if(phase==="check"){
+    const hasRec=!!latest&&latest.key==="check";
+    return <div>
+      <Header title="Sound check" sub="Microphone test"/>
+      <div style={micPad}>
+        <div style={micCard}>
+          <div lang="hu" style={{fontSize:24,fontWeight:800,color:C.text}}>{MIC_CHECK.line.hu}</div>
+          <div style={{...micSub,marginTop:6}}>How to say it: {MIC_CHECK.line.pr}</div>
+          <div style={{fontSize:15,color:C.text,marginTop:4}}>{MIC_CHECK.line.en}</div>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginTop:12}}>
+            <PlayBtn label="Play the clip" onClick={()=>playClip(MIC_CHECK.m,MIC_CHECK.line)}/>
+            <span style={micSub}>Hear the clip first.</span>
+          </div>
+        </div>
+        {recBtn("Record yourself",recordCheck)}
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          {hasRec&&<button onClick={()=>playBoth(MIC_CHECK.m,MIC_CHECK.line)} disabled={busy} style={micBtn}>Play both</button>}
+        </div>
+        {statusLine}
+        <div style={micCard}>
+          <div style={{fontSize:15,fontWeight:700,color:C.text,marginBottom:8}}>Did the clip sound the same as before you recorded?</div>
+          <div role="group" aria-label="Did the clip sound the same" style={{display:"flex",gap:8}}>
+            {[["same","The same"],["quieter","Quieter"],["worse","Worse"]].map(([v,t])=><button key={v} aria-pressed={check.q1===v} onClick={()=>setCheck(c=>({...c,q1:v}))} style={micChoice(check.q1===v)}>{t}</button>)}
+          </div>
+          <div style={{fontSize:15,fontWeight:700,color:C.text,margin:"14px 0 8px"}}>Could you hear yourself?</div>
+          <div role="group" aria-label="Could you hear yourself" style={{display:"flex",gap:8}}>
+            {[["yes","Yes"],["quietly","Quietly"],["no","No"]].map(([v,t])=><button key={v} aria-pressed={check.q2===v} onClick={()=>setCheck(c=>({...c,q2:v}))} style={micChoice(check.q2===v)}>{t}</button>)}
+          </div>
+        </div>
+        <button onClick={()=>{micStop(false);clearLatest();stopAudio();setPlaying("");setPhase("lines");}} disabled={busy} style={bigBtn("teal",busy)}>Go on to the lines</button>
+      </div>
+    </div>;
+  }
+
+  if(phase==="lines"){
+    const L=MIC_LINES[idx],sc=L.scene,ln=L.line,shown=rows[idx].shown;
+    const hasRec=!!latest&&latest.key===L.key;
+    return <div>
+      <Header title="Microphone test" sub={`Line ${idx+1} of ${MIC_TOTAL}`}/>
+      <div style={micPad}>
+        <div style={micCard}>
+          <div style={micSub}>{sc.title}</div>
+          <div lang="hu" style={{fontSize:24,fontWeight:800,color:C.text,lineHeight:1.2,marginTop:4}}>{ln.hu}</div>
+          <div style={{...micSub,marginTop:6}}>How to say it: {ln.pr}</div>
+          <div style={{fontSize:15,color:C.text,marginTop:4}}>{ln.en}</div>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginTop:12}}>
+            <PlayBtn label="Play the clip" onClick={()=>playClip(sc,ln)}/>
+            <span style={micSub}>Hear the clip first.</span>
+          </div>
+        </div>
+        {recBtn("Tap to record",()=>recordLine(idx))}
+        {statusLine}
+        {shown&&<div aria-live="polite" style={{fontSize:17,fontWeight:700,color:C.text,lineHeight:1.4}}>
+          {shown.quiet?"I couldn't hear that. Try again, a little louder."
+            :shown.sure?<>Sounded like: <span lang="hu">{getLine(sc,shown.best).hu}</span></>
+            :"Not sure what I heard"}
+        </div>}
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          {shown&&hasRec&&<button onClick={()=>playBoth(sc,ln)} disabled={busy} style={micBtn}>Play both</button>}
+          {shown&&<button onClick={()=>recordLine(idx)} disabled={busy} style={micBtn}>Try again</button>}
+          <button onClick={nextLine} style={micBtn}>Next line</button>
+        </div>
+        <button onClick={finish} style={{...micBtn,width:"100%"}}>Finish early</button>
+      </div>
+    </div>;
+  }
+
+  // results
+  const counted=rows.filter(r=>r.first);
+  const right=counted.filter(r=>r.first.right).length;
+  const sure=counted.filter(r=>r.first.sure).length;
+  const wrong=counted.filter(r=>r.first.sure&&!r.first.right).length;
+  const quiet=rows.reduce((n,r)=>n+r.quiet,0);
+  const retries=rows.reduce((n,r)=>n+r.retries,0);
+  const text=micReport({rows,opens,info,check,asked});
+  return <div>
+    <Header title="Results" sub="Microphone test" onBack={onBack}/>
+    <div style={micPad}>
+      <div style={micCard}>
+        <p style={{fontSize:18,fontWeight:800,color:C.text,margin:"0 0 8px"}}>I picked the right line for {right} of {counted.length}.</p>
+        <p style={{fontSize:16,fontWeight:700,color:C.text,margin:"0 0 8px"}}>Sure {micTimes(sure)}, and wrong {micTimes(wrong)} when sure.</p>
+        <p style={micSub}>Too quiet {micTimes(quiet)}, not counted. Retries: {retries}. No counted attempt: {rows.length-counted.length} of {MIC_TOTAL}.</p>
+      </div>
+      <div style={micCard}>
+        <div style={{fontSize:15,fontWeight:700,color:C.text,marginBottom:8}}>How often did your phone ask to use the microphone?</div>
+        <div role="group" aria-label="How often did your phone ask" style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          {["Once","A few times","Every time"].map(v=><button key={v} aria-pressed={asked===v} onClick={()=>setAsked(v)} style={micChoice(asked===v)}>{v}</button>)}
+        </div>
+      </div>
+      <button onClick={()=>copyReport(text)} style={bigBtn("teal")}>Copy results</button>
+      <div role="status" aria-live="polite" style={{fontSize:14,fontWeight:700,color:C.text}}>{copied}</div>
+      <div style={micSub}>Paste this into the chat. It holds numbers only, no recordings.</div>
+      <textarea readOnly value={text} aria-label="Results as text" onFocus={e=>e.target.select()} rows={14}
+        style={{width:"100%",boxSizing:"border-box",background:C.card,color:C.text,border:`1px solid ${C.border}`,borderRadius:12,padding:10,fontSize:12,lineHeight:1.4,fontFamily:"monospace"}}/>
+      <button onClick={onBack} style={bigBtn("card")}>Back to Settings</button>
+    </div>
+  </div>;
+}
+
 // ─── SCREENS ──────────────────────────────────────────────────────────────
 function GrammarCard({lesson,track,onDismiss,onBack}){
   return <div style={{padding:"16px 16px 80px"}}>
@@ -1973,7 +2684,7 @@ function BandReview({trackId,band,statsApi,huVoiceAvail,onDone}){
   </div>;
 }
 
-function SettingsScreen({statsApi,huVoiceAvail,onBack}){
+function SettingsScreen({statsApi,huVoiceAvail,onBack,onOpenMicTest}){
   const {stats,setSetting}=statsApi;
   const on=stats.settings.autoPlayAudio;
   return <div>
@@ -1995,6 +2706,11 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack}){
           {huVoiceAvail===null?"Checking…":huVoiceAvail?"Available on this device.":"Not available on this device — listening questions are replaced with written ones."}
         </div>
       </div>
+      {/* Temporary: the microphone test (see the MIC TEST section). Remove this card with that section. */}
+      <button onClick={onOpenMicTest} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,minHeight:44,cursor:"pointer",fontFamily:"inherit",color:C.text}}>
+        <div style={{fontSize:15,fontWeight:700,color:C.text}}>Microphone test</div>
+        <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>About five minutes, for you only. Nothing is sent. Temporary.</div>
+      </button>
       {/* Build stamp. The service worker serves the cached bundle until every tab is closed, so
           an old client is possible — this is how you tell a missing feature from a stale
           client. Compare it against the latest commit on main. */}
@@ -2163,7 +2879,8 @@ export default function App(){
 
     {screen==="home"&&<HomeScreen statsApi={statsApi} onStartMoment={startMoment} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
     {screen==="moment"&&getMoment(momentId)&&<MomentPlayer moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onOpenMicTest={()=>setScreen("mictest")}/>}
+    {screen==="mictest"&&<MicTest onBack={()=>setScreen("settings")}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToHome}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack}/>}
     {screen==="quiz"&&lesson&&quizTrack&&(needsGrammarCard
