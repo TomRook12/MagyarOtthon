@@ -27,7 +27,7 @@ async function loadApp() {
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   return import("data:text/javascript;base64," +
-    Buffer.from(stub + logic + "\nexport {LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed};").toString("base64"));
+    Buffer.from(stub + logic + "\nexport {LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment};").toString("base64"));
 }
 
 // Deterministic PRNG so R10 gives the same answer on every run and in CI.
@@ -165,7 +165,7 @@ function validateTrack(trackId, lessons, spine) {
   }
 }
 
-const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed } = await loadApp();
+const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment } = await loadApp();
 const tracks = Object.keys(cfg.tracks).filter(t => !only || t === only);
 if (only && !tracks.length) { console.error(`No spine defined for track "${only}"`); process.exit(2); }
 
@@ -194,6 +194,8 @@ const MOMENT_RULES = {
   M12: "every twist path reaches an end; next points at a real exchange",
   M13: "1,000 seeded runs: no adjacent repeats, every run finishes within 30 questions",
   M14: "public/art and public/audio hold every frame and line, when the folders exist",
+  M15: "alt has a non-empty description for every frame",
+  M16: "hours are valid [from, to) pairs in 0..24, and every hour of a weekday and of a weekend has a scene",
 };
 const MOMENT_RUNS = 1000;
 const MOMENT_SEED = 20261226;
@@ -345,7 +347,44 @@ function validateMoments(moments) {
   }
 }
 
+// M15 — every picture has its own description for screen readers.
+// M16 — hours are [from, to) pairs in 0..24 (18:00 to 04:59 is [[18,24],[0,5]]). weekdaysOnly is a
+// boolean. Across all scenes, every hour of a weekday and of a weekend must have at least one scene,
+// so Home always has something to suggest.
+function validateMomentHours(moments) {
+  for (const m of moments) {
+    const where = `moment ${m.id}`;
+    const alt = m.alt || {};
+    for (const f of m.frames || []) {
+      if (typeof alt[f] !== "string" || !alt[f].trim()) note(where, "M15", `frame "${f}" has no alt text`);
+    }
+    const hours = m.hours;
+    if (!Array.isArray(hours) || !hours.length) { note(where, "M16", "hours is missing or empty"); continue; }
+    const covered = new Set();
+    for (const pair of hours) {
+      const ok = Array.isArray(pair) && pair.length === 2 && pair.every(Number.isInteger) &&
+                 pair[0] >= 0 && pair[0] < pair[1] && pair[1] <= 24;
+      if (!ok) { note(where, "M16", `hours pair ${JSON.stringify(pair)} is not [from, to) within 0..24`); continue; }
+      for (let h = pair[0]; h < pair[1]; h++) {
+        if (covered.has(h)) note(where, "M16", `hour ${h} appears in more than one pair`);
+        covered.add(h);
+      }
+    }
+    if (m.weekdaysOnly !== undefined && typeof m.weekdaysOnly !== "boolean")
+      note(where, "M16", "weekdaysOnly must be true or absent");
+  }
+  // Coverage: every hour of a weekday and of a weekend has at least one scene.
+  for (const weekend of [false, true]) {
+    for (let h = 0; h < 24; h++) {
+      const fits = moments.filter(m => !(weekend && m.weekdaysOnly) &&
+        (m.hours || []).some(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && h >= a && h < b));
+      if (!fits.length) note("moment (all scenes)", "M16", `no scene for ${weekend ? "weekend" : "weekday"} hour ${h}`);
+    }
+  }
+}
+
 validateMoments(MOMENTS);
+validateMomentHours(MOMENTS);
 
 const byRule = problems.reduce((a, p) => ((a[p.rule] = (a[p.rule] || 0) + 1), a), {});
 const RULES = {

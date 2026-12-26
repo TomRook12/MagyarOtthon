@@ -440,7 +440,14 @@ const LESSONS = [
 // `accept` lists other correct orderings of the same tiles.
 const MOMENTS=[
   { id:"bath-in", title:"Getting into the bath", intro:"Bath's ready. Someone isn't keen.",
-    art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath",
+    art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath", hours:[[18,24],[0,5]],
+    alt:{
+      refuse:"A child stands on the bath mat with arms folded. A parent beckons from beside the bath.",
+      curious:"The child has come up to the bath and holds the edge, looking curious. A rubber duck sits in the foam.",
+      eyes:"The child covers their eyes with both hands, still on the mat.",
+      shampoo:"The child is in the bath. The parent is about to pour shampoo.",
+      in:"The child sits happily in the bath with foam on their head, next to the duck.",
+    },
     spots:{
       duck: {x:.435,y:.465,w:.15, h:.13, en:"the duck"},
       water:{x:.555,y:.52, w:.30, h:.075,en:"the water"},
@@ -479,6 +486,318 @@ const MOMENTS=[
         {line:"duck",frame:"in",     note:"Splash! Straight in after it.",end:true},
         {line:"warm",frame:"curious",note:"They check the water. No duck in there."},
         {line:"come",frame:"in",     note:"In they get, still hunting for the duck.",end:true},
+      ]},
+    ] },
+  { id:"dress-up", title:"Getting dressed", intro:"Morning. Still in pyjamas, and not budging.",
+    art:"dress", frames:["refuse","search","cat","dressed","happy"], audio:"dress", hours:[[0,10]],
+    alt:{
+      refuse:"The child sits on the rug in pyjamas, arms folded, pouting.",
+      search:"The child peeks out sideways, one eye open, curious.",
+      cat:"The child giggles and points at the cat.",
+      dressed:"The child stands up in pyjamas, jumper already on over them, trousers held in both hands.",
+      happy:"The child beams, fully dressed: trousers and jumper over the pyjamas, both socks on.",
+    },
+    spots:{
+      clothes: {x:.08,y:.4,w:.22,h:.2,en:"the clothes"},
+      bed: {x:.55,y:.5,w:.4,h:.3,en:"the bed"},
+      cat: {x:.36,y:.7,w:.16,h:.14,en:"the cat"},
+    },
+    lines:[
+      {id:"come",who:"parent",hu:"Gyere, öltözz fel!",pr:"DYE-re, ÖL-tözz fel",en:"Come on, get dressed!",cue:"Morning. They're still in pyjamas on the floor, refusing to move.",frame:"refuse",targets:["clothes"],decoy:"zokni"},
+      {id:"where",who:"parent",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",cue:"One sock has gone missing. Ask where it is.",frame:"search",targets:["bed"],decoy:"nadrágod"},
+      {id:"found",who:"parent",hu:"Itt a zokni!",pr:"itt o ZOK-ni",en:"Here's the sock!",cue:"The sock has turned up somewhere silly.",frame:"cat",targets:["cat"],decoy:"hol"},
+      {id:"trousers",who:"parent",hu:"Vedd fel a nadrágod!",pr:"vedd fel o NOD-rá-god",en:"Put your trousers on!",cue:"Trousers are in their hands. Tell them to put them on.",frame:"dressed",targets:["clothes"],decoy:"zokni"},
+      {id:"wont",who:"child",hu:"Nem akarok öltözni!",pr:"nem O-ko-rok ÖL-töz-ni",en:"I don't want to get dressed!"},
+      {id:"lost",who:"child",hu:"Nem találom!",pr:"nem TO-lá-lom",en:"I can't find it!"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["come","wont"],
+    build:[
+      {type:"find",line:"found",frame:"cat"},
+      {type:"make",line:"come",frame:"refuse"},
+      {type:"which",line:"where",frame:"search",after:"refuse"},
+      {type:"find",line:"trousers",frame:"dressed"},
+      {type:"make",line:"found",frame:"cat",after:"search"},
+    ],
+    twistIntro:"Next morning. Same floor, same missing sock.",
+    twist:[
+      {says:"wont", frame:"refuse", replies:[
+        {line:"come",frame:"refuse",note:"Arms folded tighter. Still on the floor."},
+        {line:"trousers",frame:"dressed",note:"Taken literally: the trousers go on their head, like a hat. Pyjamas still on underneath."},
+        {line:"where",frame:"search",note:"The sock question works. They peek out from behind the bed.",next:1},
+      ]},
+      {says:"lost", frame:"search", replies:[
+        {line:"come",frame:"search",note:"They keep peeking through their fingers. Not dressed yet."},
+        {line:"trousers",frame:"dressed",note:"They pull one trouser leg on, then stop to giggle."},
+        {line:"found",frame:"cat",note:"The sock is on the cat's head. They giggle and point.",end:true},
+      ]},
+    ] },
+  { id:"out-door", title:"Out of the door", intro:"We're late. Shoes, coat, bag, door.",
+    art:"door", frames:["refuse","shoes","coat","bag","door"], audio:"door", hours:[[0,10]], weekdaysOnly:true,
+    alt:{
+      refuse:"The child sits on the floor by the bench, arms folded, pouting, socks on, no shoes.",
+      shoes:"The child now has shoes on, still slumped.",
+      coat:"The child is in the coat, arms folded inside it, grumbling.",
+      bag:"The child stands tall, school bag on their back, looking proud and ready.",
+      door:"The child at the open door, waving, grinning.",
+    },
+    spots:{
+      door: {x:.66,y:.1,w:.26,h:.62,en:"the door"},
+      coat: {x:.09,y:.16,w:.2,h:.28,en:"the coat",frames:["refuse","shoes"]},
+      shoes: {x:.14,y:.74,w:.2,h:.14,en:"the shoes",frames:["refuse"]},
+      bag: {x:.4,y:.6,w:.2,h:.2,en:"the school bag",frames:["refuse","shoes","coat"]},
+    },
+    lines:[
+      {id:"hurry",who:"parent",hu:"Gyere, elkésünk!",pr:"DYE-re, EL-ké-shünk",en:"Come on, we'll be late!",cue:"The clock says go. Get them moving.",frame:"refuse",targets:["door"],decoy:"kabátod"},
+      {id:"shoes",who:"parent",hu:"Vedd fel a cipőd!",pr:"vedd fel o TSI-pőd",en:"Put your shoes on!",cue:"Still in socks, sitting on the floor.",frame:"refuse",targets:["shoes"],decoy:"táskád"},
+      {id:"coat",who:"parent",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",cue:"The coat's still on the hook. Offer it to them.",frame:"shoes",targets:["coat"],decoy:"cipőd"},
+      {id:"bag",who:"parent",hu:"Itt a táskád!",pr:"itt o TÁSH-kád",en:"Here's your bag!",cue:"The school bag is on the floor. Hand it over.",frame:"coat",targets:["bag"],decoy:"kabátod"},
+      {id:"wont",who:"child",hu:"Nem megyek!",pr:"nem ME-dyek",en:"I'm not going!"},
+      {id:"where",who:"child",hu:"Hol a táskám?",pr:"hol o TÁSH-kám",en:"Where's my bag?"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["hurry","wont"],
+    build:[
+      {type:"make",line:"hurry",frame:"refuse"},
+      {type:"find",line:"shoes",frame:"refuse"},
+      {type:"which",line:"coat",frame:"shoes",after:"refuse"},
+      {type:"make",line:"bag",frame:"coat"},
+      {type:"find",line:"coat",frame:"shoes"},
+    ],
+    twistIntro:"Next morning. Same hallway, same clock.",
+    twist:[
+      {says:"wont", frame:"refuse", replies:[
+        {line:"hurry",frame:"refuse",note:"Arms folded tighter. Not moving yet."},
+        {line:"shoes",frame:"shoes",note:"The shoes go on. The cross face stays on too.",next:1},
+        {line:"coat",frame:"coat",note:"Coat on, but the arms stay folded."},
+      ]},
+      {says:"where", frame:"bag", replies:[
+        {line:"bag",frame:"bag",note:"They twist round and find it on their own back. Oops.",end:true},
+        {line:"hurry",frame:"door",note:"They are already at the open door, waving. Now you are the slow one.",end:true},
+        {line:"shoes",frame:"refuse",note:"Shoes kicked off again. They flop onto the floor.",end:true},
+      ]},
+    ] },
+  { id:"park-home", title:"Time to leave the park", intro:"Late afternoon. They won't come off the swing.",
+    art:"park", frames:["refuse","more","ball","hand","home"], audio:"park", hours:[[10,16]],
+    alt:{
+      refuse:"The child sits on the swing, arms folded, scowling, feet dragging.",
+      more:"The child swinging high, mouth open in a grin, hair flying.",
+      ball:"The child has slid off the swing and is crouching in the grass, looking around.",
+      hand:"The child stands next to parent, reaching up to take the held-out hand, ball tucked under the other arm.",
+      home:"The child and parent walk away hand in hand toward the park gate in dusk light, child holding the ball in one hand.",
+    },
+    spots:{
+      swing: {x:.14,y:.3,w:.3,h:.4,en:"the swing"},
+      ball: {x:.5,y:.72,w:.16,h:.13,en:"the ball"},
+      hand: {x:.62,y:.42,w:.16,h:.14,en:"your hand"},
+    },
+    lines:[
+      {id:"come",who:"parent",hu:"Gyere, menjünk haza!",pr:"DYE-re, MEN-yünk HO-zo",en:"Come on, let's go home!",cue:"Time to go. Call them off the swing.",frame:"refuse",targets:["swing"],decoy:"egyszer"},
+      {id:"last",who:"parent",hu:"Még egyszer, aztán megyünk!",pr:"még EDY-ser, OZ-tán ME-dyünk",en:"One more go, then we're off!",cue:"They beg for another turn. Give in, but set a limit.",frame:"more",targets:["swing"],decoy:"haza"},
+      {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"They've lost their ball. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
+      {id:"hand",who:"parent",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",cue:"Walking home now. Offer your hand.",frame:"hand",targets:["hand"],decoy:"labda"},
+      {id:"wont",who:"child",hu:"Nem akarok hazamenni!",pr:"nem O-ko-rok HO-zo-men-ni",en:"I don't want to go home!"},
+      {id:"where",who:"child",hu:"Hol a labda?",pr:"hol o LOB-do",en:"Where's the ball?"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["come","wont"],
+    build:[
+      {type:"find",line:"ball",frame:"refuse"},
+      {type:"make",line:"come",frame:"refuse",after:"ball"},
+      {type:"which",line:"last",frame:"more",after:"refuse"},
+      {type:"make",line:"ball",frame:"ball",after:"more"},
+      {type:"find",line:"hand",frame:"hand",after:"home"},
+    ],
+    twistIntro:"Next visit. Same park, same swing.",
+    twist:[
+      {says:"wont", frame:"refuse", replies:[
+        {line:"come",frame:"refuse",note:"The arms fold tighter. Still on the swing."},
+        {line:"last",frame:"more",note:"They whoop and swing higher.",next:1},
+        {line:"ball",frame:"ball",note:"Off the swing in a flash. But they are not going home yet."},
+      ]},
+      {says:"where", frame:"more", replies:[
+        {line:"ball",frame:"ball",note:"There it is! Their hands fly up.",end:true},
+        {line:"hand",frame:"hand",note:"They grab your hand, then the ball too. Two hands, both full.",end:true},
+        {line:"come",frame:"home",note:"They walk off with you. The ball was under their arm all along.",end:true},
+      ]},
+    ] },
+  { id:"homework", title:"Homework at the table", intro:"Homework time. Someone's not having it.",
+    art:"homework", frames:["slump","look","found","cat","done"], audio:"homework", hours:[[16,18]], weekdaysOnly:true,
+    alt:{
+      slump:"The child slumped forward, arms folded on the table, head down, turned away from the book.",
+      look:"The child lifts their head and lifts a corner of the book to peek underneath.",
+      found:"The child sits up, pencil held up in one hand.",
+      cat:"The child, pencil in hand, has drawn a small cat on the page where the sums should be.",
+      done:"The child smiling, pencil set down beside the cat drawing, sums now written in.",
+    },
+    spots:{
+      chair: {x:.05,y:.48,w:.22,h:.32,en:"the chair"},
+      book: {x:.3,y:.52,w:.22,h:.16,en:"the homework book"},
+      milk: {x:.82,y:.56,w:.13,h:.18,en:"the glass of milk"},
+      cat: {x:.56,y:.52,w:.24,h:.15,en:"the cat drawing",frames:["cat","done"]},
+      pencil: {x:.3,y:.69,w:.18,h:.12,en:"the pencil",frames:["found","cat","done"]},
+    },
+    lines:[
+      {id:"sit",who:"parent",hu:"Gyere, ülj ide!",pr:"DYE-re, üly I-de",en:"Come and sit here!",cue:"They're draped over the wrong end of the table. Get them to their chair.",frame:"slump",targets:["chair"],decoy:"ceruzád"},
+      {id:"where",who:"parent",hu:"Hol a ceruzád?",pr:"hol o TSE-ru-zád",en:"Where's your pencil?",cue:"They say they've no pencil. Ask where it is.",frame:"look",targets:["book"],decoy:"macska"},
+      {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
+      {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
+      {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rodt VO-dyok",en:"I'm tired!"},
+      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["sit","tired"],
+    build:[
+      {type:"make",line:"sit",frame:"slump"},
+      {type:"which",line:"where",frame:"look",after:"slump"},
+      {type:"find",line:"found",frame:"found"},
+      {type:"make",line:"cat",frame:"cat",after:"found"},
+      {type:"which",line:"found",frame:"done",after:"cat"},
+    ],
+    twistIntro:"Next evening. Homework again.",
+    twist:[
+      {says:"nopencil", frame:"slump", replies:[
+        {line:"where",frame:"look",note:"They lift the book and peek underneath. Still no pencil.",next:1},
+        {line:"sit",frame:"slump",note:"They slump even lower. Still no pencil."},
+        {line:"found",frame:"cat",note:"They grab the pencil and draw a cat instead of sums."},
+      ]},
+      {says:"tired", frame:"look", replies:[
+        {line:"sit",frame:"slump",note:"They sit up, then flop straight back down."},
+        {line:"cat",frame:"cat",note:"They perk up at the cat and forget they're tired."},
+        {line:"found",frame:"done",note:"Pencil in hand, sums done, big smile.",end:true},
+      ]},
+    ] },
+  { id:"dinner", title:"Dinner's ready", intro:"Soup's on the table. Someone isn't keen.",
+    art:"dinner", frames:["refuse","seated","taste","empty"], audio:"dinner", hours:[[16,18]],
+    alt:{
+      refuse:"The child stands by the kitchen doorway, arms folded, face turned away with a pout.",
+      seated:"The child sits in the chair at the table, arms still folded, leaning to peek sideways at the bowl.",
+      taste:"The child has a spoonful of soup near their mouth, eyes half-closed, eyebrows up in surprise and interest.",
+      empty:"The child holds the empty bowl high above their head in both hands, a big grin, a smudge of soup on their chin.",
+    },
+    spots:{
+      chair: {x:.05,y:.42,w:.22,h:.36,en:"the chair"},
+      soup: {x:.4,y:.46,w:.24,h:.17,en:"the soup"},
+      spoon: {x:.7,y:.52,w:.2,h:.14,en:"the spoon"},
+    },
+    lines:[
+      {id:"come",who:"parent",hu:"Gyere enni!",pr:"DYE-re EN-ni",en:"Come and eat!",cue:"Dinner's ready. Call them to the table.",frame:"refuse",targets:["chair"],decoy:"leves"},
+      {id:"soup",who:"parent",hu:"Itt a leves!",pr:"itt o LE-vesh",en:"Here's the soup!",cue:"They've sat down. Point out the soup.",frame:"seated",targets:["soup"],decoy:"enni"},
+      {id:"taste",who:"parent",hu:"Kóstold meg!",pr:"KÓSH-told meg",en:"Taste it!",cue:"They're still wary of it. Ask for one spoonful.",frame:"seated",targets:["spoon"],decoy:"leves"},
+      {id:"more",who:"parent",hu:"Egyél még!",pr:"E-dyél még",en:"Eat some more!",cue:"They like it after all, and the bowl isn't empty yet.",frame:"taste",targets:["soup"],decoy:"kóstold"},
+      {id:"wont",who:"child",hu:"Nem kérek!",pr:"nem KÉ-rek",en:"I don't want any!"},
+      {id:"seconds",who:"child",hu:"Kérek még!",pr:"KÉ-rek még",en:"More, please!"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["come","wont"],
+    build:[
+      {type:"find",line:"soup",frame:"seated"},
+      {type:"make",line:"come",frame:"refuse"},
+      {type:"which",line:"taste",frame:"seated",after:"refuse"},
+      {type:"make",line:"more",frame:"taste",after:"seated"},
+      {type:"which",line:"come",frame:"refuse"},
+    ],
+    twistIntro:"Next evening. Soup again.",
+    twist:[
+      {says:"wont", frame:"refuse", replies:[
+        {line:"come",frame:"refuse",note:"Arms fold tighter. They stay in the corner."},
+        {line:"taste",frame:"refuse",note:"They stick their tongue out at the air. Tasted. Nothing there."},
+        {line:"soup",frame:"seated",note:"They lean over to look. Hmm. It does smell good.",next:1},
+      ]},
+      {says:"seconds", frame:"taste", replies:[
+        {line:"more",frame:"empty",note:"The bowl goes up in the air. Scraped clean.",end:true},
+        {line:"taste",frame:"seated",note:"They taste it again and pull a face. Still good, though."},
+        {line:"praise",frame:"empty",note:"They beam, then go looking for the cat's bowl too.",end:true},
+      ]},
+    ] },
+  { id:"hide-seek", title:"Hide and seek", intro:"Hide and seek. Someone's hiding somewhere.",
+    art:"hide", frames:["behind","cat","found","swap","happy"], audio:"hide", hours:[[10,16]],
+    alt:{
+      behind:"The child half behind the curtain, face peeking out, grinning, one striped sock poking out below the hem.",
+      cat:"The grey cat walks up to the curtain and sniffs the poking sock.",
+      found:"The curtain pulled aside.",
+      swap:"The parent dashes behind the sofa, one hand on its back, peeking over.",
+      happy:"The child and parent hugging in the living room, both laughing.",
+    },
+    spots:{
+      curtain: {x:.05,y:.1,w:.3,h:.58,en:"the curtain"},
+      feet: {x:.08,y:.7,w:.22,h:.14,en:"the foot",frames:["behind","cat"]},
+      cat: {x:.62,y:.5,w:.18,h:.26,en:"the cat"},
+      sofa: {x:.58,y:.18,w:.4,h:.3,en:"the sofa"},
+    },
+    lines:[
+      {id:"where",who:"parent",hu:"Hol vagy?",pr:"hol vody",en:"Where are you?",cue:"Hide and seek. They've vanished. Look for them.",frame:"behind",targets:["curtain"],decoy:"lábad"},
+      {id:"see",who:"parent",hu:"Látom a lábad!",pr:"LÁ-tom o LÁ-bod",en:"I can see your foot!",cue:"Something is poking out from under the curtain.",frame:"cat",targets:["feet"],decoy:"vagy"},
+      {id:"found",who:"parent",hu:"Megvagy! Itt vagy!",pr:"MEG-vody, itt vody",en:"Got you! There you are!",cue:"Found them. They're giggling.",frame:"found",targets:["curtain"],decoy:"hol"},
+      {id:"hide",who:"parent",hu:"Most én bújok el!",pr:"mosht én BÚ-yok el",en:"Now I'll hide!",cue:"Swap places. Now they count.",frame:"swap",targets:["sofa"],decoy:"látom"},
+      {id:"nope",who:"child",hu:"Nem találsz meg!",pr:"nem TO-láls meg",en:"You won't find me!"},
+      {id:"caught",who:"child",hu:"Megtaláltalak!",pr:"MEG-to-lál-to-lok",en:"Found you!"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["where","nope"],
+    build:[
+      {type:"make",line:"where",frame:"behind"},
+      {type:"find",line:"see",frame:"cat"},
+      {type:"which",line:"found",frame:"found",after:"cat"},
+      {type:"make",line:"hide",frame:"swap",after:"found"},
+      {type:"which",line:"where",frame:"behind"},
+    ],
+    twistIntro:"Another game. Here we go again.",
+    twist:[
+      {says:"nope", frame:"behind", replies:[
+        {line:"where",frame:"behind",note:"They giggle and wriggle, but stay hidden."},
+        {line:"see",frame:"cat",note:"They peek out to check. Too late: the cat has found the sock."},
+        {line:"hide",frame:"swap",note:"You dash behind the sofa while they count.",next:1},
+      ]},
+      {says:"caught", frame:"swap", replies:[
+        {line:"found",frame:"happy",note:"Giggles all round. Best game ever.",end:true},
+        {line:"praise",frame:"happy",note:"Proud grin and a high five.",end:true},
+        {line:"hide",frame:"swap",note:"Back behind the sofa, but your hair sticks out. Caught at once."},
+      ]},
+    ] },
+  { id:"bed-in", title:"Getting into bed", intro:"Bedtime. They're wide awake and bouncing.",
+    art:"bed", frames:["refuse","bounce","teddy","tucked","asleep"], audio:"bed", hours:[[18,24],[0,5]],
+    alt:{
+      refuse:"The child standing by the bed in pyjamas, arms folded, pouting.",
+      bounce:"The child jumping on the bed, hair flying, arms out.",
+      teddy:"The child bending down, grabbing the teddy off the rug and hugging it.",
+      tucked:"The child lying under the blanket, teddy tucked in, only the head showing.",
+      asleep:"The child asleep under the blanket, teddy beside them.",
+    },
+    spots:{
+      lamp: {x:.07,y:.07,w:.2,h:.2,en:"the night light"},
+      blanket: {x:.42,y:.36,w:.54,h:.15,en:"the blanket"},
+      bed: {x:.42,y:.53,w:.54,h:.35,en:"the bed"},
+      teddy: {x:.06,y:.72,w:.18,h:.17,en:"the teddy"},
+    },
+    lines:[
+      {id:"come",who:"parent",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",cue:"Bedtime. They're still bouncing about. Call them over.",frame:"refuse",targets:["bed"],decoy:"maci"},
+      {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for their teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
+      {id:"tuck",who:"parent",hu:"Takarózz be!",pr:"TO-ko-rózz be",en:"Tuck yourself in!",cue:"Teddy's in. Now the blanket.",frame:"teddy",targets:["blanket"],decoy:"maci"},
+      {id:"night",who:"parent",hu:"Jó éjt!",pr:"yó éyt",en:"Goodnight!",cue:"Lights down. One last thing to say.",frame:"asleep",targets:["lamp"],decoy:"ágyba"},
+      {id:"wont",who:"child",hu:"Nem vagyok fáradt!",pr:"nem VO-dyok FÁ-rodt",en:"I'm not tired!"},
+      {id:"where",who:"child",hu:"Hol a maci?",pr:"hol o MO-tsi",en:"Where's the teddy?"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
+    ],
+    scene:["come","wont"],
+    build:[
+      {type:"make",line:"come",frame:"refuse"},
+      {type:"find",line:"teddy",frame:"bounce"},
+      {type:"which",line:"tuck",frame:"teddy"},
+      {type:"make",line:"night",frame:"asleep",after:"tucked"},
+      {type:"which",line:"come",frame:"bounce"},
+    ],
+    twistIntro:"Next evening. Still wide awake.",
+    twist:[
+      {says:"wont", frame:"refuse", replies:[
+        {line:"come",frame:"refuse",note:"The arms fold tighter."},
+        {line:"tuck",frame:"tucked",note:"They wrap themselves up like a parcel. On the floor. But where's teddy?",next:1},
+        {line:"teddy",frame:"teddy",note:"They hug the teddy, then go on bouncing with it."},
+      ]},
+      {says:"where", frame:"bounce", replies:[
+        {line:"teddy",frame:"tucked",note:"Teddy found! Under the blanket they dive.",end:true},
+        {line:"come",frame:"bounce",note:"They keep bouncing. Teddy is still missing."},
+        {line:"night",frame:"asleep",note:"They shut their eyes very loudly, pretending to sleep. Caught out, they giggle.",end:true},
       ]},
     ] },
 ];
@@ -571,6 +890,9 @@ const BOX_DAYS=[1,3,7,16,35];
 const TONIGHT_WAIT_MS=60*60*1000;      // don't ask "did you say it?" the minute the lesson ends
 function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function addDays(iso,n){const [y,m,d]=iso.split("-").map(Number);return localDate(new Date(y,m-1,d+n));}
+// The pictures a scene opens and closes on. Scenes name their own frames, so nothing here is fixed.
+const firstFrame=m=>m.frames[0];
+const lastFrame=m=>m.frames[m.frames.length-1];
 function getMoment(id){return MOMENTS.find(m=>m.id===id)||null;}
 function getLine(moment,id){return moment.lines.find(l=>l.id===id)||null;}
 function sayLines(moment){return moment.lines.filter(l=>l.who==="parent");}
@@ -596,6 +918,21 @@ function getPendingTonight(stats,now=Date.now()){
   return null;
 }
 function countSaid(stats){return Object.values(stats.lines).reduce((n,l)=>n+(l.said||0),0);}
+// Lines of this scene said at home, counted from the saved line records.
+function saidAtHome(stats,m){return sayLines(m).reduce((n,l)=>n+(stats.lines[lineKey(m,l)]?.said||0),0);}
+// Home's suggestion. The hour narrows the scenes, and on weekends weekdaysOnly scenes drop out. Of those,
+// the scene whose lines were said at home least recently wins, never-said first. Saved progress keeps no
+// said-date, so "least recently" compares each scene's last run (moments[id].last), the only date kept per
+// scene. Ties keep MOMENTS order, so there is always exactly one result.
+function suggestMoment(stats,now=new Date()){
+  const h=now.getHours(), weekend=now.getDay()===0||now.getDay()===6;
+  const pool=MOMENTS.filter(m=>(m.hours||[]).some(([a,b])=>h>=a&&h<b)&&!(weekend&&m.weekdaysOnly));
+  const rank=m=>[saidAtHome(stats,m)>0?1:0,stats.moments[m.id]?.last||""];
+  return (pool.length?pool:MOMENTS).reduce((best,m)=>{
+    const a=rank(m), b=rank(best);
+    return a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])?m:best;
+  });
+}
 const lineTokens=hu=>hu.split(" ");
 // Fills in the parts of a question that vary between runs. Tiles are plain lower-case words:
 // a capital letter or a "!" would give away which comes first and last.
@@ -618,7 +955,7 @@ const QUESTION_TYPES=["find","make","which"];
 function repeatQuestion(moment,lineId,avoid,extra={}){
   const line=getLine(moment,lineId);
   const type=shuffle(QUESTION_TYPES.filter(t=>!avoid.includes(t)))[0];
-  return makeQuestion(moment,{type,line:lineId,frame:type==="find"?"refuse":line.frame,...extra});
+  return makeQuestion(moment,{type,line:lineId,frame:type==="find"?firstFrame(moment):line.frame,...extra});
 }
 // Called with the queue AFTER the missed question `q`. The line returns once two others have been
 // asked, never next to its own format, at most twice. A short queue is topped up with other lines,
@@ -1256,13 +1593,6 @@ function playLine(moment,line,{onEnd,onFail}={}){
   a.src=`${B}audio/${moment.audio}/${line.id}.mp3`;
   a.play()?.catch(fallback);
 }
-const FRAME_ALT={
-  refuse:"A child stands on the bath mat with arms folded. A parent beckons from beside the bath.",
-  curious:"The child has come up to the bath and holds the edge, looking curious. A rubber duck sits in the foam.",
-  eyes:"The child covers their eyes with both hands, still on the mat.",
-  shampoo:"The child is in the bath. The parent is about to pour shampoo.",
-  in:"The child sits happily in the bath with foam on their head, next to the duck.",
-};
 const spotBox=s=>({left:`${s.x*100}%`,top:`${s.y*100}%`,width:`${s.w*100}%`,height:`${s.h*100}%`});
 const iconBtn={width:44,height:44,minWidth:44,border:"none",background:"none",color:C.text,fontSize:22,cursor:"pointer",flexShrink:0,padding:0,fontFamily:"inherit"};
 const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"10px 16px",borderRadius:14,fontSize:17,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer",opacity:disabled?0.45:1,
@@ -1283,11 +1613,11 @@ function Bubble({side,text}){
 function Stage({moment,frame,bubbles=[],ring,onSpot}){
   const reduce=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return <div style={{position:"relative",width:"min(100%, max(230px, 100dvh - 390px))",margin:"0 auto",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
-    {moment.frames.map(f=>{const on=f===frame;return <img key={f} src={`${B}art/${moment.art}/${f}.webp`} alt={on?FRAME_ALT[f]||"":""} aria-hidden={!on} draggable={false}
+    {moment.frames.map(f=>{const on=f===frame;return <img key={f} src={`${B}art/${moment.art}/${f}.webp`} alt={on?moment.alt?.[f]||"":""} aria-hidden={!on} draggable={false}
       style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:on?1:0,transition:reduce?"none":"opacity 200ms ease"}}/>;})}
     {ring&&moment.spots[ring]&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"border-box",border:`3px solid ${C.red}`,borderRadius:"50%",...spotBox(moment.spots[ring])}}/>}
     {bubbles.map(b=><Bubble key={b.key} side={b.side} text={b.text}/>)}
-    {onSpot&&["tub","water","face","duck"].filter(k=>moment.spots[k]&&(moment.spots[k].frames||moment.frames).includes(frame)).map(k=>
+    {onSpot&&Object.keys(moment.spots).filter(k=>(moment.spots[k].frames||moment.frames).includes(frame)).map(k=>
       <button key={k} aria-label={k} onClick={()=>onSpot(k)} style={{position:"absolute",background:"transparent",border:"none",padding:0,cursor:"pointer",minWidth:44,minHeight:44,...spotBox(moment.spots[k])}}/>)}
   </div>;
 }
@@ -1350,7 +1680,7 @@ function SceneStep({moment,ctx,onNext}){
   const playFrom=i=>{setN(i+1);playLine(moment,lines[i],{onEnd:i+1<lines.length?()=>playFrom(i+1):undefined});};
   const bubbles=lines.slice(0,n).map(l=>({key:l.id,side:l.who==="parent"?"parent":"child",text:l.hu}));
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame="refuse" bubbles={bubbles}/>}
+    stage={<Stage moment={moment} frame={firstFrame(moment)} bubbles={bubbles}/>}
     footer={<button onClick={onNext} style={bigBtn(n?"primary":"card")}>Learn what to say</button>}>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label="Play the scene" onClick={()=>playFrom(0)}/>
@@ -1364,7 +1694,7 @@ function MeetStep({moment,line,ctx,onNext}){
   const [en,setEn]=useState(false);
   useEffect(()=>{if(ctx.auto)playLine(moment,line);},[]);
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame="refuse" ring={line.targets[0]}/>}
+    stage={<Stage moment={moment} frame={firstFrame(moment)} ring={line.targets[0]}/>}
     footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>I said it</button>}>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label={`Play ${line.hu}`} onClick={()=>playLine(moment,line)}/>
@@ -1488,7 +1818,7 @@ function BuildStep({moment,ctx,onDone}){
 // ── Twist: the child answers back; every reply gets its own reaction.
 function TwistIntro({moment,ctx,onNext}){
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame="refuse"/>}
+    stage={<Stage moment={moment} frame={firstFrame(moment)}/>}
     footer={<button onClick={onNext} style={bigBtn("primary")}>Continue</button>}>
     <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.3}}>{moment.twistIntro}</div>
   </LessonFrame>;
@@ -1532,7 +1862,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
   const praise=getLine(moment,"praise");
   useEffect(()=>{if(ctx.auto)playLine(moment,praise);},[]);
   return <LessonFrame ctx={ctx}
-    stage={<Stage moment={moment} frame="in" bubbles={[{key:"p",side:"parent",text:praise.hu}]}/>}
+    stage={<Stage moment={moment} frame={lastFrame(moment)} bubbles={[{key:"p",side:"parent",text:praise.hu}]}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say tonight</div>
     {sayLines(moment).map(l=><button key={l.id} aria-pressed={pick===l.id}
@@ -1636,9 +1966,9 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack}){
           {huVoiceAvail===null?"Checking…":huVoiceAvail?"Available on this device.":"Not available on this device — listening questions are replaced with written ones."}
         </div>
       </div>
-      {/* Build stamp. There is no service worker, so a cached index.html keeps serving an
-          old hashed bundle indefinitely — this is how you tell a missing feature from a
-          stale client. Compare it against the latest commit on main. */}
+      {/* Build stamp. The service worker serves the cached bundle until every tab is closed, so
+          an old client is possible — this is how you tell a missing feature from a stale
+          client. Compare it against the latest commit on main. */}
       <div style={{textAlign:"center",fontSize:11,color:C.dim,marginTop:20,lineHeight:1.5}}>
         Build {__BUILD_SHA__} · {__BUILD_DATE__}
         <div style={{marginTop:2}}>If a new feature is missing, clear the site data and reopen.</div>
@@ -1647,12 +1977,23 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack}){
   </div>;
 }
 
+// A scene's first picture. If the file is missing, the tinted box stays and the title below still reads.
+function ScenePicture({moment,style}){
+  const [broken,setBroken]=useState(false);
+  const f=firstFrame(moment);
+  return <div style={{background:C.line,position:"relative",overflow:"hidden",...style}}>
+    {!broken&&<img src={`${B}art/${moment.art}/${f}.webp`} alt={moment.alt?.[f]||""} onError={()=>setBroken(true)}
+      style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>}
+  </div>;
+}
+
 function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
   const {stats,answerTonight}=statsApi;
-  const moment=MOMENTS[0];
+  const now=new Date();
+  const moment=suggestMoment(stats,now);
   const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
   const pending=getPendingTonight(stats);
-  const hour=new Date().getHours();
+  const hour=now.getHours();
   const greet=hour<10?["Jó reggelt!","Good morning"]:hour<18?["Jó napot!","Good afternoon"]:["Jó estét!","Good evening"];
   const said=countSaid(stats);
   const lineCount=sayLines(moment).length;
@@ -1678,15 +2019,24 @@ function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
         </div>
       </div>}
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
-        <img src={`${import.meta.env.BASE_URL}art/${moment.art}/refuse.webp`}
-          alt="A child with folded arms stands by the bath while a parent beckons from beside it"
-          style={{width:"100%",height:200,objectFit:"cover",display:"block",background:C.line}}/>
+        <ScenePicture key={moment.id} moment={moment} style={{height:200}}/>
         <div style={{padding:"16px"}}>
           <div style={{fontSize:20,fontWeight:800,color:C.text}}>{moment.title}</div>
           <div style={{fontSize:14,color:C.sub,marginTop:2}}>{lineCount} lines · about 4 minutes</div>
           <button onClick={()=>onStartMoment(moment)}
             style={{width:"100%",minHeight:48,marginTop:14,padding:"13px",borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer"}}>Start</button>
         </div>
+      </div>
+      <h2 style={{fontSize:17,fontWeight:800,color:C.text,margin:"22px 0 10px"}}>All scenes</h2>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+        {MOMENTS.map(m=><button key={m.id} onClick={()=>onStartMoment(m)}
+          style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:14,padding:0,overflow:"hidden",cursor:"pointer",textAlign:"left",fontFamily:"inherit",color:C.text,display:"flex",flexDirection:"column",minHeight:44}}>
+          <ScenePicture moment={m} style={{aspectRatio:"4 / 3",width:"100%"}}/>
+          <span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:4,padding:"8px 10px 10px"}}>
+            <span style={{fontSize:15,fontWeight:800,lineHeight:1.2}}>{m.title}</span>
+            {saidAtHome(stats,m)>0&&<span style={{fontSize:11,fontWeight:800,color:C.text,background:C.mustard,borderRadius:8,padding:"2px 7px"}}>said at home</span>}
+          </span>
+        </button>)}
       </div>
       {said>0&&<div style={{textAlign:"center",fontSize:14,color:C.sub,marginTop:18}}>
         {said===1?"1 line said for real at home":`${said} lines said for real at home`}

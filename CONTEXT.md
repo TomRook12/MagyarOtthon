@@ -69,13 +69,13 @@ lessonScores: {
 A Remedial is ephemeral — built in-memory from the wrong answers of a failed Lesson, never persisted to localStorage. If the app is closed mid-Remedial, the user returns to the failed Lesson. Passing the Remedial sets `passed: true` on the original Lesson's `lessonScores` entry.
 
 ## Moment
-One short scene in the "Say it tonight" lesson: a picture, a few lines of Hungarian, and a Twist where the child answers back. The first Moment is `bath-in` (Getting into the bath). Stored in `MOMENTS[]`. A Moment has no score, no pass mark and no Remedial.
+One short scene in the "Say it tonight" lesson: a picture, a few lines of Hungarian, and a Twist where the child answers back. There are eight Moments, one per daily situation: `bath-in` (Getting into the bath), `dress-up`, `out-door`, `park-home`, `homework`, `dinner`, `hide-seek` and `bed-in`. Stored in `MOMENTS[]`. A Moment has no score, no pass mark and no Remedial. Each has `hours` (when Home suggests it) and, for some, `weekdaysOnly`.
 
 ## Line
 One sentence in a Moment. A `parent` Line is said by the parent, taught, tested and scheduled. A `child` Line is only heard. `praise` is the app's own "Ügyes vagy!". A parent Line has a `cue`, a `frame`, `targets`, a `decoy` and an optional `accept` list. A Line is saved under `"<moment id>.<line id>"`.
 
 ## Frame
-One picture in a Moment's `frames` list: the same two characters in one pose. Stored as `public/art/<art>/<frame>.webp`.
+One picture in a Moment's `frames` list: the same two characters in one pose. Stored as `public/art/<art>/<frame>.webp`. Each Frame has its own `alt` description for screen readers, stored with the Moment.
 
 ## Spot
 A named area of a Frame, as fractions of the picture (`{x, y, w, h}`, each 0 to 1). A Find question is answered by tapping a Spot. Spots hold at any screen width.
@@ -86,19 +86,22 @@ The child's reply in step 5 of a Moment, and the parent's choices after it. Each
 ## Tonight
 The last step of a Moment: the parent chooses one Line to use that evening. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said.
 
+## Suggestion
+The Moment Home puts in its large card. It depends on the time of day (`hours`), and on weekends it leaves out `weekdaysOnly` Moments. Between the rest, the Moment whose lines were said at home least recently is chosen, and a Moment never said at home comes first.
+
 ## Word practice
 The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home during the one-week trial. The terms below (Lesson, Question, Remedial, Band Review and the rest) describe Word practice.
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is one Moment, "Getting into the bath", for a one-week trial. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, speech scoring, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing, feedback modal, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
+The main experience is the eight Moments, shown on Home. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, speech scoring, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
 
 ## Screen Inventory
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch / back navigation. One card for the Moment, one link to Word practice |
-| Moment player | The Home card. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
+| Home | App launch / back navigation. One large card for the suggested Moment, a grid of all eight Moments, one link to Word practice |
+| Moment player | The Home card or a grid tile. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
 | Word practice | The "Word practice" link on Home |
 | → Track Detail | Tapping a Track in Word practice |
 | → Lesson flow | Tapping a Lesson card (unlocked) |

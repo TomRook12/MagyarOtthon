@@ -30,8 +30,8 @@ Grep the exact banner text to jump to any region of App.jsx.
 
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
-| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]`, `MOMENTS[]`               |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers (`// ── Moments:` block) |
+| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]`, `MOMENTS[]` (eight scenes) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block) |
 | `// ─── STATS HOOK`                      | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments`, `lines`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
@@ -40,7 +40,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── MOMENT PLAYER`                  | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer` |
-| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `HomeScreen`, `TrackDetail` |
+| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `HomeScreen` (suggestion card, "All scenes" grid), `TrackDetail` |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`), screen routing |
 
 ---
@@ -136,6 +136,9 @@ can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`
 ```js
 { id:"bath-in", title:"Getting into the bath", intro:"…",
   art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath",  // pictures and clips
+  hours:[[18,24],[0,5]],   // when Home suggests it: [from, to) pairs in 0..24 (18:00 to 04:59)
+  weekdaysOnly:true,       // optional: not suggested at weekends (homework, out of the door; absent elsewhere)
+  alt:{ refuse:"A child stands on the bath mat…", … },  // one screen-reader description per frame
   spots:{ duck:{x:.435,y:.465,w:.15,h:.13,en:"the duck"}, … },  // fractions of the picture, 0..1;
                                        // optional frames:[…] limits a spot to some pictures
   lines:[
@@ -154,13 +157,15 @@ can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`
             { line:"duck", frame:"in", note:"…", end:true } ] } ] }    // ends the exchange
 ```
 
-**Rules** (checked by `validate-curriculum.mjs`, M1–M14): ids unique; every line has `hu`, `pr`,
+**Rules** (checked by `validate-curriculum.mjs`, M1–M16): ids unique; every line has `hu`, `pr`,
 `en`; parent lines have `cue`, `frame`, `targets`, `decoy`; targets exist in `spots`; spots lie
 within 0..1; every frame named is in `frames`; scene, build and twist name real lines; build asks
 only parent lines and never repeats a format or line back to back; a cue shares no word with its
 line; a decoy is not one of the line's words; each `accept` has the same words as `hu`; every twist
 path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adjacent repeats; and
-`public/art/<art>/` and `public/audio/<audio>/` hold every frame and line when they exist.
+`public/art/<art>/` and `public/audio/<audio>/` hold every frame and line when they exist; M15 every
+frame has a non-empty `alt`; M16 `hours` are valid `[from, to)` pairs in 0..24, `weekdaysOnly` is a
+boolean, and every hour of a weekday and of a weekend has at least one scene.
 
 **Helpers** (`// ── Moments:` block in `// ─── UTILITIES`, all pure):
 
@@ -171,6 +176,9 @@ path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adja
 | `scheduleLine(prev, gotIt, today)` | Five boxes: 1, 3, 7, 16, 35 days. See ADR 0009 |
 | `getDueLines(stats, today, max=2)` | Lines due today, soonest first. Used by the warm-up |
 | `getPendingTonight(stats, now)` | The Tonight question waiting for an answer, after 60 minutes |
+| `suggestMoment(stats, now)` | Home's suggestion. The hour of `now` narrows the scenes; on weekends `weekdaysOnly` scenes drop out. Of those, the one whose lines were said at home least recently wins, never-said first (ties keep `MOMENTS` order). Always one result. Saved progress has no said-date, so "least recently" compares each scene's `moments[id].last` run date |
+| `saidAtHome(stats, m)` | Times this scene's parent lines were said at home (sum of `lines[key].said`) |
+| `firstFrame(m)`, `lastFrame(m)` | The picture a scene opens on (Scene, Meet, Build, Twist) and closes on (Tonight). Read from the scene's own `frames`, never a fixed name |
 | `makeQuestion`, `buildQueue(moment)` | Fills in a build question (shuffled tiles, three options) |
 | `checkAnswer(moment, q, answer)` | `make` also accepts every `accept` entry |
 | `requeueMissed(moment, rest, q)` | Brings a missed line back after two other questions, at most twice |
@@ -189,7 +197,7 @@ path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adja
   lessonScores: { /* as before */ },
   phraseScores: { /* as before, keyed by phrase.hu */ },
 
-  moments: {                  // keyed by moment id
+  moments: {                  // keyed by moment id; `last` also orders Home's suggestion
     "bath-in": { runs: 1, last: "2026-12-26", tonight: { line: "duck", at: 1798300000000, said: null } },
     // tonight.said: null = not asked yet, true = said, `at` restarts when "Not yet"
   },

@@ -23,8 +23,10 @@ Two data arrays sit in `// ─── LESSON DATA` in `App.jsx`:
 
 - `LESSONS[]`: the 30 Bath Time quiz lessons, now called **Word practice**. Each has phrases,
   question types and a rung on the progression ladder.
-- `MOMENTS[]`: the "Say it tonight" scenes. Each has pictures (`frames`), lines of speech,
-  a build sequence and a twist. Its shape is in `docs/app-map.md` (section C2).
+- `MOMENTS[]`: the "Say it tonight" scenes, eight of them, one per daily situation. Each has pictures
+  (`frames`), a screen-reader description for each picture (`alt`), the hours Home may suggest it
+  (`hours`, with `weekdaysOnly` where it is for weekdays), lines of speech, a build sequence and a
+  twist. Its shape is in `docs/app-map.md` (section C2).
 
 Both are checked by `validate-curriculum.mjs`, which imports `App.jsx` up to the `// ─── STYLES`
 banner. Nothing below that banner may be needed at import time.
@@ -36,6 +38,7 @@ banner. Nothing below that banner may be needed at import time.
 - Word practice keeps `lessonScores`, `phraseScores` and `lastActiveLessonId`.
 - The Moment keeps `moments` (per scene: runs, last visit, the line chosen for tonight) and
   `lines` (per line, keyed `"<moment>.<line>"`: a schedule box, a due date and a count of times said).
+  The shape is unchanged by the eight scenes; `STORAGE_KEY` stays `magyar-otthon-stats-v3`.
 - `loadStats()` merges the stored object over the defaults, so new keys need no version bump.
 
 ## Word practice
@@ -55,13 +58,29 @@ Meet, Build, Your turn, Twist and Tonight. The design is in `docs/specs/say-it-t
 - `playLine()` owns all sound. Each play or stop bumps `audioRun`, so a replaced clip can neither
   speak late nor start the next line. If a clip will not play, the phone's Hungarian voice says it.
 - The picture box shrinks on short screens. Spots are fractions of it, so they still line up.
+- Nothing in the player names a scene's pictures. Opening and closing pictures are the scene's first
+  and last `frames`, and the spot buttons are the scene's own `spots`. A scene can therefore use any
+  frame names. Alt text comes from the scene's `alt`.
+
+## Home
+
+`HomeScreen` shows one large card and a grid of all scenes.
+
+- The card is `suggestMoment(stats, now)`: the hour and, at weekends, `weekdaysOnly` narrow the
+  scenes, then the one whose lines were said at home least recently wins, never-said first. The rule
+  is pure and is checked for all 168 hours of a week.
+- The grid lists every scene in `MOMENTS[]` order, two columns. Each tile is one button that starts
+  that scene, with its first picture and a "said at home" mark once any of its lines has been said.
+- `ScenePicture` draws the first picture. If the file is missing, a tinted box stays in its place.
+  The title still reads, so the tile looks tidy without the picture.
 
 ## Pictures, audio and offline
 
 - Pictures are `.webp` files in `public/art/<art>/`, one per frame. Audio is `.mp3` in
   `public/audio/<audio>/`, one per line. See ADR 0008.
 - `vite.config.js` writes `dist/sw.js` at build time. It caches every built file, so a lesson runs in
-  aeroplane mode after one online visit. It is scoped to `/MagyarOtthon/` and deletes only its own
+  aeroplane mode after one online visit. The file list is read from `dist/` at build time, so new
+  pictures and clips are cached with no list to edit. It is scoped to `/MagyarOtthon/` and deletes only its own
   caches, because other projects share the domain.
 - A new version is fetched in the background and used the next time the app is fully closed and
   reopened. It never replaces a lesson in progress.
