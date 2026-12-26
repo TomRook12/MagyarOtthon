@@ -46,6 +46,34 @@ The whole app is about 3 MB today.
 
 **Not known:** how any of this does with a real person or a phone microphone. No real voice was tested.
 
+### First run on Tom's phone (2026-12-26)
+
+Android, opened from the home screen. Tom stopped after 4 recorded lines of 32.
+
+| Question | Result |
+|---|---|
+| Recording and playback | Work. The microphone opened in about 0.05 s after the first time |
+| App clip after recording | Sounded the same |
+| Tom's own recording | Heard, but "quietly". It is about 10 to 20 dB below the clips |
+| Best guess | Right for 1 of 4, never sure. Too few to judge, and no better than chance |
+
+**The trial had a gap.** Its recordings held only the words. Tom's lasted 3 to 4.5 s, with pauses and probably
+the sound of the taps on the screen. Adding pauses, quiet room noise and tap sounds to the trial recordings:
+
+| Computer voices, held-out scenes | Clear Hungarian | Beginner stand-in |
+|---|---|---|
+| Words only, as first measured | 96% | 72% |
+| With pauses | 93% | 66% |
+| With pauses and taps | **31%** | **39%** |
+| With pauses and taps, after cutting out the words first | 90% | 58% |
+
+So the comparison as built fails on tap sounds. Cutting out the words first repairs most of it, but beginner
+speech still falls well short of the 28 of 32 needed for step 2. Whether taps caused Tom's result is likely,
+not proven: the copied figures cannot show it. Script:
+[pauses-and-taps](assets/speech-evaluation/pauses-and-taps.mjs) (needs the trial recordings, which were not kept).
+
+**For step 1:** cut out the words and raise the volume before playing the recording back.
+
 ### What phones allow
 
 | Fact | How sure |
@@ -114,7 +142,6 @@ look more certain than it is.
 
 ## Open questions
 
-- iPhone or Android, and is the app opened from the home screen? *Tom*
 - Is it right to record the parent only, never the children? *Tom*
 - Is "did I say the right line?" useful, or was the hope a judgement of the accent? *Tom*. If it is the
   accent, the honest private answer is step 1, and a paid online service is the only scorer we found.
