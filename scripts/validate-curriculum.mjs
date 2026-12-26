@@ -196,6 +196,7 @@ const MOMENT_RULES = {
   M14: "public/art and public/audio hold every frame and line, when the folders exist",
   M15: "alt has a non-empty description for every frame",
   M16: "hours are valid [from, to) pairs in 0..24, and every hour of a weekday and of a weekend has a scene",
+  M17: "find questions can be answered on their picture, and a right answer moves the story forward",
 };
 const MOMENT_RUNS = 1000;
 const MOMENT_SEED = 20261226;
@@ -344,6 +345,21 @@ function validateMoments(moments) {
     if (m.audio && fs.existsSync(audioDir))
       for (const l of m.lines)
         if (!fs.existsSync(path.join(audioDir, `${l.id}.mp3`))) note(where, "M14", `missing public/audio/${m.audio}/${l.id}.mp3`);
+  }
+}
+
+// M17 — a find question can be answered on the picture it is asked on, in the build and when it comes
+// back after a miss, and a right answer never moves the story backwards.
+for (const m of MOMENTS) {
+  const where = `moment ${m.id}`;
+  const seen = f => Object.keys(m.spots || {}).filter(k => (m.spots[k].frames || m.frames).includes(f));
+  const askable = (l, f) => seen(f).length > 1 && (l.targets || []).some(t => seen(f).includes(t));
+  for (const l of (m.lines || []).filter(l => l.who === "parent"))
+    if (!m.frames.some(f => askable(l, f))) note(where, "M17", `line "${l.id}" has no picture where it can be tapped`);
+  for (const b of m.build || []) {
+    const l = m.lines.find(x => x.id === b.line);
+    if (l && b.type === "find" && !askable(l, b.frame || l.frame)) note(where, "M17", `find "${b.line}" cannot be answered on "${b.frame || l.frame}"`);
+    if (l && b.after && m.frames.indexOf(b.after) <= m.frames.indexOf(b.frame || l.frame)) note(where, "M17", `"${b.line}" goes back from "${b.frame || l.frame}" to "${b.after}"`);
   }
 }
 

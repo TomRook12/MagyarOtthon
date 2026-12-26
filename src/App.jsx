@@ -953,10 +953,15 @@ function checkAnswer(moment,q,answer){
   return[line.hu,...(line.accept||[])].some(x=>normalize(x)===said);
 }
 const QUESTION_TYPES=["find","make","which"];
+// A picture to ask a find question on: the line's own if it can be, always one that shows a right answer and something else.
+function findFrame(moment,line){
+  const seen=f=>Object.keys(moment.spots).filter(k=>(moment.spots[k].frames||moment.frames).includes(f));
+  return[line.frame,...moment.frames].find(f=>{const s=seen(f);return s.length>1&&s.some(k=>line.targets.includes(k));})||line.frame;
+}
 function repeatQuestion(moment,lineId,avoid,extra={}){
   const line=getLine(moment,lineId);
   const type=shuffle(QUESTION_TYPES.filter(t=>!avoid.includes(t)))[0];
-  return makeQuestion(moment,{type,line:lineId,frame:type==="find"?firstFrame(moment):line.frame,...extra});
+  return makeQuestion(moment,{type,line:lineId,frame:type==="find"?findFrame(moment,line):line.frame,...extra});
 }
 // Called with the queue AFTER the missed question `q`. The line returns once two others have been
 // asked, never next to its own format, at most twice. A short queue is topped up with other lines,
@@ -994,7 +999,10 @@ function loadStats(){
   try{
     const raw=localStorage.getItem(STORAGE_KEY);
     // Merge over defaults so objects saved before `settings` existed still load.
-    if(raw){const p=JSON.parse(raw);return{...base,...p,settings:{...DEFAULT_SETTINGS,...(p.settings||{})}};}
+    if(raw){const p=JSON.parse(raw)||{};
+      // A damaged part falls back to empty on its own, so the rest of the progress is kept.
+      for(const k of["lessonScores","phraseScores","moments","lines","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
+      return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};}
   }catch(e){}
   return base;
 }

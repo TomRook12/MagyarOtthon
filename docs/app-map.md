@@ -157,7 +157,7 @@ can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`
             { line:"duck", frame:"in", note:"…", end:true } ] } ] }    // ends the exchange
 ```
 
-**Rules** (checked by `validate-curriculum.mjs`, M1–M16): ids unique; every line has `hu`, `pr`,
+**Rules** (checked by `validate-curriculum.mjs`, M1–M17): ids unique; every line has `hu`, `pr`,
 `en`; parent lines have `cue`, `frame`, `targets`, `decoy`; targets exist in `spots`; spots lie
 within 0..1; every frame named is in `frames`; scene, build and twist name real lines; build asks
 only parent lines and never repeats a format or line back to back; a cue shares no word with its
@@ -165,7 +165,8 @@ line; a decoy is not one of the line's words; each `accept` has the same words a
 path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adjacent repeats; and
 `public/art/<art>/` and `public/audio/<audio>/` hold every frame and line when they exist; M15 every
 frame has a non-empty `alt`; M16 `hours` are valid `[from, to)` pairs in 0..24, `weekdaysOnly` is a
-boolean, and every hour of a weekday and of a weekend has at least one scene.
+boolean, and every hour of a weekday and of a weekend has at least one scene; M17 a find question can be
+answered on the picture it is asked on, and `after` is a later picture than `frame`.
 
 **Helpers** (`// ── Moments:` block in `// ─── UTILITIES`, all pure):
 
