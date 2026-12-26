@@ -1,0 +1,1 @@
+Hungarian CV acoustic model v2.0.0, Vox Communis (Ahn and Chodroff, 2022), distributed by Montreal Forced Aligner, CC0 1.0. Converted and packed for this app.

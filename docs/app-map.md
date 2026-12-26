@@ -39,8 +39,8 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ReportBtn`, `ProgressBar`                        |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
+| `// ─── SPEAKING COACH`                | "Record yourself" in Your turn (`SayCheck`): `useCoach()` hook (mic open/close, 6 s cap, page-hidden and pagehide handling, `prepare()`), `coachLoad()` (dynamic import of `src/speech/*` and `public/speech/model.bin` on the first record only), `coachClip()` (the app's clip loudness, memory only), `coachWav()` (cut to speech, raised toward clip loudness, 16-bit WAV), `COACH_PAIRS` (the only hint wordings), `coachSentence()`, `HuLine`, `CoachSentence`, plus the mic helpers `micDecode`, `micPlay`, `micResample`, `micMono` |
 | `// ─── MOMENT PLAYER`                  | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer` |
-| `// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md)` | Temporary microphone test for one adult, opened from Settings (`mictest` screen): `MicTest`, the copied `MicMatch` matcher, clip decoding and the results text. Delete this section, the Settings card and the `mictest` route together |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `HomeScreen` (suggestion card, "All scenes" grid), `TrackDetail`, `ReportSheet` |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`, `reportPlace`), screen routing |
 
@@ -219,13 +219,21 @@ spot is never inside another spot in the same picture.
 
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 
-  settings: { autoPlayAudio: true },   // see DEFAULT_SETTINGS
+  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
 }
 ```
 
 `loadStats()` merges the stored object over `defaultStats()`, and merges `settings` over
 `DEFAULT_SETTINGS` key-by-key. New keys such as `moments` and `lines` therefore need **no
 `STORAGE_KEY` bump**. Existing v3 data is kept.
+
+---
+
+### Speech files (not in `stats`)
+
+`src/speech/` holds `scorer.mjs`, `judge.mjs`, `limits.json` and `lexicon.json`. `public/speech/` holds
+`model.bin` and `LICENSE.txt`. None is loaded at app start: `coachLoad()` imports them on the first "Record yourself"
+tap. The service worker precaches them like every build file. Recordings are kept in memory only, never saved.
 
 ---
 
