@@ -19,3 +19,4 @@ reasoning first, then the model. "Pass" means used with at most small edits by t
 | 12 | Correct old pronunciation guides | Coordinator | Pass | 17 words in old lessons and scenes. A Sonnet, low check confirmed them and found először; a letter-by-letter script then found és |
 | 13 | Sound lesson screens | Haiku, medium | Pass | Worked first time. Coordinator fixed 4 small things after looking: jumping buttons, two labels, a giveaway question |
 | 14 | Document sound lessons | Haiku, low | Pass | One small inaccuracy corrected |
+| 15 | Test sound lessons | Haiku, medium | Pass | 70 runs, no serious fault. 4 small things fixed; 3 kept on purpose |

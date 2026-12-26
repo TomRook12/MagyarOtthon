@@ -3233,7 +3233,7 @@ function SoundMeet({sound,ctx,onNext}){
   useEffect(()=>{if(ctx.auto)play();},[]);
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     <div lang="hu" style={{fontSize:sound.letter.length>3?40:72,fontWeight:900,color:C.text,lineHeight:1}}>{sound.letter}</div>
-    {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{`Our guide writes: ${sound.guide}`}</div>}
+    {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{sound.guide===sound.letter?"Our guide writes it the same way":`Our guide writes: ${sound.guide}`}</div>}
     <div style={{fontSize:17,color:C.text,lineHeight:1.35}}>{sound.tip}</div>
     <div style={{display:"flex",alignItems:"center",gap:12,background:C.card,border:`2px solid ${C.border}`,borderRadius:14,padding:10}}>
       <PlayBtn label={`Play ${w.hu}`} onClick={play}/>
@@ -3255,9 +3255,9 @@ function SoundSpell({sound,options,ctx,res,answer,next}){
   const guide=!ctx.auto||silent||asked;
   const pick=opt=>{if(!res)answer(opt===sound.letter,opt,sound.id);};
   return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>Which letters are missing?</div>
+    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>What's missing?</div>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0}}>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0,width:96}}>
         <PlayBtn label={`Play ${w.hu}`} onClick={hear}/>
         {/* Keeps its height, so the answers never move. */}
         <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{w.pr}</span>:!res&&<CantHear onClick={()=>setAsked(true)}/>}</div>
@@ -3308,7 +3308,7 @@ function SoundPair({word,options,ctx,res,answer,next}){
   return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
     <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>Which one do you hear?</div>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0}}>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0,width:96}}>
         <PlayBtn label="Play" onClick={hear}/>
         {/* Keeps its height, so the answers never move. */}
         <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{target.pr}</span>:!res&&<CantHear onClick={()=>setAsked(true)}/>}</div>
@@ -3344,9 +3344,9 @@ function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>Lesson finished</div>
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
       {lesson.sounds.map(x=>{const w=getSoundWord(x.word);return <div key={x.id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
-        <div lang="hu" style={{fontSize:22,fontWeight:900,color:C.text,minWidth:64}}>{x.letter}</div>
+        <div lang="hu" style={{fontSize:20,fontWeight:900,color:C.text,width:72,flexShrink:0}}>{x.letter}</div>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&`Guide: ${x.guide}`,missed[x.id]&&"needs another go"].filter(Boolean).join(" · ")}</div>
+          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&x.guide!==x.letter&&`Guide: ${x.guide}`,missed[x.id]&&"needs another go"].filter(Boolean).join(" · ")}</div>
           <div style={{fontSize:15,color:C.text}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> · {w.en}</div>
         </div>
       </div>;})}
@@ -3412,7 +3412,7 @@ function SoundsScreen({onBack}){
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap"}}>
             <span lang="hu" style={{fontSize:26,fontWeight:900,color:C.text}}>{x.letter}</span>
-            {x.guide&&<span style={{fontSize:15,fontWeight:700,color:C.sub}}>{`Guide: ${x.guide}`}</span>}
+            {x.guide&&x.guide!==x.letter&&<span style={{fontSize:15,fontWeight:700,color:C.sub}}>{`Guide: ${x.guide}`}</span>}
           </div>
           <div style={{fontSize:15,color:C.text,lineHeight:1.35,marginTop:2}}>{x.tip}</div>
           <div style={{fontSize:15,color:C.text,marginTop:6}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> <span lang="hu" style={{color:C.sub}}>{w.pr}</span> · {w.en}</div>
