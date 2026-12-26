@@ -450,10 +450,10 @@ const MOMENTS=[
     },
     spots:{
       duck: {x:.435,y:.465,w:.15, h:.13, en:"the duck",frames:["refuse","curious","eyes"]},
-      water:{x:.555,y:.52, w:.30, h:.075,en:"the water"},
+      water:{x:.555,y:.52, w:.30, h:.075,en:"the water",frames:["refuse","curious","eyes"]},
       tub:  {x:.43, y:.595,w:.51, h:.26, en:"the bath"},
       face: {x:.145,y:.43, w:.15, h:.16, en:"their face",frames:["refuse","eyes"]},   // the child and the duck move
-      soapy:{x:.465,y:.40,w:.14, h:.15, en:"their face",frames:["shampoo","in"]},   // drawn over the water, so later in the list
+      soapy:{x:.465,y:.40,w:.14, h:.15, en:"their face",frames:["shampoo","in"]},
       floating:{x:.67,y:.47,w:.14,h:.12,en:"the duck",frames:["shampoo","in"]},
     },
     lines:[

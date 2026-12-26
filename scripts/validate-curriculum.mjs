@@ -197,6 +197,7 @@ const MOMENT_RULES = {
   M15: "alt has a non-empty description for every frame",
   M16: "hours are valid [from, to) pairs in 0..24, and every hour of a weekday and of a weekend has a scene",
   M17: "find questions can be answered on their picture, and a right answer moves the story forward",
+  M18: "in every picture, the middle of a spot belongs to that spot alone",
 };
 const MOMENT_RUNS = 1000;
 const MOMENT_SEED = 20261226;
@@ -360,6 +361,15 @@ for (const m of MOMENTS) {
     const l = m.lines.find(x => x.id === b.line);
     if (l && b.type === "find" && !askable(l, b.frame || l.frame)) note(where, "M17", `find "${b.line}" cannot be answered on "${b.frame || l.frame}"`);
     if (l && b.after && m.frames.indexOf(b.after) <= m.frames.indexOf(b.frame || l.frame)) note(where, "M17", `"${b.line}" goes back from "${b.frame || l.frame}" to "${b.after}"`);
+  }
+}
+
+// M18 — tapping the middle of a thing never counts as tapping another one.
+for (const m of MOMENTS) for (const f of m.frames) {
+  const here = Object.entries(m.spots || {}).filter(([, s]) => (s.frames || m.frames).includes(f));
+  for (const [a, s] of here) for (const [b, o] of here) {
+    const x = s.x + s.w / 2, y = s.y + s.h / 2;
+    if (a !== b && x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h) note(`moment ${m.id}`, "M18", `on "${f}" the middle of "${a}" is inside "${b}"`);
   }
 }
 

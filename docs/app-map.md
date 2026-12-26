@@ -164,7 +164,7 @@ is reserved (`TALK_H`, `TALK_BARE`), so the controls below never move. The red r
 spot in `targets` whose `frames` include the picture shown (a spot with no `frames` is in every picture);
 if none is, no ring. Meet steps show the line's own picture, `line.frame`.
 
-**Rules** (checked by `validate-curriculum.mjs`, M1–M17): ids unique; every line has `hu`, `pr`,
+**Rules** (checked by `validate-curriculum.mjs`, M1–M18): ids unique; every line has `hu`, `pr`,
 `en`; parent lines have `cue`, `frame`, `targets`, `decoy`; targets exist in `spots`; spots lie
 within 0..1; every frame named is in `frames`; scene, build and twist name real lines; build asks
 only parent lines and never repeats a format or line back to back; a cue shares no word with its
@@ -174,7 +174,8 @@ path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adja
 (a line marked `noClip` has no recording and uses the phone's own Hungarian voice); M15 every
 frame has a non-empty `alt`; M16 `hours` are valid `[from, to)` pairs in 0..24, `weekdaysOnly` is a
 boolean, and every hour of a weekday and of a weekend has at least one scene; M17 a find question can be
-answered on the picture it is asked on, and `after` is a later picture than `frame`.
+answered on the picture it is asked on, and `after` is a later picture than `frame`; M18 the middle of a
+spot is never inside another spot in the same picture.
 
 **Helpers** (`// ── Moments:` block in `// ─── UTILITIES`, all pure):
 

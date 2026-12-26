@@ -182,7 +182,8 @@ logged. Below 85% passing, reasoning goes up first, then the model.
 - **Meet shows each line's own picture**, so the ring is always on something that is there.
 - **One line has no recording.** The voice never said `Nincs ceruzám!` clearly enough to be recognised.
   It is marked `noClip` and uses the phone's Hungarian voice. It is a child line, never tested.
-- **New rule M17:** a tap question can be answered on its picture, and a right answer never moves the
-  story backwards. Both faults were found in testing.
+- **New rules. M17:** a tap question can be answered on its picture, and a right answer never moves the
+  story backwards. **M18:** the middle of a spot belongs to that spot alone. All three faults were
+  found in testing.
 - **Known and accepted:** the browser's Back button in the middle of a scene leaves the app. That run
   is lost, saved progress is not.
