@@ -110,7 +110,7 @@ phonetic precision — a guide that contradicts its neighbours is a defect even 
 | `j`, `ly` | `y` | haj → `hoy`, Várj! → `váry` |
 
 **Vowels — the rule that is most often got wrong:**
-- **Short `a` → `o`**: `a kád` → `o kád`, kacsa → `KO-cho`, aztán → `OZ-tán`
+- **Short `a` → `o`**: `a kád` → `o kád`, kacsa → `KO-cho`, aztán → `OS-tán` (z before t sounds like s)
 - **Long `á` stays `á`** — it is *not* rewritten: kád → `kád`, láb → `láb`
 - **All other accented vowels stay literal**: `é í ó ö ő ú ü ű` are written as themselves.
   kéz → `kéz`, víz → `víz`, fül → `fül`, törölköző → `TÖ-röl-kö-ző`

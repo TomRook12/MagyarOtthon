@@ -1,4 +1,4 @@
-# ADR 0010 — On-Device Speech Scorer
+# ADR 0011 — On-Device Speech Scorer
 
 **Status:** Accepted. Amends [ADR 0004](0004-v1-scope-cuts.md): recording and listening to the parent are now in the app.
 **Date:** 2026-12-26

@@ -185,7 +185,7 @@ they expect.
 - [x] Scorer from open source tools, measured twice (see Results)
 - [x] "Record yourself" in `SayCheck`; the `MIC TEST` section, its card and its route removed
 - [x] One hint at a time, with the letter marked, and the switch in Settings
-- [x] ADR 0010, decision record, `docs/app-map.md`, `CONTEXT.md`
+- [x] ADR 0011, decision record, `docs/app-map.md`, `CONTEXT.md`
 - [ ] Independent test of the app, then publish and check the live site
 
 ## Still to do by people

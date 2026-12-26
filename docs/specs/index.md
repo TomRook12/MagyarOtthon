@@ -20,6 +20,9 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 15/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Built; one-week trial at home |
 | [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 7/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
+| [completion-tracking](completion-tracking.md) | In Progress | 11/11 | A proper finish to each scene, levels for every line, endings to collect, and one progress page | Live; Tom to try it |
+| [learning-path](learning-path.md) | In Progress | 9/9 | Five levels, from the sounds to whole sentences, with a word lesson before every scene | Live; Tom to try it |
+| [sound-lessons](sound-lessons.md) | In Progress | 7/7 | Five pronunciation lessons before First words, with a sounds page: the Hungarian letters an English reader gets wrong | Live; Tom to try it and listen to the clips |
 | [speech-evaluation](speech-evaluation.md) | In Progress | 5/6 | Record yourself in "Your turn", hear it beside the clip, and get at most one hint from our own Hungarian scorer on the phone | Independent test, publish, then a week of use |
 | [report-a-problem](report-a-problem.md) | Done | 7/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Tom to try both links on his phone |
 
@@ -74,8 +77,9 @@ dropping icons from it rather than redrawing them a third time.
 
 All eight scenes are live since 2026-12-26 and now need a week of real use.
 
-- **Gamification:** ready for an agent to pick up, starting from
-  [the hand-off](../handoffs/gamification.md). First result: a spec for approval.
+- **Gamification:** [completion-tracking](completion-tracking.md) and
+  [learning-path](learning-path.md) are being built together on a branch.
+  It came from [the hand-off](../handoffs/gamification.md).
 - **Speech:** [speech-evaluation](speech-evaluation.md) is built as a trial. It still needs a fluent speaker to check
   its pronunciations and hints.
 - **Known fault:** the browser's Back button in the middle of a scene leaves the app.

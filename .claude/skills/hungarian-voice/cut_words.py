@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Remake single-word clips that sound wrong on their own.
+
+Piper starts a lone word badly ("hol" came out as "töl"). This says the word after a short lead-in, cuts it
+out at the longest pause, and keeps the first take that Whisper hears correctly after a spoken lead-in.
+
+  python3 .claude/skills/hungarian-voice/cut_words.py VOICE_DIR RECOGNISER_DIR id [id ...]
+
+It overwrites public/audio/words/<id>.mp3 only when a take passes. A word can fail because Whisper spells it
+its own way (cica -> cicca, öltözz fel -> öltöz fel): read what it heard before deciding.
+"""
+import sys
+import numpy as np
+import generate as g
+
+LEADS = ("Igen, ", "A szó az, hogy: ", "Ez az a szó: ")
+NOISE = ((.5, .6), (.667, .8), (.3, .3))
+MAX_S = 1.3          # longer means part of the lead-in is still there
+
+
+def after_pause(a, sr=g.OUT_SR):
+    w = int(sr * .01)
+    e = np.array([np.sqrt((a[k:k + w] ** 2).mean()) for k in range(0, len(a) - w, w)])
+    for quiet in (.008, .015, .03):
+        loud = np.flatnonzero(e >= quiet)
+        if len(loud) > 1:
+            d = np.diff(loud)
+            m = d.argmax()
+            if d[m] >= 7:
+                return a[max(0, loud[m + 1] - 6) * w:]
+    return None
+
+
+def main():
+    if len(sys.argv) < 4:
+        sys.exit(__doc__)
+    voice, asr = g.Voice(sys.argv[1], g.PARENT_LENGTH_SCALE), g.Recogniser(sys.argv[2], 2)
+    lines = {l["id"]: l["hu"] for l in g.word_lines(g.load_app())}
+    intro = np.concatenate([g.ffmpeg_resample(voice.take("Ismételd utánam ezt a szót:", 1)[0], g.OUT_SR, 16000),
+                            np.zeros(3200, np.float32)])
+    tmp = g.DEFAULT_OUT / g.WORDS_DIR_NAME / ".try.mp3"
+    for i in sys.argv[3:]:
+        heard, done = [], False
+        for scale in (1.3, 1.45):
+            voice.length_scale = scale
+            for ns, nw in NOISE:
+                for lead in LEADS:
+                    if done:
+                        continue
+                    cfg = g.SynthesisConfig(length_scale=scale, noise_scale=ns, noise_w_scale=nw)
+                    a = np.concatenate([c.audio_float_array for c in voice.piper.synthesize(
+                        lead + lines[i].rstrip("!?.") + ".", syn_config=cfg)]).astype(np.float32)
+                    cut = after_pause(a)
+                    if cut is None:
+                        continue
+                    cut = g.trim(cut, g.OUT_SR)
+                    if len(cut) > MAX_S * g.OUT_SR:
+                        continue
+                    g.encode(cut, tmp)
+                    text = asr.text(np.concatenate([intro, g.pcm16k(tmp)]), 16000)
+                    heard.append(text[-24:])
+                    if g.norm(text).endswith(" " + g.norm(lines[i])):
+                        tmp.replace(tmp.with_name(f"{i}.mp3"))
+                        done = True
+        print("OK  " if done else "FAIL", i, lines[i], "" if done else heard, flush=True)
+    tmp.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()
