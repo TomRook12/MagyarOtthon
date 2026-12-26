@@ -2,10 +2,12 @@
   "name": "Magyar Otthon",
   "short_name": "Magyar",
   "description": "Family Hungarian learning app",
+  "id": "/MagyarOtthon/",
+  "scope": "/MagyarOtthon/",
   "start_url": "/MagyarOtthon/",
   "display": "standalone",
-  "background_color": "#0F1117",
-  "theme_color": "#0F1117",
+  "background_color": "#F6E8C6",
+  "theme_color": "#F6E8C6",
   "orientation": "portrait",
   "icons": [
     {
