@@ -27,7 +27,7 @@ async function loadApp() {
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   return import("data:text/javascript;base64," +
-    Buffer.from(stub + logic + "\nexport {LESSONS, generateQuestions};").toString("base64"));
+    Buffer.from(stub + logic + "\nexport {LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed};").toString("base64"));
 }
 
 // Deterministic PRNG so R10 gives the same answer on every run and in CI.
@@ -165,7 +165,7 @@ function validateTrack(trackId, lessons, spine) {
   }
 }
 
-const { LESSONS, generateQuestions } = await loadApp();
+const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed } = await loadApp();
 const tracks = Object.keys(cfg.tracks).filter(t => !only || t === only);
 if (only && !tracks.length) { console.error(`No spine defined for track "${only}"`); process.exit(2); }
 
@@ -174,6 +174,178 @@ for (const t of tracks) {
   if (!lessons.length) { console.log(`\n── ${t} — no lessons yet, skipped ──`); continue; }
   validateTrack(t, lessons, cfg.tracks[t].spine);
 }
+
+
+// ── Moments (MOMENTS[] in App.jsx): the "Say it tonight" scenes ──
+// Frames are the pictures, lines are what is said. Every rule below is a plain check on the data,
+// so a broken scene fails here before it reaches a phone.
+const MOMENT_RULES = {
+  M1: "ids unique (moments, and lines within a moment)",
+  M2: "every line has hu, pr and en",
+  M3: "every parent line has cue, frame, targets and decoy",
+  M4: "targets exist in the moment's spots",
+  M5: "spots lie within 0..1",
+  M6: "every frame named is in moment.frames",
+  M7: "scene, build and twist refer to real lines",
+  M8: "build asks only parent lines, never repeating a format or line back to back",
+  M9: "a cue shares no word with its Hungarian line",
+  M10: "a decoy is not one of the line's own words",
+  M11: "every accept has the same words as hu",
+  M12: "every twist path reaches an end; next points at a real exchange",
+  M13: "1,000 seeded runs: no adjacent repeats, every run finishes within 30 questions",
+  M14: "public/art and public/audio hold every frame and line, when the folders exist",
+};
+const MOMENT_RUNS = 1000;
+const MOMENT_SEED = 20261226;
+const MOMENT_MISS_RATES = [0.2, 0.5, 0.8];   // runs cycle through these miss rates
+
+// M12 — walk every choice. A reply with neither end nor next hides itself and the exchange
+// repeats. A reply with next jumps to that exchange with a fresh set of replies.
+function twistEnds(moment) {
+  const ex = moment.twist || [];
+  const walk = (i, removed, jumps) => {
+    const e = ex[i];
+    if (!e) return false;
+    const live = e.replies.map((r, k) => k).filter(k => !removed.has(k));
+    if (!live.length) return false;
+    return live.every(k => {
+      const r = e.replies[k];
+      if (r.end) return true;
+      if (r.next !== undefined) {
+        if (jumps.includes(r.next)) return false;           // a loop of next jumps
+        return walk(r.next, new Set(), [...jumps, r.next]);
+      }
+      return walk(i, new Set([...removed, k]), jumps);
+    });
+  };
+  return ex.length ? walk(0, new Set(), [0]) : false;
+}
+
+function simulateMoment(moment) {
+  const bad = [];
+  withSeededRandom(MOMENT_SEED, () => {
+    for (let r = 0; r < MOMENT_RUNS; r++) {
+      const missRate = MOMENT_MISS_RATES[r % MOMENT_MISS_RATES.length];
+      let queue = buildQueue(moment);
+      const asked = [];
+      while (queue.length) {
+        const q = queue.shift();
+        asked.push(q);
+        if (asked.length > 30) { bad.push(`run ${r} still has questions after 30`); break; }
+        const prev = asked[asked.length - 2];
+        if (prev && (prev.type === q.type || prev.line === q.line)) {
+          bad.push(`run ${r}: question ${asked.length - 1} and ${asked.length} share ${prev.type === q.type ? "type " + q.type : "line " + q.line}`);
+          break;
+        }
+        if (Math.random() < missRate) queue = requeueMissed(moment, queue, q);
+      }
+    }
+  });
+  return bad;
+}
+
+function validateMoments(moments) {
+  console.log(`\n── moments — ${moments.length} moment(s) ──`);
+  const ids = moments.map(m => m.id);
+  for (const id of ids.filter((x, i) => ids.indexOf(x) !== i))
+    note(`moment ${id}`, "M1", `moment id "${id}" is used more than once`);
+
+  for (const m of moments) {
+    const where = `moment ${m.id}`;
+    const lineIds = m.lines.map(l => l.id);
+    for (const id of lineIds.filter((x, i) => lineIds.indexOf(x) !== i))
+      note(where, "M1", `line id "${id}" is used more than once`);
+
+    const frames = new Set(m.frames || []);
+    const spots = m.spots || {};
+    const lineOf = id => m.lines.find(l => l.id === id);
+    const frameRefs = [];   // every frame name used anywhere in the moment
+
+    // M2, M3, M5, M9, M10, M11 — per line, and the spots themselves
+    for (const l of m.lines) {
+      for (const k of ["hu", "pr", "en"])
+        if (typeof l[k] !== "string" || !l[k].trim()) note(where, "M2", `line "${l.id}" has no ${k}`);
+      if (l.frame) frameRefs.push(l.frame);
+      if (l.who !== "parent") continue;
+      for (const k of ["cue", "frame", "decoy"])
+        if (typeof l[k] !== "string" || !l[k].trim()) note(where, "M3", `parent line "${l.id}" has no ${k}`);
+      if (!Array.isArray(l.targets) || !l.targets.length) note(where, "M3", `parent line "${l.id}" has no targets`);
+      for (const t of l.targets || [])
+        if (!(t in spots)) note(where, "M4", `line "${l.id}" targets "${t}", which is not in spots`);
+      const own = new Set(tokens(l.hu || ""));
+      if (l.cue && tokens(l.cue).some(t => own.has(t)))
+        note(where, "M9", `cue for "${l.id}" shares a word with "${l.hu}"`);
+      if (l.decoy && tokens(l.decoy).some(t => own.has(t)))
+        note(where, "M10", `decoy "${l.decoy}" is one of the words of "${l.hu}"`);
+      for (const a of l.accept || []) {
+        const same = tokens(a).sort().join(" ") === tokens(l.hu).sort().join(" ");
+        if (!same) note(where, "M11", `accept "${a}" does not use the same words as "${l.hu}"`);
+      }
+    }
+    for (const [name, s] of Object.entries(spots)) {
+      const { x, y, w, h } = s;
+      const ok = [x, y, w, h].every(v => typeof v === "number" && v >= 0 && v <= 1) && x + w <= 1 && y + h <= 1;
+      if (!ok) note(where, "M5", `spot "${name}" ${JSON.stringify(s)} lies outside 0..1`);
+    }
+
+    // M7 — scene, build and twist point at real lines
+    for (const id of m.scene || []) if (!lineOf(id)) note(where, "M7", `scene names "${id}", which is not a line`);
+    for (const b of m.build || []) {
+      if (!lineOf(b.line)) note(where, "M7", `build asks "${b.line}", which is not a line`);
+      if (b.frame) frameRefs.push(b.frame);
+      if (b.after) frameRefs.push(b.after);
+    }
+    (m.twist || []).forEach((ex, i) => {
+      if (!lineOf(ex.says)) note(where, "M7", `twist ${i} says "${ex.says}", which is not a line`);
+      if (ex.frame) frameRefs.push(ex.frame);
+      for (const r of ex.replies || []) {
+        if (!lineOf(r.line)) note(where, "M7", `twist ${i} replies with "${r.line}", which is not a line`);
+        if (r.frame) frameRefs.push(r.frame);
+        if (r.next !== undefined && !(m.twist || [])[r.next])
+          note(where, "M12", `twist ${i} reply "${r.line}" has next ${r.next}, which is not an exchange`);
+      }
+    });
+
+    // M8 — build asks only parent lines, and never repeats a format or line back to back
+    (m.build || []).forEach((b, i, all) => {
+      const l = lineOf(b.line);
+      if (l && l.who !== "parent") note(where, "M8", `build item ${i + 1} asks "${b.line}", which is a ${l.who} line`);
+      const prev = all[i - 1];
+      if (prev && prev.type === b.type) note(where, "M8", `build items ${i} and ${i + 1} both use "${b.type}"`);
+      if (prev && prev.line === b.line) note(where, "M8", `build items ${i} and ${i + 1} both ask "${b.line}"`);
+    });
+
+    // M6 — every frame named is one of the moment's frames
+    for (const f of frameRefs)
+      if (!frames.has(f)) note(where, "M6", `frame "${f}" is not in frames [${[...frames].join(", ")}]`);
+
+    // M12 — every twist path reaches an end
+    if (!twistEnds(m)) note(where, "M12", "a twist path never reaches an end");
+
+    // M13 — seeded simulation. Only meaningful when the build refers to real lines.
+    if ((m.build || []).every(b => lineOf(b.line))) {
+      try {
+        const bad = simulateMoment(m);
+        for (const msg of bad.slice(0, 3)) note(where, "M13", msg);
+        if (bad.length > 3) note(where, "M13", `… ${bad.length - 3} more failing runs`);
+      } catch (err) {
+        note(where, "M13", `simulation threw: ${err.message}`);
+      }
+    }
+
+    // M14 — pictures and audio, if the folders are there
+    const artDir = path.join(ROOT, "public/art", m.art || "");
+    if (m.art && fs.existsSync(artDir))
+      for (const f of m.frames || [])
+        if (!fs.existsSync(path.join(artDir, `${f}.webp`))) note(where, "M14", `missing public/art/${m.art}/${f}.webp`);
+    const audioDir = path.join(ROOT, "public/audio", m.audio || "");
+    if (m.audio && fs.existsSync(audioDir))
+      for (const l of m.lines)
+        if (!fs.existsSync(path.join(audioDir, `${l.id}.mp3`))) note(where, "M14", `missing public/audio/${m.audio}/${l.id}.mp3`);
+  }
+}
+
+validateMoments(MOMENTS);
 
 const byRule = problems.reduce((a, p) => ((a[p.rule] = (a[p.rule] || 0) + 1), a), {});
 const RULES = {
@@ -187,6 +359,7 @@ const RULES = {
   R8: "rung sits inside its band's range",
   R9: "question types are buildable at the rung",
   R10: "every declared type survives real question generation",
+  ...MOMENT_RULES,
 };
 
 console.log("\n" + "─".repeat(60));
@@ -198,7 +371,8 @@ for (const [rule, msgText] of Object.entries(RULES)) {
   const hits = problems.filter(p => p.rule === rule);
   if (!hits.length) continue;
   console.log(`\n${rule} — ${msgText} (${hits.length} failure${hits.length === 1 ? "" : "s"})`);
-  for (const h of hits.slice(0, 12)) console.log(`   lesson ${h.lessonId}: ${h.msg}`);
+  const label = h => (String(h.lessonId).startsWith("moment ") ? h.lessonId : `lesson ${h.lessonId}`);
+  for (const h of hits.slice(0, 12)) console.log(`   ${label(h)}: ${h.msg}`);
   if (hits.length > 12) console.log(`   … and ${hits.length - 12} more`);
 }
 console.log("\n" + "─".repeat(60));

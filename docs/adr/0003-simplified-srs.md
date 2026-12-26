@@ -1,6 +1,6 @@
 # ADR 0003 — Simplified SRS Over SM-2
 
-**Status:** Accepted  
+**Status:** Accepted. Amended for the "Say it tonight" format by [ADR 0009](0009-spaced-schedule-for-moments.md); still applies to word practice.  
 **Date:** 2026-05-21
 
 ## Context
