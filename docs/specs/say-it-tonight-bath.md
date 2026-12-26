@@ -173,14 +173,7 @@ Each frame is 1080 × 1000, five of them about 300 KB in total. The child is alw
 covered by the tub and foam. Hotspots are fractions of the frame, not pixels, so they hold at any
 width.
 
-Source: [`bathScene.ts`](assets/say-it-tonight-bath/bathScene.ts). To re-render, outside this repo:
-
-```bash
-node <anidoodle>/skills/anidoodle/engine/tools/scaffold.mjs ~/art --still bathScene --size 1080x1000
-cp docs/specs/assets/say-it-tonight-bath/bathScene.ts ~/art/src/canvas-core/
-cd ~/art && npm install && npx playwright-core install chromium
-node tools/still.mjs bathScene --frames 0,30,60,90,120 --out out/bath-{frame}.png
-```
+Source and how to redraw: [`art/README.md`](../../art/README.md).
 
 ### Audio
 

@@ -1,0 +1,38 @@
+# Artwork source
+
+The app's pictures and icon, drawn from code. The app never loads these files: it ships the
+`.webp` and `.png` files exported to `public/`.
+
+| File | What it draws |
+|---|---|
+| `cast.ts` | The parent, the child, their hands, and room pieces. Every scene uses it |
+| `bathScene.ts` | `public/art/bath/` |
+| `logo.ts` | The app icon |
+
+Drawn with [anidoodle](https://github.com/alexgreensh/anidoodle), Copyright 2026 Alex Greenshpun,
+Apache-2.0. The brush helpers in `cast.ts` are adapted (modified) from its `midCentury.ts`.
+
+## Rules for a new scene
+
+- Characters come only from `cast.ts`: `k.parent`, `k.child`, `k.parentArm`, `k.childArm`,
+  `k.foldedArms`. Never draw a face, an arm or a hand in a scene file.
+- An arm needs a wrist position (`to`), a hand (`open`, `flat`, `grip`, `fist`, `point`, `rest`)
+  and, if "out" looks wrong, an `elbow` direction. Its length is fixed, so keep targets in reach.
+- To put a character behind something, draw them first, then the thing, then `parentArm` or
+  `childArm` in front.
+- Every frame of a scene shares one background. Only what the story changes should change.
+- Look at each frame at full size and check the hands before exporting.
+
+## Redraw
+
+Work outside this repo. anidoodle must never appear in `package.json`.
+
+```bash
+node <anidoodle>/skills/anidoodle/engine/tools/scaffold.mjs ~/art --still bathScene --size 1080x1000
+cp art/*.ts ~/art/src/canvas-core/
+cd ~/art && npm install && npx playwright-core install chromium
+node tools/still.mjs bathScene --frames 0,30,60,90,120 --out out/bath-{frame}.png
+```
+
+Each further scene needs its own host page: copy `src/hosts/page-bathScene.ts` and change the name.
+Export frames as WebP at quality 80, about 60 KB each. The icon is the middle 1000 x 1000 pixels.
