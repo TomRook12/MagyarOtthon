@@ -19,7 +19,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [quiz-repeat-fix](quiz-repeat-fix.md) | Done | 9/9 | Draw phrases without replacement; never repeat a phrase back to back | — |
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 15/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Built; one-week trial at home |
-| [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 6/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
+| [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 7/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.

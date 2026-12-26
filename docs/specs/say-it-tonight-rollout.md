@@ -27,7 +27,7 @@ other seven get. The scene player does not change: each scene is new data, pictu
 - [ ] Every line has a recorded clip, made and checked with the `hungarian-voice` skill
 - [x] Home suggests one scene for the time of day, and lists all eight below it
 - [x] Every picture has its own description for screen readers, stored with its scene
-- [ ] The whole app still works offline, and an app update keeps earlier progress
+- [x] The whole app still works offline, and an app update keeps earlier progress
 
 ### Nice to have
 - [x] A small mark on scenes whose lines have been said at home
@@ -159,7 +159,7 @@ logged. Below 85% passing, reasoning goes up first, then the model.
 - [x] Draw the seven scenes (one job each)
 - [x] Record the clips for all seven scenes (one child line, homework `nopencil`, has none: see Changes made while building)
 - [x] Add the seven scenes to `MOMENTS[]`
-- [ ] Independent test: every scene start to finish on a phone-sized screen, right and wrong answers,
+- [x] Independent test: every scene start to finish on a phone-sized screen, right and wrong answers,
       offline, and with progress saved by the current version
 - [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
 
@@ -170,10 +170,10 @@ logged. Below 85% passing, reasoning goes up first, then the model.
 
 ## Acceptance criteria
 
-- [ ] All eight scenes can be finished with no console errors, online and offline
+- [x] All eight scenes can be finished with no console errors, online and offline
 - [ ] Each clip is recognised as its written line by speech recognition, or listened to and accepted
-- [ ] In every picture, hands and props read correctly at phone size
-- [ ] Progress saved by the bath-only version is still there after the update
+- [x] In every picture, hands and props read correctly at phone size
+- [x] Progress saved by the bath-only version is still there after the update
 
 ## Changes made while building
 
