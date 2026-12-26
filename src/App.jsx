@@ -496,20 +496,20 @@ const MOMENTS=[
       refuse:"A child in striped pyjamas stands with folded arms and a cross face. A parent stands with hands on hips. A T-shirt and trousers lie on a stool, and a grey cat sleeps on the rug.",
       search:"The child shrugs with both hands open. The parent looks puzzled and holds one arm out towards the bed. The cat is asleep.",
       cat:"The sleeping cat has a big striped sock pulled over its head. The child points at it and laughs, and the parent laughs too.",
-      dressed:"The child, still in pyjamas, holds up a pair of dark green trousers. The parent raises a hand to encourage them.",
+      dressed:"The child, still in pyjamas, holds a pair of dark green trousers out to one side. The parent raises a hand to encourage them.",
       happy:"The child is dressed in a striped T-shirt and trousers, arms in the air. The parent cheers. The stool is empty.",
     },
     spots:{
       clothes: {x:.052,y:.596,w:.196,h:.2,en:"the clothes",frames:["refuse","search","cat"]},
       bed: {x:.745,y:.52,w:.25,h:.38,en:"the bed"},
       cat: {x:.407,y:.6,w:.333,h:.346,en:"the cat",frames:["refuse","search","cat"]},
-      trousers: {x:.3,y:.665,w:.145,h:.225,en:"the trousers",frames:["dressed"]},
+      trousers: {x:.185,y:.53,w:.135,h:.225,en:"the trousers",frames:["dressed"]},
     },
     lines:[
       {id:"come",who:"parent",hu:"Gyere, öltözz fel!",pr:"DYE-re, ÖL-tözz fel",en:"Come on, get dressed!",cue:"Morning. They're still in pyjamas and not moving.",frame:"refuse",targets:["clothes"],decoy:"zokni"},
       {id:"where",who:"parent",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",cue:"One sock has gone missing. Ask where it is.",frame:"search",targets:["bed"],decoy:"nadrágod"},
-      {id:"found",who:"parent",hu:"Itt a zokni!",pr:"itt o ZOK-ni",en:"Here's the sock!",cue:"The sock has turned up somewhere silly.",frame:"cat",targets:["cat"],decoy:"hol"},
-      {id:"trousers",who:"parent",hu:"Vedd fel a nadrágod!",pr:"vedd fel o NOD-rá-god",en:"Put your trousers on!",cue:"Trousers are in their hands. Tell them to put them on.",frame:"dressed",targets:["trousers"],decoy:"zokni"},
+      {id:"found",who:"parent",hu:"Itt a zokni!",pr:"itt o ZOK-ni",en:"Here's the sock!",cue:"You've spotted the missing one. Tell them.",frame:"cat",targets:["cat"],decoy:"hol"},
+      {id:"trousers",who:"parent",hu:"Vedd fel a nadrágod!",pr:"vedd fel o NOD-rá-god",en:"Put your trousers on!",cue:"They're holding them, not wearing them. Tell them what to do.",frame:"dressed",targets:["trousers"],decoy:"zokni"},
       {id:"wont",who:"child",hu:"Nem akarok öltözni!",pr:"nem O-ko-rok ÖL-töz-ni",en:"I don't want to get dressed!"},
       {id:"lost",who:"child",hu:"Nem találom!",pr:"nem TO-lá-lom",en:"I can't find it!"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
@@ -553,8 +553,8 @@ const MOMENTS=[
     lines:[
       {id:"hurry",who:"parent",hu:"Gyere, elkésünk!",pr:"DYE-re, EL-ké-shünk",en:"Come on, we'll be late!",cue:"The clock says go. Get them moving.",frame:"refuse",targets:["door"],decoy:"kabátod"},
       {id:"shoes",who:"parent",hu:"Vedd fel a cipőd!",pr:"vedd fel o TSI-pőd",en:"Put your shoes on!",cue:"Still in socks, and not moving.",frame:"refuse",targets:["shoes"],decoy:"táskád"},
-      {id:"coat",who:"parent",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",cue:"The coat's still on the hook. Offer it to them.",frame:"shoes",targets:["coat"],decoy:"cipőd"},
-      {id:"bag",who:"parent",hu:"Itt a táskád!",pr:"itt o TÁSH-kád",en:"Here's your bag!",cue:"The school bag is on the floor. Hand it over.",frame:"coat",targets:["bag"],decoy:"kabátod"},
+      {id:"coat",who:"parent",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",cue:"It might be cold out. Offer them something warm.",frame:"shoes",targets:["coat"],decoy:"cipőd"},
+      {id:"bag",who:"parent",hu:"Itt a táskád!",pr:"itt o TÁSH-kád",en:"Here's your bag!",cue:"All their school things are in it. Hand it over.",frame:"coat",targets:["bag"],decoy:"kabátod"},
       {id:"wont",who:"child",hu:"Nem megyek!",pr:"nem ME-dyek",en:"I'm not going!"},
       {id:"where",who:"child",hu:"Hol a táskám?",pr:"hol o TÁSH-kám",en:"Where's my bag?"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
@@ -687,7 +687,7 @@ const MOMENTS=[
       {id:"come",who:"parent",hu:"Gyere enni!",pr:"DYE-re EN-ni",en:"Come and eat!",cue:"Dinner's ready. Call them to the table.",frame:"refuse",targets:["chair"],decoy:"leves"},
       {id:"soup",who:"parent",hu:"Itt a leves!",pr:"itt o LE-vesh",en:"Here's the soup!",cue:"They've sat down. Point out the soup.",frame:"seated",targets:["soup"],decoy:"enni"},
       {id:"taste",who:"parent",hu:"Kóstold meg!",pr:"KÓSH-told meg",en:"Taste it!",cue:"They're still wary of it. Ask for one spoonful.",frame:"seated",targets:["spoon"],decoy:"leves"},
-      {id:"more",who:"parent",hu:"Egyél még!",pr:"E-dyél még",en:"Eat some more!",cue:"They like it after all, and the bowl isn't empty yet.",frame:"taste",targets:["soup"],decoy:"kóstold"},
+      {id:"more",who:"parent",hu:"Egyél még!",pr:"E-dyél még",en:"Eat some more!",cue:"They like it after all. Keep them eating.",frame:"taste",targets:["soup"],decoy:"kóstold"},
       {id:"wont",who:"child",hu:"Nem kérek!",pr:"nem KÉ-rek",en:"I don't want any!"},
       {id:"seconds",who:"child",hu:"Kérek még!",pr:"KÉ-rek még",en:"More, please!"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
@@ -731,7 +731,7 @@ const MOMENTS=[
     lines:[
       {id:"where",who:"parent",hu:"Hol vagy?",pr:"hol vody",en:"Where are you?",cue:"Hide and seek. They've vanished. Look for them.",frame:"behind",targets:["curtain"],decoy:"lábad"},
       {id:"see",who:"parent",hu:"Látom a lábad!",pr:"LÁ-tom o LÁ-bod",en:"I can see your foot!",cue:"Something is poking out from under the curtain.",frame:"cat",targets:["feet"],decoy:"vagy"},
-      {id:"found",who:"parent",hu:"Megvagy! Itt vagy!",pr:"MEG-vody, itt vody",en:"Got you! There you are!",cue:"Found them. They're giggling.",frame:"found",targets:["curtain"],decoy:"hol"},
+      {id:"found",who:"parent",hu:"Megvagy! Itt vagy!",pr:"MEG-vody, itt vody",en:"Got you! There you are!",cue:"Pull the curtain back. There they are!",frame:"found",targets:["curtain"],decoy:"hol"},
       {id:"hide",who:"parent",hu:"Most én bújok el!",pr:"mosht én BÚ-yok el",en:"Now I'll hide!",cue:"Swap places. Now they count.",frame:"swap",targets:["sofa"],decoy:"látom"},
       {id:"nope",who:"child",hu:"Nem találsz meg!",pr:"nem TO-láls meg",en:"You won't find me!"},
       {id:"caught",who:"child",hu:"Megtaláltalak!",pr:"MEG-to-lál-to-lok",en:"Found you!"},
@@ -1637,7 +1637,7 @@ function Stage({moment,frame,targets=[],onSpot}){
   return <div style={{position:"relative",width:"min(100%, max(230px, 100dvh - 390px))",margin:"0 auto",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
     {moment.frames.map(f=>{const on=f===frame;return <img key={f} src={`${B}art/${moment.art}/${f}.webp`} alt={on?moment.alt?.[f]||"":""} aria-hidden={!on} draggable={false}
       style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:on?1:0,transition:reduce?"none":"opacity 200ms ease"}}/>;})}
-    {ringed&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"border-box",border:`3px solid ${C.red}`,borderRadius:"50%",...spotBox(moment.spots[ringed])}}/>}
+    {ringed&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"content-box",padding:6,margin:-9,border:`3px solid ${C.red}`,boxShadow:`0 0 0 2px ${C.white}, inset 0 0 0 2px ${C.white}`,borderRadius:"50%",...spotBox(moment.spots[ringed])}}/>}
     {onSpot&&Object.keys(moment.spots).filter(k=>(moment.spots[k].frames||moment.frames).includes(frame)).map(k=>
       <button key={k} aria-label={k} onClick={()=>onSpot(k)} style={{position:"absolute",background:"transparent",border:"none",padding:0,cursor:"pointer",minWidth:44,minHeight:44,...spotBox(moment.spots[k])}}/>)}
   </div>;

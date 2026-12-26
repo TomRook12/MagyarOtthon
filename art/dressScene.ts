@@ -100,15 +100,15 @@ export const dressScene = film("Getting dressed", ["refuse", "search", "cat", "d
   if (st === "search") k.child({ x: CX, y: CY, mood: "smile", outfit: kid, left: { to: [CX - 114, CY + 200], hand: "open", elbow: "down" }, right: { to: [CX + 114, CY + 200], hand: "open", elbow: "down" } }); // shrug: palms open, arms out at waist height
   if (st === "cat") k.child({ x: CX, y: CY, mood: "happy", outfit: kid, left: { to: [CX - 74, CY + 236], hand: "rest", elbow: "down" }, right: { to: [CX + 150, CY + 200], hand: "point", elbow: "down" } });
   if (st === "dressed") {
-    k.child({ x: CX, y: CY, mood: "smile", outfit: kid, left: { to: [CX - 55, CY + 160], hand: "fist", elbow: "out" }, right: { to: [CX + 55, CY + 160], hand: "fist", elbow: "out" } });
-    // the trousers, held up by the waistband just under the fists
-    const top = CY + 162;
-    const sc = mix(C.teal, C.tile, 0.35);
-    S([[CX - 70, top], [CX + 70, top], [CX + 70, top + 22], [CX - 70, top + 22]], sc);
-    S([[CX - 70, top + 22], [CX - 4, top + 22], [CX - 8, top + 196], [CX - 68, top + 200]], C.teal);
-    S([[CX + 4, top + 22], [CX + 70, top + 22], [CX + 68, top + 200], [CX + 8, top + 196]], C.teal);
-    L([[CX - 70, top], [CX + 70, top]], 1.8); L([[CX - 70, top + 22], [CX + 70, top + 22]], 1.6);
-    L([[CX, top + 24], [CX, top + 60]], 1.4); L([[CX - 68, top + 200], [CX - 8, top + 196]], 1.6); L([[CX + 8, top + 196], [CX + 68, top + 200]], 1.6);
+    k.child({ x: CX, y: CY, mood: "smile", outfit: kid, left: { to: [CX - 126, CY + 52], hand: "fist", elbow: "down" }, right: { to: [CX + 74, CY + 236], hand: "rest", elbow: "down" } });
+    // the trousers, held out to the side so that nobody takes them for worn: they hang from the raised fist
+    const tx = CX - 128, top = CY + 34, sc = mix(C.teal, C.tile, 0.35);
+    const T = (pts: P2[]) => pts.map(([x, y]) => [tx + x + (y * -0.06), top + y] as P2);
+    S(T([[0, 20], [-58, 20], [-60, 176], [-12, 180], [0, 60]]), C.teal); S(T([[0, 20], [58, 20], [64, 180], [16, 184], [0, 60]]), C.teal);
+    S(T([[-58, 0], [58, 0], [58, 22], [-58, 22]]), sc);
+    k.box(T([[-58, 0], [58, 0], [58, 22], [-58, 22]]));
+    k.box(T([[-58, 22], [-60, 176], [-12, 180], [0, 60], [16, 184], [64, 180], [58, 22]]), 1.8, false);
+    k.childArm({ x: CX, y: CY, outfit: kid } as any, -1, { to: [CX - 126, CY + 52], hand: "fist", elbow: "down" });
   }
   if (st === "happy") k.child({ x: CX, y: CY, mood: "happy", outfit: DAY, left: { to: [CX - 92, CY - 10], hand: "open" }, right: { to: [CX + 92, CY - 10], hand: "open" } });
 });
