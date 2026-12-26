@@ -1,7 +1,7 @@
 ---
 name: hungarian-voice
 description: |
-  Generates and checks the Hungarian audio clips for MOMENTS[] lines in src/App.jsx using an open-source Piper voice.
+  Generates and checks the Hungarian audio clips for MOMENTS[] lines in src/App.jsx using open-source Piper voices, choosing takes with an offline Whisper recogniser.
 
   TRIGGER this skill when:
   - A line is added to MOMENTS[] in src/App.jsx, or a line's `hu` text is changed
@@ -14,99 +14,126 @@ description: |
 # Hungarian voice clips
 
 Turns each `hu` line in `MOMENTS[]` into `public/audio/<moment.audio>/<line.id>.mp3`, plus a
-`CREDITS.txt` in the same folder. The script reads the lines straight from `src/App.jsx`; the
-Hungarian text is never copied into the script.
+`CREDITS.txt` in the same folder. The script reads the lines from `src/App.jsx`; the Hungarian
+text is never copied into the script.
 
 Files:
-- `generate.py`: reads MOMENTS, synthesises, trims, loudness-normalises, encodes, writes CREDITS, `--check`.
-- `manifest.json` (created on first run, git-ignored): text and settings hash per clip, so unchanged clips are skipped.
+- `generate.py`: reads MOMENTS, synthesises takes, picks one by transcription, trims, loudness-normalises, encodes, writes CREDITS, and runs `--check`.
+- `manifest.json` (created on first run, git-ignored): per-clip hash, verification result, chosen take, and transcripts.
 
 ## Setup
 
-Needs Python 3, `ffmpeg` and `ffprobe` on PATH, and `node`. The voice models are not in the
-repo and must never be committed.
+Needs Python 3, `ffmpeg` and `ffprobe` on PATH, and `node`. Voice models and the recogniser are
+not in the repo and must never be committed.
 
 ```bash
 python3 -m venv ~/.venvs/hungarian-voice
-~/.venvs/hungarian-voice/bin/pip install piper-tts numpy
+~/.venvs/hungarian-voice/bin/pip install piper-tts numpy sherpa-onnx
 
-# one directory per voice, each unpacked into its own empty directory
+# Voices: one directory per voice, each unpacked into its own empty directory
 mkdir -p ~/voices/anna && cd ~/voices/anna
 curl -sSL -o v.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hu_HU-anna-medium.tar.bz2
-tar -xjf v.tar.bz2 && rm v.tar.bz2
-# repeat for berta or imre (about 67 MB each)
+tar -xjf v.tar.bz2 && rm v.tar.bz2          # berta and imre the same way
 ```
 
-Do not run any script that came out of a voice archive. Only the `.onnx`, `.onnx.json` and
-`MODEL_CARD` files are used. Use `python3 -I` when working with the unpacked files.
+Recogniser: a directory with `*encoder*.onnx`, `*decoder*.onnx` and `*tokens.txt` for the
+sherpa-onnx Whisper turbo int8 export. Unpack it into its own empty directory. Hugging Face may be
+blocked; if so, use a copy that is already on the machine.
+
+Do not run any script that came out of a voice or recogniser archive. Use `python3 -I` when working
+with the unpacked files.
 
 ## Choosing a voice
 
-Current choice (see the licence section in the generated CREDITS.txt):
-- **Parent and `praise` lines:** `anna`.
-- **Child lines (`who:"child"`):** `berta`. It must be a different model so the two speakers differ.
-  If it is missing the script warns and uses the parent voice for both.
+- **Parent and `praise` lines:** `anna`. Across the five parent lines of bath-in, anna matched
+  29 of 60 takes exactly; imre matched 16 and berta 20.
+- **Child lines (`who:"child"`):** `berta`, played back at 1.25x (see below).
 
-Voices available: `anna`, `berta`, `imre` (all Piper `hu_HU` medium, 22.05 kHz). Swap a voice only
-after a human has listened to both candidates on the same lines. Pitch-shifting a voice to
-make a child voice is not implemented; only do it if someone has listened and it sounds clean.
+Voices available: `anna`, `berta`, `imre` (Piper `hu_HU` medium, 22.05 kHz). Before changing a
+voice, score it: run the parent lines through the recogniser and compare exact-match counts.
 
-Before adopting any voice, read its `MODEL_CARD` and record the licence and dataset wording
-in the CREDITS. If the card is unclear or says non-commercial, stop and say so; do not guess.
-
-### Licence
-
-The Hungarian recordings behind all three voices are CC0. The models were fine-tuned from Piper's
-English `lessac` voice, whose data has a research licence that rules out commercial use
-(https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html). Whether that
-carries over to clips made with a fine-tuned voice is not settled. Treat these clips as
-**non-commercial**: fine for this app, which is not monetised (`CLAUDE.md`). If that ever changes,
-replace the clips first.
+Licence: read each `MODEL_CARD` (the script copies it verbatim into CREDITS.txt). The cards for
+anna and berta name the dataset as CC0; they do not state the licence of the upstream base model
+(lessac). If a card is unclear or non-commercial, say so and do not ship that voice.
 
 ## Generate
 
 ```bash
-# one moment
 python3 .claude/skills/hungarian-voice/generate.py --moment bath-in \
   --voice-dir ~/voices/anna/vits-piper-hu_HU-anna-medium \
-  --child-voice-dir ~/voices/berta/vits-piper-hu_HU-berta-medium
-
-# every moment (environment variables avoid repeating the paths)
-export HUNGARIAN_VOICE_DIR=~/voices/anna/vits-piper-hu_HU-anna-medium
-export HUNGARIAN_CHILD_VOICE_DIR=~/voices/berta/vits-piper-hu_HU-berta-medium
-python3 .claude/skills/hungarian-voice/generate.py
+  --child-voice-dir ~/voices/berta/vits-piper-hu_HU-berta-medium \
+  --recogniser ~/recognisers/whisper-turbo --threads 2
 ```
 
-Output settings (in the script, not the command line): mono, 64 kbps MP3, `length_scale` 1.1
-(slightly slower), silence trimmed to about 80 ms before and 150 ms after speech, two-pass
-loudnorm towards -16 LUFS with a -1.5 dBTP ceiling. Bump `SETTINGS_VERSION` in the script to
-regenerate everything after changing any of them.
+Environment variables `HUNGARIAN_VOICE_DIR`, `HUNGARIAN_CHILD_VOICE_DIR` and `HUNGARIAN_ASR_DIR`
+replace the flags. Without `--recogniser` the script makes one take per line and does not check it
+(it says so). Run long jobs in the background (`nohup ... &`), with `--threads 2`.
 
-A run prints `wrote …` for new clips and `done: N written, M unchanged`. Editing one line's `hu`
-regenerates only that clip.
+### How a take is chosen
+
+1. Each line is synthesised up to 12 times. Piper's output varies between runs, so each take uses a
+   different `noise_scale` / `noise_w` pair from a fixed grid of 12.
+2. Each take goes through the same pipeline as the shipped clip (speed, trim, resample) and is
+   transcribed.
+3. Candidates whose transcript equals the line are sorted by closeness to the median duration. Each
+   candidate is encoded to MP3 and the **MP3 file** is transcribed. The first one that matches is kept.
+   The check is on the file that ships, because loudness normalisation and MP3 coding can change a
+   transcript.
+4. **Respelling fallback.** Only if no take verifies for the original spelling: the line is
+   synthesised with word-final `kd` written `gd` (`csukd` -> `csugd`), which the voice says the same
+   way, and the same verification runs. A clip made this way is recorded as `respelt`, and CREDITS.txt
+   names it.
+5. If nothing verifies, the take closest to the line (by edit distance) is kept, the manifest records
+   `verified: false`, and the script prints a warning. Treat that clip as not ready.
+
+Transcript comparison is on lowercase words with punctuation removed, plus the `gd`/`kd` spelling
+equivalence. The script never fudges a match.
+
+### Child voice
+
+The child voice is the same model family, sped up and raised: synthesis uses `length_scale` 2.25
+(longer raw speech) and the samples are declared at 1.25x the rate and resampled to 22.05 kHz. That
+makes the clip higher and quicker, and leaves it about 1.1-1.2 s long. The script keeps the parent
+median pitch below the child's by at least 25%; `--check` prints the median pitch of each clip so
+you can compare.
+
+### Settings (in the script)
+
+Mono, 64 kbps MP3, `length_scale` 1.3 for the parent (slower than the default, for beginners),
+silence trimmed to about 80 ms before and 150 ms after speech, two-pass loudnorm towards -16 LUFS with
+a -1.5 dBTP ceiling. Bump `SETTINGS_VERSION` to regenerate every clip after changing any of these.
+
+Skipping: a clip is skipped only when its text, voice and settings are unchanged, the file exists, and
+(with a recogniser) its manifest entry says it was verified. Editing one line's `hu` regenerates only
+that clip.
 
 ## Check
 
 ```bash
-python3 .claude/skills/hungarian-voice/generate.py --check
+python3 .claude/skills/hungarian-voice/generate.py --check --recogniser ~/recognisers/whisper-turbo
 ```
 
-Prints duration, size, integrated loudness and true peak per clip, and exits non-zero if a clip is
-outside 0.5–3 s, under 1 KB, silent, or above -1 dBTP. Run it after every generate.
-
-Transcription check: optional. It needs an open recogniser whose model is reachable. Hugging Face
-hosts most models and may be blocked; if so, skip it and say so in the report.
+Prints, per clip: duration, size, integrated loudness, true peak, median pitch, and the transcript of
+the shipped MP3. It exits non-zero if a clip is outside 0.5-3 s, under 1 KB, silent, or above -1 dBTP.
+Compare each transcript with the line's `hu`; a mismatch is a clip to fix or listen to.
 
 ## What this cannot tell you
 
 - **Whether it sounds right.** Nobody has listened to these clips. A person who speaks Hungarian
-  must listen to each clip, on a phone speaker, and judge stress, vowel length and warmth.
-- Whether the child and parent voices are distinct enough to a child. Only a listen can settle that.
-- Whether the loudness feels even across clips. Short clips do not reach -16 LUFS exactly
-  (current range is about -16.4 to -18.8 LUFS), because the true-peak ceiling limits gain.
+  must listen to each one on a phone speaker and judge stress, vowel length and warmth. A transcript
+  match shows the words came out; it does not show they sound natural.
+- Whether the child and parent voices are distinct to a child's ear. Pitch numbers suggest it; only a
+  listen confirms it.
+- Whether a clip is good when the transcript matches by chance on one take. Verification is a filter,
+  not proof.
+- The recogniser's own errors. It can mishear a correct clip (or pass a wrong one). Its reading is
+  evidence, not ground truth.
+- Loudness. Short clips do not reach -16 LUFS exactly (the current range is about -16.4 to -19.7 LUFS),
+  because the true-peak ceiling limits gain.
+- Licence suitability beyond what the model card says (see Choosing a voice).
 - Whether a clip matches its cue, or whether a child will understand it. That is a product judgement.
 
 ## When a line changes
 
-Changing `hu` changes the clip. Regenerate with this skill, run `--check`, and ask for a listen.
-The hungarian-teacher skill must review the new `hu` before this runs.
+Changing `hu` changes the clip. Regenerate with this skill, run `--check`, and ask for a listen. The
+hungarian-teacher skill must review the new `hu` before this runs.

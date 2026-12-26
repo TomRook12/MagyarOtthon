@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 """Generate Hungarian audio clips for MOMENTS[] lines in src/App.jsx.
 
-Reads the lines from App.jsx (never duplicated here), synthesises each `hu` string with
-an open Piper voice, trims silence, loudness-normalises and writes mono MP3 clips to
+Reads the lines from App.jsx (never duplicated here), synthesises each `hu` string with an
+open Piper voice, optionally picks the take that an offline Whisper recogniser transcribes
+exactly, trims silence, loudness-normalises and writes mono MP3 clips to
 public/audio/<moment.audio>/<line.id>.mp3, plus a CREDITS.txt per moment folder.
 
-  python3 .claude/skills/hungarian-voice/generate.py --voice-dir DIR --child-voice-dir DIR
-  python3 .claude/skills/hungarian-voice/generate.py --moment bath-in --voice-dir DIR
-  python3 .claude/skills/hungarian-voice/generate.py --check            # mechanical checks only
+  python3 .claude/skills/hungarian-voice/generate.py --voice-dir DIR --child-voice-dir DIR --recogniser DIR
+  python3 .claude/skills/hungarian-voice/generate.py --moment bath-in --voice-dir DIR   # one take, unchecked
+  python3 .claude/skills/hungarian-voice/generate.py --check --recogniser DIR          # checks + transcripts
 
-Requires: python3 with piper-tts and numpy; ffmpeg and ffprobe on PATH; node.
+Requires: python3 with piper-tts, numpy and (for --recogniser) sherpa-onnx; ffmpeg and ffprobe
+on PATH; node. Keep it to --threads 2 on small machines and run long jobs in the background.
 Skips a clip when its text, voice, settings and the existing file all match the manifest.
 """
 import argparse
+import glob
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -33,17 +37,25 @@ APP = ROOT / "src" / "App.jsx"
 DEFAULT_OUT = ROOT / "public" / "audio"
 MANIFEST = HERE / "manifest.json"          # beside the script, never inside public/
 
-LENGTH_SCALE = 1.1          # >1 is slower; slightly slower than the voice's default
+OUT_SR = 22050
+PARENT_LENGTH_SCALE = 1.3   # >1 is slower; slower speech for a beginner
+CHILD_LENGTH_SCALE = 2.25   # longer raw speech, so the sped-up child clip stays about 1 s or more
+CHILD_PITCH_UP = 1.25       # child: samples declared at 1.25x rate (higher and faster), then resampled
 START_PAD_S = 0.08          # silence kept before speech
 END_PAD_S = 0.15            # silence kept after speech
-SILENCE_DB = -45.0          # anything quieter than this (relative to full scale) is silence
+SILENCE_DB = -45.0          # quieter than this (relative to full scale) counts as silence
 TARGET_LUFS = -16.0
 TRUE_PEAK_DB = -1.5         # headroom under the -1 dBTP ceiling
 BITRATE = "64k"
-SETTINGS_VERSION = 2        # bump to force every clip to regenerate
+TAKES = 12                  # takes per line when a recogniser is used
+# Piper variation grid: 4 noise_scale x 3 noise_w = 12 distinct takes.
+NOISE_GRID = [(ns, nw) for ns in (0.5, 0.667, 0.8, 0.9) for nw in (0.6, 0.8, 1.0)]
+# Spelling pairs a recogniser may write for one spoken word; applied to both sides of the comparison.
+ASR_SPELLING_EQUIVALENTS = [("gd", "kd")]   # "csukd" is said, and often transcribed, as "csugd"
+SETTINGS_VERSION = 4        # bump to force every clip to regenerate
 
-# Reads MOMENTS from App.jsx the way scripts/validate-curriculum.mjs does: everything above
-# the STYLES banner is JSX-free, so it can be evaluated with React hooks stubbed out.
+# Reads MOMENTS from App.jsx the way scripts/validate-curriculum.mjs does: everything above the
+# STYLES banner is JSX-free, so it can be evaluated with React hooks stubbed out.
 NODE_READER = r"""
 import fs from "fs";
 const src = fs.readFileSync(process.argv[1], "utf8");
@@ -57,20 +69,38 @@ process.stdout.write(JSON.stringify(mod.MOMENTS));
 
 
 def log(msg):
-    print(msg, file=sys.stderr)
+    print(msg, file=sys.stderr, flush=True)
 
 
 def load_moments():
-    out = subprocess.run(
-        ["node", "--input-type=module", "-e", NODE_READER, "--", str(APP)],
-        check=True, capture_output=True, text=True, cwd=ROOT,
-    )
+    out = subprocess.run(["node", "--input-type=module", "-e", NODE_READER, "--", str(APP)],
+                         check=True, capture_output=True, text=True, cwd=ROOT)
     return json.loads(out.stdout)
+
+
+def ffmpeg_resample(audio, sr_in, sr_out):
+    if sr_in == sr_out:
+        return audio
+    out = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "f32le", "-ar", str(sr_in), "-ac", "1",
+         "-i", "pipe:0", "-f", "f32le", "-ar", str(sr_out), "-ac", "1", "pipe:1"],
+        input=audio.astype("<f4").tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(out, dtype="<f4").astype(np.float32)
+
+
+def trim(audio, sr):
+    thr = 10 ** (SILENCE_DB / 20)
+    idx = np.flatnonzero(np.abs(audio) > thr)
+    if idx.size == 0:
+        raise RuntimeError("clip is silent after synthesis")
+    start = max(0, idx[0] - int(START_PAD_S * sr))
+    end = min(len(audio), idx[-1] + 1 + int(END_PAD_S * sr))
+    return audio[start:end]
 
 
 def voice_files(voice_dir):
     d = Path(voice_dir)
-    onnx = sorted(p for p in d.glob("*.onnx") if p.suffix == ".onnx")
+    onnx = sorted(d.glob("*.onnx"))
     if len(onnx) != 1:
         sys.exit(f"{d}: expected exactly one .onnx model, found {len(onnx)}")
     cfg = Path(str(onnx[0]) + ".json")
@@ -85,78 +115,185 @@ def model_card(voice_dir):
 
 
 class Voice:
-    def __init__(self, voice_dir):
+    def __init__(self, voice_dir, length_scale, pitch_up=1.0):
         self.dir = Path(voice_dir).resolve()
         self.model, self.config = voice_files(self.dir)
         self.name = self.model.name.replace(".onnx", "")
         self.piper = PiperVoice.load(str(self.model), config_path=str(self.config))
         self.sha = hashlib.sha256(self.model.read_bytes()).hexdigest()[:16]
-        # Archive name the voice was unpacked from, used to cite the source URL in CREDITS.
-        self.source_url = (
-            "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
-            f"vits-piper-{self.name}.tar.bz2"
-        )
+        self.length_scale = length_scale
+        self.pitch_up = pitch_up
+        self.source_url = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+                           f"vits-piper-{self.name}.tar.bz2")
 
-    def synth(self, text):
-        chunks = list(self.piper.synthesize(text, syn_config=SynthesisConfig(length_scale=LENGTH_SCALE)))
+    def take(self, text, k):
+        """One take at OUT_SR, trimmed. k picks a (noise_scale, noise_w) pair from NOISE_GRID."""
+        ns, nw = NOISE_GRID[k % len(NOISE_GRID)]
+        cfg = SynthesisConfig(length_scale=self.length_scale, noise_scale=ns, noise_w_scale=nw)
+        chunks = list(self.piper.synthesize(text, syn_config=cfg))
         if not chunks:
             raise RuntimeError(f"no audio produced for {text!r}")
         audio = np.concatenate([c.audio_float_array for c in chunks]).astype(np.float32)
-        return audio, self.piper.config.sample_rate
+        sr = self.piper.config.sample_rate
+        if self.pitch_up != 1.0:
+            # Declare the samples at a higher rate: pitch and speed both rise by pitch_up.
+            audio = ffmpeg_resample(audio, int(round(sr * self.pitch_up)), OUT_SR)
+        else:
+            audio = ffmpeg_resample(audio, sr, OUT_SR)
+        return trim(audio, OUT_SR), (ns, nw)
 
 
-def trim(audio, sr):
-    thr = 10 ** (SILENCE_DB / 20)
-    idx = np.flatnonzero(np.abs(audio) > thr)
-    if idx.size == 0:
-        raise RuntimeError("clip is silent after synthesis")
-    start = max(0, idx[0] - int(START_PAD_S * sr))
-    end = min(len(audio), idx[-1] + 1 + int(END_PAD_S * sr))
-    return audio[start:end]
+class Recogniser:
+    """Offline Whisper via sherpa-onnx. DIR must hold *encoder*.onnx, *decoder*.onnx and *tokens.txt."""
+
+    def __init__(self, model_dir, threads=2):
+        import sherpa_onnx
+        d = Path(model_dir)
+
+        def pick(pat):
+            found = sorted(glob.glob(str(d / pat)))
+            return found[0] if found else None
+        enc, dec, tok = pick("*encoder*.onnx"), pick("*decoder*.onnx"), pick("*tokens.txt")
+        if not (enc and dec and tok):
+            sys.exit(f"{d}: need *encoder*.onnx, *decoder*.onnx and *tokens.txt")
+        self.r = sherpa_onnx.OfflineRecognizer.from_whisper(
+            encoder=enc, decoder=dec, tokens=tok, language="hu", task="transcribe", num_threads=threads)
+
+    def text(self, audio, sr=OUT_SR):
+        s = self.r.create_stream()
+        pad_in, pad_out = np.zeros(int(sr * 0.4), np.float32), np.zeros(int(sr * 0.6), np.float32)
+        s.accept_waveform(sr, np.concatenate([pad_in, audio.astype(np.float32), pad_out]))
+        self.r.decode_stream(s)
+        return s.result.text.strip()
 
 
-def encode(audio, sr, out_path):
-    """Two-pass loudnorm: measure first, then apply linear gain so short clips hit the target."""
+def norm(text):
+    t = " ".join(re.sub(r"[^\w ]", " ", text.lower()).split())
+    for a, b in ASR_SPELLING_EQUIVALENTS:
+        t = t.replace(a, b)
+    return t
+
+
+def edit_distance(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def synth_takes(voice, text, recogniser):
+    """(audio, noise, transcript) for each take; one unchecked take when there is no recogniser."""
+    out = []
+    for k in range(TAKES if recogniser else 1):
+        audio, noise = voice.take(text, k)
+        out.append((audio, noise, recogniser.text(audio) if recogniser else None))
+    return out
+
+
+def respell(text):
+    """Synthesis-only respelling: word-final 'kd' is said as 'gd' (csukd -> csugd)."""
+    return re.sub(r"kd\b", "gd", text)
+
+
+def choose_take(takes, text, recogniser):
+    """takes: list of (audio, noise, transcript). Returns (audio, info, verified)."""
+    durs = [len(a) / OUT_SR for a, _, _ in takes]
+    median = float(np.median(durs))
+
+    def closest(idx):
+        return min(idx, key=lambda i: abs(durs[i] - median))
+    if recogniser is None:
+        i = closest(range(len(takes)))
+        return takes[i][0], {"take": i, "transcript": None}, False
+    target = norm(text)
+    exact = [i for i, (_, _, t) in enumerate(takes) if norm(t) == target]
+    if exact:
+        i = closest(exact)
+        return takes[i][0], {"take": i, "transcript": takes[i][2]}, True
+    best = min(range(len(takes)), key=lambda i: (edit_distance(norm(takes[i][2]), target),
+                                                 abs(durs[i] - median)))
+    dist = edit_distance(norm(takes[best][2]), target)
+    log(f"  WARNING: no take transcribed as {text!r}; kept take {best} "
+        f"(transcript {takes[best][2]!r}, edit distance {dist}). Listen before shipping.")
+    return takes[best][0], {"take": best, "transcript": takes[best][2]}, False
+
+
+def choose_verified(takes, text, recogniser, path):
+    """Like choose_take, but accepts a take only when the ENCODED MP3 transcribes exactly.
+
+    Loudness normalisation and MP3 coding can change a transcript, so candidates are checked
+    on the file that will ship. Falls back to choose_take (flagged unverified) if none passes."""
+    durs = [len(a) / OUT_SR for a, _, _ in takes]
+    median = float(np.median(durs))
+    target = norm(text)
+    exact = sorted((i for i, (_, _, t) in enumerate(takes) if norm(t) == target),
+                   key=lambda i: abs(durs[i] - median))
+    for i in exact:
+        encode(takes[i][0], path)
+        final = recogniser.text(pcm16k(path), sr=16000)
+        if norm(final) == target:
+            return takes[i][0], {"take": i, "transcript": final}, True
+        log(f"  {path.stem}: take {i} exact in memory but MP3 reads {final!r}; trying next")
+    return choose_take(takes, text, recogniser)
+
+
+def pcm16k(path):
+    out = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(path), "-f", "f32le", "-ar", "16000",
+                          "-ac", "1", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(out, np.float32)
+
+
+def encode(audio, out_path):
+    """Two-pass loudnorm: measure, then apply linear gain so short clips reach the target."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     raw = audio.astype("<f4").tobytes()
     base = f"loudnorm=I={TARGET_LUFS}:TP={TRUE_PEAK_DB}:LRA=11"
     measure = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "pipe:0",
+        ["ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(OUT_SR), "-ac", "1", "-i", "pipe:0",
          "-af", base + ":print_format=json", "-f", "null", "-"],
         input=raw, capture_output=True, check=True).stderr.decode("utf-8", "replace")
     j = json.loads(measure[measure.rindex("{"):measure.rindex("}") + 1])
     applied = (f"{base}:linear=true:measured_I={j['input_i']}:measured_TP={j['input_tp']}"
                f":measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}"
                f":offset={j['target_offset']}")
-    cmd = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "pipe:0",
-        "-af", applied, "-ac", "1", "-c:a", "libmp3lame", "-b:a", BITRATE, str(out_path),
-    ]
-    subprocess.run(cmd, input=raw, check=True)
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(OUT_SR), "-ac", "1",
+         "-i", "pipe:0", "-af", applied, "-ac", "1", "-ar", str(OUT_SR), "-c:a", "libmp3lame",
+         "-b:a", BITRATE, str(out_path)],
+        input=raw, check=True)
 
 
-def settings_hash(line_hu, voice):
+def settings_hash(text, voice, takes_on):
     payload = {
-        "v": SETTINGS_VERSION, "text": line_hu, "voice": voice.name, "model_sha": voice.sha,
-        "length_scale": LENGTH_SCALE, "start": START_PAD_S, "end": END_PAD_S,
-        "silence_db": SILENCE_DB, "lufs": TARGET_LUFS, "tp": TRUE_PEAK_DB, "bitrate": BITRATE,
+        "v": SETTINGS_VERSION, "text": text, "voice": voice.name, "model_sha": voice.sha,
+        "length_scale": voice.length_scale, "pitch_up": voice.pitch_up,
+        "takes": (TAKES, NOISE_GRID) if takes_on else 1, "out_sr": OUT_SR,
+        "start": START_PAD_S, "end": END_PAD_S, "silence_db": SILENCE_DB,
+        "lufs": TARGET_LUFS, "tp": TRUE_PEAK_DB, "bitrate": BITRATE, "respell": "kd->gd fallback",
     }
-    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
 
 
-def write_credits(folder, voices):
+def write_credits(folder, voices, respelt_ids):
     lines = [
         "Hungarian voice clips — credits and licence",
         "=" * 44,
         "Generated with Piper (VITS) voices run through piper-tts.",
         "Clips are trimmed, loudness-normalised and re-encoded from the model output.",
+        "Takes were chosen by transcription with Whisper turbo (int8 ONNX export, run via sherpa-onnx).",
         "",
     ]
-    for label, v in voices:
+    if respelt_ids:
+        lines += [f"Respelled for synthesis (the recogniser transcribes the original, the voice says the "
+                  f"same sound): {', '.join(respelt_ids)}. Only word-final 'kd' is written 'gd'.", ""]
+    for label, v, desc in voices:
         lines += [
             f"Role: {label}",
             f"Voice: {v.name}",
+            f"Settings: {desc}",
             f"Source archive: {v.source_url}",
             "Model card (verbatim, as shipped with the voice):",
             "-" * 44,
@@ -173,50 +310,90 @@ def generate(args):
     if not targets:
         sys.exit(f"no moment named {args.moment!r} in MOMENTS[]")
 
-    parent = Voice(args.voice_dir)
-    child = Voice(args.child_voice_dir) if args.child_voice_dir else None
+    parent = Voice(args.voice_dir, PARENT_LENGTH_SCALE)
+    child = Voice(args.child_voice_dir, CHILD_LENGTH_SCALE, CHILD_PITCH_UP) if args.child_voice_dir else None
     if child is None:
         log("warning: no --child-voice-dir; child lines will use the parent voice (not distinct)")
     elif child.name == parent.name:
         log("warning: child and parent voice are the same model")
+    recogniser = Recogniser(args.recogniser, args.threads) if args.recogniser else None
+    if recogniser is None:
+        log("note: no --recogniser; each clip is a single take and is NOT checked against its text")
 
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    made = skipped = 0
+    made = skipped = not_verified = 0
+    takes_on = recogniser is not None
     for m in targets:
         folder = Path(args.out) / m["audio"]
         used = {}
         for line in m["lines"]:
             if "hu" not in line:
                 continue
-            voice = child if (line.get("who") == "child" and child) else parent
-            used.setdefault("child" if voice is child else "parent", voice)
+            is_child = line.get("who") == "child" and child is not None
+            voice = child if is_child else parent
+            used.setdefault("child" if is_child else "parent", voice)
             key = f"{m['id']}.{line['id']}"
             path = folder / f"{line['id']}.mp3"
-            h = settings_hash(line["hu"], voice)
-            if manifest.get(key) == h and path.exists():
+            h = settings_hash(line["hu"], voice, takes_on)
+            entry = manifest.get(key) if isinstance(manifest.get(key), dict) else {}
+            if entry.get("hash") == h and path.exists() and (not takes_on or entry.get("verified")):
                 skipped += 1
                 continue
-            audio, sr = voice.synth(line["hu"])
-            encode(trim(audio, sr), sr, path)
-            manifest[key] = h
+            takes = synth_takes(voice, line["hu"], recogniser)
+            respelt = False
+            if takes_on:
+                audio, info, ok = choose_verified(takes, line["hu"], recogniser, path)
+                if not ok and respell(line["hu"]) != line["hu"]:
+                    # Fallback only: a respelling the voice says the same way, verified the same way.
+                    alt = synth_takes(voice, respell(line["hu"]), recogniser)
+                    a2, i2, ok2 = choose_verified(alt, line["hu"], recogniser, path)
+                    if ok2:
+                        audio, info, ok, respelt = a2, i2, ok2, True
+                        log(f"  {key}: original spelling never verified; used respelling {respell(line['hu'])!r}")
+            else:
+                audio, info, ok = choose_take(takes, line["hu"], recogniser)
+            info["respelt"] = respelt
+            encode(audio, path)
+            if takes_on:
+                # Read back the file that ships, in a fresh stream, and record what it says.
+                shipped = recogniser.text(pcm16k(path), sr=16000)
+                ok = ok and norm(shipped) == norm(line["hu"])
+                info["shipped_transcript"] = shipped
+            not_verified += 0 if (ok or not takes_on) else 1
+            manifest[key] = {"hash": h, "verified": ok, "duration": round(len(audio) / OUT_SR, 3), **info}
             made += 1
-            log(f"wrote {path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}")
+            log(f"wrote {path.relative_to(ROOT)} take={info['take']} verified={ok} respelt={respelt} "
+                f"transcript={info['transcript']!r}")
         if used:
             labels = {"parent": "Parent and praise lines", "child": 'Child lines (who:"child")'}
-            write_credits(folder, [(labels[k], v) for k, v in used.items()])
-    MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-    log(f"done: {made} written, {skipped} unchanged")
+            desc = {"parent": f"length_scale {PARENT_LENGTH_SCALE}, no pitch change",
+                    "child": f"length_scale {CHILD_LENGTH_SCALE}, samples played at {CHILD_PITCH_UP}x rate"}
+            respelt_ids = [l["id"] for l in m["lines"] if manifest.get(f"{m['id']}.{l['id']}", {}).get("respelt")]
+            write_credits(folder, [(labels[k], v, desc[k]) for k, v in used.items()], respelt_ids)
+    MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+    log(f"done: {made} written, {skipped} unchanged, {not_verified} not transcription-verified")
+
+
+def median_pitch(audio, sr=16000):
+    """Median pitch in Hz over voiced frames, by autocorrelation (same method as pitch.py)."""
+    p = []
+    for i in range(0, len(audio) - 640, 160):
+        w = audio[i:i + 640] * np.hanning(640)
+        if np.sqrt((w ** 2).mean()) < .03:
+            continue
+        c = np.correlate(w, w, "full")[639:]
+        k = 40 + np.argmax(c[40:200])
+        if c[k] > .5 * c[0]:
+            p.append(sr / k)
+    return round(float(np.median(p))) if p else None
 
 
 def probe(path):
-    dur = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-        check=True, capture_output=True, text=True).stdout.strip()
-    stats = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true", "-f", "null", "-"],
-        capture_output=True, text=True).stderr
-    # ebur128 writes a running log then a summary; the summary's last "I:" is integrated
-    # loudness, and the last "Peak:" is the true peak (sample peak comes first).
+    dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                          str(path)], check=True, capture_output=True, text=True).stdout.strip()
+    stats = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128=peak=true",
+                            "-f", "null", "-"], capture_output=True, text=True).stderr
+    # The summary's last "I:" is integrated loudness; the last "Peak:" is the true peak.
     lufs = tp = None
     for ln in stats.splitlines():
         s = ln.strip()
@@ -228,11 +405,13 @@ def probe(path):
 
 
 def check(args):
-    folder_root = Path(args.out)
     problems = 0
-    for mp3 in sorted(folder_root.glob("*/*.mp3")):
+    recogniser = Recogniser(args.recogniser, args.threads) if args.recogniser else None
+    for mp3 in sorted(Path(args.out).glob("*/*.mp3")):
         dur, lufs, tp = probe(mp3)
         size = mp3.stat().st_size
+        pcm = pcm16k(mp3)
+        pitch = median_pitch(pcm)
         flags = []
         if not (0.5 <= dur <= 3.0):
             flags.append("duration outside 0.5-3 s")
@@ -242,9 +421,11 @@ def check(args):
             flags.append("true peak above -1 dBTP")
         if lufs is None or lufs < -60:
             flags.append("silent")
+        text = recogniser.text(pcm, sr=16000) if recogniser else None
         problems += len(flags)
-        print(f"{mp3.relative_to(ROOT) if mp3.is_relative_to(ROOT) else mp3}\t{dur:.2f}s\t"
-              f"{size/1024:.1f} KiB\t{lufs} LUFS\t{tp} dBTP\t{'; '.join(flags) or 'ok'}")
+        print(f"{mp3.relative_to(ROOT)}\t{dur:.2f}s\t{size / 1024:.1f} KiB\t{lufs} LUFS\t{tp} dBTP\t"
+              f"pitch {pitch} Hz\t" + (f"asr {text!r}\t" if recogniser else "") + ("; ".join(flags) or "ok"),
+              flush=True)
     if problems:
         sys.exit(1)
 
@@ -256,8 +437,11 @@ def main():
                     help="unpacked Piper voice directory (or set HUNGARIAN_VOICE_DIR)")
     ap.add_argument("--child-voice-dir", default=os.environ.get("HUNGARIAN_CHILD_VOICE_DIR"),
                     help="second voice for who:\"child\" lines (or HUNGARIAN_CHILD_VOICE_DIR)")
+    ap.add_argument("--recogniser", default=os.environ.get("HUNGARIAN_ASR_DIR"),
+                    help="sherpa-onnx Whisper directory; enables take selection (or HUNGARIAN_ASR_DIR)")
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="output root (default public/audio)")
-    ap.add_argument("--check", action="store_true", help="only run mechanical checks on existing clips")
+    ap.add_argument("--threads", type=int, default=2, help="recogniser threads (default 2)")
+    ap.add_argument("--check", action="store_true", help="only run checks on existing clips")
     args = ap.parse_args()
     if args.check:
         check(args)
