@@ -31,21 +31,21 @@ Grep the exact banner text to jump to any region of App.jsx.
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
 | `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice), `MOMENTS[]` (eight scenes), `SOUND_WORDS`, `SOUND_LESSONS`, then `// ── Path: words first` (`WORDS[]`, `WORD_LESSONS[]`, `LEVELS[]`) |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `getDuePractice()`, `buildWordLesson()`) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()`, `reportLinks()` (`// ── Reports:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `getDuePractice()`, `buildWordLesson()`) |
 | `// ─── STATS HOOK`                            | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments` with `endings` and `complete`, `lines`, `words`, `wordLessons`, `days`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
 | `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
-| `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
+| `// ─── SMALL COMPONENTS`               | `Header`, `ReportBtn`, `ProgressBar`                        |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── MOMENT PLAYER`                         | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `playWord()`, `playPhrase()` |
 | `// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md)` | Temporary microphone test for one adult, opened from Settings (`mictest` screen): `MicTest`, the copied `MicMatch` matcher, clip decoding and the results text. Delete this section, the Settings card and the `mictest` route together |
-| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail` |
+| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER` | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
 | `// ─── PATH SCREENS`                    | `HomeScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` |
-| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `remedialPhrases`, `reviewBand`, `practice`, `runId`), screen routing. Screens: `home`, `moment`, `words`, `progress`, `practise`, `settings`, `mictest`, `track`, `bandreview`, `quiz` |
+| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `progress`, `practise`, `settings`, `mictest`, `track`, `bandreview`, `quiz` |
 
 ---
 
@@ -276,6 +276,8 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
 
+  report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
+
   settings: { autoPlayAudio: true },   // see DEFAULT_SETTINGS
 }
 ```
@@ -299,6 +301,7 @@ const {
   markLessonPassed,    // (id: number) => void — Remedial pass; leaves best/attempts alone
   setLastActiveLesson, // (id: number) => void
   setSetting,          // (key: string, value: any) => void
+  setReport,           // (report | null) => void — the report being written
   getWeakItems,        // (phrases: phrase[]) => phrase[]  — wrong >= right
   markLine,            // (key: string, gotIt: boolean) => void — key = lineKey(); "Got it" climbs a box if due, "Nearly" returns tomorrow
   finishMoment,        // (id: string, lineId: string) => void — counts a run, picks the Tonight line, starts its wait

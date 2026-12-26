@@ -1285,10 +1285,57 @@ function cutWord(sound){
 }
 function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,]/g,"").split(" ");}
 
+// ── Reports: turning "something's wrong here" into two links. Pure, and no secret in the app.
+// Phone, system version and browser name only, from the user agent.
+function deviceInfo(ua){
+  let phone="Unknown",ver="";
+  const dev=ua.match(/(iPhone|iPad|iPod)/),ios=ua.match(/OS (\d+)[_.](\d+)/),and=ua.match(/Android (\d+(?:\.\d+)?)/);
+  if(dev){phone=dev[1];if(ios)ver=`iOS ${ios[1]}.${ios[2]}`;}
+  else if(and){phone="Android";ver=`Android ${and[1]}`;}
+  else if(/Macintosh/.test(ua))phone="Mac";
+  else if(/Windows/.test(ua))phone="Windows";
+  else if(/Linux/.test(ua))phone="Linux";
+  let browser="Unknown";
+  if(/EdgA|EdgiOS|Edg\//.test(ua))browser="Edge";
+  else if(/SamsungBrowser/.test(ua))browser="Samsung Internet";
+  else if(/OPR\//.test(ua))browser="Opera";
+  else if(/FxiOS|Firefox\//.test(ua))browser="Firefox";
+  else if(/CriOS|Chrome\//.test(ua))browser="Chrome";
+  else if(/Safari\//.test(ua)&&/Version\//.test(ua))browser="Safari";
+  return {phone:ver?`${phone}, ${ver}`:phone,browser};
+}
+
+const REPORT_REPO="TomRook12/MagyarOtthon";
+const REPORT_MAX=1000;   // keeps the links short enough even if every letter has an accent
+const REPORT_KINDS=[
+  {id:"bug",label:"Something's broken",gh:"bug"},
+  {id:"hungarian",label:"Wrong Hungarian",gh:"wrong-translation"},
+  {id:"idea",label:"Idea",gh:"suggestion"},
+];
+// `place` is a list of plain lines saying what was on screen. The rest is the build and the phone.
+function reportContext(place,ua,installed){
+  const d=deviceInfo(ua||"");
+  return [...place,`Build: ${__BUILD_SHA__}, ${__BUILD_DATE__}`,`Phone: ${d.phone}, ${d.browser}${installed?", opened from the home screen":""}`];
+}
+function reportText({kind,text,context}){
+  return [`${REPORT_KINDS.find(k=>k.id===kind).label}:`,text.trim(),"","Where it happened:",...context.map(l=>`- ${l}`)].join("\n");
+}
+function reportLinks(report){
+  const kind=REPORT_KINDS.find(k=>k.id===report.kind);
+  const enc=v=>encodeURIComponent(v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g,""));   // half an emoji would throw
+  const body=reportText(report), line=report.text.trim().replace(/\s+/g," ");
+  const title=`[Feedback] ${kind.label}: ${line.length>60?`${line.slice(0,59)}…`:line}`;
+  const prompt=`I found this while using the Magyar Otthon app. Please look into it, following CLAUDE.md.\n\n${body}`;
+  return {
+    claude:`https://claude.ai/code?prompt=${enc(prompt)}&repositories=${enc(REPORT_REPO)}`,
+    github:`https://github.com/${REPORT_REPO}/issues/new?title=${enc(title)}&body=${enc(body)}&labels=${enc(kind.gh)}`,
+  };
+}
+
 // ─── STATS HOOK ───────────────────────────────────────────────────────────
 const STORAGE_KEY="magyar-otthon-stats-v3";
 const DEFAULT_SETTINGS={autoPlayAudio:true};
-function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},days:[],settings:{...DEFAULT_SETTINGS}};}
+function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},days:[],report:null,settings:{...DEFAULT_SETTINGS}};}
 function loadStats(){
   const base=defaultStats();
   try{
@@ -1299,6 +1346,7 @@ function loadStats(){
       for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
       p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
       for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
+      if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
       return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};}
   }catch(e){}
   return base;
@@ -1349,6 +1397,9 @@ function useStats(){
 
   const setSetting=useCallback((key,value)=>{setStats(s=>({...s,settings:{...s.settings,[key]:value}}));},[]);
 
+  // The report being written: {kind, text, context}, or null. Kept until cleared, so one written offline survives.
+  const setReport=useCallback((report)=>{setStats(s=>({...s,report}));},[]);
+
   // Moments. `key` is lineKey(): progress hangs on ids, so correcting a phrase loses nothing.
   const markLine=useCallback((key,gotIt)=>{
     setStats(s=>stampComplete({...s,lines:{...s.lines,[key]:scheduleLine(s.lines[key],gotIt,localDate())}}));
@@ -1388,7 +1439,7 @@ function useStats(){
     return phrases.filter(p=>{const sc=stats.phraseScores[p.hu];return sc&&sc.wrong>0&&sc.wrong>=sc.right;});
   },[stats]);
 
-  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,finishWordLesson,finishPractice};
+  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,finishWordLesson,finishPractice};
 }
 
 // ─── QUESTION GENERATORS ──────────────────────────────────────────────────
@@ -1648,6 +1699,9 @@ function Header({title,sub,onBack,right}){
     {right}
   </div>;
 }
+function ReportBtn({onClick}){
+  return <button onClick={onClick} style={{background:"none",border:"none",color:C.sub,fontSize:13,fontWeight:700,fontFamily:"inherit",cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44,flexShrink:0,textDecoration:"underline"}}>Report</button>;
+}
 function ProgressBar({pct,color}){
   return <div style={{width:"100%",height:4,background:C.line,borderRadius:2,overflow:"hidden"}}>
     <div style={{width:`${Math.min(100,pct)}%`,height:"100%",background:color,borderRadius:2,transition:"width 0.4s"}}/>
@@ -1656,7 +1710,7 @@ function ProgressBar({pct,color}){
 
 // ─── QUIZ ENGINE ──────────────────────────────────────────────────────────
 // mode: "lesson" (15q, scored) | "remedial" (8q, pass flips parent lesson) | "review" (5q, advisory)
-function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",pool=null,onRemedial,onBandReview,onNextLesson}){
+function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",pool=null,onRemedial,onBandReview,onNextLesson,placeRef}){
   const count=mode==="remedial"?8:mode==="review"?5:15;
   const srcLesson=pool?{...lesson,phrases:pool}:lesson;
   // Remedial and Review pools are already weak by construction — no extra boosting.
@@ -1682,6 +1736,13 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
     if(autoPlay&&(q.type==="true_false"||q.type==="phrase_list"||q.type==="picture_pick"))speakHu(q.prompt,lesson.band);
   },[qi]);
   useEffect(()=>{if(autoPlay&&ans!==null&&q.type==="fill_typed")speakHu(q.answer,lesson.band);},[ans]);
+
+  // What a report should name: the question on screen, or the results.
+  useEffect(()=>{
+    if(!placeRef)return;
+    placeRef.current=ans==="done"?"Results screen":`Question ${qi+1} of ${total}: ${q.type}${q.phrase?`, "${q.phrase.hu}" (${q.phrase.en})`:""}`;
+    return()=>{placeRef.current=null;};
+  },[qi,ans]);
 
   const matchItems=useMemo(()=>{
     if(q.type!=="match")return[];
@@ -1979,7 +2040,8 @@ function Stage({moment,frame,targets=[],onSpot}){
   </div>;
 }
 // Every step sits in this frame: progress row, stage, controls, and the main button at the bottom.
-function LessonFrame({ctx,stage,footer,children}){
+// `at` says what is on screen beyond the step, for a report: usually the line's key.
+function LessonFrame({ctx,at,stage,footer,children}){
   return <div style={{height:"100dvh",background:C.bg,display:"flex",justifyContent:"center"}}>
     <div style={{width:"100%",maxWidth:480,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden"}}>
       <div style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",flexShrink:0}}>
@@ -1987,6 +2049,7 @@ function LessonFrame({ctx,stage,footer,children}){
         <div role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={6} aria-valuenow={ctx.filled} style={{flex:1,display:"flex",gap:4}}>
           {[0,1,2,3,4,5].map(i=><div key={i} style={{flex:1,height:6,borderRadius:3,background:i<ctx.filled?C.teal:C.line}}/>)}
         </div>
+        <ReportBtn onClick={()=>ctx.onReport(at)}/>
       </div>
       {stage}
       <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",gap:10,padding:"12px 16px 0",overflowY:"auto"}}>{children}</div>
@@ -1999,6 +2062,7 @@ function Verdict({ok,text}){
     <span aria-hidden style={{fontSize:20}}>{ok?"✓":"✗"}</span><span>{text}</span>
   </div>;
 }
+const lineAt=(moment,line)=>`${lineKey(moment,line)}, "${line.hu}" (${line.en})`;
 function LineBlock({line}){
   return <div>
     <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
@@ -2011,7 +2075,7 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=
   const [shown,setShown]=useState(false);
   // A second tap on "Got it" lands on the next line's "Show me" button: ignore it for 400 ms.
   const reveal=()=>{if(Date.now()-answeredAt.current<400)return;setShown(true);playLine(moment,line);};
-  return <LessonFrame ctx={ctx}
+  return <LessonFrame ctx={ctx} at={lineAt(moment,line)}
     stage={<Stage moment={moment} frame={frame||line.frame}/>}
     footer={!shown
       ?<button onClick={reveal} style={bigBtn("primary")}>{buttonLabel}</button>
@@ -2053,7 +2117,7 @@ function SceneStep({moment,ctx,onNext}){
 function MeetStep({moment,line,ctx,onNext}){
   const [en,setEn]=useState(false);
   useEffect(()=>{if(ctx.auto)playLine(moment,line);},[]);
-  return <LessonFrame ctx={ctx}
+  return <LessonFrame ctx={ctx} at={lineAt(moment,line)}
     stage={<Stage moment={moment} frame={line.frame} targets={line.targets}/>}
     footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>I said it</button>}>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -2146,7 +2210,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
     </>;
   }
 
-  return <LessonFrame ctx={ctx}
+  return <LessonFrame ctx={ctx} at={`${lineAt(moment,line)}, "${q.type}" question${answered?res.ok?", answered right":", answered wrong":""}`}
     stage={<Stage moment={moment} frame={frame} targets={answered?line.targets:[]} onSpot={q.type==="find"&&!answered?tapSpot:null}/>}
     footer={answered?<button onClick={onNext} style={bigBtn("primary")}>Next</button>:null}>
     {controls}
@@ -2198,7 +2262,7 @@ function TwistExchange({moment,ex,ctx,go,onEnding}){
     else if(typeof chosen.next==="number")footer=<button onClick={()=>go(chosen.next)} style={bigBtn("primary")}>Continue</button>;
     else footer=<button onClick={()=>{setUsed([...used,chosen.line]);setChosen(null);}} style={bigBtn("card")}>Try something else</button>;
   }
-  return <LessonFrame ctx={ctx}
+  return <LessonFrame ctx={ctx} at={lineAt(moment,chosen?getLine(moment,chosen.line):child)}
     stage={<Stage moment={moment} frame={chosen?chosen.frame:ex.frame}/>}
     footer={footer}>
     <Talk child={child.hu} parent={chosen?getLine(moment,chosen.line).hu:null} labels={false}/>
@@ -2236,7 +2300,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
 }
 
 // ── The lesson: one step after another.
-function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAgain,onNext}){
+function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAgain,onNext,onReport}){
   const [phase,setPhase]=useState(warmup.length?"warm":"scene");
   const [idx,setIdx]=useState(0);
   const answeredAt=useRef(0);   // when the last warm-up or Your turn answer was given
@@ -2251,7 +2315,9 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
   const says=sayLines(moment);
   const go=(p,i=0)=>{setPhase(p);setIdx(i);};
   const filled={warm:0,scene:1,meet:2,build:3,turn:4,twistIntro:5,twist:5,tonight:6,done:6}[phase];
-  const ctx={onExit,filled,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
+  const step={warm:"Warm-up",scene:"Scene",meet:"Meet",build:"Build",turn:"Your turn",twistIntro:"Twist introduction",twist:"Twist",tonight:"Tonight",done:"Finished"}[phase];
+  const report=at=>onReport([`Scene: ${moment.title} (${moment.id})`,`Step: ${step}`,...(at?[`Line: ${at}`]:[])]);
+  const ctx={onExit,onReport:report,filled,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
   const k=`${phase}-${idx}`;
   if(phase==="warm"){
     const item=warmup[idx];
@@ -2268,7 +2334,7 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
   }
   if(phase==="twistIntro")return <TwistIntro key={k} moment={moment} ctx={ctx} onNext={()=>go("twist")}/>;
   if(phase==="twist")return <TwistStep key={k} moment={moment} ctx={ctx} go={go} onEnding={onEnding}/>;
-  if(phase==="done")return <SceneFinished key={k} moment={moment} ending={ending} before={before} nearly={nearly} statsApi={statsApi} onDone={onDone} onAgain={onAgain} onNext={onNext}/>;
+  if(phase==="done")return <SceneFinished key={k} moment={moment} ending={ending} before={before} nearly={nearly} statsApi={statsApi} onDone={onDone} onAgain={onAgain} onNext={onNext} onReport={report}/>;
   return <TonightStep key={k} moment={moment} ctx={ctx} statsApi={statsApi} onDone={()=>go("done")}/>;
 }
 
@@ -2605,28 +2671,9 @@ function micErrorText(e){
   return "The microphone could not be opened. You can still go on.";
 }
 
-// Phone, system version and browser name only, from the user agent.
-function micDevice(ua){
-  let phone="Unknown",ver="";
-  const dev=ua.match(/(iPhone|iPad|iPod)/),ios=ua.match(/OS (\d+)[_.](\d+)/),and=ua.match(/Android (\d+(?:\.\d+)?)/);
-  if(dev){phone=dev[1];if(ios)ver=`iOS ${ios[1]}.${ios[2]}`;}
-  else if(and){phone="Android";ver=`Android ${and[1]}`;}
-  else if(/Macintosh/.test(ua))phone="Mac";
-  else if(/Windows/.test(ua))phone="Windows";
-  else if(/Linux/.test(ua))phone="Linux";
-  let browser="Unknown";
-  if(/EdgA|EdgiOS|Edg\//.test(ua))browser="Edge";
-  else if(/SamsungBrowser/.test(ua))browser="Samsung Internet";
-  else if(/OPR\//.test(ua))browser="Opera";
-  else if(/FxiOS|Firefox\//.test(ua))browser="Firefox";
-  else if(/CriOS|Chrome\//.test(ua))browser="Chrome";
-  else if(/Safari\//.test(ua)&&/Version\//.test(ua))browser="Safari";
-  return {phone:ver?`${phone}, ${ver}`:phone,browser};
-}
-
 // The text to copy: figures, answers, phone type and browser. No recordings.
 function micReport({rows,opens,info,check,asked}){
-  const dev=micDevice(navigator.userAgent||"");
+  const dev=deviceInfo(navigator.userAgent||"");
   const standalone=!!(window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone);
   const speech="SpeechRecognition" in window||"webkitSpeechRecognition" in window;
   const ms=[...opens].sort((a,b)=>a-b);
@@ -3144,7 +3191,7 @@ function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
   </LessonFrame>;
 }
 // queue: built once per start. pos: index of the step on screen. res: the answer to this step, once given.
-function WordLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
+function WordLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
   const [queue,setQueue]=useState(null);
   const [pos,setPos]=useState(0);
   const [res,setRes]=useState(null);          // {ok, chosen, again}
@@ -3155,7 +3202,12 @@ function WordLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
   const total=queue?queue.filter(s=>!s.again).length:0;
   const doneCount=queue?queue.slice(0,pos).filter(s=>!s.again).length:0;
   const filled=queue?Math.min(6,Math.round(6*doneCount/total)):0;
-  const ctx={onExit,filled,huVoiceAvail,auto};
+  // For a report: which lesson, which step, and the word or phrase on screen.
+  const report=()=>{
+    const q=queue?.[pos];
+    onReport([`Word lesson: ${lesson.title} (${lesson.id})`,`Step: ${!queue?"Introduction":q?q.type:"Finished"}`,...(q?[`On screen: ${q.word||q.phrase||q.sound}`]:[])]);
+  };
+  const ctx={onExit,onReport:report,filled,huVoiceAvail,auto};
   if(!queue)return <WordIntro lesson={lesson} ctx={ctx} onStart={start}/>;
   if(pos>=queue.length)return <WordFinish lesson={lesson} stats={statsApi.stats} missed={missed} ctx={{...ctx,filled:6}} onDone={onDone} onNext={onNext}/>;
 
@@ -3361,7 +3413,7 @@ function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
   </LessonFrame>;
 }
 // queue: built once per start. pos: index of the step on screen. res: the answer to this step, once given.
-function SoundLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
+function SoundLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
   const [queue,setQueue]=useState(null);
   const [pos,setPos]=useState(0);
   const [res,setRes]=useState(null);          // {ok, chosen, again}
@@ -3372,7 +3424,12 @@ function SoundLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
   const total=queue?queue.filter(s=>!s.again).length:0;
   const doneCount=queue?queue.slice(0,pos).filter(s=>!s.again).length:0;
   const filled=queue?Math.min(6,Math.round(6*doneCount/total)):0;
-  const ctx={onExit,filled,huVoiceAvail,auto};
+  // For a report: which lesson, which step, and the word or phrase on screen.
+  const report=()=>{
+    const q=queue?.[pos];
+    onReport([`Sound lesson: ${lesson.title} (${lesson.id})`,`Step: ${!queue?"Introduction":q?q.type:"Finished"}`,...(q?[`On screen: ${q.word||q.phrase||q.sound}`]:[])]);
+  };
+  const ctx={onExit,onReport:report,filled,huVoiceAvail,auto};
   if(!queue)return <SoundIntro lesson={lesson} ctx={ctx} onStart={start}/>;
   if(pos>=queue.length)return <SoundFinish lesson={lesson} stats={statsApi.stats} missed={missed} ctx={{...ctx,filled:6}} onDone={onDone} onNext={onNext}/>;
 
@@ -3689,7 +3746,7 @@ function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
 }
 
 // ── Scene finished: shown after "That's my line". `before` is the line levels when the scene was opened.
-function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,onNext}){
+function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,onNext,onReport}){
   const {stats}=statsApi;
   const settled=useSettled();
   const today=localDate();
@@ -3703,7 +3760,7 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
     found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Play again</button>,
   ].filter(Boolean);
 
-  return <LessonFrame ctx={{onExit:onDone,filled:6}}
+  return <LessonFrame ctx={{onExit:onDone,onReport,filled:6}}
     footer={<div style={{display:"flex",flexDirection:"column",gap:8}}>
       {next
         ?<button onClick={settled(()=>onNext(next))} style={bigBtn("primary")}>{`Next: ${next.title}`}</button>
@@ -3762,12 +3819,13 @@ function PracticeWord({word,ctx,answeredAt,onAnswer}){
       </div>}
   </LessonFrame>;
 }
-function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit}){
+function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit,onReport}){
   const [idx,setIdx]=useState(0);
   const answeredAt=useRef(0);   // when the last answer was given, so a second tap does not reveal the next one
   useEffect(()=>()=>stopAudio(),[]);
   const item=items[idx];
-  const ctx={onExit,filled:Math.round(idx/Math.max(items.length,1)*6),huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
+  const report=()=>onReport(["Practice from Your Hungarian",...(item?[item.kind==="line"?`Line: ${lineAt(item.moment,item.line)}`:`Word: ${item.word.id}, "${item.word.hu}" (${item.word.en})`]:[])]);
+  const ctx={onExit,onReport:report,filled:Math.round(idx/Math.max(items.length,1)*6),huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
   const advance=()=>{
     if(idx+1<items.length){setIdx(idx+1);return;}
     statsApi.finishPractice();
@@ -3784,12 +3842,13 @@ function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit}){
 }
 
 // ─── SCREENS ──────────────────────────────────────────────────────────────
-function GrammarCard({lesson,track,onDismiss,onBack}){
+function GrammarCard({lesson,track,onDismiss,onBack,onReport}){
   return <div style={{padding:"16px 16px 80px"}}>
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20,paddingBottom:12,borderBottom:`1px solid ${C.line}`}}>
       <button onClick={onBack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>←</button>
       <div style={{flex:1,fontSize:16,fontWeight:700,color:C.text}}>Grammar Note</div>
       <span style={{fontSize:12,color:track.color,fontWeight:700,background:`${track.color}18`,padding:"3px 9px",borderRadius:8}}>{lesson.band}</span>
+      <ReportBtn onClick={onReport}/>
     </div>
     <div style={{background:C.card,border:`1px solid ${track.color}30`,borderRadius:14,padding:"18px 16px",marginBottom:24}}>
       <div style={{fontSize:15,color:C.text,lineHeight:1.65}}>{lesson.grammar}</div>
@@ -3798,7 +3857,7 @@ function GrammarCard({lesson,track,onDismiss,onBack}){
   </div>;
 }
 
-function BandReview({trackId,band,statsApi,huVoiceAvail,onDone}){
+function BandReview({trackId,band,statsApi,huVoiceAvail,onDone,onReport,placeRef}){
   const track=TRACKS.find(t=>t.id===trackId);
   // Frozen at mount — the pool must not reshuffle as answers update phraseScores.
   const items=useMemo(()=>getBandReviewItems(trackId,band,statsApi.stats.phraseScores,5),[]);
@@ -3819,16 +3878,17 @@ function BandReview({trackId,band,statsApi,huVoiceAvail,onDone}){
         <div style={{fontSize:16,fontWeight:700,color:C.text}}>{band} Review</div>
         <div style={{fontSize:12,color:C.sub}}>{BAND_LABELS[band]} · {passedCount} lessons passed</div>
       </div>
+      <ReportBtn onClick={onReport}/>
       <button onClick={onDone} style={{background:"none",border:"none",color:C.sub,fontSize:13,fontWeight:700,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>Skip for now</button>
     </div>
     <div style={{margin:"10px 16px 0",padding:"10px 12px",borderRadius:10,background:`${track.color}10`,border:`1px solid ${track.color}22`,fontSize:12,color:C.text,lineHeight:1.5}}>
       Five quick questions on the trickiest phrases from {band}. Just practice — your score here doesn't affect anything.
     </div>
-    <QuizEngine lesson={synthetic} track={track} onFinish={onDone} statsApi={statsApi} huVoiceAvail={huVoiceAvail} mode="review"/>
+    <QuizEngine lesson={synthetic} track={track} onFinish={onDone} statsApi={statsApi} huVoiceAvail={huVoiceAvail} mode="review" placeRef={placeRef}/>
   </div>;
 }
 
-function SettingsScreen({statsApi,huVoiceAvail,onBack,onOpenMicTest}){
+function SettingsScreen({statsApi,huVoiceAvail,onBack,onOpenMicTest,onReport}){
   const {stats,setSetting}=statsApi;
   const on=stats.settings.autoPlayAudio;
   return <div>
@@ -3850,6 +3910,10 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack,onOpenMicTest}){
           {huVoiceAvail===null?"Checking…":huVoiceAvail?"Available on this device.":"Not available on this device — listening questions are replaced with written ones."}
         </div>
       </div>
+      <button onClick={onReport} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,minHeight:44,cursor:"pointer",fontFamily:"inherit",color:C.text}}>
+        <div style={{fontSize:15,fontWeight:700,color:C.text}}>Report a problem or an idea</div>
+        <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>{stats.report?"You have a report saved on this phone.":"Every lesson has a Report button too. It notes where you were."}</div>
+      </button>
       {/* Temporary: the microphone test (see the MIC TEST section). Remove this card with that section. */}
       <button onClick={onOpenMicTest} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,minHeight:44,cursor:"pointer",fontFamily:"inherit",color:C.text}}>
         <div style={{fontSize:15,fontWeight:700,color:C.text}}>Microphone test</div>
@@ -3925,6 +3989,63 @@ function TrackDetail({track,statsApi,onOpenLesson,onBack}){
   </div>;
 }
 
+// ── Report: opens over any screen, which stays mounted underneath so no place is lost.
+// Nothing is sent from here. Each link opens a page with the report filled in, to send from there.
+function ReportSheet({place,statsApi,onClose}){
+  const ref=useRef(null);
+  const saved=statsApi.stats.report;
+  const [here]=useState(()=>reportContext(place,navigator.userAgent,!!(window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone)));
+  const [fromBefore,setFromBefore]=useState(!!saved);
+  const [kind,setKind]=useState(saved?.kind||"bug");
+  const [note,setNote]=useState("");
+  // A saved report keeps the place it was written about, not the place it was reopened from.
+  const text=saved?.text||"", context=saved?.context||here;
+  const ready=!!text.trim();
+  const links=ready?reportLinks({kind,text,context}):null;
+  const save=(t,k)=>statsApi.setReport(t?{kind:k,text:t,context}:null);
+  useEffect(()=>{stopAudio();const d=ref.current;d.showModal();return()=>d.close();},[]);
+
+  const opened=()=>setNote("Once you've sent it there, tap Clear so the next report starts empty.");
+  const copy=()=>{
+    const failed=()=>setNote("Couldn't copy. Select the text in the box and copy it.");
+    if(!navigator.clipboard){failed();return;}
+    navigator.clipboard.writeText(reportText({kind,text,context})).then(()=>setNote("Copied. Paste it wherever you like."),failed);
+  };
+  const clear=()=>{statsApi.setReport(null);setFromBefore(false);setNote("");};
+  const send=(href,label,look)=>ready
+    ?<a href={href} target="_blank" rel="noopener noreferrer" onClick={opened} style={{...bigBtn(look),boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>{label}</a>
+    :<button disabled style={bigBtn(look,true)}>{label}</button>;
+  const small={fontSize:13,color:C.sub,lineHeight:1.45};
+
+  return <dialog ref={ref} aria-label="Report" onCancel={e=>{e.preventDefault();onClose();}}
+    style={{position:"fixed",inset:0,width:"100%",maxWidth:480,height:"100dvh",maxHeight:"none",margin:"0 auto",padding:0,border:"none",boxSizing:"border-box",background:C.bg,color:C.text,overflowY:"auto",fontFamily:"inherit"}}>
+    <Header title="Report" right={<button aria-label="Close report" onClick={onClose} style={iconBtn}>✕</button>}/>
+    <div style={{padding:"14px 16px 32px",display:"flex",flexDirection:"column",gap:12}}>
+      {fromBefore&&<div style={small}>This is the report you wrote earlier. Tap Clear to start a new one.</div>}
+      <div role="group" aria-label="Kind of report" style={{display:"flex",flexWrap:"wrap",gap:8}}>
+        {REPORT_KINDS.map(k=><button key={k.id} aria-pressed={kind===k.id} onClick={()=>{setKind(k.id);if(text)save(text,k.id);}}
+          style={{...bigBtn(kind===k.id?"mustard":"card"),width:"auto",minHeight:44,fontSize:15,padding:"8px 12px"}}>{k.label}</button>)}
+      </div>
+      <textarea aria-label="What did you notice?" placeholder="What did you notice?" value={text} maxLength={REPORT_MAX} rows={5} onChange={e=>{save(e.target.value,kind);if(!e.target.value)setFromBefore(false);}}
+        style={{width:"100%",boxSizing:"border-box",padding:12,borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:17,fontFamily:"inherit",lineHeight:1.4,resize:"vertical"}}/>
+      <div style={small}>
+        <div style={{fontWeight:700}}>Added for you</div>
+        {context.map(l=><div key={l}>{l}</div>)}
+      </div>
+      {send(links?.claude,"Work on it now","primary")}
+      <div style={small}>Opens Claude Code with this filled in. Private to you.</div>
+      {send(links?.github,"Save for later","card")}
+      <div style={small}>Opens a GitHub issue with this filled in. Anyone can read those, so leave out names and private details.</div>
+      <div style={{display:"flex",gap:10}}>
+        <button disabled={!ready} onClick={copy} style={{...bigBtn("card",!ready),flex:1}}>Copy</button>
+        <button disabled={!text} onClick={clear} style={{...bigBtn("card",!text),flex:1}}>Clear</button>
+      </div>
+      <div aria-live="polite" style={{fontSize:15,fontWeight:700,minHeight:22}}>{note}</div>
+      <div style={small}>Your text stays on this phone until you tap Clear, so you can write it offline and send it later.</div>
+    </div>
+  </dialog>;
+}
+
 // ─── APP ──────────────────────────────────────────────────────────────────
 export default function App(){
   const [screen,setScreen]=useState("home");
@@ -3941,6 +4062,8 @@ export default function App(){
   const [soundLessonId,setSoundLessonId]=useState(null);
   const [practice,setPractice]=useState([]);   // captured on tap, like the warm-up
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
+  const [reportPlace,setReportPlace]=useState(null);   // what was on screen when Report was tapped; null = closed
+  const quizPlace=useRef(null);   // the question on screen, kept up to date by QuizEngine
   const statsApi=useStats();
   const huVoiceAvail=useHuVoiceAvailable();
 
@@ -3964,23 +4087,27 @@ export default function App(){
     setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");
   }
   function startPractice(){setPractice(getDuePractice(statsApi.stats));setScreen("practise");}
+  function reportLesson(){
+    setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);
+  }
   function openPractice(){setTrackId("bath-time");setScreen("track");}
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
     {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
-    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep}/>}
-    {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep}/>}
-    {screen==="sound"&&getSoundLesson(soundLessonId)&&<SoundLessonPlayer key={runId} lesson={getSoundLesson(soundLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep}/>}
+    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="sound"&&getSoundLesson(soundLessonId)&&<SoundLessonPlayer key={runId} lesson={getSoundLesson(soundLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
     {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={startPractice} onOpenSounds={()=>setScreen("soundlist")}/>}
-    {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen("progress")} onExit={()=>setScreen("progress")}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onOpenMicTest={()=>setScreen("mictest")}/>}
+    {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen("progress")} onExit={()=>setScreen("progress")} onReport={setReportPlace}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onOpenMicTest={()=>setScreen("mictest")} onReport={()=>setReportPlace(["Opened from Settings"])}/>}
     {screen==="mictest"&&<MicTest onBack={()=>setScreen("settings")}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToHome}/>}
-    {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack}/>}
+    {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}
+      onReport={()=>setReportPlace([`Band Review: ${reviewBand.trackId}, ${reviewBand.band}`,...(quizPlace.current?[quizPlace.current]:[])])}/>}
     {screen==="quiz"&&lesson&&quizTrack&&(needsGrammarCard
-      ?<GrammarCard lesson={lesson} track={quizTrack} onDismiss={()=>statsApi.markGrammarSeen(lesson.id)} onBack={backToTrack}/>
+      ?<GrammarCard lesson={lesson} track={quizTrack} onDismiss={()=>statsApi.markGrammarSeen(lesson.id)} onBack={backToTrack} onReport={reportLesson}/>
       :<div>
         <div style={{padding:"14px 16px 10px",display:"flex",alignItems:"center",gap:10,borderBottom:`1px solid ${C.line}`}}>
           <button onClick={backToTrack} style={{background:"none",border:"none",color:C.sub,fontSize:20,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44}}>←</button>
@@ -3989,6 +4116,7 @@ export default function App(){
             <div style={{fontSize:12,color:C.sub}}>{quizTrack.emoji} {quizTrack.title} · {lesson.band}</div>
           </div>
           <span style={{fontSize:12,color:quizTrack.color,fontWeight:700,background:`${quizTrack.color}18`,padding:"3px 9px",borderRadius:8}}>{remedialPhrases?"Remedial":`${lesson.band} ${lesson.seq}`}</span>
+          <ReportBtn onClick={reportLesson}/>
         </div>
         {remedialPhrases
           ?<div style={{margin:"10px 16px 0",padding:"10px 12px",borderRadius:10,background:`${quizTrack.color}10`,border:`1px solid ${quizTrack.color}22`,fontSize:12,color:C.text,lineHeight:1.5}}>
@@ -4001,8 +4129,9 @@ export default function App(){
         <QuizEngine key={runId} lesson={lesson} track={quizTrack} onFinish={backToTrack}
           statsApi={statsApi} huVoiceAvail={huVoiceAvail}
           mode={remedialPhrases?"remedial":"lesson"} pool={remedialPhrases}
-          onRemedial={startRemedial} onBandReview={startBandReview} onNextLesson={openLesson}/>
+          onRemedial={startRemedial} onBandReview={startBandReview} onNextLesson={openLesson} placeRef={quizPlace}/>
       </div>
     )}
+    {reportPlace&&<ReportSheet place={reportPlace} statsApi={statsApi} onClose={()=>setReportPlace(null)}/>}
   </div>;
 }

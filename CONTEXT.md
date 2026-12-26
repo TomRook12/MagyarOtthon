@@ -121,7 +121,7 @@ The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the Path on Home: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, speech scoring, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
+The main experience is the Path on Home: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, speech scoring, time tracking, story/listen modes, flashcard browse, phrase browse, or time-of-day routing of Word practice. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
 
 ## Screen Inventory
 
@@ -144,6 +144,7 @@ The main experience is the Path on Home: Word lessons and Scenes, in five Levels
 | → Remedial Quiz | "Try the Remedial" from Results (failed lesson) |
 | Band Review | After passing final Lesson of a Band (advisory, skippable) |
 | Settings | Home ⚙️. Audio auto-play toggle, and a temporary mic test |
+| Report | The Report button in any lesson, or the card in Settings. Opens over the current screen; links to a pre-filled Claude Code session or GitHub issue |
 
 No phrase-browse or flashcard mode. The Word practice lesson flow is quiz-only. The Moment player is designed not to be quiz-only: each step changes the picture or is answered in it.
 

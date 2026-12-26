@@ -24,6 +24,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [learning-path](learning-path.md) | In Progress | 9/9 | Five levels, from the sounds to whole sentences, with a word lesson before every scene | Live; Tom to try it |
 | [sound-lessons](sound-lessons.md) | In Progress | 7/7 | Five pronunciation lessons before First words, with a sounds page: the Hungarian letters an English reader gets wrong | Live; Tom to try it and listen to the clips |
 | [speech-evaluation](speech-evaluation.md) | Draft | 1/5 | Whether the app can listen to the learner: findings, a measured trial, and a recommendation in steps | Tom to run the microphone test and review |
+| [report-a-problem](report-a-problem.md) | Done | 7/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Tom to try both links on his phone |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
