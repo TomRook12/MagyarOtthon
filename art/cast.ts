@@ -65,6 +65,8 @@ export const kit = (ctx: Ctx, env: Env) => {
 
   // Small shapes need a calmer pen: fewer points, less wobble, and less of the off-register shift.
   const Q = (pts: P[], w: number, shift = 0.35, step = 3) => { const sd = 300 + seed++, a = pts.length > 6 ? pts.filter((_, i) => i % step === 0 || i === pts.length - 1) : pts; g.push(REG[0] * shift, REG[1] * shift, 1); g.group("plain", () => g.pen(a, { w, color: C.ink, seed: sd, wobble: 0.12, opacity: 0.92, progress: 1 })); g.pop(); };
+  // Straight-sided outline: every side its own stroke, so corners stay corners. L and Q round them off into loops.
+  const box = (pts: P[], w = 1.8, closed = true) => (closed ? [...pts, pts[0]] : pts).slice(1).forEach((b, i) => { const a = pts[i]; Q([a, lerp(a, b, 0.5), b], w, 0.7); });
   // A hand, drawn once per pose. Local axes: wrist at 0,0, fingers towards -y, thumb on -x.
   const hand = (at: P, ang: number, pose: Hand, size: number, thumb: 1 | -1) => {
     const co = Math.cos(ang), si = Math.sin(ang), T = ([x, y]: P): P => { const X = x * thumb * size, Y = y * size; return [at[0] + X * co - Y * si, at[1] + X * si + Y * co]; }, M = (a: P[]) => a.map(T);
@@ -95,7 +97,13 @@ export const kit = (ctx: Ctx, env: Env) => {
     }
   };
   // Fill, then a line down each side that stops short of the ends, so joints never show a seam.
-  const tube = (c: P[], r: number[], col: string, w: number, ends = 0.05) => { S(limb(c, r), col); const o = limb(c, r), n = o.length / 2, k = Math.max(1, Math.round(n * ends)); Q(o.slice(k, n - 1), w, 0.8, 5); Q(o.slice(n + 1, 2 * n - k), w, 0.8, 5); };
+  const tube = (c: P[], r: number[], col: string, w: number, ends = 0.05) => {
+    S(limb(c, r), col); const o = limb(c, r), n = o.length / 2, k = Math.max(1, Math.round(n * ends));
+    // At a sharp bend the inner edge folds over itself: leave out the part that lies inside the limb.
+    const mid = sm(c), rad = (t: number) => { const x = t * (r.length - 1), a = Math.min(r.length - 2, Math.floor(x)); return r[a] + (r[a + 1] - r[a]) * (x - a); };
+    const edge = (a: P[]) => a.filter((p) => mid.every((m, i) => Math.hypot(p[0] - m[0], p[1] - m[1]) > rad(i / (mid.length - 1)) * 0.93));
+    [o.slice(k, n - 1), o.slice(n + 1, 2 * n - k)].map(edge).forEach((e) => { if (e.length > 2) Q(e, w, 0.8, 5); });
+  };
   const arm = (sh: P, a: Arm, o: { u: number; f: number; r: [number, number, number]; size: number; col: string; long: boolean; stripe?: string; side: number }) => {
     const { mid, end } = joint(sh, a.to, o.u, o.f, (m) => ({ out: m[0] * o.side, in: -m[0] * o.side, up: -m[1], down: m[1] })[a.elbow ?? "out"]), ang = Math.atan2(end[1] - mid[1], end[0] - mid[0]) + Math.PI / 2 + ((a.turn ?? 0) * Math.PI) / 180;
     const line: P[] = [sh, lerp(sh, mid, 0.8), lerp(mid, end, 0.2), end], w = 1.4 + o.size * 0.5;
@@ -195,7 +203,7 @@ export const kit = (ctx: Ctx, env: Env) => {
   const rug = (cx: number, cy: number, w: number, h: number, col: string = C.teal) => { S(ell(cx, cy, w / 2, h / 2, 0, 30), col); S(ell(cx, cy, w / 2 - 38, h / 2 - 16, 0, 30), mix(col, C.tile, 0.55)); L(ell(cx, cy, w / 2, h / 2, 0, 30).slice(14, 30), 1.8); };
   const shadow = (cx: number, cy: number, w: number, col: string) => S(ell(cx, cy, w / 2, 11), mix(col, C.dark, 0.35));
   const finish = () => g.paper("coldpress", 0.14);
-  return { g, S, L, Q, D, tube, clip, hand, child, childHead, childArm, foldedArms, parent, parentArm, wall, floor, window, rug, shadow, finish };
+  return { g, S, L, Q, box, D, tube, clip, hand, child, childHead, childArm, foldedArms, parent, parentArm, wall, floor, window, rug, shadow, finish };
 };
 export type Kit = ReturnType<typeof kit>;
 export const film = (title: string, states: string[], paint: (k: Kit, st: string) => void): Film => ({
