@@ -20,7 +20,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 15/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Built; one-week trial at home |
 | [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 7/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
-| [speech-evaluation](speech-evaluation.md) | Draft | 1/7 | Whether the app can listen to the learner: findings, a measured trial, and a recommendation in steps | Tom to approve the speaking coach |
+| [speech-evaluation](speech-evaluation.md) | In Progress | 5/6 | Record yourself in "Your turn", hear it beside the clip, and get at most one hint from our own Hungarian scorer on the phone | Independent test, publish, then a week of use |
 | [report-a-problem](report-a-problem.md) | Done | 7/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Tom to try both links on his phone |
 
 All requirements and acceptance criteria on the first six specs above were verified against
@@ -76,7 +76,8 @@ All eight scenes are live since 2026-12-26 and now need a week of real use.
 
 - **Gamification:** ready for an agent to pick up, starting from
   [the hand-off](../handoffs/gamification.md). First result: a spec for approval.
-- **Speech:** scoped in [speech-evaluation](speech-evaluation.md). Draft: only the microphone test in Settings is approved.
+- **Speech:** [speech-evaluation](speech-evaluation.md) is built as a trial. It still needs a fluent speaker to check
+  its pronunciations and hints.
 - **Known fault:** the browser's Back button in the middle of a scene leaves the app.
 
 ## Pre-rewrite (historical record)

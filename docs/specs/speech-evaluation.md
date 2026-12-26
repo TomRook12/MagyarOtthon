@@ -136,7 +136,8 @@ good recordings. The app only ever scores these lines. **Test 2** used new recor
 | `s` ("sh") said as "s" | 5 of 5 | Yes |
 | `sz` ("s") said as "sh" | 7 of 8 | Yes |
 | `cs` ("ch") said as "ts" | 3 of 4 | Yes |
-| `ö`, `ő` said as `o` | 5 of 6 | Yes |
+| `ő` said as `o` | 2 of 2 | Yes |
+| `ö` said as `o` | 3 of 4 | No, switched off afterwards, see below |
 | `gy` said as `d` or `g` | 5 of 27 | No |
 | `ü` said as `i` or `u` | 0 of 16 | No |
 | `ö`, `ő` said as `e` | 0 of 6 | No |
@@ -144,76 +145,56 @@ good recordings. The app only ever scores these lines. **Test 2** used new recor
 
 Whenever it pointed at the right sound, it also named the right mistake (60 of 60).
 
+**Changed after test 2.** Test 2 gave repeated undeserved hints on two words: `e` in the first word of
+`homework.sit` (3) and `ö` in the second word of `dress-up.come` (3). Those four positions were then switched off.
+Run again on the same recordings, undeserved hints are 3.1%, `e` said as `é` is 26 of 44, and `ö` said as `o` is
+no longer heard at all. **That is not a fair test**, because the change was chosen from those recordings: the figure to quote is
+6.3%. The change can only remove hints, never add one.
+
 **Limits of these figures.** Three computer voices, no real person. Some kinds have only 4 to 8 test cases. `ø>ɛ`,
 `gy` and the others marked No are missed silently: "Nothing to point out" does not mean the line was right. How
 often it is wrong about Tom's voice is not known, so the app calls it a trial.
 
-## Earlier recommendation: a speaking coach in "Your turn"
+## Earlier recommendation, not built
 
-Tom asked on 2026-12-26 for something more complete than record and compare. One feature, three layers, each
-still useful if the next is missing.
+A word check with Google's recogniser in Chrome was recommended first. Tom asked for our own scorer instead. The word
+check needs internet, sends the voice to Google, and hides the learner's mistakes, because recognisers write the word
+they expect.
 
-| Layer | What the parent gets | Needs |
-|---|---|---|
-| 1. Hear yourself | The clip, then your voice, with pauses and taps cut out and the volume raised | Microphone. Works offline |
-| 2. Word check | The line with each word marked "heard" or "not heard", and what was heard instead | Internet, and a yes to the voice going to Google |
-| 3. What to work on | One thing to listen for in each line, and a short list of the words most often not heard | Layer 2 for the list |
-
-**How the word check works.** Chrome's built-in speech recognition, set to Hungarian. Free, no account, no
-server of ours. The app compares the words, leniently: small spelling differences and the recogniser's second
-and third guesses count as heard. The trial supports this kind of check: strong recognisers picked the right
-line for 95 to 98% of attempts and let a wrong line through about 1% of the time.
-
-**What it cannot do.** It catches missing and wrong words. It will often miss a poor accent or a short vowel,
-because recognisers write the word they expect. The app must say "heard", never "correct" or "well said".
-
-**Vowel length** (`kádba`, not `kadba`) might be measured on the phone by lining the recording up with the clip
-and comparing how long each vowel lasts. Not tested. Try it on the trial method before promising it.
-
-| Rejected for now | Why |
+| Also rejected | Why |
 |---|---|
-| Azure pronunciation assessment | An earlier draft said it appears to support Hungarian. **That looks wrong:** the list of 33 languages seen in search results does not include it. The page itself could not be opened |
+| Azure pronunciation assessment | The list of 33 languages seen in search results does not include Hungarian. The page itself could not be opened |
 | Other scoring services | None found that states Hungarian support |
-| A sound-by-sound model on the phone | About 355 MB for an English one. No Hungarian accuracy figures found |
 | Whisper in the app | At least 104 MB for a 3 MB app |
 | The no-model comparison | Fails on tap sounds, and too weak for beginners even when repaired |
 
 ## Requirements
 
-### Must have
-- [ ] Layer 1 works offline, and its recordings never leave the phone and are never saved
-- [ ] The word check is off until the parent turns it on, after reading that their voice goes to Google
-- [ ] With no internet, no permission or no recogniser, layer 1 and the current "Your turn" still work
-- [ ] The microphone opens only after a tap, and closes before any clip plays
-- [ ] The parent's own mark decides the schedule
-- [ ] No percentage, no "wrong", nothing that stops the lesson
+- [ ] Recording, playback and hints work offline. Recordings never leave the phone and are never saved
+- [ ] With no permission, no recorder or no scorer, "Your turn" still works
+- [ ] The microphone opens only after a tap, and closes before anything plays
+- [ ] The parent's own mark decides the schedule. Saved progress is unchanged
+- [ ] At most one hint. No percentage, no "wrong", nothing that stops the lesson
+- [ ] The screen says it is a trial and can be mistaken. A switch in Settings turns it off
 
-### Out of scope
-- Recording children. The button is for the parent
-- Rewards that depend on speech
-- Any new dependency or paid service
+**Out of scope:** recording children, rewards that depend on speech, any new dependency or paid service.
 
 ## Implementation tasks
 
-- [x] Step 0: test screen in Settings (`// ─── MIC TEST`, temporary)
-- [ ] Phone check: does Chrome recognise Hungarian from the home screen, and can it run while recording? If it
-  cannot do both at once, the word check becomes its own button
-- [ ] Layer 1 in `SayCheck`, and remove the `MIC TEST` section, its card and its route
-- [ ] Layer 2, with the switch and the wording about Google in Settings
-- [ ] Layer 3. The "listen for" prompts are checked with the `hungarian-teacher` skill and by a Hungarian speaker
-- [ ] Try the vowel length measurement on the trial recordings, with pauses and taps added
-- [ ] ADR (the word check is the app's first online feature), `docs/app-map.md`, `CONTEXT.md`
+- [x] Step 0: test screen in Settings, and Tom's results from the phone
+- [x] Scorer from open source tools, measured twice (see Results)
+- [x] "Record yourself" in `SayCheck`; the `MIC TEST` section, its card and its route removed
+- [x] One hint at a time, with the letter marked, and the switch in Settings
+- [x] ADR 0010, decision record, `docs/app-map.md`, `CONTEXT.md`
+- [ ] Independent test of the app, then publish and check the live site
 
-## Open questions
+## Still to do by people
 
-- May your voice go to Google when the word check is on? *Tom*
-- Is it right to record the parent only, never the children? *Tom*
-- Can a Hungarian speaker check the "listen for" prompts? *Tom*
+- A fluent speaker checks the pronunciations in `src/speech/lexicon.json` and the wording of the hints
+- Tom uses it for a week. If it often objects to lines a Hungarian speaker finds fine, raise the limits or remove it
 
 ## Acceptance criteria
 
-- [ ] Tom says 12 lines on the phone: at least 10 have every word marked "heard", and a line said with one word
-  left out has that word marked "not heard" in at least 4 of 5 tries
-- [ ] Layer 1 works from the home screen in aeroplane mode, and clips sound the same after recording
-- [ ] With the word check off, nothing is sent. Shown by recording all requests
+- [ ] The app checks in "What counts as a pass" succeed
+- [ ] On Tom's phone, from the home screen and in aeroplane mode: records, plays both, and clips sound as before
 - [ ] After a week, Tom still uses the button without being reminded

@@ -86,6 +86,12 @@ The child's reply in step 5 of a Moment, and the parent's choices after it. Each
 ## Tonight
 The last step of a Moment: the parent chooses one Line to use that evening. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said.
 
+## Speaking coach
+A trial in "Your turn" of a Moment. The parent records a Line, hears the clip and then the recording, and may get one Hint. It runs on the phone, saves nothing and never changes the schedule. See ADR 0010.
+
+## Hint
+The one thing the Speaking coach points out: a sound in a word that seemed to be said as another sound. No Hint does not mean the Line was right.
+
 ## Suggestion
 The Moment Home puts in its large card. It depends on the time of day (`hours`), and on weekends it leaves out `weekdaysOnly` Moments. Between the rest, the Moment whose lines were said at home least recently is chosen, and a Moment never said at home comes first.
 
@@ -94,7 +100,7 @@ The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the eight Moments, shown on Home. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, speech scoring, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
+The main experience is the eight Moments, shown on Home. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
 
 ## Screen Inventory
 
