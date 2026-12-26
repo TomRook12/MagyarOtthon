@@ -631,7 +631,7 @@ function repeatQuestion(moment,lineId,avoid,extra={}){
 // so the return is never immediate; those top-ups do not themselves come back.
 function requeueMissed(moment,rest,q){
   const tries=q.tries||0;
-  if(q.filler||tries>=2)return rest;
+  if(q.filler||tries>=2||rest.some(x=>x.tries&&x.line===q.line))return rest;
   const out=[...rest];
   const topUp=()=>{
     const prev=out[out.length-1]||q;
@@ -857,7 +857,9 @@ function generateQuestions(lesson,weakItems,huVoiceAvail,count=15,distractorPool
 }
 
 // ─── STYLES ────────────────────────────────────────────────────────────────
-const C={bg:"#0F1117",card:"#161822",border:"#1E2030",text:"#E8E6E1",sub:"#7A7B8A",dim:"#555668",green:"#3A8F6E",red:"#D94A4A",amber:"#E8913A"};
+// Sampled from the bath-time artwork (docs/specs/say-it-tonight-bath.md). Everything used for text
+// meets 4.5:1 on `bg` and `card`; `mustard` and `line` are for fills and rules, never for text.
+const C={bg:"#F6E8C6",card:"#FFF9EA",border:"#2B2724",line:"#DCCDA6",text:"#2B2724",sub:"#6B5A45",dim:"#6B5A45",white:"#FFFFFF",green:"#3B6B33",red:"#B8361D",amber:"#8A5208",teal:"#244E4A",mustard:"#E9AE34"};
 
 // ─── ICONS ────────────────────────────────────────────────────────────────
 // Inline SVG so the whole set ships in the JS bundle — there is no service worker, and
@@ -1235,6 +1237,9 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       style={{width:"100%",padding:"14px",borderRadius:14,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:15,fontWeight:700,cursor:"pointer",marginTop:16}}>{qi<total-1?"Next →":"Finish"}</button>}
   </div>;
 }
+
+// ─── MOMENT PLAYER ────────────────────────────────────────────────────────
+function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){return null;}
 
 // ─── SCREENS ──────────────────────────────────────────────────────────────
 function GrammarCard({lesson,track,onDismiss,onBack}){

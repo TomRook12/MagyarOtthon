@@ -147,7 +147,7 @@ where the meaning is unchanged. The 17 hardcoded colours outside `C` (`#5FD4A0`,
 | `text` | `#E8E6E1` | `#2B2724` | text | 12.2:1 |
 | `sub`, `dim` | `#7A7B8A`, `#555668` | `#6B5A45` | secondary text | 5.4:1 |
 | `green` | `#3A8F6E` | `#3B6B33` | correct | 6.0:1 on card |
-| `red` | `#D94A4A` | `#C23B20` | wrong; main action | 5.1:1 on card |
+| `red` | `#D94A4A` | `#B8361D` | wrong; main action | 4.6:1 on page |
 | `teal` (new) | — | `#244E4A` | buttons | 9.3:1 with white |
 | `mustard` (new) | — | `#E9AE34` | play, highlight | 7.5:1 with text |
 
