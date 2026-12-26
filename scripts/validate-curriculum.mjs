@@ -27,7 +27,7 @@ async function loadApp() {
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   return import("data:text/javascript;base64," +
-    Buffer.from(stub + logic + "\nexport {LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment};").toString("base64"));
+    Buffer.from(stub + logic + "\nexport {LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings};").toString("base64"));
 }
 
 // Deterministic PRNG so R10 gives the same answer on every run and in CI.
@@ -165,7 +165,7 @@ function validateTrack(trackId, lessons, spine) {
   }
 }
 
-const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment } = await loadApp();
+const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings } = await loadApp();
 const tracks = Object.keys(cfg.tracks).filter(t => !only || t === only);
 if (only && !tracks.length) { console.error(`No spine defined for track "${only}"`); process.exit(2); }
 
@@ -198,6 +198,15 @@ const MOMENT_RULES = {
   M16: "hours are valid [from, to) pairs in 0..24, and every hour of a weekday and of a weekend has a scene",
   M17: "find questions can be answered on their picture, and a right answer moves the story forward",
   M18: "in every picture, the middle of a spot belongs to that spot alone",
+  M19: "every scene has an ending, ending ids are unique in it, and each is reachable from exchange 0",
+};
+const PATH_RULES = {
+  P1: "word, word-lesson and phrase ids are unique; every word has hu, pr, en; every lesson word exists; every word is taught in exactly one lesson",
+  P2: "every pic is a real moment, frame and spot, and the spot is visible in that frame",
+  P3: "every LEVELS step exists; every word lesson and every moment is on the path exactly once",
+  P4: "in path order, every word of a scene's parent lines and of each lesson's phrases was taught in that lesson or earlier",
+  P5: "buildWordLesson, 200 seeded runs each way: options are 3 distinct words containing the word, with distinct en and hu; phrase tiles hold every word; every word is asked",
+  P6: "every clip exists: public/audio/words/<id>.mp3, or public/audio/<folder>/<line>.mp3 where a phrase has clip",
 };
 const MOMENT_RUNS = 1000;
 const MOMENT_SEED = 20261226;
@@ -223,6 +232,22 @@ function twistEnds(moment) {
     });
   };
   return ex.length ? walk(0, new Set(), [0]) : false;
+}
+
+// M19 — the ids of the endings that some sequence of choices from exchange 0 can reach.
+// A reply with `end` ends the scene; a reply with `next` moves to that exchange.
+function reachableEndIds(moment) {
+  const ex = moment.twist || [], ids = new Set(), seen = new Set();
+  const visit = i => {
+    if (!ex[i] || seen.has(i)) return;
+    seen.add(i);
+    for (const r of ex[i].replies) {
+      if (r.end) ids.add(`${ex[i].says}.${r.line}`);
+      else if (r.next !== undefined) visit(r.next);
+    }
+  };
+  visit(0);
+  return ids;
 }
 
 function simulateMoment(moment) {
@@ -326,6 +351,18 @@ function validateMoments(moments) {
     // M12 — every twist path reaches an end
     if (!twistEnds(m)) note(where, "M12", "a twist path never reaches an end");
 
+    // M19 — every scene has an ending, ending ids are unique in it, and each is reachable from exchange 0.
+    let endIds = null;
+    try { endIds = sceneEndings(m).map(e => e.id); }
+    catch (err) { note(where, "M19", `endings could not be read: ${err.message}`); }
+    if (endIds) {
+      if (!endIds.length) note(where, "M19", "scene has no ending");
+      for (const id of endIds.filter((x, i) => endIds.indexOf(x) !== i))
+        note(where, "M19", `ending id "${id}" is used more than once`);
+      const reach = reachableEndIds(m);
+      for (const id of endIds) if (!reach.has(id)) note(where, "M19", `ending "${id}" cannot be reached from exchange 0`);
+    }
+
     // M13 — seeded simulation. Only meaningful when the build refers to real lines.
     if ((m.build || []).every(b => lineOf(b.line))) {
       try {
@@ -412,6 +449,130 @@ function validateMomentHours(moments) {
 validateMoments(MOMENTS);
 validateMomentHours(MOMENTS);
 
+// ── Path (WORDS, WORD_LESSONS, LEVELS): the words-first track that leads into the scenes ──
+const PATH_RUNS = 200;
+const PATH_SEED = 20260826;
+function validatePath() {
+  console.log(`\n── path — ${WORDS.length} word(s), ${WORD_LESSONS.length} word lesson(s), ${LEVELS.length} level(s) ──`);
+  const dupes = arr => arr.filter((x, i) => arr.indexOf(x) !== i);
+  const wordOf = id => WORDS.find(w => w.id === id);
+
+  // P1 — ids unique, fields present, lesson words exist, each word taught exactly once
+  for (const id of dupes(WORDS.map(w => w.id))) note(`word ${id}`, "P1", `word id "${id}" is used more than once`);
+  for (const id of dupes(WORD_LESSONS.map(l => l.id))) note(`word lesson ${id}`, "P1", `word lesson id "${id}" is used more than once`);
+  for (const id of dupes(WORD_LESSONS.flatMap(l => l.phrases.map(p => p.id)))) note(`phrase ${id}`, "P1", `phrase id "${id}" is used more than once`);
+  for (const w of WORDS) for (const k of ["hu", "pr", "en"])
+    if (typeof w[k] !== "string" || !w[k].trim()) note(`word ${w.id}`, "P1", `word has no ${k}`);
+  const taughtIn = new Map();
+  for (const l of WORD_LESSONS) for (const id of l.words) {
+    if (!wordOf(id)) note(`word lesson ${l.id}`, "P1", `lesson word "${id}" is not in WORDS`);
+    taughtIn.set(id, (taughtIn.get(id) || 0) + 1);
+  }
+  for (const w of WORDS) {
+    const n = taughtIn.get(w.id) || 0;
+    if (n !== 1) note(`word ${w.id}`, "P1", `word is taught in ${n} lesson(s), needs exactly 1`);
+  }
+
+  // P2 — a pic is [moment, frame, spot]; the spot must exist and be visible in that frame
+  for (const w of WORDS) {
+    if (!w.pic) continue;
+    const [mid, frame, spot] = w.pic, where = `word ${w.id}`;
+    const m = MOMENTS.find(x => x.id === mid);
+    if (!m) { note(where, "P2", `pic names moment "${mid}", which does not exist`); continue; }
+    if (!(m.frames || []).includes(frame)) note(where, "P2", `pic names frame "${frame}", not in moment "${mid}"`);
+    const s = (m.spots || {})[spot];
+    if (!s) note(where, "P2", `pic names spot "${spot}", not in moment "${mid}"`);
+    else if (s.frames && !s.frames.includes(frame)) note(where, "P2", `spot "${spot}" is not visible in frame "${frame}"`);
+  }
+
+  // P3 — every LEVELS step exists; every word lesson and moment is on the path exactly once
+  const steps = LEVELS.flatMap(l => l.steps.map(s => ({ level: l.id, kind: s[0], id: s[1] })));
+  const onPath = {};
+  for (const s of steps) {
+    const exists = s.kind === "w" ? WORD_LESSONS.some(l => l.id === s.id)
+                 : s.kind === "m" ? MOMENTS.some(m => m.id === s.id) : false;
+    if (!exists) note(`level ${s.level}`, "P3", `step ["${s.kind}", "${s.id}"] does not exist`);
+    const key = `${s.kind}:${s.id}`;
+    onPath[key] = (onPath[key] || 0) + 1;
+  }
+  for (const l of WORD_LESSONS) {
+    const n = onPath[`w:${l.id}`] || 0;
+    if (n !== 1) note(`word lesson ${l.id}`, "P3", `on the path ${n} time(s), needs exactly once`);
+  }
+  for (const m of MOMENTS) {
+    const n = onPath[`m:${m.id}`] || 0;
+    if (n !== 1) note(`moment ${m.id}`, "P3", `on the path ${n} time(s), needs exactly once`);
+  }
+
+  // P4 — walking the path in order, every word a scene or lesson uses was taught by then
+  const taught = new Set();
+  for (const s of steps) {
+    if (s.kind === "w") {
+      const l = WORD_LESSONS.find(x => x.id === s.id);
+      if (!l) continue;
+      for (const id of l.words) { const w = wordOf(id); if (w) plainTokens(w.hu).forEach(t => taught.add(t)); }
+      for (const p of l.phrases)
+        for (const t of plainTokens(p.hu))
+          if (!taught.has(t)) note(`word lesson ${l.id}`, "P4", `phrase "${p.hu}" uses "${t}", not taught in this lesson or earlier`);
+    } else if (s.kind === "m") {
+      const m = MOMENTS.find(x => x.id === s.id);
+      if (!m) continue;
+      for (const line of sayLines(m))
+        for (const t of plainTokens(line.hu))
+          if (!taught.has(t)) note(`moment ${m.id}`, "P4", `line "${line.hu}" uses "${t}", not taught in this lesson or earlier`);
+    }
+  }
+
+  // P5 — the question builder, run with the seeded random, both with and without the meeting steps
+  const seenMsg = new Set();
+  const once = (where, rule, msg) => { const k = where + rule + msg; if (!seenMsg.has(k)) { seenMsg.add(k); note(where, rule, msg); } };
+  withSeededRandom(PATH_SEED, () => {
+    for (const l of WORD_LESSONS) for (const known of [false, true]) {
+      const where = `word lesson ${l.id}`;
+      for (let r = 0; r < PATH_RUNS; r++) {
+        let built;
+        try { built = buildWordLesson(l, known); }
+        catch (err) { once(where, "P5", `buildWordLesson threw (known=${known}): ${err.message}`); break; }
+        const asked = new Set();
+        for (const s of built) {
+          if (s.options) {
+            if (!s.options.includes(s.word)) once(where, "P5", `${s.type} of "${s.word}" does not offer it`);
+            if (s.options.length !== 3) once(where, "P5", `${s.type} of "${s.word}" has ${s.options.length} options, needs 3`);
+            if (new Set(s.options).size !== s.options.length) once(where, "P5", `${s.type} of "${s.word}" repeats an option`);
+            const ws = s.options.map(wordOf);
+            for (let i = 0; i < ws.length; i++) for (let j = i + 1; j < ws.length; j++)
+              if (ws[i] && ws[j] && (ws[i].en === ws[j].en || ws[i].hu === ws[j].hu))
+                once(where, "P5", `options "${ws[i].id}" and "${ws[j].id}" share an en or hu`);
+          }
+          if (s.type === "pick") asked.add(s.word);
+          if (s.type === "phrase") {
+            const p = l.phrases.find(x => x.id === s.phrase);
+            if (p) for (const t of plainTokens(p.hu))
+              if (!s.tiles.includes(t)) once(where, "P5", `phrase "${p.hu}" tiles lack "${t}"`);
+          }
+        }
+        for (const id of l.words) if (!asked.has(id)) once(where, "P5", `word "${id}" is never asked (known=${known})`);
+      }
+    }
+  });
+
+  // P6 — every clip exists. Phrases with `clip` reuse another folder's line clip.
+  const exists = f => fs.existsSync(path.join(ROOT, f));
+  const hasWords = exists("public/audio/words");
+  if (!hasWords) console.log("  P6: public/audio/words does not exist — skipping word and phrase clip checks.");
+  if (hasWords) for (const w of WORDS)
+    if (!exists(`public/audio/words/${w.id}.mp3`)) note(`word ${w.id}`, "P6", `missing public/audio/words/${w.id}.mp3`);
+  for (const l of WORD_LESSONS) for (const p of l.phrases) {
+    if (p.clip) {
+      const f = `public/audio/${p.clip[0]}/${p.clip[1]}.mp3`;
+      if (!exists(f)) note(`phrase ${p.id}`, "P6", `missing ${f}`);
+    } else if (hasWords && !exists(`public/audio/words/${p.id}.mp3`)) {
+      note(`phrase ${p.id}`, "P6", `missing public/audio/words/${p.id}.mp3`);
+    }
+  }
+}
+validatePath();
+
 const byRule = problems.reduce((a, p) => ((a[p.rule] = (a[p.rule] || 0) + 1), a), {});
 const RULES = {
   R1: "lesson has a valid `rung`",
@@ -425,6 +586,7 @@ const RULES = {
   R9: "question types are buildable at the rung",
   R10: "every declared type survives real question generation",
   ...MOMENT_RULES,
+  ...PATH_RULES,
 };
 
 console.log("\n" + "─".repeat(60));
@@ -436,7 +598,7 @@ for (const [rule, msgText] of Object.entries(RULES)) {
   const hits = problems.filter(p => p.rule === rule);
   if (!hits.length) continue;
   console.log(`\n${rule} — ${msgText} (${hits.length} failure${hits.length === 1 ? "" : "s"})`);
-  const label = h => (String(h.lessonId).startsWith("moment ") ? h.lessonId : `lesson ${h.lessonId}`);
+  const label = h => (String(h.lessonId).includes(" ") ? h.lessonId : `lesson ${h.lessonId}`);
   for (const h of hits.slice(0, 12)) console.log(`   ${label(h)}: ${h.msg}`);
   if (hits.length > 12) console.log(`   … and ${hits.length - 12} more`);
 }

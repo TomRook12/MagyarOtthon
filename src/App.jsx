@@ -814,7 +814,7 @@ const WORDS=[
   {id:"maci",hu:"maci",pr:"MO-tsi",en:"teddy",pic:["bed-in", "refuse", "teddy"]},
   {id:"labda",hu:"labda",pr:"LOB-do",en:"ball",pic:["park-home", "refuse", "ball"]},
   {id:"cica",hu:"cica",pr:"TSI-tso",en:"cat",pic:["hide-seek", "behind", "cat"]},
-  {id:"a",hu:"a",pr:"o",en:"the"},
+  {id:"a",hu:"a",pr:"o",en:"the (az before a vowel)"},
   {id:"itt",hu:"itt",pr:"itt",en:"here"},
   {id:"hol",hu:"hol",pr:"hol",en:"where"},
   {id:"ugyes",hu:"ügyes vagy",pr:"Ü-dyesh vody",en:"well done"},
@@ -833,7 +833,7 @@ const WORDS=[
   {id:"ejt",hu:"jó éjt",pr:"yó éyt",en:"goodnight"},
   {id:"faradt",hu:"fáradt",pr:"FÁ-rodt",en:"tired"},
   {id:"kadba",hu:"a kádba",pr:"o KÁD-bo",en:"into the bath",pic:["bath-in", "refuse", "tub"]},
-  {id:"viz",hu:"víz",pr:"víz",en:"water",pic:["bath-in", "curious", "water"]},
+  {id:"viz",hu:"víz",pr:"víz",en:"water"},
   {id:"meleg",hu:"meleg",pr:"ME-leg",en:"warm"},
   {id:"csukd",hu:"csukd be",pr:"chukd be",en:"close"},
   {id:"szemed",hu:"szemed",pr:"SE-med",en:"your eyes"},
@@ -867,7 +867,7 @@ const WORDS=[
   {id:"kezem",hu:"kezem",pr:"KE-zem",en:"my hand",pic:["park-home", "hand", "hand"]},
   {id:"labad",hu:"lábad",pr:"LÁ-bod",en:"your foot"},
   {id:"megvagy",hu:"megvagy",pr:"MEG-vody",en:"got you"},
-  {id:"bujok",hu:"bújok el",pr:"BÚ-yok el",en:"I'm hiding"},
+  {id:"bujok",hu:"én bújok el",pr:"én BÚ-yok el",en:"I'm the one hiding"},
   {id:"talalsz",hu:"nem találsz meg",pr:"nem TO-láls meg",en:"you won't find me"},
 ];
 const WORD_LESSONS=[
@@ -900,7 +900,7 @@ const WORD_LESSONS=[
       {id:"p-bath-words-1",hu:"Meleg a víz!",pr:"ME-leg o víz",en:"The water's warm!"},
       {id:"p-bath-words-2",hu:"Gyere a kádba!",pr:"DYE-re o KÁD-bo",en:"Come into the bath!",clip:["bath", "come"]},
     ] },
-  { id:"your-things", title:"Your things", sub:"A -d on the end means it's yours", words:["cipod", "kabatod", "taskad", "ceruzad", "nadragod"],
+  { id:"your-things", title:"Your things", sub:"On a thing, -d at the end means it's yours", words:["cipod", "kabatod", "taskad", "ceruzad", "nadragod"],
     phrases:[
       {id:"p-your-things-1",hu:"Hol a cipőd?",pr:"hol o TSI-pőd",en:"Where are your shoes?"},
       {id:"p-your-things-2",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",clip:["door", "coat"]},
@@ -1843,7 +1843,7 @@ function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
 // ── Words and levels: shared by the word lessons, Home and the progress page.
-const LEVEL_COLOURS=[C.line,C.mustard,C.red,C.teal];
+const LEVEL_COLOURS=[C.line,C.mustard,C.amber,C.teal];
 function LevelBar({level}){
   return <span role="img" aria-label={LEVEL_NAMES[level]} style={{display:"inline-flex",gap:3,width:60,flexShrink:0}}>
     {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line}}/>)}
@@ -2096,13 +2096,13 @@ function TwistIntro({moment,ctx,onNext}){
     <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.3}}>{moment.twistIntro}</div>
   </LessonFrame>;
 }
-function TwistExchange({moment,ex,ctx,go}){
+function TwistExchange({moment,ex,ctx,go,onEnding}){
   const child=getLine(moment,ex.says);
   const [chosen,setChosen]=useState(null);
   const [used,setUsed]=useState([]);
   useEffect(()=>{if(ctx.auto)playLine(moment,child);},[]);
   const left=ex.replies.filter(r=>!used.includes(r.line));
-  const pick=r=>{setChosen(r);playLine(moment,getLine(moment,r.line));};
+  const pick=r=>{setChosen(r);if(r.end)onEnding(`${ex.says}.${r.line}`);playLine(moment,getLine(moment,r.line));};
   let footer=null;
   if(chosen){
     if(chosen.end)footer=<button onClick={()=>go("tonight")} style={bigBtn("primary")}>Continue</button>;
@@ -2121,11 +2121,11 @@ function TwistExchange({moment,ex,ctx,go}){
       </>}
   </LessonFrame>;
 }
-function TwistStep({moment,ctx,go}){
+function TwistStep({moment,ctx,go,onEnding}){
   const [ei,setEi]=useState(0);
   const ex=moment.twist[ei];
   const next=t=>t==="tonight"?go("tonight"):setEi(t);
-  return <TwistExchange key={ei} moment={moment} ex={ex} ctx={ctx} go={next}/>;
+  return <TwistExchange key={ei} moment={moment} ex={ex} ctx={ctx} go={next} onEnding={onEnding}/>;
 }
 
 // ── Tonight: choose one line to say for real.
@@ -2147,14 +2147,20 @@ function TonightStep({moment,ctx,statsApi,onDone}){
 }
 
 // ── The lesson: one step after another.
-function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){
+function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAgain,onNext}){
   const [phase,setPhase]=useState(warmup.length?"warm":"scene");
   const [idx,setIdx]=useState(0);
   const answeredAt=useRef(0);   // when the last warm-up or Your turn answer was given
   useEffect(()=>()=>stopAudio(),[]);
+  const [before]=useState(()=>lineLevels(statsApi.stats,moment));   // levels at the start, to show what moved up
+  const [ending,setEnding]=useState(null);
+  const onEnding=id=>{
+    setEnding({...sceneEndings(moment).find(e=>e.id===id),isNew:!foundEndings(statsApi.stats,moment).some(e=>e.id===id)});
+    statsApi.recordEnding(moment.id,id);
+  };
   const says=sayLines(moment);
   const go=(p,i=0)=>{setPhase(p);setIdx(i);};
-  const filled={warm:0,scene:1,meet:2,build:3,turn:4,twistIntro:5,twist:5,tonight:6}[phase];
+  const filled={warm:0,scene:1,meet:2,build:3,turn:4,twistIntro:5,twist:5,tonight:6,done:6}[phase];
   const ctx={onExit,filled,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
   const k=`${phase}-${idx}`;
   if(phase==="warm"){
@@ -2171,8 +2177,9 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){
       onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(moment,line),g);idx+1<says.length?go("turn",idx+1):go("twistIntro");}}/>;
   }
   if(phase==="twistIntro")return <TwistIntro key={k} moment={moment} ctx={ctx} onNext={()=>go("twist")}/>;
-  if(phase==="twist")return <TwistStep key={k} moment={moment} ctx={ctx} go={go}/>;
-  return <TonightStep key={k} moment={moment} ctx={ctx} statsApi={statsApi} onDone={onDone}/>;
+  if(phase==="twist")return <TwistStep key={k} moment={moment} ctx={ctx} go={go} onEnding={onEnding}/>;
+  if(phase==="done")return <SceneFinished key={k} moment={moment} ending={ending} before={before} statsApi={statsApi} onDone={onDone} onAgain={onAgain} onNext={onNext}/>;
+  return <TonightStep key={k} moment={moment} ctx={ctx} statsApi={statsApi} onDone={()=>go("done")}/>;
 }
 
 // ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md) ───
@@ -2891,6 +2898,541 @@ function MicTest({onBack}){
   </div>;
 }
 
+// ─── WORD LESSON PLAYER ───────────────────────────────────────────────────
+// ── Word lesson: meet, hear, pick, build phrases, then finish. Misses come back once.
+function wordOpt(res,id,rightId){
+  const right=!!res&&id===rightId, wrong=!!res&&!right&&res.chosen===id;
+  return {...bigBtn(right?"teal":"card"),minHeight:56,cursor:res?"default":"pointer",...(wrong?{border:`2.5px solid ${C.red}`}:{})};
+}
+function WordReveal({word}){
+  return <div>
+    <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{word.hu}</div>
+    <div style={{fontSize:16,color:C.sub}}>{word.en}</div>
+  </div>;
+}
+function WordIntro({lesson,ctx,onStart}){
+  const pics=lesson.words.map(getWord).filter(w=>w.pic);
+  return <LessonFrame ctx={ctx}
+    footer={<div style={{display:"flex",flexDirection:"column",gap:10}}>
+      <button onClick={()=>onStart(false)} style={bigBtn("primary")}>Start</button>
+      <button onClick={()=>onStart(true)} style={bigBtn("card")}>I know these</button>
+    </div>}>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{lesson.title}</div>
+    <div style={{fontSize:17,color:C.sub}}>{lesson.sub}</div>
+    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.words.length} words · about 3 minutes`}</div>
+    {pics.length>0&&<div style={{display:"flex",gap:8,marginTop:6}}>
+      {pics.map(w=><WordPic key={w.id} word={w} style={{width:64,height:64}}/>)}
+    </div>}
+  </LessonFrame>;
+}
+function WordMeet({word,ctx,onNext}){
+  useEffect(()=>{if(ctx.auto)playWord(word);},[]);
+  return <LessonFrame ctx={ctx} footer={<button onClick={onNext} style={bigBtn("primary")}>Next</button>}>
+    {word.pic&&<WordPic word={word} style={{width:200,height:200,alignSelf:"center",flexShrink:0}}/>}
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <PlayBtn label={`Play ${word.hu}`} onClick={()=>playWord(word)}/>
+      <div style={{minWidth:0}}>
+        <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}>{word.hu}</div>
+        <div style={{fontSize:16,color:C.sub}}>{word.pr}</div>
+        <div style={{fontSize:18,color:C.text}}>{word.en}</div>
+      </div>
+    </div>
+    <div style={{fontSize:20,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>Say it out loud.</div>
+  </LessonFrame>;
+}
+function WordHear({word,options,ctx,res,answer,next}){
+  const [silent,setSilent]=useState(false);
+  const hear=()=>playWord(word,{onFail:()=>setSilent(true)});
+  useEffect(()=>{if(ctx.auto)hear();},[]);
+  const opts=options.map(getWord), pics=opts.every(w=>w.pic);
+  const pick=id=>{if(!res)answer(id===word.id,id,word.id);};
+  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <PlayBtn label={`Play ${word.hu}`} onClick={hear}/>
+      <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>What does it mean?</div>
+    </div>
+    {silent&&ctx.huVoiceAvail===false&&!res&&<div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text}}>{word.hu}</div>}
+    {pics
+      ?<div style={{display:"flex",gap:8}}>
+        {opts.map(w=><button key={w.id} aria-label={w.en} disabled={!!res} onClick={()=>pick(w.id)}
+          style={{...wordOpt(res,w.id,word.id),flex:1,minWidth:0,padding:4,alignItems:"center",justifyContent:"center",display:"flex"}}>
+          <WordPic word={w} style={{width:100,height:100}}/>
+        </button>)}
+      </div>
+      :<div style={{display:"flex",flexDirection:"column",gap:8}}>
+        {opts.map(w=><button key={w.id} disabled={!!res} onClick={()=>pick(w.id)} style={{...wordOpt(res,w.id,word.id),textAlign:"left",fontSize:18}}>{w.en}</button>)}
+      </div>}
+    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
+      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/><WordReveal word={word}/></>}
+      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
+    </div>
+  </LessonFrame>;
+}
+function WordPick({word,options,ctx,res,answer,next}){
+  const pick=id=>{if(res)return;answer(id===word.id,id,word.id);playWord(word);};
+  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
+    {word.pic&&<WordPic word={word} style={{width:120,height:120,alignSelf:"center",flexShrink:0}}/>}
+    <div style={{fontSize:24,fontWeight:800,color:C.text,lineHeight:1.2}}>{word.en}</div>
+    <div style={{fontSize:18,fontWeight:700,color:C.text}}>How do you say it?</div>
+    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {options.map(getWord).map(w=><button key={w.id} lang="hu" disabled={!!res} onClick={()=>pick(w.id)} style={{...wordOpt(res,w.id,word.id),textAlign:"left",fontSize:20}}>{w.hu}</button>)}
+    </div>
+    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
+      {res&&<Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/>}
+      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
+    </div>
+  </LessonFrame>;
+}
+function WordPhrase({phrase,step,ctx,res,answer,next}){
+  const [placed,setPlaced]=useState([]);   // indices into step.tiles, in order
+  const want=plainTokens(phrase.hu), n=want.length;
+  const tap=i=>{
+    if(res)return;
+    const nx=[...placed,i];
+    setPlaced(nx);
+    if(nx.length===n){
+      const said=nx.map(j=>step.tiles[j]);
+      answer(JSON.stringify(said)===JSON.stringify(want),said);
+      playPhrase(phrase);
+    }
+  };
+  const untap=k=>{if(!res)setPlaced(placed.filter((_,x)=>x!==k));};
+  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
+    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.25}}>{phrase.en}</div>
+    <div style={{fontSize:15,color:C.sub}}>Tap the words in order.</div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap",minHeight:48}}>
+      {Array.from({length:n},(_,k)=>{
+        const j=placed[k];
+        return j!==undefined
+          ?<button key={k} lang="hu" aria-label={`Remove ${step.tiles[j]}`} disabled={!!res} onClick={()=>untap(k)} style={tileStyle(!!res)}>{step.tiles[j]}</button>
+          :<div key={k} aria-hidden style={{minWidth:72,minHeight:48,boxSizing:"border-box",border:`2px dashed ${C.sub}`,borderRadius:12}}/>;
+      })}
+    </div>
+    {res
+      ?<div>
+        <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{phrase.hu}</div>
+        {phrase.pr&&<div style={{fontSize:16,color:C.sub}}>{phrase.pr}</div>}
+      </div>
+      :<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        {step.tiles.map((t,i)=>placed.includes(i)
+          // A used tile keeps its place, hidden, so the others never move.
+          ?<button key={i} aria-hidden tabIndex={-1} disabled style={{...tileStyle(true),visibility:"hidden"}}>{t}</button>
+          :<button key={i} lang="hu" onClick={()=>tap(i)} style={tileStyle(false)}>{t}</button>)}
+      </div>}
+    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
+      {res&&<Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/>}
+      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
+    </div>
+  </LessonFrame>;
+}
+function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
+  const level=levelOf("w",lesson.id);
+  const step=nextStep(stats);
+  const doneN=level?levelDone(stats,level):0;
+  return <LessonFrame ctx={ctx}
+    footer={step
+      ?<div style={{display:"flex",flexDirection:"column",gap:10}}>
+        <button onClick={()=>onNext(step)} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>
+        <button onClick={onDone} style={bigBtn("card")}>Done</button>
+      </div>
+      :<button onClick={onDone} style={bigBtn("primary")}>Done</button>}>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>Lesson finished</div>
+    <div style={{display:"flex",flexDirection:"column",gap:4}}>
+      {lesson.words.map(id=>{const w=getWord(id);return <div key={id} style={{display:"flex",alignItems:"center",gap:12,minHeight:44}}>
+        <div style={{flex:1,minWidth:0}}>
+          <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text}}>{w.hu}</div>
+          <div style={{fontSize:15,color:C.sub}}>{w.en}{missed[id]&&<b style={{color:C.text}}> · back tomorrow</b>}</div>
+        </div>
+        <LevelBar level={boxLevel(stats.words[id])}/>
+      </div>;})}
+    </div>
+    {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
+      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title}: ${doneN} of ${level.steps.length} steps done`}
+    </div>}
+  </LessonFrame>;
+}
+// queue: built once per start. pos: index of the step on screen. res: the answer to this step, once given.
+function WordLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
+  const [queue,setQueue]=useState(null);
+  const [pos,setPos]=useState(0);
+  const [res,setRes]=useState(null);          // {ok, chosen, again}
+  const [missed,setMissed]=useState({});      // word id -> true, for hear and pick misses
+  const saved=useRef(false);
+  const auto=statsApi.stats.settings.autoPlayAudio!==false;
+  const start=known=>{setQueue(buildWordLesson(lesson,known));setPos(0);setRes(null);setMissed({});};
+  const total=queue?queue.filter(s=>!s.again).length:0;
+  const doneCount=queue?queue.slice(0,pos).filter(s=>!s.again).length:0;
+  const filled=queue?Math.min(6,Math.round(6*doneCount/total)):0;
+  const ctx={onExit,filled,huVoiceAvail,auto};
+  if(!queue)return <WordIntro lesson={lesson} ctx={ctx} onStart={start}/>;
+  if(pos>=queue.length)return <WordFinish lesson={lesson} stats={statsApi.stats} missed={missed} ctx={{...ctx,filled:6}} onDone={onDone} onNext={onNext}/>;
+
+  // A miss goes to the end of the queue once only. A second miss is only recorded.
+  const step=queue[pos];
+  const answer=(ok,chosen,wordId)=>{
+    if(res)return;
+    let again=false;
+    if(!ok){
+      if(wordId)setMissed(m=>({...m,[wordId]:true}));
+      if(!step.again){again=true;setQueue(q=>[...q,{...step,again:true}]);}
+    }
+    setRes({ok,chosen,again});
+  };
+  const next=()=>{
+    // Saved once, when the last step is left.
+    if(pos+1>=queue.length&&!saved.current){
+      saved.current=true;
+      lesson.words.forEach(id=>statsApi.markWord(id,!missed[id]));
+      statsApi.finishWordLesson(lesson.id);
+    }
+    setRes(null);
+    setPos(pos+1);
+  };
+  const word=step.word?getWord(step.word):null;
+  if(step.type==="meet")return <WordMeet key={pos} word={word} ctx={ctx} onNext={next}/>;
+  if(step.type==="hear")return <WordHear key={pos} word={word} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
+  if(step.type==="pick")return <WordPick key={pos} word={word} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
+  return <WordPhrase key={pos} phrase={lesson.phrases.find(p=>p.id===step.phrase)} step={step} ctx={ctx} res={res} answer={answer} next={next}/>;
+}
+
+// ─── PATH SCREENS: home, your Hungarian, scene finished, practice ──────────────────────
+
+const visuallyHidden={position:"absolute",width:1,height:1,overflow:"hidden",clip:"rect(0 0 0 0)",whiteSpace:"nowrap"};
+const rowBtn={display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:60,padding:"8px 12px",boxSizing:"border-box",background:C.card,border:`2px solid ${C.border}`,borderRadius:14,textAlign:"left",fontFamily:"inherit",color:C.text,cursor:"pointer"};
+const DAY_NAMES=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function plural(n,one,many=one+"s"){return `${n} ${n===1?one:many}`;}
+
+// Of the scenes already played, the one that suits this time of day. Same ranking as suggestMoment:
+// lines said at home least recently first, never-said first. Falls back to any played scene.
+function suggestPlayed(stats,now=new Date()){
+  const played=MOMENTS.filter(m=>stats.moments[m.id]?.runs>0);
+  if(!played.length)return null;
+  const h=now.getHours(), weekend=now.getDay()===0||now.getDay()===6;
+  const fits=played.filter(m=>(m.hours||[]).some(([a,b])=>h>=a&&h<b)&&!(weekend&&m.weekdaysOnly));
+  const rank=m=>[saidAtHome(stats,m)>0?1:0,stats.moments[m.id]?.last||""];
+  return (fits.length?fits:played).reduce((best,m)=>{
+    const a=rank(m), b=rank(best);
+    return a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1])?m:best;
+  });
+}
+
+// The big card's picture: a scene's first picture, or up to three word pictures, or three words on mustard.
+function NextPic({step}){
+  if(step.kind==="m")return <ScenePicture moment={step.item} style={{height:200}}/>;
+  const words=step.item.words.map(getWord), pics=words.filter(w=>w.pic).slice(0,3);
+  if(pics.length)return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
+    {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:176,height:176}:{width:96,height:96}}/>)}
+  </div>;
+  return <div style={{height:200,display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
+    {words.slice(0,3).map(w=><span key={w.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{w.hu}</span>)}
+  </div>;
+}
+
+// A small square for a path step: the scene's first picture, a word's picture, or the first two letters of a word.
+function PathThumb({step}){
+  const box={width:48,height:48,flexShrink:0,borderRadius:10,overflow:"hidden",boxSizing:"border-box"};
+  if(step.kind==="m")return <ScenePicture moment={step.item} style={box}/>;
+  const words=step.item.words.map(getWord), pic=words.find(w=>w.pic);
+  if(pic)return <WordPic word={pic} style={box}/>;
+  return <span style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:800}}>{words[0].hu.slice(0,2)}</span>;
+}
+
+function PathStep({step,stats,isNext,first,last,onOpen}){
+  const done=stepDone(stats,[step.kind,step.id]);
+  const pill={fontSize:12,fontWeight:800,color:C.text,background:C.mustard,borderRadius:8,padding:"2px 7px"};
+  let detail;
+  if(step.kind==="w"){
+    const ws=step.item.words;
+    detail=<span>{done?`${ws.filter(id=>boxLevel(stats.words[id])===3).length} of ${ws.length} known`:"Words"}</span>;
+  } else {
+    const m=step.item, played=(stats.moments[m.id]?.runs||0)>0, levels=lineLevels(stats,m);
+    const total=sceneEndings(m).length, found=foundEndings(stats,m).length;
+    detail=played?<>
+      <span>{found} of {total} {total===1?"ending":"endings"}</span>
+      <span role="img" aria-label={`Lines: ${levels.map(n=>LEVEL_NAMES[n]).join(", ")}`} style={{display:"inline-flex",gap:3}}>
+        {levels.map((n,i)=><span key={i} aria-hidden style={{width:12,height:12,borderRadius:3,background:LEVEL_COLOURS[n],border:`1px solid ${C.sub}`}}/>)}
+      </span>
+      {stats.moments[m.id]?.complete&&<span style={pill}>Complete</span>}
+    </>:<span>Scene</span>;
+    if(saidAtHome(stats,m)>0)detail=<>{detail}<span style={pill}>said at home</span></>;
+  }
+  return <button type="button" onClick={()=>onOpen(step)} style={{...rowBtn,position:"relative",border:"none",borderRadius:0,background:"none",padding:"8px 0"}}>
+    {/* The line that joins the steps runs behind the pictures. */}
+    <span aria-hidden style={{position:"absolute",left:22,width:4,top:first?"50%":0,bottom:last?"50%":0,background:done?C.teal:C.line}}/>
+    <span aria-hidden style={{display:"flex",flexShrink:0,position:"relative"}}><PathThumb step={step}/></span>
+    <span style={{flex:1,minWidth:0}}>
+      <span style={{display:"block",fontSize:16,fontWeight:800,lineHeight:1.25}}>{step.title}</span>
+      <span style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,fontSize:13,color:C.sub,marginTop:3}}>{detail}</span>
+    </span>
+    {done&&<>
+      <span aria-hidden style={{width:28,height:28,borderRadius:"50%",background:C.teal,color:C.white,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:800,flexShrink:0}}>✓</span>
+      <span style={visuallyHidden}>Done</span>
+    </>}
+    {!done&&isNext&&<span style={{background:C.red,color:C.white,borderRadius:8,padding:"4px 10px",fontSize:13,fontWeight:800,flexShrink:0}}>Next</span>}
+  </button>;
+}
+
+function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSettings}){
+  const {stats,answerTonight}=statsApi;
+  const now=new Date();
+  const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
+  const pending=getPendingTonight(stats);
+  const hour=now.getHours();
+  const greet=hour<10?["Jó reggelt!","Good morning"]:hour<18?["Jó napot!","Good afternoon"]:["Jó estét!","Good evening"];
+  const next=nextStep(stats);
+  const good=suggestPlayed(stats,now);
+  const when=hour<12?"this morning":hour<18?"this afternoon":"this evening";
+  const daysWeek=weekDays(stats).filter(Boolean).length, due=getDuePractice(stats).length;
+  // Only the level you are on starts open, so the path never looks like 21 things to do.
+  const [open,setOpen]=useState(()=>({[(next?.level||LEVELS[0]).id]:true}));
+  const startBtn={width:"100%",minHeight:48,marginTop:14,padding:13,borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer",fontFamily:"inherit"};
+
+  return <div>
+    <div style={{padding:"18px 16px 14px",display:"flex",alignItems:"center",gap:10}}>
+      <div style={{flex:1}}>
+        <div lang="hu" style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{greet[0]}</div>
+        <div style={{fontSize:14,color:C.sub,marginTop:2}}>{greet[1]}</div>
+      </div>
+      <button onClick={onOpenSettings} title="Settings" aria-label="Settings"
+        style={{background:"none",border:"none",color:C.sub,fontSize:22,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44,flexShrink:0}}>⚙️</button>
+    </div>
+    <div style={{padding:"4px 16px 80px"}}>
+      {pending&&answered!==pending.moment.id&&<div style={{background:C.mustard,borderRadius:16,padding:"16px",marginBottom:16}}>
+        <div style={{fontSize:14,color:C.text}}>Last time you picked</div>
+        <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
+        <div style={{display:"flex",gap:8,marginTop:12}}>
+          <button onClick={()=>{answerTonight(pending.moment.id,true);setAnswered(pending.moment.id);}}
+            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:"none",background:C.teal,color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>I said it</button>
+          <button onClick={()=>{answerTonight(pending.moment.id,false);setAnswered(pending.moment.id);}}
+            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:`2px solid ${C.border}`,background:C.card,color:C.text,fontSize:15,fontWeight:800,cursor:"pointer"}}>Not yet</button>
+        </div>
+      </div>}
+
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
+        {next?<>
+          <NextPic step={next}/>
+          <div style={{padding:16}}>
+            <div style={{fontSize:14,color:C.sub}}>Level {LEVELS.indexOf(next.level)+1} · {next.level.title}</div>
+            <div style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{next.title}</div>
+            <div style={{fontSize:14,color:C.sub,marginTop:2}}>{next.kind==="w"
+              ?`${plural(next.item.words.length,"word")} · about 3 minutes`
+              :`${plural(sayLines(next.item).length,"line")} · about 4 minutes`}</div>
+            <button onClick={()=>onOpenStep(next)} style={startBtn}>Start</button>
+          </div>
+        </>:<div style={{padding:16}}>
+          <div style={{fontSize:20,fontWeight:800,color:C.text}}>You've been through the whole path</div>
+          <button onClick={()=>onOpenStep(getStep(["m",suggestMoment(stats,now).id]))} style={startBtn}>Start</button>
+        </div>}
+      </div>
+
+      {good&&!(next?.kind==="m"&&next.id===good.id)&&<button onClick={()=>onOpenStep(getStep(["m",good.id]))} style={{...rowBtn,marginTop:12}}>
+        <span aria-hidden style={{display:"flex",flexShrink:0}}><ScenePicture moment={good} style={{width:48,height:48,borderRadius:10}}/></span>
+        <span style={{flex:1,minWidth:0}}>
+          <span style={{display:"block",fontSize:13,color:C.sub}}>Good for {when}</span>
+          <span style={{display:"block",fontSize:16,fontWeight:800}}>{good.title}</span>
+        </span>
+        <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
+      </button>}
+
+      <button onClick={onOpenProgress} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,width:"100%",minHeight:52,marginTop:12,padding:"10px 16px",boxSizing:"border-box",background:C.card,border:`2px solid ${C.border}`,borderRadius:14,fontFamily:"inherit",color:C.text,fontSize:16,fontWeight:800,cursor:"pointer"}}>
+        <span>{[stats.days.length>0&&`${plural(daysWeek,"day")} this week`,due>0&&`${due} due today`].filter(Boolean).join(" · ")||"Progress"}</span>
+        <span style={{color:C.teal}}>Your Hungarian →</span>
+      </button>
+
+      <h2 style={{fontSize:18,fontWeight:800,color:C.text,margin:"24px 0 10px"}}>Your path</h2>
+      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+        {LEVELS.map((level,i)=>{const n=levelDone(stats,level), all=n===level.steps.length, on=!!open[level.id];
+          return <section key={level.id} style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,overflow:"hidden"}}>
+            <button aria-expanded={on} onClick={()=>setOpen({...open,[level.id]:!on})}
+              style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:64,padding:"10px 12px",border:"none",background:"none",textAlign:"left",fontFamily:"inherit",color:C.text,cursor:"pointer"}}>
+              <span aria-hidden style={{width:40,height:40,borderRadius:12,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,background:all?C.teal:C.mustard,color:all?C.white:C.text}}>{all?"✓":i+1}</span>
+              <span style={{flex:1,minWidth:0}}>
+                <span style={{display:"block",fontSize:17,fontWeight:800}}>{level.title}</span>
+                <span style={{display:"block",fontSize:14,color:C.sub}}>{n>0?`${n} of ${level.steps.length} steps done`:level.sub}</span>
+                <span aria-hidden style={{display:"flex",gap:3,marginTop:6}}>{level.steps.map(x=><span key={x.join(":")} style={{flex:1,height:6,borderRadius:3,background:stepDone(stats,x)?C.teal:C.line}}/>)}</span>
+              </span>
+              <span aria-hidden style={{fontSize:18,color:C.sub,transform:on?"rotate(90deg)":"none"}}>›</span>
+            </button>
+            {on&&<div style={{padding:"0 12px 8px"}}>
+              {level.steps.map((x,k)=>{const step=getStep(x);return <PathStep key={x.join(":")} step={step} stats={stats} first={k===0} last={k===level.steps.length-1}
+                isNext={!!next&&next.kind===step.kind&&next.id===step.id} onOpen={onOpenStep}/>;})}
+            </div>}
+          </section>;})}
+      </div>
+
+      <div style={{textAlign:"center",marginTop:24}}>
+        <button onClick={onOpenPractice}
+          style={{minHeight:44,padding:"10px 16px",background:"none",border:"none",color:C.teal,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"inherit"}}>Old word practice</button>
+      </div>
+    </div>
+  </div>;
+}
+
+// ── Your Hungarian: what is learned, this week, endings, and what to practise.
+function ProgressScreen({statsApi,onBack,onPractise}){
+  const {stats}=statsApi;
+  const lines=MOMENTS.flatMap(m=>sayLines(m).map(l=>({m,l})));
+  const total=WORDS.length+lines.length;
+  const levels=[...WORDS.map(w=>boxLevel(stats.words[w.id])),...lines.map(({m,l})=>boxLevel(stats.lines[lineKey(m,l)]))];
+  const segs=[3,2,1,0].map(n=>({n,name:LEVEL_NAMES[n],count:levels.filter(x=>x===n).length}));
+  const started=total-segs[3].count;
+  const week=weekDays(stats), weekN=week.filter(Boolean).length;
+  const endingsTotal=MOMENTS.reduce((n,m)=>n+sceneEndings(m).length,0);
+  const endingsFound=MOMENTS.reduce((n,m)=>n+foundEndings(stats,m).length,0);
+  const complete=MOMENTS.filter(m=>stats.moments[m.id]?.complete).length;
+  const said=countSaid(stats);
+  const close=closestToComplete(stats);
+  const closeLeft=close&&[close.lines&&plural(close.lines,"line"),close.endings&&plural(close.endings,"ending")].filter(Boolean).join(" and ");
+  const due=getDuePractice(stats);
+  const card={background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:12};
+  const head={fontSize:15,fontWeight:800,color:C.text,margin:"0 0 10px"};
+
+  return <div>
+    <Header title="Your Hungarian" onBack={onBack}/>
+    <div style={{padding:"14px 16px 80px"}}>
+      {due.length>0&&<button onClick={onPractise} style={{...bigBtn("primary"),marginBottom:12}}>{`Practise ${plural(due.length,"item")} due today`}</button>}
+      <div style={card}>
+        <h2 style={head}>Words and lines</h2>
+        <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+          <span style={{fontSize:40,fontWeight:900,color:C.text,lineHeight:1}}>{started}</span>
+          <span style={{fontSize:16,color:C.sub}}>of {total} words and lines started</span>
+        </div>
+        <div role="img" aria-label={segs.map(s=>`${s.count} ${s.name}`).join(", ")}
+          style={{display:"flex",height:14,borderRadius:7,overflow:"hidden",border:`1.5px solid ${C.border}`,margin:"14px 0"}}>
+          {segs.filter(s=>s.count).map(s=><div key={s.n} aria-hidden style={{flex:s.count,background:LEVEL_COLOURS[s.n]}}/>)}
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+          {segs.map(s=><div key={s.n} style={{display:"flex",alignItems:"center",gap:8,fontSize:15}}>
+            <span aria-hidden style={{width:14,height:14,borderRadius:4,background:LEVEL_COLOURS[s.n],border:`1px solid ${C.border}`,flexShrink:0}}/>
+            <span style={{color:C.text,fontWeight:700}}>{s.name}</span>
+            <span style={{color:C.sub}}>{s.count}</span>
+          </div>)}
+        </div>
+      </div>
+
+      <div style={card}>
+        <h2 style={head}>{plural(weekN,"day")} this week</h2>
+        <div style={{display:"flex",justifyContent:"space-between",gap:4}}>
+          {week.map((on,i)=><span key={i} role="img" aria-label={`${DAY_NAMES[i]}, ${on?"practised":"not practised"}`}
+            style={{width:40,height:40,borderRadius:"50%",boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:800,background:on?C.teal:C.card,color:on?C.white:C.text,border:`2px solid ${on?C.teal:C.border}`}}>{"MTWTFSS"[i]}</span>)}
+        </div>
+        <div style={{fontSize:14,color:C.sub,marginTop:10}}>{plural(stats.days.length,"day")} in total</div>
+      </div>
+
+      <div style={card}>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          {[[`${endingsFound} of ${endingsTotal}`,"endings found"],
+            [`${complete} of ${MOMENTS.length}`,"scenes complete"],
+            [said,`${said===1?"time":"times"} a line was said at home`]].map(([big,label],i)=>
+            <div key={i} style={{display:"flex",alignItems:"baseline",gap:10}}>
+              <span style={{fontSize:22,fontWeight:900,color:C.text,minWidth:88}}>{big}</span>
+              <span style={{fontSize:15,color:C.sub}}>{label}</span>
+            </div>)}
+        </div>
+      </div>
+
+      {close&&<div style={card}>
+        <h2 style={head}>Closest to complete</h2>
+        <div style={{fontSize:17,fontWeight:800,color:C.text}}>{close.moment.title}</div>
+        <div style={{fontSize:15,color:C.sub,marginTop:2}}>{closeLeft?`${closeLeft} to go`:"Nothing left to do"}</div>
+      </div>}
+
+    </div>
+  </div>;
+}
+
+// ── Scene finished: shown after "That's my line". `before` is the line levels when the scene was opened.
+function SceneFinished({moment,ending,before,statsApi,onDone,onAgain,onNext}){
+  const {stats}=statsApi;
+  const today=localDate();
+  const levels=lineLevels(stats,moment);
+  const total=sceneEndings(moment).length, found=foundEndings(stats,moment).length;
+  const next=nextStep(stats);
+  const lvl=levelOf("m",moment.id);
+  // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Play again.
+  const row=[
+    next&&<button key="done" onClick={onDone} style={{...bigBtn("card"),flex:1}}>Done</button>,
+    found<total&&<button key="again" onClick={onAgain} style={{...bigBtn("card"),flex:1}}>Play again</button>,
+  ].filter(Boolean);
+
+  return <LessonFrame ctx={{onExit:onDone,filled:6}}
+    stage={<Stage moment={moment} frame={ending.frame}/>}
+    footer={<div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {next
+        ?<button onClick={()=>onNext(next)} style={bigBtn("primary")}>{`Next: ${next.title}`}</button>
+        :<button onClick={onDone} style={bigBtn("primary")}>Done</button>}
+      {row.length>0&&<div style={{display:"flex",gap:10}}>{row}</div>}
+    </div>}>
+    <div style={{fontSize:24,fontWeight:900,color:C.text,lineHeight:1.2}}>
+      {stats.moments[moment.id]?.complete===today?"Scene complete":"Scene finished"}
+    </div>
+    {ending.isNew&&<div style={{alignSelf:"flex-start",background:C.mustard,color:C.text,borderRadius:8,padding:"3px 10px",fontSize:15,fontWeight:800}}>New ending.</div>}
+    {ending.note&&<div style={{fontSize:16,color:C.text,lineHeight:1.4}}>{ending.note}</div>}
+    <div style={{fontSize:15,fontWeight:700,color:C.text}}>{found} of {total} {total===1?"ending":"endings"} found</div>
+    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+      {sayLines(moment).map((l,i)=>{
+        const lv=levels[i], rec=stats.lines[lineKey(moment,l)];
+        const rose=lv>(before?.[i]??lv);
+        const note=rose?`Moved up to ${LEVEL_NAMES[lv]}`
+          :rec?.box===1&&rec.due===addDays(today,1)?"Back tomorrow":LEVEL_NAMES[lv];
+        return <div key={l.id} style={{display:"flex",alignItems:"center",gap:12,background:C.card,border:`1.5px solid ${C.border}`,borderRadius:12,padding:"8px 12px",boxSizing:"border-box"}}>
+          <div style={{flex:1,minWidth:0}}>
+            <div lang="hu" style={{fontSize:17,fontWeight:800,color:C.text}}>{l.hu}</div>
+            <div style={{fontSize:14,color:C.sub}}>{note}</div>
+          </div>
+          <LevelBar level={lv}/>
+        </div>;
+      })}
+    </div>
+    {lvl&&<div style={{fontSize:14,color:C.sub}}>Level {LEVELS.indexOf(lvl)+1} · {lvl.title}: {levelDone(stats,lvl)} of {lvl.steps.length} done</div>}
+  </LessonFrame>;
+}
+
+// ── Practice: due lines (warm-up screen) and due words, oldest first. `items` is frozen by the caller.
+function PracticeWord({word,ctx,answeredAt,onAnswer}){
+  const [shown,setShown]=useState(false);
+  const reveal=()=>{if(Date.now()-answeredAt.current<400)return;setShown(true);playWord(word);};
+  return <LessonFrame ctx={ctx}
+    stage={word.pic?<div style={{display:"flex",justifyContent:"center"}}><WordPic word={word} style={{width:200,height:200}}/></div>:null}
+    footer={!shown
+      ?<button onClick={reveal} style={bigBtn("primary")}>Show me</button>
+      :<div style={{display:"flex",gap:10}}>
+        <button onClick={()=>onAnswer(false)} style={{...bigBtn("card"),flex:1}}>Nearly</button>
+        <button onClick={()=>onAnswer(true)} style={{...bigBtn("teal"),flex:1}}>Got it</button>
+      </div>}>
+    <div style={{fontSize:24,fontWeight:800,color:C.text}}>{word.en}</div>
+    {!shown
+      ?<div style={{fontSize:15,color:C.sub}}>Say it out loud, then check.</div>
+      :<div style={{display:"flex",alignItems:"center",gap:12}}>
+        <PlayBtn label={`Play ${word.hu}`} onClick={()=>playWord(word)}/>
+        <div>
+          <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.15}}>{word.hu}</div>
+          <div style={{fontSize:15,color:C.sub}}>{word.pr}</div>
+        </div>
+      </div>}
+  </LessonFrame>;
+}
+function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit}){
+  const [idx,setIdx]=useState(0);
+  const answeredAt=useRef(0);   // when the last answer was given, so a second tap does not reveal the next one
+  useEffect(()=>()=>stopAudio(),[]);
+  const item=items[idx];
+  const ctx={onExit,filled:Math.round(idx/Math.max(items.length,1)*6),huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
+  const advance=()=>{
+    if(idx+1<items.length){setIdx(idx+1);return;}
+    statsApi.finishPractice();
+    onDone();
+  };
+  if(!item)return <LessonFrame ctx={ctx} stage={null}
+    footer={<button onClick={onDone} style={bigBtn("primary")}>Back</button>}>
+    <div style={{fontSize:20,fontWeight:700,color:C.text}}>Nothing due today.</div>
+  </LessonFrame>;
+  if(item.kind==="line")return <SayCheck key={idx} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx} answeredAt={answeredAt}
+    onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);advance();}}/>;
+  return <PracticeWord key={idx} word={item.word} ctx={ctx} answeredAt={answeredAt}
+    onAnswer={g=>{answeredAt.current=Date.now();statsApi.markWord(item.word.id,g);advance();}}/>;
+}
+
 // ─── SCREENS ──────────────────────────────────────────────────────────────
 function GrammarCard({lesson,track,onDismiss,onBack}){
   return <div style={{padding:"16px 16px 80px"}}>
@@ -2984,68 +3526,6 @@ function ScenePicture({moment,style}){
   </div>;
 }
 
-function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
-  const {stats,answerTonight}=statsApi;
-  const now=new Date();
-  const moment=suggestMoment(stats,now);
-  const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
-  const pending=getPendingTonight(stats);
-  const hour=now.getHours();
-  const greet=hour<10?["Jó reggelt!","Good morning"]:hour<18?["Jó napot!","Good afternoon"]:["Jó estét!","Good evening"];
-  const said=countSaid(stats);
-  const lineCount=sayLines(moment).length;
-
-  return <div>
-    <div style={{padding:"18px 16px 14px",display:"flex",alignItems:"center",gap:10}}>
-      <div style={{flex:1}}>
-        <div lang="hu" style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{greet[0]}</div>
-        <div style={{fontSize:14,color:C.sub,marginTop:2}}>{greet[1]}</div>
-      </div>
-      <button onClick={onOpenSettings} title="Settings" aria-label="Settings"
-        style={{background:"none",border:"none",color:C.sub,fontSize:22,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44,flexShrink:0}}>⚙️</button>
-    </div>
-    <div style={{padding:"4px 16px 80px"}}>
-      {pending&&answered!==pending.moment.id&&<div style={{background:C.mustard,borderRadius:16,padding:"16px",marginBottom:16}}>
-        <div style={{fontSize:14,color:C.text}}>Last time you picked</div>
-        <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
-        <div style={{display:"flex",gap:8,marginTop:12}}>
-          <button onClick={()=>{answerTonight(pending.moment.id,true);setAnswered(pending.moment.id);}}
-            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:"none",background:C.teal,color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>I said it</button>
-          <button onClick={()=>{answerTonight(pending.moment.id,false);setAnswered(pending.moment.id);}}
-            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:`2px solid ${C.border}`,background:C.card,color:C.text,fontSize:15,fontWeight:800,cursor:"pointer"}}>Not yet</button>
-        </div>
-      </div>}
-      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
-        <ScenePicture key={moment.id} moment={moment} style={{height:200}}/>
-        <div style={{padding:"16px"}}>
-          <div style={{fontSize:20,fontWeight:800,color:C.text}}>{moment.title}</div>
-          <div style={{fontSize:14,color:C.sub,marginTop:2}}>{lineCount} lines · about 4 minutes</div>
-          <button onClick={()=>onStartMoment(moment)}
-            style={{width:"100%",minHeight:48,marginTop:14,padding:"13px",borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer"}}>Start</button>
-        </div>
-      </div>
-      <h2 style={{fontSize:17,fontWeight:800,color:C.text,margin:"22px 0 10px"}}>All scenes</h2>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-        {MOMENTS.map(m=><button key={m.id} onClick={()=>onStartMoment(m)}
-          style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:14,padding:0,overflow:"hidden",cursor:"pointer",textAlign:"left",fontFamily:"inherit",color:C.text,display:"flex",flexDirection:"column",minHeight:44}}>
-          <ScenePicture moment={m} style={{aspectRatio:"4 / 3",width:"100%"}}/>
-          <span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",gap:4,padding:"8px 10px 10px"}}>
-            <span style={{fontSize:15,fontWeight:800,lineHeight:1.2}}>{m.title}</span>
-            {saidAtHome(stats,m)>0&&<span style={{fontSize:11,fontWeight:800,color:C.text,background:C.mustard,borderRadius:8,padding:"2px 7px"}}>said at home</span>}
-          </span>
-        </button>)}
-      </div>
-      {said>0&&<div style={{textAlign:"center",fontSize:14,color:C.sub,marginTop:18}}>
-        {said===1?"1 line said for real at home":`${said} lines said for real at home`}
-      </div>}
-      <div style={{textAlign:"center",marginTop:18}}>
-        <button onClick={onOpenPractice}
-          style={{minHeight:44,padding:"10px 16px",background:"none",border:"none",color:C.teal,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer"}}>Word practice</button>
-      </div>
-    </div>
-  </div>;
-}
-
 function TrackDetail({track,statsApi,onOpenLesson,onBack}){
   const {stats}=statsApi;
   const bands=["A1","A2","B1","B2","C1"];
@@ -3107,7 +3587,9 @@ export default function App(){
   const [momentId,setMomentId]=useState(null);
   // Captured once when Start is tapped, so the warm-up does not reshuffle as answers change stats.
   const [warmup,setWarmup]=useState([]);
-  const [runId,setRunId]=useState(0);   // remounts QuizEngine so questions regenerate
+  const [wordLessonId,setWordLessonId]=useState(null);
+  const [practice,setPractice]=useState([]);   // captured on tap, like the warm-up
+  const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
   const statsApi=useStats();
   const huVoiceAvail=useHuVoiceAvailable();
 
@@ -3123,14 +3605,22 @@ export default function App(){
   function startRemedial(missed){setRemedialPhrases(missed);setRunId(r=>r+1);}
   function startBandReview(l){setReviewBand({trackId:l.trackId,band:l.band});setScreen("bandreview");}
   function backToTrack(){setRemedialPhrases(null);setReviewBand(null);setScreen("track");}
-  function backToHome(){setScreen("home");}
-  function startMoment(m){setMomentId(m.id);setWarmup(getDueLines(statsApi.stats));setScreen("moment");}
+  function backToHome(){setScreen("home");window.scrollTo(0,0);}
+  function startMoment(m){setMomentId(m.id);setWarmup(getDueLines(statsApi.stats));setRunId(r=>r+1);setScreen("moment");}
+  function openStep(step){
+    if(step.kind==="m"){startMoment(step.item);return;}
+    setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");
+  }
+  function startPractice(){setPractice(getDuePractice(statsApi.stats));setScreen("practise");}
   function openPractice(){setTrackId("bath-time");setScreen("track");}
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
-    {screen==="home"&&<HomeScreen statsApi={statsApi} onStartMoment={startMoment} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
-    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome}/>}
+    {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
+    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep}/>}
+    {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep}/>}
+    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={startPractice}/>}
+    {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen("progress")} onExit={()=>setScreen("progress")}/>}
     {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onOpenMicTest={()=>setScreen("mictest")}/>}
     {screen==="mictest"&&<MicTest onBack={()=>setScreen("settings")}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToHome}/>}
