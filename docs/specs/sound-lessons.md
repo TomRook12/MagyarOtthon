@@ -13,7 +13,7 @@ English reader gets wrong, and on what the pronunciation guide under each word m
 - [ ] Five lessons before "First words", in this order: s sz cs c j; gy ny ty zs r; a á e é; ö ő ü ű; ó í ú, doubled letters, stress
 - [ ] Each sound shows the letter, how the guide writes it, one plain tip, and an example word with its clip
 - [ ] Example words come from the scenes where possible (`SOUND_WORDS` holds the rest)
-- [ ] Exercises: fill in the missing letters by ear; choose how a word is said; tell two real words apart by ear (só/szó, vagy/vágy, örül/őrül, kerek/kérek)
+- [ ] Exercises: fill in the missing letters by ear; choose how a word is said; tell two real words apart by ear (só/szó, vagy/vágy, örül/őrül, kor/kór)
 - [ ] A miss comes back once. "I know these" skips to the questions. Nothing is locked
 - [ ] Without sound, an exercise that needs hearing shows the guide instead, so no lesson can get stuck
 - [ ] A sounds page lists every sound to look up again, opened from Your Hungarian

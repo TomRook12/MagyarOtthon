@@ -50,7 +50,7 @@ const LESSONS = [
     types:["match","picture_pick"],
     phrases:[
       {hu:"Gyere!", pr:"DYE-re", en:"Come!",  icon:"gyere"},
-      {hu:"Ülj!",   pr:"ewy",    en:"Sit!",   icon:"ülj"},
+      {hu:"Ülj!",   pr:"üy",    en:"Sit!",   icon:"ülj"},
       {hu:"Állj!",  pr:"áy",     en:"Stop!",  icon:"állj"},
       {hu:"Várj!",  pr:"váry",   en:"Wait!",  icon:"várj"},
       {hu:"Nézd!",  pr:"nézd",  en:"Look!",   icon:"nézd"},
@@ -122,7 +122,7 @@ const LESSONS = [
       {hu:"a kádba",       pr:"o KÁD-bo",       en:"into the bath"},
       {hu:"a vízbe",       pr:"o VÍZ-be",       en:"into the water"},
       {hu:"a kádból",      pr:"o KÁD-ból",      en:"out of the bath"},
-      {hu:"a csapból",     pr:"o CHOP-ból",     en:"out of the tap"},
+      {hu:"a csapból",     pr:"o CHOB-ból",     en:"out of the tap"},
       {hu:"meleg vízbe",   pr:"ME-leg VÍZ-be",  en:"into warm water"},
       {hu:"tiszta vízbe",  pr:"TIS-to VÍZ-be",  en:"into clean water"},
     ],
@@ -133,7 +133,7 @@ const LESSONS = [
     types:["match","fill_pool","sentence_builder","true_false"],
     phrases:[
       {hu:"Gyere a kádba!",        pr:"DYE-re o KÁD-bo",     en:"Come into the bath!"},
-      {hu:"Ülj a kádba!",          pr:"ewy o KÁD-bo",        en:"Sit in the bath!"},
+      {hu:"Ülj a kádba!",          pr:"üy o KÁD-bo",        en:"Sit in the bath!"},
       {hu:"Nézd a vizet!",         pr:"nézd o VI-zet",      en:"Look at the water!"},
       {hu:"Állj a kádban!",        pr:"áy o KÁD-bon",        en:"Stand in the bath!"},
       {hu:"Gyere a meleg vízbe!",  pr:"DYE-re o ME-leg VÍZ-be", en:"Come into the warm water!"},
@@ -144,11 +144,11 @@ const LESSONS = [
     title:"Wash Yourself", sub:"Mosd meg a kezed!",
     types:["fill_pool","sentence_builder","true_false"],
     phrases:[
-      {hu:"Mosd meg a kezed!",    pr:"mosd meg o KE-zed",   en:"Wash your hand!"},
-      {hu:"Mosd meg az arcod!",   pr:"mosd meg oz OR-tsod", en:"Wash your face!"},
-      {hu:"Mosd meg a hajad!",    pr:"mosd meg o HO-yod",   en:"Wash your hair!"},
-      {hu:"Mosd meg a lábad!",    pr:"mosd meg o LÁ-bod",   en:"Wash your foot!"},
-      {hu:"Mosd meg a hasad!",    pr:"mosd meg o HO-shod",  en:"Wash your tummy!"},
+      {hu:"Mosd meg a kezed!",    pr:"mozhd meg o KE-zed",   en:"Wash your hand!"},
+      {hu:"Mosd meg az arcod!",   pr:"mozhd meg oz OR-tsod", en:"Wash your face!"},
+      {hu:"Mosd meg a hajad!",    pr:"mozhd meg o HO-yod",   en:"Wash your hair!"},
+      {hu:"Mosd meg a lábad!",    pr:"mozhd meg o LÁ-bod",   en:"Wash your foot!"},
+      {hu:"Mosd meg a hasad!",    pr:"mozhd meg o HO-shod",  en:"Wash your tummy!"},
     ],
     tip:"Mosd meg means 'wash it' — meg always follows the verb in this pattern." },
 
@@ -170,7 +170,7 @@ const LESSONS = [
     phrases:[
       {hu:"Hol a szappan?",                    pr:"hol o SOP-pon",              en:"Where's the soap?"},
       {hu:"Add a szappant!",                   pr:"odd o SOP-pont",             en:"Give me the soap!"},
-      {hu:"Mosd meg a hajad samponnal!",       pr:"mosd meg o HO-yod SHOM-pon-nol", en:"Wash your hair with shampoo!"},
+      {hu:"Mosd meg a hajad samponnal!",       pr:"mozhd meg o HO-yod SHOM-pon-nol", en:"Wash your hair with shampoo!"},
       {hu:"Nézd a buborékot!",                 pr:"nézd o BU-bo-ré-kot",       en:"Look at the bubble!"},
     ],
     tip:"Add means 'give' — a new little verb, still built from words you already know." },
@@ -225,10 +225,10 @@ const LESSONS = [
     title:"The Accusative Case", sub:"fejedet · füledet · ujjadat",
     types:["fill_typed","sentence_builder"],
     phrases:[
-      {hu:"Mosd meg a fejedet!",  pr:"mosd meg o FE-ye-det",  en:"Wash your head!"},
-      {hu:"Mosd meg a füledet!",  pr:"mosd meg o FÜ-le-det",  en:"Wash your ear!"},
-      {hu:"Mosd meg az ujjadat!", pr:"mosd meg oz UY-yo-dot", en:"Wash your finger!"},
-      {hu:"Nyisd ki a csapot!",   pr:"NYISH-d ki o CHO-pot",  en:"Turn on the tap!"},
+      {hu:"Mosd meg a fejedet!",  pr:"mozhd meg o FE-ye-det",  en:"Wash your head!"},
+      {hu:"Mosd meg a füledet!",  pr:"mozhd meg o FÜ-le-det",  en:"Wash your ear!"},
+      {hu:"Mosd meg az ujjadat!", pr:"mozhd meg oz UY-yo-dot", en:"Wash your finger!"},
+      {hu:"Nyisd ki a csapot!",   pr:"nyisht ki o CHO-pot",  en:"Turn on the tap!"},
       {hu:"Add ide a sampont!",   pr:"odd I-de o SHOM-pont",  en:"Give me the shampoo!"},
       {hu:"Töröld meg a füledet!", pr:"TÖ-röld meg o FÜ-le-det", en:"Dry your ear!"},
       {hu:"Fogd meg a kezét!",    pr:"fogd meg o KE-zét",     en:"Hold his/her hand!"},
@@ -240,12 +240,12 @@ const LESSONS = [
     title:"Sequencing", sub:"Először · Aztán",
     types:["sentence_builder","fill_typed"],
     phrases:[
-      {hu:"Először a hajat mossuk.",      pr:"E-lő-shör o HO-yot MOSH-shuk", en:"First we wash the hair."},
-      {hu:"Aztán öblítsd le a füled!",    pr:"OZ-tán ÖB-lítsd le o FÜ-led",  en:"Then rinse your ear!"},
-      {hu:"Aztán töröld meg a kezed!",    pr:"OZ-tán TÖ-röld meg o KE-zed",  en:"Then dry your hand!"},
-      {hu:"Először öblítsd le a fejed!",  pr:"E-lő-shör ÖB-lítsd le o FE-yed", en:"First rinse your head!"},
-      {hu:"Aztán nézd meg a buborékot!",  pr:"OZ-tán nézd meg o BU-bo-ré-kot", en:"Then look at the bubble!"},
-      {hu:"Először gyere a kádba!",       pr:"E-lő-shör DYE-re o KÁD-bo",    en:"First come into the bath!"},
+      {hu:"Először a hajat mossuk.",      pr:"E-lő-sör o HO-yot MOSH-shuk", en:"First we wash the hair."},
+      {hu:"Aztán öblítsd le a füled!",    pr:"OS-tán ÖB-lídzhd le o FÜ-led",  en:"Then rinse your ear!"},
+      {hu:"Aztán töröld meg a kezed!",    pr:"OS-tán TÖ-röld meg o KE-zed",  en:"Then dry your hand!"},
+      {hu:"Először öblítsd le a fejed!",  pr:"E-lő-sör ÖB-lídzhd le o FE-yed", en:"First rinse your head!"},
+      {hu:"Aztán nézd meg a buborékot!",  pr:"OS-tán nézd meg o BU-bo-ré-kot", en:"Then look at the bubble!"},
+      {hu:"Először gyere a kádba!",       pr:"E-lő-sör DYE-re o KÁD-bo",    en:"First come into the bath!"},
     ],
     tip:"Először = first, aztán = then. Use them to narrate the whole bath-time routine out loud." },
 
@@ -254,10 +254,10 @@ const LESSONS = [
     types:["fill_typed","true_false"],
     phrases:[
       {hu:"Ne állj fel a kádban!",   pr:"ne áy fel o KÁD-bon", en:"Don't stand up in the bath!"},
-      {hu:"Ülj le, ne állj!",        pr:"ewy le ne áy",        en:"Sit down, don't stand!"},
+      {hu:"Ülj le, ne állj!",        pr:"üy le ne áy",        en:"Sit down, don't stand!"},
       {hu:"Nem forró, ne félj!",     pr:"nem FOR-ró ne féy",   en:"It's not hot, don't be scared!"},
       {hu:"Ne félj, kész vagy!",     pr:"ne féy kés vody",     en:"Don't be scared, you're ready!"},
-      {hu:"Ne öblítsd le még!",      pr:"ne ÖB-lítsd le még",  en:"Don't rinse it off yet!"},
+      {hu:"Ne öblítsd le még!",      pr:"ne ÖB-lídzhd le még",  en:"Don't rinse it off yet!"},
       {hu:"Nem hideg a víz, ne félj!", pr:"nem HI-deg o víz ne féy", en:"The water's not cold, don't be scared!"},
     ],
     grammar:"Two different negation words. Ne + imperative = a prohibition: ne állj! = don't stand!. Nem + statement = a plain negative fact: nem forró = it isn't hot. They are not interchangeable — ne always precedes a command, nem always precedes a statement.",
@@ -269,7 +269,7 @@ const LESSONS = [
     phrases:[
       {hu:"Megmostad már a kezed?",    pr:"MEG-mosh-tod már o KE-zed", en:"Have you washed your hand yet?"},
       {hu:"Én megmostam a hajad.",     pr:"én MEG-mosh-tom o HO-yod",  en:"I washed your hair."},
-      {hu:"Már megtöröltem a kezed.",  pr:"már MEG-tö-röl-tem o KE-zed", en:"I already dried your hand."},
+      {hu:"Már megtöröltem a kezed.",  pr:"már MEK-tö-röl-tem o KE-zed", en:"I already dried your hand."},
       {hu:"Már leöblítettem a hajad.", pr:"már LE-öb-lí-tet-tem o HO-yod", en:"I already rinsed your hair."},
       {hu:"Kész vagy, megmostad a füled?", pr:"kés vody MEG-mosh-tod o FÜ-led", en:"Are you ready, did you wash your ear?"},
       {hu:"Hol volt a kacsa?",         pr:"hol volt o KO-cho",         en:"Where was the duck?"},
@@ -285,7 +285,7 @@ const LESSONS = [
       {hu:"Ne fröcskölj a vízzel!",     pr:"ne FRÖCH-köy o VÍZ-zel",       en:"Don't splash the water!"},
       {hu:"Jól csináltad a hajad!",     pr:"yól CHI-nál-tod o HO-yod",     en:"You did your hair well!"},
       {hu:"Jól csináltad, tiszta vagy!", pr:"yól CHI-nál-tod TIS-to vody", en:"You did well, you're clean!"},
-      {hu:"Ne fröcskölj, ülj le!",      pr:"ne FRÖCH-köy ewy le",          en:"Don't splash, sit down!"},
+      {hu:"Ne fröcskölj, ülj le!",      pr:"ne FRÖCH-köy üy le",          en:"Don't splash, sit down!"},
       {hu:"Már nem hideg a kád, meleg!", pr:"már nem HI-deg o kád ME-leg", en:"The bath's not cold anymore, it's warm!"},
     ],
     tip:"Ügyes vagy! (you're clever/good) works for any age. Jól csináltad! (you did it well) is specifically about something just finished." },
@@ -296,7 +296,7 @@ const LESSONS = [
     types:["fill_typed","match"],
     phrases:[
       {hu:"Megmostad már a haját?",       pr:"MEG-mosh-tod már o HO-yát", en:"Have you washed her/his hair yet?"},
-      {hu:"Még nem, mindjárt kész.",      pr:"még nem MIND-yárt kés",     en:"Not yet, almost done."},
+      {hu:"Még nem, mindjárt kész.",      pr:"még nem MIN-dyárt kés",     en:"Not yet, almost done."},
       {hu:"A kádból már kijött, kint van.", pr:"o KÁD-ból már KI-yött kint von", en:"She/he's already out of the bath, she/he's outside."},
       {hu:"Még benn van a vízben.",       pr:"még ben von o VÍZ-ben",     en:"She/he's still in the water."},
       {hu:"Nem hideg a víz, jó meleg.",   pr:"nem HI-deg o víz yó ME-leg", en:"The water's not cold, it's nice and warm."},
@@ -308,10 +308,10 @@ const LESSONS = [
     title:"Because and So", sub:"mert · ezért",
     types:["fill_typed","sentence_builder"],
     phrases:[
-      {hu:"Mosd meg a kezed, mert piszkos!",     pr:"mosd meg o KE-zed mert PIS-kosh", en:"Wash your hand, because it's dirty!"},
-      {hu:"Ülj a kádba, mert kész a víz!",       pr:"ewy o KÁD-bo mert kés o víz",     en:"Sit in the bath, because the water's ready!"},
-      {hu:"Öblítsd le a hajad, mert szappanos.", pr:"ÖB-lítsd le o HO-yod mert SOP-po-nosh", en:"Rinse your hair off, because it's soapy."},
-      {hu:"Piszkos a kezed, ezért mosd meg!",    pr:"PIS-kosh o KE-zed E-zért mosd meg", en:"Your hand is dirty, so wash it!"},
+      {hu:"Mosd meg a kezed, mert piszkos!",     pr:"mozhd meg o KE-zed mert PIS-kosh", en:"Wash your hand, because it's dirty!"},
+      {hu:"Ülj a kádba, mert kész a víz!",       pr:"üy o KÁD-bo mert kés o víz",     en:"Sit in the bath, because the water's ready!"},
+      {hu:"Öblítsd le a hajad, mert szappanos.", pr:"ÖB-lídzhd le o HO-yod mert SOP-po-nosh", en:"Rinse your hair off, because it's soapy."},
+      {hu:"Piszkos a kezed, ezért mosd meg!",    pr:"PIS-kosh o KE-zed E-zért mozhd meg", en:"Your hand is dirty, so wash it!"},
       {hu:"Hideg a víz, ezért várj még!",        pr:"HI-deg o víz E-zért váry még",    en:"The water's cold, so wait a bit!"},
       {hu:"Kész vagy már, ezért gyere ki!",      pr:"kés vody már E-zért DYE-re ki",   en:"You're ready now, so come out!"},
     ],
@@ -323,11 +323,11 @@ const LESSONS = [
     types:["fill_typed","sentence_builder"],
     phrases:[
       {hu:"Ha kész vagy, gyere ki a kádból!",      pr:"ho kés vody DYE-re ki o KÁD-ból", en:"When you're ready, come out of the bath!"},
-      {hu:"Ha piszkos a kezed, mosd meg!",         pr:"ho PIS-kosh o KE-zed mosd meg",   en:"If your hand is dirty, wash it!"},
-      {hu:"Amikor kész vagy, mindjárt gyere ki!",  pr:"O-mi-kor kés vody MIND-yárt DYE-re ki", en:"When you're ready, come out right away!"},
-      {hu:"Ha hideg a víz, ne ülj a kádba!",       pr:"ho HI-deg o víz ne ewy o KÁD-bo", en:"If the water's cold, don't sit in the bath!"},
-      {hu:"Amikor megmostad a hajad, öblítsd le!", pr:"O-mi-kor MEG-mosh-tod o HO-yod ÖB-lítsd le", en:"When you've washed your hair, rinse it off!"},
-      {hu:"Ha kész a víz, ülj a kádba!",           pr:"ho kés o víz ewy o KÁD-bo",       en:"If the water's ready, sit in the bath!"},
+      {hu:"Ha piszkos a kezed, mosd meg!",         pr:"ho PIS-kosh o KE-zed mozhd meg",   en:"If your hand is dirty, wash it!"},
+      {hu:"Amikor kész vagy, mindjárt gyere ki!",  pr:"O-mi-kor kés vody MIN-dyárt DYE-re ki", en:"When you're ready, come out right away!"},
+      {hu:"Ha hideg a víz, ne ülj a kádba!",       pr:"ho HI-deg o víz ne üy o KÁD-bo", en:"If the water's cold, don't sit in the bath!"},
+      {hu:"Amikor megmostad a hajad, öblítsd le!", pr:"O-mi-kor MEG-mosh-tod o HO-yod ÖB-lídzhd le", en:"When you've washed your hair, rinse it off!"},
+      {hu:"Ha kész a víz, ülj a kádba!",           pr:"ho kés o víz üy o KÁD-bo",       en:"If the water's ready, sit in the bath!"},
     ],
     grammar:"Ha (if/when) introduces a real condition — something that genuinely might or will happen: ha kész vagy = when/if you're ready. Amikor (when) introduces a moment in time rather than a condition: amikor kész vagy = at the moment you're ready. Both use the ordinary present tense here — no special conditional form is needed.",
     tip:"Ha and amikor overlap with English 'when', but ha always carries a hint of 'if' too." },
@@ -336,13 +336,13 @@ const LESSONS = [
     title:"Complex Instructions", sub:"Először… aztán… majd…",
     types:["sentence_builder","fill_typed"],
     phrases:[
-      {hu:"Először mosd meg, aztán öblítsd le!",     pr:"E-lő-shör mosd meg OZ-tán ÖB-lítsd le", en:"First wash it, then rinse it off!"},
-      {hu:"Ülj le, majd töröld meg magad!",          pr:"ewy le moyd TÖ-röld meg MO-god",       en:"Sit down, then dry yourself!"},
+      {hu:"Először mosd meg, aztán öblítsd le!",     pr:"E-lő-sör mozhd meg OS-tán ÖB-lídzhd le", en:"First wash it, then rinse it off!"},
+      {hu:"Ülj le, majd töröld meg magad!",          pr:"üy le moyd TÖ-röld meg MO-god",       en:"Sit down, then dry yourself!"},
       {hu:"Gyere ki a kádból, majd öltözz fel!",     pr:"DYE-re ki o KÁD-ból moyd ÖL-tözz fel",   en:"Get out of the bath, then get dressed!"},
       {hu:"Állj fel, majd töröld meg a hajad!",      pr:"áy fel moyd TÖ-röld meg o HO-yod",      en:"Stand up, then dry your hair!"},
-      {hu:"Mosd meg a hajad, utoljára öblítsd le!",  pr:"mosd meg o HO-yod U-tol-yá-ro ÖB-lítsd le", en:"Wash your hair, then finally rinse it off!"},
-      {hu:"Ülj a kádba, aztán mosd meg a lábad!",    pr:"ewy o KÁD-bo OZ-tán mosd meg o LÁ-bod",  en:"Sit in the bath, then wash your foot!"},
-      {hu:"Öblítsd le a kezed, aztán töröld meg!",   pr:"ÖB-lítsd le o KE-zed OZ-tán TÖ-röld meg", en:"Rinse your hand off, then dry it!"},
+      {hu:"Mosd meg a hajad, utoljára öblítsd le!",  pr:"mozhd meg o HO-yod U-toy-yá-ro ÖB-lídzhd le", en:"Wash your hair, then finally rinse it off!"},
+      {hu:"Ülj a kádba, aztán mosd meg a lábad!",    pr:"üy o KÁD-bo OS-tán mozhd meg o LÁ-bod",  en:"Sit in the bath, then wash your foot!"},
+      {hu:"Öblítsd le a kezed, aztán töröld meg!",   pr:"ÖB-lídzhd le o KE-zed OS-tán TÖ-röld meg", en:"Rinse your hand off, then dry it!"},
     ],
     tip:"Two instructions chained together with majd/aztán (then) — a natural way to give a whole routine in one breath." },
 
@@ -351,11 +351,11 @@ const LESSONS = [
     types:["fill_typed","match","sentence_builder"],
     phrases:[
       {hu:"Tudom, hogy nem akarod, de kell.",           pr:"TU-dom hody nem O-ko-rod de kel",       en:"I know you don't want to, but it has to be done."},
-      {hu:"Tudom, hogy piszkos a kezed, de mosd meg!", pr:"TU-dom hody PIS-kosh o KE-zed de mosd meg", en:"I know your hand is dirty, but wash it!"},
+      {hu:"Tudom, hogy piszkos a kezed, de mosd meg!", pr:"TU-dom hody PIS-kosh o KE-zed de mozhd meg", en:"I know your hand is dirty, but wash it!"},
       {hu:"De kell, mert piszkos a kezed.",             pr:"de kel mert PIS-kosh o KE-zed",          en:"But it has to be done, because your hand is dirty."},
       {hu:"Tudom, hogy hideg, de várj még!",            pr:"TU-dom hody HI-deg de váry még",        en:"I know it's cold, but wait a bit!"},
       {hu:"Nem akarod, de kész vagy már.",              pr:"nem O-ko-rod de kés vody már",          en:"You don't want to, but you're ready now."},
-      {hu:"Tudom, hogy nem tiszta, de mindjárt kész.",  pr:"TU-dom hody nem TIS-to de MIND-yárt kés", en:"I know it's not clean, but it'll be done soon."},
+      {hu:"Tudom, hogy nem tiszta, de mindjárt kész.",  pr:"TU-dom hody nem TIS-to de MIN-dyárt kés", en:"I know it's not clean, but it'll be done soon."},
       {hu:"Tudom, hogy nem akarod a szappant, de kell!", pr:"TU-dom hody nem O-ko-rod o SOP-pont de kel", en:"I know you don't want the soap, but you need it!"},
       {hu:"Tudom, hogy nem akarod, de gyere ide!",      pr:"TU-dom hody nem O-ko-rod de DYE-re I-de", en:"I know you don't want to, but come here!"},
     ],
@@ -370,9 +370,9 @@ const LESSONS = [
       {hu:"Nézd csak, milyen kicsi a kezecske!",   pr:"nézd chok MI-yen KI-chi o KE-zech-ke", en:"Look, what a tiny little hand!"},
       {hu:"Nagyon ügyes vagy, én kis kacsám!",     pr:"NO-dyon Ü-dyesh vody én kish KO-chám", en:"You're so clever, my little duck!"},
       {hu:"Már nagyon tiszta vagy, kis kacsám!",   pr:"már NO-dyon TIS-to vody kish KO-chám", en:"You're very clean now, little duck!"},
-      {hu:"Gyere, kis kacsám, ülj a kádba!",       pr:"DYE-re kish KO-chám ewy o KÁD-bo",  en:"Come, little duck, sit in the bath!"},
+      {hu:"Gyere, kis kacsám, ülj a kádba!",       pr:"DYE-re kish KO-chám üy o KÁD-bo",  en:"Come, little duck, sit in the bath!"},
       {hu:"Nézd, milyen ügyes a kis kacsám!",      pr:"nézd MI-yen Ü-dyesh o kish KO-chám", en:"Look how clever my little duck is!"},
-      {hu:"Kis kacsám, öblítsd le a hajad!",       pr:"kish KO-chám ÖB-lítsd le o HO-yod", en:"Little duck, rinse your hair off!"},
+      {hu:"Kis kacsám, öblítsd le a hajad!",       pr:"kish KO-chám ÖB-lídzhd le o HO-yod", en:"Little duck, rinse your hair off!"},
       {hu:"Kis kacsám, töröld meg a lábad!",       pr:"kish KO-chám TÖ-röld meg o LÁ-bod", en:"Little duck, dry your foot!"},
       {hu:"Már nem vagy szappanos, kis kacsám!",   pr:"már nem vody SOP-po-nosh kish KO-chám", en:"You're not soapy anymore, little duck!"},
       {hu:"Kis kacsám, már kész a törölköződ!",    pr:"kish KO-chám már kés o TÖ-röl-kö-ződ", en:"Little duck, your towel's ready!"},
@@ -396,10 +396,10 @@ const LESSONS = [
     title:"Telling What Happened", sub:"Megmostam · Kész volt",
     types:["fill_typed","fill_pool"],
     phrases:[
-      {hu:"Most megmostam a hajad, megtöröltem a kezed, és leöblítettem a lábad.", pr:"mosht MEG-mosh-tom o HO-yod MEG-tö-röl-tem o KE-zed és LE-öb-lí-tet-tem o LÁ-bod", en:"I just washed your hair, dried your hand, and rinsed your foot."},
-      {hu:"Először kész volt a víz, aztán megmostad a kezed.", pr:"E-lő-shör kés volt o víz OZ-tán MEG-mosh-tod o KE-zed", en:"First the water was ready, then you washed your hand."},
+      {hu:"Most megmostam a hajad, megtöröltem a kezed, és leöblítettem a lábad.", pr:"mosht MEG-mosh-tom o HO-yod MEK-tö-röl-tem o KE-zed ésh LE-öb-lí-tet-tem o LÁ-bod", en:"I just washed your hair, dried your hand, and rinsed your foot."},
+      {hu:"Először kész volt a víz, aztán megmostad a kezed.", pr:"E-lő-sör kés volt o víz OS-tán MEG-mosh-tod o KE-zed", en:"First the water was ready, then you washed your hand."},
       {hu:"Nagyon piszkos volt a lábad, ezért jól megmostam.", pr:"NO-dyon PIS-kosh volt o LÁ-bod E-zért yól MEG-mosh-tom", en:"Your foot was very dirty, so I washed it well."},
-      {hu:"Utoljára leöblítettem a fejed, és minden kész volt.", pr:"U-tol-yá-ro LE-öb-lí-tet-tem o FE-yed és MIN-den kés volt", en:"Finally I rinsed your head, and everything was done."},
+      {hu:"Utoljára leöblítettem a fejed, és minden kész volt.", pr:"U-toy-yá-ro LE-öb-lí-tet-tem o FE-yed ésh MIN-den kés volt", en:"Finally I rinsed your head, and everything was done."},
       {hu:"Tudom, hogy piszkos volt a hajad, de most tiszta.", pr:"TU-dom hody PIS-kosh volt o HO-yod de mosht TIS-to", en:"I know your hair was dirty, but it's clean now."},
       {hu:"Ha megmosod magad minden nap, mindig tiszta leszel.", pr:"ho MEG-mo-shod MO-god MIN-den nop MIN-dig TIS-to LE-sel", en:"If you wash yourself every day, you'll always be clean."},
     ],
@@ -412,10 +412,10 @@ const LESSONS = [
       {hu:"A kacsa, ami a vízben úszik, a tiéd, kacsám.", pr:"o KO-cho O-mi o VÍZ-ben Ú-sik o TI-éd KO-chám", en:"The duck that's swimming in the water is yours, my duck."},
       {hu:"Amikor kész leszel, elmesélem, hogy milyen ügyes voltál.", pr:"O-mi-kor kés LE-sel EL-me-shé-lem hody MI-yen Ü-dyesh VOL-tál", en:"When you're done, I'll tell you how clever you were."},
       {hu:"Tudom, hogy kész vagy, de ha megmosod a hajad, kész leszel.", pr:"TU-dom hody kés vody de ho MEG-mo-shod o HO-yod kés LE-sel", en:"I know you're ready, but once you wash your hair, you'll really be done."},
-      {hu:"A kacsa, ami a vízben úszik, mindig ügyes és tiszta.", pr:"o KO-cho O-mi o VÍZ-ben Ú-sik MIN-dig Ü-dyesh és TIS-to", en:"The duck that swims in the water is always clever and clean."},
+      {hu:"A kacsa, ami a vízben úszik, mindig ügyes és tiszta.", pr:"o KO-cho O-mi o VÍZ-ben Ú-sik MIN-dig Ü-dyesh ésh TIS-to", en:"The duck that swims in the water is always clever and clean."},
       {hu:"A víz, ami a kádban van, még mindig meleg.", pr:"o víz O-mi o KÁD-bon von még MIN-dig ME-leg", en:"The water that's in the bath is still warm."},
       {hu:"Amikor megmostad a hajad, nagyon jól csináltad, kis kacsám.", pr:"O-mi-kor MEG-mosh-tod o HO-yod NO-dyon yól CHI-nál-tod kish KO-chám", en:"When you washed your hair, you did it very well, my little duck."},
-      {hu:"Amikor kész leszel, megtörlöm a hajad, aztán a kezed.", pr:"O-mi-kor kés LE-sel MEG-tör-löm o HO-yod OZ-tán o KE-zed", en:"When you're done, I'll dry your hair, then your hand."},
+      {hu:"Amikor kész leszel, megtörlöm a hajad, aztán a kezed.", pr:"O-mi-kor kés LE-sel MEK-tör-löm o HO-yod OS-tán o KE-zed", en:"When you're done, I'll dry your hair, then your hand."},
     ],
     tip:"Ami (that/which) introduces a relative clause — it slots right after the noun it describes, set off by commas." },
 
@@ -424,12 +424,12 @@ const LESSONS = [
     types:["match","phrase_list","fill_typed","fill_pool","true_false"],
     phrases:[
       {hu:"Gyere a kádba, mert kész a meleg víz!", pr:"DYE-re o KÁD-bo mert kés o ME-leg víz", en:"Come into the bath, because the warm water's ready!"},
-      {hu:"Mosd meg a hajad, majd a kezed, aztán öblítsd le!", pr:"mosd meg o HO-yod moyd o KE-zed OZ-tán ÖB-lítsd le", en:"Wash your hair, then your hand, then rinse it off!"},
-      {hu:"Ha kész vagy, gyere ki, és töröld meg magad!", pr:"ho kés vody DYE-re ki és TÖ-röld meg MO-god", en:"When you're ready, come out, and dry yourself!"},
+      {hu:"Mosd meg a hajad, majd a kezed, aztán öblítsd le!", pr:"mozhd meg o HO-yod moyd o KE-zed OS-tán ÖB-lídzhd le", en:"Wash your hair, then your hand, then rinse it off!"},
+      {hu:"Ha kész vagy, gyere ki, és töröld meg magad!", pr:"ho kés vody DYE-re ki ésh TÖ-röld meg MO-god", en:"When you're ready, come out, and dry yourself!"},
       {hu:"Tudom, hogy nem akarod, de ha megmosod magad, nagyon ügyes leszel!", pr:"TU-dom hody nem O-ko-rod de ho MEG-mo-shod MO-god NO-dyon Ü-dyesh LE-sel", en:"I know you don't want to, but if you wash yourself, you'll be very clever!"},
       {hu:"Amikor kész leszel, kis kacsám, csupa víz leszel, de milyen tiszta!", pr:"O-mi-kor kés LE-sel kish KO-chám CHU-po víz LE-sel de MI-yen TIS-to", en:"When you're done, little duck, you'll be soaking wet, but how clean!"},
       {hu:"Nagyon ügyes voltál, kis kacsám, most már kész vagy!", pr:"NO-dyon Ü-dyesh VOL-tál kish KO-chám mosht már kés vody", en:"You were so clever, little duck, now you're finally ready!"},
-      {hu:"Először megmostad a hajad, aztán a kezed, utoljára a lábad, és most kész vagy!", pr:"E-lő-shör MEG-mosh-tod o HO-yod OZ-tán o KE-zed U-tol-yá-ro o LÁ-bod és mosht kés vody", en:"First you washed your hair, then your hand, last your foot, and now you're ready!"},
+      {hu:"Először megmostad a hajad, aztán a kezed, utoljára a lábad, és most kész vagy!", pr:"E-lő-sör MEG-mosh-tod o HO-yod OS-tán o KE-zed U-toy-yá-ro o LÁ-bod ésh mosht kés vody", en:"First you washed your hair, then your hand, last your foot, and now you're ready!"},
     ],
     tip:"This capstone spans the whole Bath Time arc — A1 vocabulary carried all the way to C1 storytelling. Every word here is one you've met before." },
 ];
@@ -463,7 +463,7 @@ const MOMENTS=[
         cue:"They think it'll be cold. Reassure them.",frame:"curious",targets:["water","tub"],decoy:"kacsa",accept:["A víz jó meleg!"]},
       {id:"duck",who:"parent",hu:"Itt a kacsa!",      pr:"itt o KO-cho",        en:"Here's the duck!",
         cue:"They want their favourite toy. You've found it.",frame:"curious",targets:["duck","floating"],decoy:"meleg"},
-      {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"chukd be o SE-med",   en:"Close your eyes!",
+      {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"chugd be o SE-med",   en:"Close your eyes!",
         cue:"Here comes the shampoo.",frame:"shampoo",targets:["face","soapy"],decoy:"kádba"},
       {id:"wont", who:"child", hu:"Nem akarok!",      pr:"nem O-ko-rok",        en:"I don't want to!"},
       {id:"where",who:"child", hu:"Hol a kacsa?",     pr:"hol o KO-cho",        en:"Where's the duck?"},
@@ -595,8 +595,8 @@ const MOMENTS=[
       hand: {x:.454,y:.53,w:.12,h:.12,en:"your hand",frames:["hand","home"]},
     },
     lines:[
-      {id:"come",who:"parent",hu:"Gyere, menjünk haza!",pr:"DYE-re, MEN-yünk HO-zo",en:"Come on, let's go home!",cue:"Time to go. Call them off the swing.",frame:"refuse",targets:["swing"],decoy:"egyszer"},
-      {id:"last",who:"parent",hu:"Még egyszer, aztán megyünk!",pr:"még EDY-ser, OZ-tán ME-dyünk",en:"One more go, then we're off!",cue:"They beg for another turn. Give in, but set a limit.",frame:"more",targets:["swing"],decoy:"haza"},
+      {id:"come",who:"parent",hu:"Gyere, menjünk haza!",pr:"DYE-re, MEN-nyünk HO-zo",en:"Come on, let's go home!",cue:"Time to go. Call them off the swing.",frame:"refuse",targets:["swing"],decoy:"egyszer"},
+      {id:"last",who:"parent",hu:"Még egyszer, aztán megyünk!",pr:"még ETY-ser, OS-tán ME-dyünk",en:"One more go, then we're off!",cue:"They beg for another turn. Give in, but set a limit.",frame:"more",targets:["swing"],decoy:"haza"},
       {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"They've lost their ball. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
       {id:"hand",who:"parent",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",cue:"Walking home now. Offer your hand.",frame:"hand",targets:["hand"],decoy:"labda"},
       {id:"wont",who:"child",hu:"Nem akarok hazamenni!",pr:"nem O-ko-rok HO-zo-men-ni",en:"I don't want to go home!"},
@@ -641,11 +641,11 @@ const MOMENTS=[
       pencil: {x:.79,y:.36,w:.125,h:.17,en:"the pencil",frames:["found"]},
     },
     lines:[
-      {id:"sit",who:"parent",hu:"Gyere, ülj ide!",pr:"DYE-re, üly I-de",en:"Come and sit here!",cue:"They're draped over the wrong end of the table. Get them to their chair.",frame:"slump",targets:["chair"],decoy:"ceruzád"},
+      {id:"sit",who:"parent",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",cue:"They're draped over the wrong end of the table. Get them to their chair.",frame:"slump",targets:["chair"],decoy:"ceruzád"},
       {id:"where",who:"parent",hu:"Hol a ceruzád?",pr:"hol o TSE-ru-zád",en:"Where's your pencil?",cue:"They say they've no pencil. Ask where it is.",frame:"look",targets:["book"],decoy:"macska"},
       {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
       {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
-      {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rodt VO-dyok",en:"I'm tired!"},
+      {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rott VO-dyok",en:"I'm tired!"},
       {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!",noClip:true},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
     ],
@@ -734,7 +734,7 @@ const MOMENTS=[
       {id:"found",who:"parent",hu:"Megvagy! Itt vagy!",pr:"MEG-vody, itt vody",en:"Got you! There you are!",cue:"Pull the curtain back. There they are!",frame:"found",targets:["curtain"],decoy:"hol"},
       {id:"hide",who:"parent",hu:"Most én bújok el!",pr:"mosht én BÚ-yok el",en:"Now I'll hide!",cue:"Swap places. Now they count.",frame:"swap",targets:["sofa"],decoy:"látom"},
       {id:"nope",who:"child",hu:"Nem találsz meg!",pr:"nem TO-láls meg",en:"You won't find me!"},
-      {id:"caught",who:"child",hu:"Megtaláltalak!",pr:"MEG-to-lál-to-lok",en:"Found you!"},
+      {id:"caught",who:"child",hu:"Megtaláltalak!",pr:"MEK-to-lál-to-lok",en:"Found you!"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
     ],
     scene:["where","nope"],
@@ -778,7 +778,7 @@ const MOMENTS=[
       {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for their teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
       {id:"tuck",who:"parent",hu:"Takarózz be!",pr:"TO-ko-rózz be",en:"Tuck yourself in!",cue:"Teddy's in. Now the blanket.",frame:"teddy",targets:["blanket"],decoy:"maci"},
       {id:"night",who:"parent",hu:"Jó éjt!",pr:"yó éyt",en:"Goodnight!",cue:"Lights down. One last thing to say.",frame:"asleep",targets:["lamp"],decoy:"ágyba"},
-      {id:"wont",who:"child",hu:"Nem vagyok fáradt!",pr:"nem VO-dyok FÁ-rodt",en:"I'm not tired!"},
+      {id:"wont",who:"child",hu:"Nem vagyok fáradt!",pr:"nem VO-dyok FÁ-rott",en:"I'm not tired!"},
       {id:"where",who:"child",hu:"Hol a maci?",pr:"hol o MO-tsi",en:"Where's the teddy?"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
     ],
@@ -831,11 +831,11 @@ const WORDS=[
   {id:"agyba",hu:"az ágyba",pr:"oz ÁDY-bo",en:"into bed",pic:["bed-in", "refuse", "bed"]},
   {id:"takarozz",hu:"takarózz be",pr:"TO-ko-rózz be",en:"tuck yourself in"},
   {id:"ejt",hu:"jó éjt",pr:"yó éyt",en:"goodnight"},
-  {id:"faradt",hu:"fáradt",pr:"FÁ-rodt",en:"tired"},
+  {id:"faradt",hu:"fáradt",pr:"FÁ-rott",en:"tired"},
   {id:"kadba",hu:"a kádba",pr:"o KÁD-bo",en:"into the bath",pic:["bath-in", "refuse", "tub"]},
   {id:"viz",hu:"víz",pr:"víz",en:"water"},
   {id:"meleg",hu:"meleg",pr:"ME-leg",en:"warm"},
-  {id:"csukd",hu:"csukd be",pr:"chukd be",en:"close"},
+  {id:"csukd",hu:"csukd be",pr:"chugd be",en:"close"},
   {id:"szemed",hu:"szemed",pr:"SE-med",en:"your eyes"},
   {id:"cipod",hu:"cipőd",pr:"TSI-pőd",en:"your shoes",pic:["out-door", "refuse", "shoes"]},
   {id:"kabatod",hu:"kabátod",pr:"KO-bá-tod",en:"your coat",pic:["out-door", "refuse", "coat"]},
@@ -849,7 +849,7 @@ const WORDS=[
   {id:"elkesunk",hu:"elkésünk",pr:"EL-ké-shünk",en:"we'll be late"},
   {id:"megyek",hu:"megyek",pr:"ME-dyek",en:"I'm going"},
   {id:"taskam",hu:"táskám",pr:"TÁSH-kám",en:"my bag"},
-  {id:"ulj",hu:"ülj ide",pr:"üly I-de",en:"sit here"},
+  {id:"ulj",hu:"ülj ide",pr:"üy I-de",en:"sit here"},
   {id:"szep",hu:"de szép",pr:"de sép",en:"how lovely"},
   {id:"nincs",hu:"nincs",pr:"ninch",en:"there isn't one"},
   {id:"ceruzam",hu:"ceruzám",pr:"TSE-ru-zám",en:"my pencil"},
@@ -858,10 +858,10 @@ const WORDS=[
   {id:"vagyok",hu:"vagyok",pr:"VO-dyok",en:"I am"},
   {id:"latom",hu:"látom",pr:"LÁ-tom",en:"I can see it"},
   {id:"most",hu:"most",pr:"mosht",en:"now"},
-  {id:"menjunk",hu:"menjünk",pr:"MEN-yünk",en:"let's go"},
+  {id:"menjunk",hu:"menjünk",pr:"MEN-nyünk",en:"let's go"},
   {id:"haza",hu:"haza",pr:"HO-zo",en:"home (going there)"},
-  {id:"egyszer",hu:"még egyszer",pr:"még EDY-ser",en:"once more"},
-  {id:"aztan",hu:"aztán",pr:"OZ-tán",en:"then"},
+  {id:"egyszer",hu:"még egyszer",pr:"még ETY-ser",en:"once more"},
+  {id:"aztan",hu:"aztán",pr:"OS-tán",en:"then"},
   {id:"megyunk",hu:"megyünk",pr:"ME-dyünk",en:"we're going"},
   {id:"fogd",hu:"fogd meg",pr:"fogd meg",en:"hold"},
   {id:"kezem",hu:"kezem",pr:"KE-zem",en:"my hand",pic:["park-home", "hand", "hand"]},
@@ -918,7 +918,7 @@ const WORD_LESSONS=[
     ] },
   { id:"homework-words", title:"Homework words", sub:"Sitting down is half of it", words:["ulj", "szep", "nincs", "ceruzam"],
     phrases:[
-      {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üly I-de",en:"Come and sit here!",clip:["homework", "sit"]},
+      {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",clip:["homework", "sit"]},
       {id:"p-homework-words-2",hu:"De szép maci!",pr:"de sép MO-tsi",en:"What a lovely teddy!"},
     ] },
   { id:"i-and-you", title:"I and you", sub:"The ending says who it is", words:["en", "vagy", "vagyok", "latom", "most"],
@@ -929,7 +929,7 @@ const WORD_LESSONS=[
     ] },
   { id:"park-words", title:"Going home words", sub:"One more go, then home", words:["menjunk", "haza", "egyszer", "aztan", "megyunk", "fogd", "kezem"],
     phrases:[
-      {id:"p-park-words-1",hu:"Menjünk haza!",pr:"MEN-yünk HO-zo",en:"Let's go home!"},
+      {id:"p-park-words-1",hu:"Menjünk haza!",pr:"MEN-nyünk HO-zo",en:"Let's go home!"},
       {id:"p-park-words-2",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",clip:["park", "hand"]},
     ] },
   { id:"hide-words", title:"Hide and seek words", sub:"For finding feet under curtains", words:["labad", "megvagy", "bujok", "talalsz"],
@@ -944,10 +944,12 @@ const SOUND_WORDS=[
   {id:"anya",hu:"anya",pr:"O-nyo",en:"mum"},
   {id:"kutya",hu:"kutya",pr:"KU-tyo",en:"dog"},
   {id:"zseb",hu:"zseb",pr:"zheb",en:"pocket"},
+  {id:"sziv",hu:"szív",pr:"sív",en:"heart"},
   {id:"husz",hu:"húsz",pr:"hús",en:"twenty"},
   {id:"gyuru",hu:"gyűrű",pr:"DYŰ-rű",en:"ring"},
   {id:"vagy2",hu:"vágy",pr:"vády",en:"desire"},
-  {id:"kerek2",hu:"kerek",pr:"KE-rek",en:"round"},
+  {id:"kor",hu:"kor",pr:"kor",en:"age"},
+  {id:"kor2",hu:"kór",pr:"kór",en:"disease"},
   {id:"so",hu:"só",pr:"shó",en:"salt"},
   {id:"szo",hu:"szó",pr:"só",en:"word"},
   {id:"orul",hu:"örül",pr:"Ö-rül",en:"is glad"},
@@ -959,7 +961,7 @@ const SOUND_WORDS=[
 const SOUND_LESSONS=[
   { id:"sounds-1", title:"Letters that surprise you", sub:"Five you'd read wrongly in English", pair:["so", "szo"],
     sounds:[
-      {id:"s",letter:"s",guide:"sh",tip:"Always sh, as in shoe.",word:"leves",wrong:["LE-ves", "LE-vez"],vs:["sz", "z"]},
+      {id:"s",letter:"s",guide:"sh",tip:"Say sh, as in shoe. Before d or g it turns to zh, as in mosd.",word:"leves",wrong:["LE-ves", "LE-vez"],vs:["sz", "z"]},
       {id:"sz",letter:"sz",guide:"s",tip:"A plain s, as in sun.",word:"szemed",wrong:["SHE-med", "ZE-med"],vs:["s", "zs"]},
       {id:"cs",letter:"cs",guide:"ch",tip:"The ch in cheese.",word:"kacsa",wrong:["KO-ko", "KO-so"],vs:["c", "s"]},
       {id:"c",letter:"c",guide:"ts",tip:"The ts in cats. Never a k.",word:"cica",wrong:["KI-ko", "SI-so"],vs:["cs", "k"]},
@@ -967,33 +969,33 @@ const SOUND_LESSONS=[
     ] },
   { id:"sounds-2", title:"Gy, ny, ty, zs and r", sub:"Two letters, one sound",
     sounds:[
-      {id:"gy",letter:"gy",guide:"dy",tip:"A soft d with a y in it, close to the start of duke in British English. One sound, not two.",word:"gyere",wrong:["GE-re", "DZHE-re"],vs:["g", "d"]},
+      {id:"gy",letter:"gy",guide:"dy",tip:"Say d with the middle of your tongue against the roof of your mouth. Like a careful due, never the j in juice.",word:"gyere",wrong:["GE-re", "DZHE-re"],vs:["g", "d"]},
       {id:"ny",letter:"ny",guide:"ny",tip:"The ny in canyon.",word:"anya",wrong:["O-no", "AN-ya"],vs:["n", "m"]},
-      {id:"ty",letter:"ty",guide:"ty",tip:"A soft t with a y in it, close to the start of tune in British English.",word:"kutya",wrong:["KU-to", "KU-cho"],vs:["t", "cs"]},
+      {id:"ty",letter:"ty",guide:"ty",tip:"The same tongue position as gy, but saying t. Like a careful tune, never the ch in chew.",word:"kutya",wrong:["KU-to", "KU-cho"],vs:["t", "cs"]},
       {id:"zs",letter:"zs",guide:"zh",tip:"The s in treasure.",word:"zseb",wrong:["zeb", "sheb"],vs:["z", "s"]},
       {id:"r",letter:"r",guide:"r",tip:"Tap it once with the tip of your tongue. Never swallow it, even at the end of a word.",word:"ceruzad",wrong:["KE-ru-zád", "SE-ru-zád"],vs:["l", "d"]},
     ] },
   { id:"sounds-3", title:"A or á, e or é", sub:"Here the accent changes the sound itself", pair:["vagy", "vagy2"],
     sounds:[
       {id:"a",letter:"a",guide:"o",tip:"Short and dark, close to the o in hot in British English.",word:"labda",wrong:["LÁB-dá", "LEB-de"],vs:["á", "e"]},
-      {id:"aa",letter:"á",guide:"á",tip:"Long and open, the a in father.",word:"taskad",wrong:["TOSH-kod", "TÁS-kád"],vs:["a", "é"]},
+      {id:"aa",letter:"á",guide:"á",tip:"Long and wide open: the a in father, but brighter and further forward.",word:"taskad",wrong:["TOSH-kod", "TÁS-kád"],vs:["a", "é"]},
       {id:"e",letter:"e",guide:"e",tip:"Short, the e in bed.",word:"meleg",wrong:["MÉ-lég", "MI-lig"],vs:["é", "i"]},
       {id:"ee",letter:"é",guide:"é",tip:"Long, close to the ay in day, but hold it steady.",word:"kerek",wrong:["KE-rek", "KI-rek"],vs:["e", "á"]},
     ] },
   { id:"sounds-4", title:"Ö, ő, ü and ű", sub:"Vowels you say with round lips", pair:["orul", "orul2"],
     sounds:[
-      {id:"oe",letter:"ö",guide:"ö",tip:"Say the e in bed, then round your lips as if to whistle.",word:"oltozz",wrong:["OL-tozz fel", "EL-tezz fel"],vs:["o", "e"]},
+      {id:"oe",letter:"ö",guide:"ö",tip:"Say é, keep it short, and round your lips as if to whistle.",word:"oltozz",wrong:["OL-tozz fel", "EL-tezz fel"],vs:["o", "e"]},
       {id:"ooe",letter:"ő",guide:"ő",tip:"The same as ö, held for longer.",word:"cipod",wrong:["TSI-pod", "KI-pőd"],vs:["o", "é"]},
-      {id:"ue",letter:"ü",guide:"ü",tip:"Say the ee in see, then round your lips.",word:"ugyes",wrong:["U-gesh vody", "Ü-gesh vody"],vs:["u", "i"]},
+      {id:"ue",letter:"ü",guide:"ü",tip:"Say the ee in see, then round your lips.",word:"ugyes",wrong:["U-dyesh vody", "I-dyesh vody"],vs:["u", "i"]},
       {id:"uue",letter:"ű",guide:"ű",tip:"The same as ü, held for longer.",word:"gyuru",wrong:["GU-ru", "DYU-ru"],vs:["u", "í"]},
     ] },
-  { id:"sounds-5", title:"Long, short and loud", sub:"Hold it, double it, start strong", pair:["kerek2", "kerek"],
+  { id:"sounds-5", title:"Long, short and loud", sub:"Hold it, double it, start strong", pair:["kor", "kor2"],
     sounds:[
-      {id:"oo",letter:"ó",guide:"ó",tip:"The same as o, held about twice as long.",word:"kostold",wrong:["KÓS-told meg", "KO-told meg"],vs:["á", "ö"]},
-      {id:"ii",letter:"í",guide:"í",tip:"The ee in see, held.",word:"viz",wrong:["véz", "váz"],vs:["é", "á"]},
-      {id:"uu",letter:"ú",guide:"ú",tip:"The oo in moon, held.",word:"husz",wrong:["húsh", "hosz"],vs:["ó", "ü"]},
-      {id:"double",letter:"nn, tt, zz",guide:"",tip:"A doubled letter is held for longer: en-ni, not e-ni.",word:"enni",wrong:["E-ni", "EN-yi"]},
-      {id:"stress",letter:"1st",guide:"",tip:"Lean on the first part of every word, however long it is. The guide shows it in capitals.",word:"takarozz",wrong:["to-ko-RÓZZ be", "to-KO-rózz be"]},
+      {id:"oo",letter:"ó",guide:"ó",tip:"A pure aw with round lips, held long. It never slides like the English oh.",word:"kostold",wrong:["KÓS-told meg", "KO-told meg"],vs:["á", "ö"]},
+      {id:"ii",letter:"í",guide:"í",tip:"The ee in see, held.",word:"sziv",wrong:["shív", "zív"],vs:["é", "á"]},
+      {id:"uu",letter:"ú",guide:"ú",tip:"The oo in pool, with your lips tightly rounded, held long.",word:"husz",wrong:["húsh", "hosz"],vs:["ó", "ü"]},
+      {id:"double",letter:"nn, tt",guide:"",tip:"A doubled letter is held for longer: en-ni, not e-ni.",word:"enni",wrong:["E-ni", "EN-yi"]},
+      {id:"stress",letter:"Stress",guide:"",tip:"Lean on the first part of every word, however long it is. The guide shows it in capitals.",word:"takarozz",wrong:["to-ko-RÓZZ be", "to-KO-rózz be"]},
     ] },
 ];
 // A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id]. The order is a suggestion: nothing is locked.
@@ -3185,6 +3187,242 @@ function WordLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
   return <WordPhrase key={pos} phrase={lesson.phrases.find(p=>p.id===step.phrase)} step={step} ctx={ctx} res={res} answer={answer} next={next}/>;
 }
 
+// ─── SOUND LESSON PLAYER ──────────────────────────────────────────────────
+// ── Sound lesson: meet a sound, fill in its letter by ear, read a word's guide, tell two words apart.
+// Same frame, buttons and queue as the word lesson. Sounds are never practised: this never calls markWord.
+// Only the finish saves, once, through finishWordLesson, so the lesson counts as a step on the path.
+
+// The example word. The sound's letter is red and underlined, so colour is not the only cue.
+// `blank` shows a gap for the letter instead (spell step). Without a letter to show, the whole word.
+function HuWord({word,sound,blank=false}){
+  const cut=sound&&cutWord(sound);
+  if(!cut)return word.hu;
+  return <>{cut[0]}{blank
+    ?<span role="img" aria-label="missing letter" style={{display:"inline-block",width:"0.7em",borderBottom:`3px solid ${C.text}`}}>&nbsp;</span>
+    :<span style={{color:C.red,fontWeight:900,textDecoration:"underline",textDecorationThickness:3,textUnderlineOffset:4}}>{cut[1]}</span>}{cut[2]}</>;
+}
+// After an answer: the whole word with its guide.
+function WordGuide({word,sound}){
+  return <div>
+    <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}><HuWord word={word} sound={sound}/></div>
+    <div lang="hu" style={{fontSize:16,color:C.sub}}>{word.pr}</div>
+  </div>;
+}
+// Shown under the play button when there is no sound to go by.
+function CantHear({onClick}){
+  return <button onClick={onClick} style={{background:"none",border:"none",color:C.teal,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"inherit",minHeight:44,padding:"0 6px"}}>Can't hear it?</button>;
+}
+function SoundIntro({lesson,ctx,onStart}){
+  return <LessonFrame ctx={ctx}
+    footer={<div style={{display:"flex",flexDirection:"column",gap:10}}>
+      <button onClick={()=>onStart(false)} style={bigBtn("primary")}>Start</button>
+      <button onClick={()=>onStart(true)} style={bigBtn("card")}>I know these</button>
+    </div>}>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{lesson.title}</div>
+    <div style={{fontSize:17,color:C.sub}}>{lesson.sub}</div>
+    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.sounds.length} sounds · about 3 minutes`}</div>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:6}}>
+      {lesson.sounds.map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:12,padding:"8px 12px",fontSize:22,fontWeight:800}}>{x.letter}</span>)}
+    </div>
+  </LessonFrame>;
+}
+function SoundMeet({sound,ctx,onNext}){
+  const settled=useSettled();
+  const w=getSoundWord(sound.word);
+  const play=()=>playWord(w);
+  useEffect(()=>{if(ctx.auto)play();},[]);
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+    <div lang="hu" style={{fontSize:sound.letter.length>3?40:72,fontWeight:900,color:C.text,lineHeight:1}}>{sound.letter}</div>
+    {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{`Our guide writes: ${sound.guide}`}</div>}
+    <div style={{fontSize:17,color:C.text,lineHeight:1.35}}>{sound.tip}</div>
+    <div style={{display:"flex",alignItems:"center",gap:12,background:C.card,border:`2px solid ${C.border}`,borderRadius:14,padding:10}}>
+      <PlayBtn label={`Play ${w.hu}`} onClick={play}/>
+      <div style={{minWidth:0}}>
+        <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}><HuWord word={w} sound={sound}/></div>
+        <div lang="hu" style={{fontSize:16,color:C.sub}}>{w.pr}</div>
+        <div style={{fontSize:17,color:C.text}}>{w.en}</div>
+      </div>
+    </div>
+    <div style={{fontSize:20,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>Say it out loud.</div>
+  </LessonFrame>;
+}
+// Fill in the missing letter by ear. Without sound, the guide shows instead, so it can still be answered.
+function SoundSpell({sound,options,ctx,res,answer,next}){
+  const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false);
+  const w=getSoundWord(sound.word);
+  const hear=()=>playWord(w,{onFail:()=>setSilent(true)});
+  useEffect(()=>{if(ctx.auto)hear();},[]);
+  const guide=!ctx.auto||silent||asked;
+  const pick=opt=>{if(!res)answer(opt===sound.letter,opt,sound.id);};
+  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
+    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>Which letters are missing?</div>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0}}>
+        <PlayBtn label={`Play ${w.hu}`} onClick={hear}/>
+        {/* Keeps its height, so the answers never move. */}
+        <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{w.pr}</span>:!res&&<CantHear onClick={()=>setAsked(true)}/>}</div>
+      </div>
+      <div style={{minWidth:0}}>
+        <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}><HuWord word={w} sound={sound} blank={!res}/></div>
+        <div style={{fontSize:17,color:C.text}}>{w.en}</div>
+      </div>
+    </div>
+    <div style={{display:"flex",gap:8}}>
+      {options.map(opt=><button key={opt} lang="hu" disabled={!!res} onClick={()=>pick(opt)}
+        style={{...wordOpt(res,opt,sound.letter),flex:1,minWidth:0,padding:"4px 6px",fontSize:24,fontWeight:800}}>{opt}</button>)}
+    </div>
+    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
+      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":`Not quite. It's ${sound.letter}.`}/><WordGuide word={w} sound={sound}/></>}
+      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
+    </div>
+  </LessonFrame>;
+}
+// Read the word and pick its guide. Nothing plays before the answer; the clip plays after it.
+function SoundRead({sound,options,ctx,res,answer,next}){
+  const w=getSoundWord(sound.word);
+  const pick=opt=>{if(res)return;answer(opt===w.pr,opt,sound.id);playWord(w);};
+  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
+    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>How is it said?</div>
+    <div>
+      <div lang="hu" style={{fontSize:34,fontWeight:800,color:C.text,lineHeight:1.15}}>{w.hu}</div>
+      <div style={{fontSize:17,color:C.text}}>{w.en}</div>
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {options.map(opt=><button key={opt} lang="hu" disabled={!!res} onClick={()=>pick(opt)} style={{...wordOpt(res,opt,w.pr),textAlign:"left",fontSize:20}}>{opt}</button>)}
+    </div>
+    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
+      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/><WordGuide word={w} sound={sound}/></>}
+      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
+    </div>
+  </LessonFrame>;
+}
+// Hear one word of a pair and say which it was. `word` is a SOUND_WORDS id; `options` the pair's ids.
+function SoundPair({word,options,ctx,res,answer,next}){
+  const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false);
+  const [order]=useState(()=>shuffle(options));   // a new order each time the step is shown
+  const target=getSoundWord(word);
+  const hear=()=>playWord(target,{onFail:()=>setSilent(true)});
+  useEffect(()=>{if(ctx.auto)hear();},[]);
+  const guide=!ctx.auto||silent||asked;
+  const pick=id=>{if(res)return;answer(id===word,id,word);playWord(target);};
+  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
+    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>Which one do you hear?</div>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0}}>
+        <PlayBtn label="Play" onClick={hear}/>
+        {/* Keeps its height, so the answers never move. */}
+        <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{target.pr}</span>:!res&&<CantHear onClick={()=>setAsked(true)}/>}</div>
+      </div>
+      <div style={{fontSize:17,color:C.text,lineHeight:1.3}}>Tap the word you hear.</div>
+    </div>
+    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {order.map(id=>{const o=getSoundWord(id);return <button key={id} disabled={!!res} onClick={()=>pick(id)}
+        style={{...wordOpt(res,id,word),textAlign:"left",display:"flex",flexDirection:"column",gap:2}}>
+        <span lang="hu" style={{fontSize:22,fontWeight:800}}>{o.hu}</span>
+        <span style={{fontSize:15,fontWeight:400,color:"inherit"}}>{o.en}</span>
+      </button>;})}
+    </div>
+    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
+      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/><WordGuide word={target}/></>}
+      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
+    </div>
+  </LessonFrame>;
+}
+function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
+  const settled=useSettled();
+  const level=levelOf("s",lesson.id);
+  const step=nextStep(stats);
+  const doneN=level?levelDone(stats,level):0;
+  const pairMissed=(lesson.pair||[]).some(id=>missed[id]);
+  return <LessonFrame ctx={ctx}
+    footer={step
+      ?<div style={{display:"flex",flexDirection:"column",gap:10}}>
+        <button onClick={settled(()=>onNext(step))} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>
+        <button onClick={settled(onDone)} style={bigBtn("card")}>Done</button>
+      </div>
+      :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>Lesson finished</div>
+    <div style={{display:"flex",flexDirection:"column",gap:4}}>
+      {lesson.sounds.map(x=>{const w=getSoundWord(x.word);return <div key={x.id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
+        <div lang="hu" style={{fontSize:22,fontWeight:900,color:C.text,minWidth:64}}>{x.letter}</div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&`Guide: ${x.guide}`,missed[x.id]&&"needs another go"].filter(Boolean).join(" · ")}</div>
+          <div style={{fontSize:15,color:C.text}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> · {w.en}</div>
+        </div>
+      </div>;})}
+      {pairMissed&&<div style={{fontSize:15,color:C.text,marginTop:4}}>
+        <span lang="hu" style={{fontWeight:800}}>{lesson.pair.map(id=>getSoundWord(id).hu).join(" / ")}</span>
+        <b> · needs another go</b>
+      </div>}
+    </div>
+    {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
+      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title}: ${doneN} of ${level.steps.length} steps done`}
+    </div>}
+  </LessonFrame>;
+}
+// queue: built once per start. pos: index of the step on screen. res: the answer to this step, once given.
+function SoundLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext}){
+  const [queue,setQueue]=useState(null);
+  const [pos,setPos]=useState(0);
+  const [res,setRes]=useState(null);          // {ok, chosen, again}
+  const [missed,setMissed]=useState({});      // sound or word id -> true, for missed answers
+  const saved=useRef(false);
+  const auto=statsApi.stats.settings.autoPlayAudio!==false;
+  const start=known=>{setQueue(buildSoundLesson(lesson,known));setPos(0);setRes(null);setMissed({});};
+  const total=queue?queue.filter(s=>!s.again).length:0;
+  const doneCount=queue?queue.slice(0,pos).filter(s=>!s.again).length:0;
+  const filled=queue?Math.min(6,Math.round(6*doneCount/total)):0;
+  const ctx={onExit,filled,huVoiceAvail,auto};
+  if(!queue)return <SoundIntro lesson={lesson} ctx={ctx} onStart={start}/>;
+  if(pos>=queue.length)return <SoundFinish lesson={lesson} stats={statsApi.stats} missed={missed} ctx={{...ctx,filled:6}} onDone={onDone} onNext={onNext}/>;
+
+  // A miss goes to the end of the queue once only. A second miss is only recorded.
+  const step=queue[pos];
+  const answer=(ok,chosen,id)=>{
+    if(res)return;
+    let again=false;
+    if(!ok){
+      if(id)setMissed(m=>({...m,[id]:true}));
+      if(!step.again){again=true;setQueue(q=>[...q,{...step,again:true}]);}
+    }
+    setRes({ok,chosen,again});
+  };
+  const next=()=>{
+    // Saved once, when the last step is left.
+    if(pos+1>=queue.length&&!saved.current){
+      saved.current=true;
+      statsApi.finishWordLesson(lesson.id);
+    }
+    setRes(null);
+    setPos(pos+1);
+  };
+  const sound=step.sound?lesson.sounds.find(x=>x.id===step.sound):null;
+  if(step.type==="meet")return <SoundMeet key={pos} sound={sound} ctx={ctx} onNext={next}/>;
+  if(step.type==="spell")return <SoundSpell key={pos} sound={sound} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
+  if(step.type==="read")return <SoundRead key={pos} sound={sound} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
+  return <SoundPair key={pos} word={step.word} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
+}
+// Every sound, to look up again. Opened from Your Hungarian.
+function SoundsScreen({onBack}){
+  const sounds=SOUND_LESSONS.flatMap(l=>l.sounds);
+  return <div>
+    <Header title="Hungarian sounds" sub="Look any sound up again" onBack={onBack}/>
+    <div style={{padding:"14px 16px 80px",display:"flex",flexDirection:"column",gap:10}}>
+      {sounds.map(x=>{const w=getSoundWord(x.word);return <div key={x.id} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:14,padding:"12px 14px",display:"flex",gap:12,alignItems:"center"}}>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap"}}>
+            <span lang="hu" style={{fontSize:26,fontWeight:900,color:C.text}}>{x.letter}</span>
+            {x.guide&&<span style={{fontSize:15,fontWeight:700,color:C.sub}}>{`Guide: ${x.guide}`}</span>}
+          </div>
+          <div style={{fontSize:15,color:C.text,lineHeight:1.35,marginTop:2}}>{x.tip}</div>
+          <div style={{fontSize:15,color:C.text,marginTop:6}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> <span lang="hu" style={{color:C.sub}}>{w.pr}</span> · {w.en}</div>
+        </div>
+        <PlayBtn label={`Play ${w.hu}`} size={44} onClick={()=>playWord(w)}/>
+      </div>;})}
+    </div>
+  </div>;
+}
+
 // ─── PATH SCREENS: home, your Hungarian, scene finished, practice ──────────────────────
 
 const visuallyHidden={position:"absolute",width:1,height:1,overflow:"hidden",clip:"rect(0 0 0 0)",whiteSpace:"nowrap"};
@@ -3209,6 +3447,9 @@ function suggestPlayed(stats,now=new Date()){
 // The big card's picture: a scene's first picture, or up to three word pictures, or three words on mustard.
 function NextPic({step}){
   if(step.kind==="m")return <ScenePicture moment={step.item} style={{height:200}}/>;
+  if(step.kind==="s")return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
+    {step.item.sounds.slice(0,3).map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{x.letter}</span>)}
+  </div>;
   const words=step.item.words.map(getWord), pics=words.filter(w=>w.pic).slice(0,3);
   if(pics.length)return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
     {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:176,height:176}:{width:96,height:96}}/>)}
@@ -3222,6 +3463,7 @@ function NextPic({step}){
 function PathThumb({step}){
   const box={width:48,height:48,flexShrink:0,borderRadius:10,overflow:"hidden",boxSizing:"border-box"};
   if(step.kind==="m")return <ScenePicture moment={step.item} style={box}/>;
+  if(step.kind==="s")return <span lang="hu" style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,fontWeight:900}}>{step.item.sounds[0].letter}</span>;
   const words=step.item.words.map(getWord), pic=words.find(w=>w.pic);
   if(pic)return <WordPic word={pic} style={box}/>;
   const short=words.map(w=>w.hu.split(" ")[0]), text=short.find(t=>t.length>2&&t.length<6)||short.find(t=>t.length===6)||short[0];
@@ -3238,6 +3480,8 @@ function PathStep({step,stats,isNext,first,last,onOpen}){
   if(step.kind==="w"){
     const ws=step.item.words;
     detail=<><span>{plural(ws.length,"word")}</span>{done&&blocks(ws.map(id=>boxLevel(stats.words[id])),"Words")}</>;
+  } else if(step.kind==="s"){
+    detail=<span>{plural(step.item.sounds.length,"sound")}</span>;
   } else {
     const m=step.item, played=(stats.moments[m.id]?.runs||0)>0, levels=lineLevels(stats,m);
     const total=sceneEndings(m).length, found=foundEndings(stats,m).length;
@@ -3308,6 +3552,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
             <div style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{next.title}</div>
             <div style={{fontSize:14,color:C.sub,marginTop:2}}>{next.kind==="w"
               ?`${plural(next.item.words.length,"word")} · about 3 minutes`
+              :next.kind==="s"?`${plural(next.item.sounds.length,"sound")} · about 3 minutes`
               :`${plural(sayLines(next.item).length,"line")} · about 4 minutes`}</div>
             <button onClick={()=>onOpenStep(next)} style={startBtn}>Start</button>
           </div>
@@ -3364,7 +3609,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
 }
 
 // ── Your Hungarian: what is learned, this week, endings, and what to practise.
-function ProgressScreen({statsApi,onBack,onPractise}){
+function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
   const {stats}=statsApi;
   const lines=MOMENTS.flatMap(m=>sayLines(m).map(l=>({m,l})));
   const total=WORDS.length+lines.length;
@@ -3386,6 +3631,13 @@ function ProgressScreen({statsApi,onBack,onPractise}){
     <Header title="Your Hungarian" onBack={onBack}/>
     <div style={{padding:"14px 16px 80px"}}>
       {due.length>0&&<button onClick={onPractise} style={{...bigBtn("primary"),marginBottom:12}}>{`Practise ${plural(due.length,"item")} due today`}</button>}
+      <button onClick={onOpenSounds} style={{...rowBtn,marginBottom:12,padding:"8px 12px"}}>
+        <span style={{flex:1,minWidth:0}}>
+          <span style={{display:"block",fontSize:16,fontWeight:800}}>Hungarian sounds</span>
+          <span style={{display:"block",fontSize:14,color:C.sub}}>The letters and how they're said</span>
+        </span>
+        <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
+      </button>
       <div style={card}>
         <h2 style={head}>Words and lines</h2>
         <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
@@ -3686,6 +3938,7 @@ export default function App(){
   // Captured once when Start is tapped, so the warm-up does not reshuffle as answers change stats.
   const [warmup,setWarmup]=useState([]);
   const [wordLessonId,setWordLessonId]=useState(null);
+  const [soundLessonId,setSoundLessonId]=useState(null);
   const [practice,setPractice]=useState([]);   // captured on tap, like the warm-up
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
   const statsApi=useStats();
@@ -3707,6 +3960,7 @@ export default function App(){
   function startMoment(m){setMomentId(m.id);setWarmup(getDueLines(statsApi.stats));setRunId(r=>r+1);setScreen("moment");}
   function openStep(step){
     if(step.kind==="m"){startMoment(step.item);return;}
+    if(step.kind==="s"){setSoundLessonId(step.id);setRunId(r=>r+1);setScreen("sound");return;}
     setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");
   }
   function startPractice(){setPractice(getDuePractice(statsApi.stats));setScreen("practise");}
@@ -3717,7 +3971,9 @@ export default function App(){
     {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
     {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep}/>}
     {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep}/>}
-    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={startPractice}/>}
+    {screen==="sound"&&getSoundLesson(soundLessonId)&&<SoundLessonPlayer key={runId} lesson={getSoundLesson(soundLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep}/>}
+    {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
+    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={startPractice} onOpenSounds={()=>setScreen("soundlist")}/>}
     {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen("progress")} onExit={()=>setScreen("progress")}/>}
     {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onOpenMicTest={()=>setScreen("mictest")}/>}
     {screen==="mictest"&&<MicTest onBack={()=>setScreen("settings")}/>}

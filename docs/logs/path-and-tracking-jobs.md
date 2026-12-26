@@ -13,3 +13,8 @@ reasoning first, then the model. "Pass" means used with at most small edits by t
 | 6 | Update three docs | Haiku, low | Pass | Three small inaccuracies corrected |
 | 7 | Test word lessons and path | Haiku, medium | Pass | 104 runs. Found double taps skipping a word and the finish screen, unclear two-letter thumbnails, a tick beside "0 known". Fixed |
 | 8 | Test scenes, endings, dates, upgrade, offline | Haiku, medium | Pass | All 16 endings and day 27 right. Found the finish screen hiding lines at 620 px, and damaged saved endings blanking the app. Fixed |
+| 9 | Sound lessons: spec, content and rules | Coordinator | n/a | 5 lessons, 24 sounds and spelling rules, 13 extra example words |
+| 10 | Language check of sound lessons | Sonnet, low | Pass | 8 points: 6 tips, 1 set of wrong answers, 1 word pair. All taken, one with a different pair |
+| 11 | Data rules for sound lessons | Haiku, low | Pass | P7 and P8 added; both shown to fail on broken data |
+| 12 | Correct old pronunciation guides | Coordinator | Pass | 17 words in old lessons and scenes. A Sonnet, low check confirmed them and found először; a letter-by-letter script then found és |
+| 13 | Sound lesson screens | Haiku, medium | Pass | Worked first time. Coordinator fixed 4 small things after looking: jumping buttons, two labels, a giveaway question |
