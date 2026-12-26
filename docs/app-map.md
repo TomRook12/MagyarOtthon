@@ -30,8 +30,8 @@ Grep the exact banner text to jump to any region of App.jsx.
 
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
-| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice), `MOMENTS[]` (eight scenes), then `// ── Path: words first` (`WORDS[]`, `WORD_LESSONS[]`, `LEVELS[]`) |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `getDuePractice()`, `buildWordLesson()`) |
+| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice), `MOMENTS[]` (eight scenes), `SOUND_WORDS`, `SOUND_LESSONS`, then `// ── Path: words first` (`WORDS[]`, `WORD_LESSONS[]`, `LEVELS[]`) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `getDuePractice()`, `buildWordLesson()`) |
 | `// ─── STATS HOOK`                            | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments` with `endings` and `complete`, `lines`, `words`, `wordLessons`, `days`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
@@ -43,6 +43,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md)` | Temporary microphone test for one adult, opened from Settings (`mictest` screen): `MicTest`, the copied `MicMatch` matcher, clip decoding and the results text. Delete this section, the Settings card and the `mictest` route together |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
+| `// ─── SOUND LESSON PLAYER` | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
 | `// ─── PATH SCREENS`                    | `HomeScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `remedialPhrases`, `reviewBand`, `practice`, `runId`), screen routing. Screens: `home`, `moment`, `words`, `progress`, `practise`, `settings`, `mictest`, `track`, `bandreview`, `quiz` |
 
@@ -199,10 +200,10 @@ spot is never inside another spot in the same picture.
 
 ---
 
-## C3. Path: WORDS, WORD_LESSONS, LEVELS
+## C3. Path: SOUND_WORDS, SOUND_LESSONS, WORDS, WORD_LESSONS, LEVELS
 
-`// ── Path: words first` in `// ─── LESSON DATA`. Home is the Path: four Levels, each a list of Steps. A Step is
-a Word lesson or a Scene. Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
+`// ── Path: words first` in `// ─── LESSON DATA`. Home is the Path: five Levels, each a list of Steps. A Step is
+a Sound lesson, a Word lesson or a Scene. Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
 
 ```js
 // WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a crop of that picture.
@@ -213,17 +214,18 @@ a Word lesson or a Scene. Nothing is locked; the Path only sets the order Home s
 { id:"first-things", title:"First things", sub:"…", words:["kacsa","zokni","maci","labda","cica"],
   phrases:[ /* from another lesson */ { id:"p-here-where-1", hu:"Itt a kacsa!", pr:"itt o KO-cho", en:"Here's the duck!", clip:["bath","duck"] } ] },
 
-// LEVELS[]: four levels, 21 steps. A step is ["w", word lesson id] or ["m", moment id].
+// SOUND_LESSONS[]: five lessons. Each has `sounds` (`letter`, `tip`, `word`, `wrong`, optional `vs`) and an optional `pair` of two word ids (WORDS or SOUND_WORDS).
+// LEVELS[]: five levels, 26 steps. A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id].
 { id:"first", title:"First words", sub:"Start here if it's all new", steps:[["w","first-things"], …] },
 ```
 
 A word plays `public/audio/words/<id>.mp3` unless a phrase names a clip.
 
-**Rules** (checked by `validate-curriculum.mjs`, P1–P6): ids unique; every word has `hu`, `pr`, `en`; each word
-is taught in exactly one word lesson; every `LEVELS` step exists and every word lesson and scene is on the path
+**Rules** (checked by `validate-curriculum.mjs`, P1–P8): ids unique; every word has `hu`, `pr`, `en`; each word
+is taught in exactly one word lesson; every `LEVELS` step exists and every sound lesson, word lesson and scene is on the path
 once; in path order, every word a scene's parent lines use was taught in that word lesson or earlier (P4); a `pic`
 names a real moment, frame and visible spot (P2); `buildWordLesson` gives valid options and tiles over 200 seeded
-runs each way (P5); every clip file exists (P6).
+runs each way (P5); every clip file exists (P6). P7 checks the sound words and lessons. P8 runs `buildSoundLesson` over 200 seeded runs each way: every answer is among its options, every sound is read, and each is met before it is asked.
 
 **Helpers** (`// ── Path and progress.` in `// ─── UTILITIES`, all pure):
 

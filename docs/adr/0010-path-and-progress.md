@@ -34,3 +34,7 @@ finishing a scene left no trace. Tom asked for completion, tracking, levels and 
 
 - New scenes need a word lesson, or P4 fails.
 - People who played scenes before the path keep them; their next step is the first word lesson.
+
+## Addendum (2026-12-26): The sounds
+
+A first level, **The sounds**, now comes before First words: five sound lessons, 26 steps in all. It is a Level like the others, so the rules above hold: nothing is locked, a sound lesson's runs are saved in `wordLessons`, and sounds are not scheduled for practice and are not words. Validator rules P7 and P8 check the sound data and the step builder. The "four levels, 21 steps" in the Decision is the count before this addendum.

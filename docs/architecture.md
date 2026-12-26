@@ -27,8 +27,9 @@ Data sits in `// ─── LESSON DATA` in `App.jsx`:
   (`frames`), a screen-reader description for each picture (`alt`), the hours Home may suggest it
   (`hours`, with `weekdaysOnly` where it is for weekdays), lines of speech, a build sequence and a
   twist. Its shape is in `docs/app-map.md` (section C2).
+- `SOUND_WORDS[]` and `SOUND_LESSONS[]` (just before `LEVELS[]`): five short lessons on the Hungarian letters an English reader gets wrong, and the example words they use. Their runs are kept in `wordLessons`; sounds are not scheduled.
 - `WORDS[]`, `WORD_LESSONS[]` and `LEVELS[]` (`// ── Path: words first`): the words, the short word lessons that teach
-  them, and the Path that orders word lessons and Scenes into four Levels. A word lesson comes before every Scene that
+  them, and the Path that orders sound lessons, word lessons and Scenes into five Levels, starting with The sounds. A word lesson comes before every Scene that
   uses its words. Shape in `docs/app-map.md` (section C3).
 
 The lesson, Moment and path data are checked by `validate-curriculum.mjs`, which imports `App.jsx` up to the `// ─── STYLES`
@@ -89,7 +90,7 @@ Home is the Path (ADR 0010), not a grid. `HomeScreen` shows:
   fit now (on weekends `weekdaysOnly` scenes drop out), least recently said at home first. Not shown when it is the
   next Step.
 - A "Last time you picked" prompt when a Tonight line is waiting for an answer (`getPendingTonight`).
-- The four Levels, each a list of Steps. Only the Level you are on starts open. `PathStep` shows a word lesson's known
+- The five Levels, each a list of Steps. Only the Level you are on starts open. `PathStep` shows a word lesson's known
   words, or a Scene's Endings, its lines' learning levels and a Complete mark.
 - Links to Progress, Word practice and Settings.
 

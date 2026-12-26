@@ -6,16 +6,19 @@
 ---
 
 ## Path
-The learning order on Home: four Levels and twenty-one Steps, with each Word lesson before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010.
+The learning order on Home: five Levels and twenty-six Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010.
 
 ## Level
 A group of Steps on the Path, such as "First words" or "Your things". A Level is not a Band. A Band is a CEFR stage inside one Track of Word practice, and Bands gate lessons. A Level only orders the Path and locks nothing. Do not confuse a Level with the four learning levels below.
 
 ## Step
-One item on the Path: a Word lesson or a Scene. A Step is done once it has been run once.
+One item on the Path: a Sound lesson, a Word lesson or a Scene. A Step is done once it has been run once.
 
 ## Word lesson
 A short lesson of 4 to 7 words and a few phrases, run before the Scene that uses them. Each word is taught in one Word lesson only. A Word lesson is not a Lesson: a Lesson is a Word practice quiz. Its words are not Items either; an Item is a phrase tracked by Word practice.
+
+## Sound lesson
+A short lesson on how one Hungarian sound is written and said, such as `s`, `sz` or `ő`. Five of them open the Path, in the Level The sounds. Each uses example words from `SOUND_WORDS`. It is not a Word lesson: its runs are saved in `wordLessons`, but sounds are not scheduled for practice and are not Words or Items.
 
 ## Ending
 A reply in a Scene's Twist that ends the exchange. A Scene has one or more. Each is found the first time it is reached and stays found.
@@ -118,13 +121,15 @@ The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the Path on Home: Word lessons and Scenes, in four Levels (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, speech scoring, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
+The main experience is the Path on Home: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, speech scoring, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
 
 ## Screen Inventory
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch / back navigation. The next Step as a large card with Start; a played Scene for this time of day; the four Levels as lists of Steps; links to Progress, Word practice and Settings |
+| Home | App launch / back navigation. The next Step as a large card with Start; a played Scene for this time of day; the five Levels as lists of Steps; links to Progress, Word practice and Settings |
+| Sound lesson | Start, or a tap on a sound Step. Steps: meet the sound, fill its letter by ear, read a word's guide, tell two words apart, then finished |
+| Sounds | Progress, its sounds link. Every sound, to look up again |
 | Word lesson | Start, or a tap on a word-lesson Step. Steps: meet and hear, pick, phrases, then finished |
 | Moment player | Start, or a tap on a Scene Step. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
 | Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Play again, or the next Step |
