@@ -12,3 +12,5 @@ Sat Dec 26 20:42:55 UTC 2026
 3a01001f23a587aed6dc0d0a6824620f9be53f67bad0ceb03d16c889b854343a  limits.json
 After test 2: homework.sit word 0 and dress-up.come word 1 (ø>o) removed from limits.json
 3b482e89b222ebb3d463ee2ffdbb7d2f9404a269b84d3ab10d8b2dadb1306b9e  /tmp/claude-0/s/693879099353/scratchpad/scorer/eval/limits.json
+After the app test: positions with no letter to point at removed (z said as s)
+2c58e97ec4178c9bb9d01ae61d75e8a629aae0b0eea7a83a94c937d842bfceb3  limits.json

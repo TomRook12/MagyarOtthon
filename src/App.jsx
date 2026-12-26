@@ -2094,7 +2094,7 @@ function CoachSentence({s,trial,onTrial}){
       <div aria-live="polite" style={{flex:1,minWidth:0,fontSize:17,fontWeight:700,color:C.text,lineHeight:1.35}}>{s.text}</div>
       <button onClick={onTrial} aria-expanded={trial} style={{minHeight:44,minWidth:44,padding:"8px 14px",borderRadius:22,border:`2px solid ${C.border}`,background:C.card,color:C.text,fontSize:14,fontWeight:800,fontFamily:"inherit",cursor:"pointer",flexShrink:0}}>Trial</button>
     </div>
-    {trial&&<div style={{fontSize:14,color:C.sub,lineHeight:1.4}}>This is a trial. It runs on your phone and can be mistaken. Nothing you say is saved or sent.</div>}
+    {trial&&<div ref={el=>el?.scrollIntoView({block:"end"})} style={{fontSize:14,scrollMarginBottom:12,color:C.sub,lineHeight:1.4}}>This is a trial. It runs on your phone and can be mistaken. Nothing you say is saved or sent.</div>}
   </div>;
 }
 
@@ -2281,7 +2281,8 @@ function useCoach(moment,line,on){
     coachOpen(take,
       ()=>{if(r.alive)setPhase("recording");},
       (blob,msg)=>{
-        if(r.take===take)r.take=null;
+        if(r.take!==take)return;   // dropped earlier: a newer take or "Show me" has taken over
+        r.take=null;
         if(!r.alive)return;
         r.ended=Date.now();
         setPhase("ask");
@@ -2290,7 +2291,14 @@ function useCoach(moment,line,on){
       });
   }
   function stop(){if(r.take&&r.take.state==="recording")coachClose(r.take,true);}
-  function showMe(){setRevealed(true);playLine(moment,line);}
+  // Drops a take that is opening or recording, and closes the microphone.
+  function leave(msg){
+    if(!r.take)return;
+    const t=r.take;r.take=null;
+    coachClose(t,false);
+    setPhase("ask");setErr(msg);
+  }
+  function showMe(){leave("");setRevealed(true);playLine(moment,line);}
   // "Hear both": the clip, then the take.
   function hear(){
     if(!r.latest||r.take)return;
@@ -2309,12 +2317,6 @@ function useCoach(moment,line,on){
   // Leaving the page or hiding it closes the microphone and drops the take.
   useEffect(()=>{
     r.alive=true;
-    const leave=msg=>{
-      if(!r.take)return;
-      const t=r.take;r.take=null;
-      coachClose(t,false);
-      setPhase("ask");setErr(msg);
-    };
     const hide=()=>{if(document.hidden)leave("The page was hidden, so nothing was recorded.");};
     const gone=()=>leave("");
     document.addEventListener("visibilitychange",hide);
@@ -2332,7 +2334,7 @@ function useCoach(moment,line,on){
   return {
     on:canRec,phase,revealed,err,took,ready,note,trial,
     sentence:soundDone?verdict:null,
-    start,stop,showMe,hear,playClip,endedAt:()=>r.ended,toggleTrial:()=>setTrial(t=>!t),
+    start,stop,leave,showMe,hear,playClip,endedAt:()=>r.ended,toggleTrial:()=>setTrial(t=>!t),
   };
 }
 
@@ -2469,8 +2471,12 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=
     <button onClick={()=>mark(true)} style={{...bigBtn("teal"),flex:1}}>Got it</button>
   </div>;
   let footer;
-  if(cv.phase!=="ask")footer=<button onClick={cv.stop} disabled={cv.phase==="opening"} style={bigBtn("primary",cv.phase==="opening")}>
-    {cv.phase==="opening"?"Opening the microphone…":"Recording… tap to stop"}</button>;
+  // The phone may leave its microphone question unanswered: the way on stays open.
+  if(cv.phase==="opening")footer=<div style={col}>
+    <button disabled style={bigBtn("primary",true)}>Opening the microphone…</button>
+    {cv.revealed?nearlyGot:<button onClick={reveal} style={bigBtn("card")}>Show me</button>}
+  </div>;
+  else if(cv.phase==="recording")footer=<button onClick={cv.stop} style={bigBtn("primary")}>Recording… tap to stop</button>;
   else if(!cv.revealed)footer=cv.on
     ?<div style={col}>
       <button onClick={cv.start} style={bigBtn("primary")}>Record yourself</button>
@@ -2485,7 +2491,8 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=
     {nearlyGot}
   </div>;
   else footer=nearlyGot;
-  return <LessonFrame ctx={ctx} at={lineAt(moment,line)}
+  const frameCtx={...ctx,onReport:at=>{cv.leave("");ctx.onReport(at);}};   // Report closes the microphone
+  return <LessonFrame ctx={frameCtx} at={lineAt(moment,line)}
     stage={<Stage moment={moment} frame={frame||line.frame}/>}
     footer={footer}>
     <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
