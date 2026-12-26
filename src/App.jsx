@@ -2154,7 +2154,8 @@ return {CFG,DIM,mfccFeatures,scaleFor,applyScale,dtwDistance};
 })();
 
 const MIC_SURE=1.08;     // second-best distance / best distance at which a match counts as "sure"
-const MIC_FLOOR_DB=-30;  // 95th-percentile loudness of 25 ms frames (dBFS). Quieter is "too quiet"
+const MIC_FLOOR_DB=-55;  // 95th-percentile loudness of 25 ms frames (dBFS). Quieter is silence
+const MIC_SWING_DB=10;   // loud frames minus quiet frames. Trial speech swings 13.7 dB or more, steady noise 7 or less
 const MIC_MAX_MS=5000;   // a recording stops by itself after this long
 const MIC_LINES=MOMENTS.flatMap(m=>sayLines(m).map(line=>({key:lineKey(m,line),scene:m,line})));
 const MIC_TOTAL=MIC_LINES.length;
@@ -2183,13 +2184,16 @@ function micPlay(src,onEnd,onFail){
   a.play()?.catch(fail);
 }
 
-// Loudness: the 95th-percentile RMS of 25 ms frames, in dBFS. One click cannot raise it much.
+// Loudness of 25 ms frames in dBFS: `db` is the 95th percentile, `swing` is how far that is above the 10th.
+// The swing tells speech from steady noise without needing a loud microphone.
 function micLoudness(pcm){
   const w=400,arr=[];
   for(let a=0;a+w<=pcm.length;a+=w){let s=0;for(let i=a;i<a+w;i++)s+=pcm[i]*pcm[i];arr.push(Math.sqrt(s/w));}
-  if(!arr.length)return -Infinity;
+  if(!arr.length)return {db:-Infinity,swing:0};
   arr.sort((x,y)=>x-y);
-  return 20*Math.log10(arr[Math.floor(arr.length*0.95)]+1e-12);
+  const at=q=>20*Math.log10(arr[Math.floor(arr.length*q)]+1e-6);   // never below -120 dB
+  const db=at(0.95);
+  return {db,swing:db-at(0.1)};
 }
 
 function micMono(buf){
@@ -2276,7 +2280,7 @@ function micDevice(ua){
   return {phone:ver?`${phone}, ${ver}`:phone,browser};
 }
 
-// The text to copy. Numbers only: no recordings, no words the person said.
+// The text to copy: figures, answers, phone type and browser. No recordings.
 function micReport({rows,opens,info,check,asked}){
   const dev=micDevice(navigator.userAgent||"");
   const standalone=!!(window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone);
@@ -2302,12 +2306,12 @@ function micReport({rows,opens,info,check,asked}){
     `Sound check: clip sounded ${check.q1??"not answered"}; could hear self ${check.q2??"not answered"}`,
     `Totals: right line ${right} of ${counted.length}; sure ${sure}; wrong when sure ${wrong}; too quiet ${quiet} (not counted); retries ${retries}; no counted attempt ${none}`,
     `Phone asked for the microphone: ${asked??"not answered"}`,
-    "Lines: scene.line | best | ratio | distances | seconds | loudness | retries",
+    "Lines: scene.line | best | ratio | distances | seconds | loudness | swing | retries",
   ];
   const body=rows.map((r,i)=>{
     const key=MIC_LINES[i].key;
-    if(r.first){const f=r.first;return `${key} | ${f.best} | ${f.ratio.toFixed(2)} | ${f.dists.map(d=>`${d.id} ${d.d.toFixed(2)}`).join(", ")} | ${f.sec.toFixed(1)} s | ${f.db.toFixed(1)} dB | ${r.retries}`;}
-    if(r.quiet)return `${key} | too quiet | ${r.quietDb.toFixed(1)} dB | ${r.quiet} quiet`;
+    if(r.first){const f=r.first;return `${key} | ${f.best} | ${f.ratio.toFixed(2)} | ${f.dists.map(d=>`${d.id} ${d.d.toFixed(2)}`).join(", ")} | ${f.sec.toFixed(1)} s | ${f.db.toFixed(1)} dB | ${f.swing.toFixed(0)} | ${r.retries}`;}
+    if(r.quiet)return `${key} | too quiet | ${r.quietDb.toFixed(1)} dB | swing ${r.quietSwing.toFixed(0)} | ${r.quiet} quiet`;
     return `${key} | not recorded`;
   });
   return [...head,...body].join("\n");
@@ -2413,15 +2417,15 @@ function MicTest({onBack}){
   // One line's attempt against the four lines of its scene. Too quiet is decided before any comparison.
   function judge(i,pcm){
     const L=MIC_LINES[i],sc=L.scene;
-    const db=micLoudness(pcm),sec=pcm.length/16000;
-    if(!(db>=MIC_FLOOR_DB))return {quiet:true,db};
+    const {db,swing}=micLoudness(pcm),sec=pcm.length/16000;
+    if(!(db>=MIC_FLOOR_DB&&swing>=MIC_SWING_DB))return {quiet:true,db,swing};
     const feat=MicMatch.mfccFeatures(pcm);
-    if(feat.n===0)return {quiet:true,db};
+    if(feat.n===0)return {quiet:true,db,swing};
     const f=MicMatch.applyScale(feat,M.scale);
     const dists=sayLines(sc).map(l=>({id:l.id,d:MicMatch.dtwDistance(f,M.refs.get(lineKey(sc,l)))}));
     const sorted=[...dists].sort((a,b)=>a.d-b.d);
     const ratio=sorted[1].d/sorted[0].d;
-    return {quiet:false,db,sec,dists,best:sorted[0].id,ratio,sure:ratio>=MIC_SURE,right:sorted[0].id===L.line.id};
+    return {quiet:false,db,swing,sec,dists,best:sorted[0].id,ratio,sure:ratio>=MIC_SURE,right:sorted[0].id===L.line.id};
   }
 
   function lineDone(i,out){
@@ -2430,7 +2434,7 @@ function MicTest({onBack}){
     const a=judge(i,out.pcm);
     setRows(prev=>prev.map((r,k)=>{
       if(k!==i)return r;
-      if(a.quiet)return {...r,quiet:r.quiet+1,quietDb:a.db,shown:a};
+      if(a.quiet)return {...r,quiet:r.quiet+1,quietDb:a.db,quietSwing:a.swing,shown:a};
       return {...r,first:r.first||a,retries:r.first?r.retries+1:r.retries,shown:a};
     }));
   }
@@ -2631,7 +2635,7 @@ function MicTest({onBack}){
       </div>
       <button onClick={()=>copyReport(text)} style={bigBtn("teal")}>Copy results</button>
       <div role="status" aria-live="polite" style={{fontSize:14,fontWeight:700,color:C.text}}>{copied}</div>
-      <div style={micSub}>Paste this into the chat. It holds numbers only, no recordings.</div>
+      <div style={micSub}>Paste this into the chat. It holds numbers, your answers and your phone type. No recordings.</div>
       <textarea readOnly value={text} aria-label="Results as text" onFocus={e=>e.target.select()} rows={14}
         style={{width:"100%",boxSizing:"border-box",background:C.card,color:C.text,border:`1px solid ${C.border}`,borderRadius:12,padding:10,fontSize:12,lineHeight:1.4,fontFamily:"monospace"}}/>
       <button onClick={onBack} style={bigBtn("card")}>Back to Settings</button>

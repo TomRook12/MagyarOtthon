@@ -1,7 +1,7 @@
 # Spec: Listening to the learner
 
-> **Status:** Draft (scoping, not approved)
-> **Branch:** none yet
+> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. Steps 1 and 2 not approved
+> **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
 
@@ -105,7 +105,8 @@ look more certain than it is.
 
 ## Implementation tasks
 
-- [ ] Step 0: test page, reached from Settings. Publishing it needs Tom's approval
+- [x] Step 0: test screen, reached from Settings (`// ─── MIC TEST`, temporary). It is a screen in the app
+  and not a separate page, because the service worker answers every page request with the app
 - [ ] Decide on steps 1 and 2 from what the phone shows
 - [ ] Step 1: record and compare in "Your turn"
 - [ ] Step 2: "That sounded like…"
