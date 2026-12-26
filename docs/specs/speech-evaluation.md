@@ -150,6 +150,7 @@ Whenever it pointed at the right sound, it also named the right mistake (60 of 6
 Run again on the same recordings, undeserved hints are 3.1%, `e` said as `é` is 26 of 44, and `ö` said as `o` is
 no longer heard at all. **That is not a fair test**, because the change was chosen from those recordings: the figure to quote is
 6.3%. The change can only remove hints, never add one.
+One more position was removed later: `aztán` is written with z but said with s, so there was no letter to point at.
 
 **Limits of these figures.** Three computer voices, no real person. Some kinds have only 4 to 8 test cases. `ø>ɛ`,
 `gy` and the others marked No are missed silently: "Nothing to point out" does not mean the line was right. How
@@ -170,12 +171,12 @@ they expect.
 
 ## Requirements
 
-- [ ] Recording, playback and hints work offline. Recordings never leave the phone and are never saved
-- [ ] With no permission, no recorder or no scorer, "Your turn" still works
-- [ ] The microphone opens only after a tap, and closes before anything plays
-- [ ] The parent's own mark decides the schedule. Saved progress is unchanged
-- [ ] At most one hint. No percentage, no "wrong", nothing that stops the lesson
-- [ ] The screen says it is a trial and can be mistaken. A switch in Settings turns it off
+- [x] Recording, playback and hints work offline. Recordings never leave the phone and are never saved
+- [x] With no permission, no recorder or no scorer, "Your turn" still works
+- [x] The microphone opens only after a tap, and closes before anything plays
+- [x] The parent's own mark decides the schedule. Saved progress is unchanged
+- [x] At most one hint. No percentage, no "wrong", nothing that stops the lesson
+- [x] The screen says it is a trial and can be mistaken. A switch in Settings turns it off
 
 **Out of scope:** recording children, rewards that depend on speech, any new dependency or paid service.
 
@@ -186,7 +187,9 @@ they expect.
 - [x] "Record yourself" in `SayCheck`; the `MIC TEST` section, its card and its route removed
 - [x] One hint at a time, with the letter marked, and the switch in Settings
 - [x] ADR 0011, decision record, `docs/app-map.md`, `CONTEXT.md`
-- [ ] Independent test of the app, then publish and check the live site
+- [x] Independent test of the app. It found that an unanswered microphone question blocked the lesson, and that
+  Report left the microphone open. Both fixed and tested again
+- [x] Published 2026-12-26
 
 ## Still to do by people
 
@@ -195,6 +198,6 @@ they expect.
 
 ## Acceptance criteria
 
-- [ ] The app checks in "What counts as a pass" succeed
+- [x] The app checks in "What counts as a pass" succeed
 - [ ] On Tom's phone, from the home screen and in aeroplane mode: records, plays both, and clips sound as before
 - [ ] After a week, Tom still uses the button without being reminded
