@@ -30,15 +30,16 @@ Grep the exact banner text to jump to any region of App.jsx.
 
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
-| `// ─── LESSON DATA`                     | `BAND_LABELS`, `TRACKS[]`, `LESSONS[]`                      |
-| `// ─── UTILITIES`                       | `getRecommendedNext()`, `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()` |
-| `// ─── STATS HOOK`                      | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()`   |
+| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]`, `MOMENTS[]`               |
+| `// ─── UTILITIES`                       | `getRecommendedNext()`, `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers (`// ── Moments:` block) |
+| `// ─── STATS HOOK`                      | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments`, `lines`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
 | `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
+| `// ─── MOMENT PLAYER`                  | Moment player ("Say it tonight"). Placeholder until built; see `docs/specs/say-it-tonight-bath.md` |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `HomeScreen`, `TrackDetail` |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`), screen routing |
 
@@ -127,25 +128,73 @@ Only `"bath-time"` has lesson content in v1. All others appear as locked placeho
 
 ---
 
+## C2. MOMENTS Schema
+
+`MOMENTS[]` sits in `// ─── LESSON DATA`, above `// ─── STYLES`, so `validate-curriculum.mjs`
+can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`.
+
+```js
+{ id:"bath-in", title:"Getting into the bath", intro:"…",
+  art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath",  // pictures and clips
+  spots:{ duck:{x:.435,y:.465,w:.15,h:.13}, … },          // fractions of the picture, 0..1
+  lines:[
+    { id:"come", who:"parent", hu:"Gyere a kádba!", pr:"DYE-re o KÁD-bo", en:"Come into the bath!",
+      cue:"…", frame:"refuse", targets:["tub"], decoy:"víz",   // parent lines only
+      accept:["…"] },                                         // optional: same words as hu, any order
+    { id:"wont", who:"child", hu:"Nem akarok!", pr:"…", en:"I don't want to!" },  // child, praise: no cue
+  ],
+  scene:["come","wont"],                                      // lines shown on the opening scene
+  build:[ { type:"find", line:"duck", frame:"refuse" },       // types: find | make | which
+          { type:"make", line:"come", frame:"refuse", after:"curious" } ],
+  twistIntro:"…",
+  twist:[ { says:"wont", frame:"refuse", replies:[
+            { line:"come", frame:"refuse", note:"…" },                 // no end/next: asks again
+            { line:"warm", frame:"curious", note:"…", next:1 },        // jumps to twist[1]
+            { line:"duck", frame:"in", note:"…", end:true } ] } ] }    // ends the exchange
+```
+
+**Rules** (checked by `validate-curriculum.mjs`, M1–M14): ids unique; every line has `hu`, `pr`,
+`en`; parent lines have `cue`, `frame`, `targets`, `decoy`; targets exist in `spots`; spots lie
+within 0..1; every frame named is in `frames`; scene, build and twist name real lines; build asks
+only parent lines and never repeats a format or line back to back; a cue shares no word with its
+line; a decoy is not one of the line's words; each `accept` has the same words as `hu`; every twist
+path reaches an `end`; 1,000 seeded runs finish within 30 questions with no adjacent repeats; and
+`public/art/<art>/` and `public/audio/<audio>/` hold every frame and line when they exist.
+
+**Helpers** (`// ── Moments:` block in `// ─── UTILITIES`, all pure):
+
+| Helper | Does |
+|---|---|
+| `getMoment(id)`, `getLine(moment, id)`, `sayLines(moment)` | Lookup. `sayLines` returns the parent lines |
+| `lineKey(moment, line)` | `"<moment>.<line>"`, the key in `stats.lines` |
+| `scheduleLine(prev, gotIt, today)` | Five boxes: 1, 3, 7, 16, 35 days. See ADR 0009 |
+| `getDueLines(stats, today, max=2)` | Lines due today, soonest first. Used by the warm-up |
+| `getPendingTonight(stats, now)` | The Tonight question waiting for an answer, after 60 minutes |
+| `makeQuestion`, `buildQueue(moment)` | Fills in a build question (shuffled tiles, three options) |
+| `checkAnswer(moment, q, answer)` | `make` also accepts every `accept` entry |
+| `requeueMissed(moment, rest, q)` | Brings a missed line back after two other questions, at most twice |
+| `QUESTION_TYPES` | `["find","make","which"]` |
+
+---
+
 ## D. Stats / localStorage Schema
 
-**Storage key:** `"magyar-otthon-stats-v2"` (constant `STORAGE_KEY`)
+**Storage key:** `"magyar-otthon-stats-v3"` (constant `STORAGE_KEY`). Unchanged by the Moment work.
 
 ```js
 {
   lastActiveLessonId: null,   // number | null — drives Recommended Next
 
-  lessonScores: {
-    "1": { best: 55, attempts: 2, passed: false, grammarSeen: false },
-    // best      = highest raw score from any main-lesson attempt
-    // passed    = true once lesson OR its Remedial scored ≥ 80%
-    // grammarSeen = true once grammar card dismissed (skip on retry)
-  },
+  lessonScores: { /* as before */ },
+  phraseScores: { /* as before, keyed by phrase.hu */ },
 
-  phraseScores: {
-    "kád": { right: 3, wrong: 1, lastSeen: "2026-05-20", lastCorrect: "2026-05-20" },
-    // keyed by phrase.hu
-    // SRS: wrong >= 2 → flag; daysSince(lastSeen) >= 7 → queue
+  moments: {                  // keyed by moment id
+    "bath-in": { runs: 1, last: "2026-12-26", tonight: { line: "duck", at: 1798300000000, said: null } },
+    // tonight.said: null = not asked yet, true = said, `at` restarts when "Not yet"
+  },
+  lines: {                    // keyed by "<moment>.<line>", so corrections keep progress
+    "bath-in.duck": { box: 1, due: "2026-12-27", said: 0 },
+    // box 0 = never scheduled; said = times the parent said it
   },
 
   settings: { autoPlayAudio: true },   // see DEFAULT_SETTINGS
@@ -153,8 +202,8 @@ Only `"bath-time"` has lesson content in v1. All others appear as locked placeho
 ```
 
 `loadStats()` merges the stored object over `defaultStats()`, and merges `settings` over
-`DEFAULT_SETTINGS` key-by-key. New settings keys therefore need **no `STORAGE_KEY` bump** —
-add the key to `DEFAULT_SETTINGS` and existing users pick up the default on next load.
+`DEFAULT_SETTINGS` key-by-key. New keys such as `moments` and `lines` therefore need **no
+`STORAGE_KEY` bump**. Existing v3 data is kept.
 
 ---
 
@@ -172,6 +221,9 @@ const {
   setLastActiveLesson, // (id: number) => void
   setSetting,          // (key: string, value: any) => void
   getWeakItems,        // (phrases: phrase[]) => phrase[]  — wrong >= right
+  markLine,            // (key: string, gotIt: boolean) => void — key = lineKey(); "Got it" climbs a box if due, "Nearly" returns tomorrow
+  finishMoment,        // (id: string, lineId: string) => void — counts a run, picks the Tonight line, starts its wait
+  answerTonight,       // (id: string, said: boolean) => void — "I said it" logs said; "Not yet" restarts the wait
 } = useStats();
 ```
 
@@ -185,19 +237,24 @@ Never call `localStorage` directly — all persistence goes through `useStats`.
 
 ```js
 const C = {
-  bg:     "#0F1117",  // page background (darkest)
-  card:   "#161822",  // card / panel surface
-  border: "#1E2030",  // subtle dividers
-  text:   "#E8E6E1",  // primary body text
-  sub:    "#7A7B8A",  // secondary / label text
-  dim:    "#555668",  // muted / disabled
-  green:  "#3A8F6E",  // correct / success
-  red:    "#D94A4A",  // wrong / danger
-  amber:  "#E8913A",  // warning / highlight
+  bg:     "#F6E8C6",  // page background
+  card:   "#FFF9EA",  // cards, tiles
+  border: "#2B2724",  // tile and button outlines (12.2:1 on bg)
+  line:   "#DCCDA6",  // dividers and rules — decorative only, never a text colour
+  text:   "#2B2724",  // body text
+  sub:    "#6B5A45",  // secondary text (5.4:1 on bg)
+  dim:    "#6B5A45",  // muted text — same as sub; must stay 4.5:1 or better
+  white:  "#FFFFFF",
+  green:  "#3B6B33",  // correct
+  red:    "#B8361D",  // wrong, and the main action (never on the same screen)
+  amber:  "#8A5208",  // warning / highlight text
+  teal:   "#244E4A",  // buttons, with white text
+  mustard:"#E9AE34",  // play and highlight — a fill, never a text colour
 };
 ```
 
 Always reference as `C.key` in style props. Raw hex anywhere else is a convention violation.
+The Moment work moves the hardcoded colours that were outside `C` into it.
 
 ### Icon registry — `ICONS` (`// ─── ICONS` section)
 

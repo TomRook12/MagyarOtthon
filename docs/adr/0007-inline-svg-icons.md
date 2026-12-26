@@ -1,6 +1,6 @@
 # ADR 0007 — Inline SVG Icons, Not Image Files
 
-**Status:** Accepted
+**Status:** Accepted. Superseded for scene pictures by [ADR 0008](0008-image-files-with-service-worker.md); still applies to the old word lessons.
 **Date:** 2026-08-21
 
 ## Context

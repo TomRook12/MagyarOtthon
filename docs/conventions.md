@@ -18,6 +18,30 @@ Maintain this order: DATA → UTILITIES → ENGINES → HOOKS → QUESTION GENER
 - Lessons carry `{id, trackId, band, seq, title, sub?, types, phrases, tip?, grammar?}`. `grammar` is B1+ only.
 - Retired fields — do not reintroduce: `phase`, `aud`, `pat`, `patternId`.
 
+## Pictures and audio
+
+- Pictures live in `public/art/<art>/<frame>.webp`. Audio lives in `public/audio/<audio>/<line>.mp3`.
+  Both are named in `MOMENTS[]` and are checked by the validator (M14).
+- Never inline a picture as base64 or SVG in `App.jsx`. ADR 0008 explains why.
+- anidoodle is an authoring tool. Do not add it to `package.json`.
+
+## Moments
+
+- `MOMENTS[]` is the one lesson format for the Moment work. Keep it in `// ─── LESSON DATA`.
+- Every rule the validator checks (M1–M14) is a rule for the data, not a nicety. Add a rule
+  when the data needs one, and prove it can fail on a scratch copy.
+- Lines are saved by id, never by their text. Correcting a translation must not lose progress.
+- Every parent line needs a `cue` that shares no word with its Hungarian line, and a `decoy` that
+  is not one of its words.
+- A twist must always end. Every choice either ends the exchange, moves on with `next`, or hides
+  itself and asks again.
+
+## Palette
+
+- The palette is light. `bg` is cream and `text` is dark brown. Do not reintroduce the dark palette.
+- `C.mustard` and `C.line` are fills and rules. Never use them as text colours; they fail contrast.
+- Body and secondary text must meet 4.5:1 contrast. Touch targets must be at least 44 × 44 px.
+
 ## Components
 
 - Inline styles only — no CSS files, no CSS-in-JS libraries, no Tailwind.
@@ -58,4 +82,4 @@ Maintain this order: DATA → UTILITIES → ENGINES → HOOKS → QUESTION GENER
 
 ## Dependencies
 
-Zero production dependencies beyond `react` and `react-dom`. Adding a dependency requires a decision record explaining why the bundle cost is justified.
+Zero production dependencies beyond `react` and `react-dom`. Adding a dependency requires a decision record explaining why the bundle cost is justified. Tools used to make artwork or audio are not dependencies.
