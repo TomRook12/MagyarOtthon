@@ -21,6 +21,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 15/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Built; one-week trial at home |
 | [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 7/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
 | [speech-evaluation](speech-evaluation.md) | Draft | 1/5 | Whether the app can listen to the learner: findings, a measured trial, and a recommendation in steps | Tom to run the microphone test and review |
+| [report-a-problem](report-a-problem.md) | Draft | 0/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Tom to approve |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
