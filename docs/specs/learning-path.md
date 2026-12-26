@@ -89,13 +89,13 @@ among scenes already played. To record in ADR 0010.
 
 - [x] Word list, lessons, levels, saved progress and helpers
 - [x] Hungarian review of every new word and phrase
-- [ ] Clips for every word and new phrase
+- [x] Clips for every word and new phrase
 - [x] Word lesson player
 - [x] Home as a path
 - [x] Validator rules: ids exist, every scene is on the path once, no scene line uses an untaught word
 - [x] ADR 0010 and docs
 - [x] Test by someone who did not build it
-- [ ] Ask before publishing
+- [x] Ask before publishing
 
 ## Open questions
 
@@ -103,8 +103,8 @@ among scenes already played. To record in ADR 0010.
 
 ## Acceptance criteria
 
-- [ ] A new user can go from the first lesson to the last scene by tapping the top card each time
-- [ ] Every word lesson can be finished with right and with wrong answers, and with "I know these"
-- [ ] Progress saved by the live version loads with nothing lost
-- [ ] Works offline, at 375 x 620 without scrolling inside a lesson, with 44 px targets and 4.5:1 contrast
-- [ ] The validator and build pass, with no dependency added
+- [x] A new user can go from the first lesson to the last scene by tapping the top card each time
+- [x] Every word lesson can be finished with right and with wrong answers, and with "I know these"
+- [x] Progress saved by the live version loads with nothing lost
+- [x] Works offline, at 375 x 620 without scrolling inside a lesson, with 44 px targets and 4.5:1 contrast
+- [x] The validator and build pass, with no dependency added

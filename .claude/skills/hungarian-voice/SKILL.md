@@ -164,3 +164,11 @@ ids such as `p-dinner-words-2` name the file. Voice, settings, take selection, v
 
 Changing `hu` changes the clip. Regenerate with this skill, run `--check`, and ask for a listen. The
 hungarian-teacher skill must review the new `hu` before this runs.
+
+## Single words that sound wrong
+
+About half of the lone words came out badly from `--words`, so about 35 clips in `public/audio/words/` were remade.
+Don't run `--words` over the whole folder on a fresh machine: without the manifest it remakes every clip and loses them.
+To remake one word, use `cut_words.py`. It says the word after a lead-in, cuts it out, and checks it in context.
+`ejt` is the scene clip `bed/night.mp3`, and `p-bed-words-2` joins that clip to `maci`.
+For a pair that differs only in length (kor/kór, örül/őrül, vagy/vágy), also compare the vowel lengths.

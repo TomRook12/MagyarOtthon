@@ -20,3 +20,5 @@ reasoning first, then the model. "Pass" means used with at most small edits by t
 | 13 | Sound lesson screens | Haiku, medium | Pass | Worked first time. Coordinator fixed 4 small things after looking: jumping buttons, two labels, a giveaway question |
 | 14 | Document sound lessons | Haiku, low | Pass | One small inaccuracy corrected |
 | 15 | Test sound lessons | Haiku, medium | Pass | 70 runs, no serious fault. 4 small things fixed; 3 kept on purpose |
+| 16 | Make 86 word clips | Haiku, medium (as set at launch) | Partial | All made, but 46 could not be confirmed. Lone words came out badly with this voice |
+| 17 | Remake weak clips | Coordinator | Pass | About 35 remade by cutting the word out of a spoken phrase, then checked in context. Nobody has listened to them yet |

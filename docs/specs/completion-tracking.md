@@ -145,7 +145,7 @@ over the defaults.
 - [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md` (Level, Ending, Complete)
 - [x] Test by someone who did not build it, against the criteria below
 - [x] Changes from [learning-path](learning-path.md) win where the two differ (Home, due practice, day count)
-- [ ] Ask before merging to `main`, which publishes the app
+- [x] Ask before merging to `main`, which publishes the app
 
 ## Changes made while building
 
@@ -162,14 +162,14 @@ over the defaults.
 
 ## Acceptance criteria
 
-- [ ] Finishing any of the eight scenes shows the right ending, levels and counts
-- [ ] Every one of the 16 endings can be found and is counted once, however often it is replayed
-- [ ] With the date moved forward, a line reaches Known on day 27 and not before
-- [ ] A scene becomes complete only with four Known lines and all endings, and stays complete after a
+- [x] Finishing any of the eight scenes shows the right ending, levels and counts
+- [x] Every one of the 16 endings can be found and is counted once, however often it is replayed
+- [x] With the date moved forward, a line reaches Known on day 27 and not before
+- [x] A scene becomes complete only with four Known lines and all endings, and stays complete after a
       later "Nearly"
-- [ ] Closing the app after an ending but before Tonight keeps the ending and adds no run or day
-- [ ] Two scenes on one day count as one day; the week starts on Monday; dates are local
-- [ ] Progress saved by the live version loads with nothing lost
-- [ ] Every new screen works offline and at 375 x 620 and 390 x 760, with 44 px targets, 4.5:1 text
+- [x] Closing the app after an ending but before Tonight keeps the ending and adds no run or day
+- [x] Two scenes on one day count as one day; the week starts on Monday; dates are local
+- [x] Progress saved by the live version loads with nothing lost
+- [x] Every new screen works offline and at 375 x 620 and 390 x 760, with 44 px targets, 4.5:1 text
       contrast and no console errors
-- [ ] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added
+- [x] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added

@@ -20,9 +20,9 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 15/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Built; one-week trial at home |
 | [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 7/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
-| [completion-tracking](completion-tracking.md) | In Progress | 10/11 | A proper finish to each scene, levels for every line, endings to collect, and one progress page | Tom to try it, then publish |
-| [learning-path](learning-path.md) | In Progress | 7/9 | Five levels, from the sounds to whole sentences, with a word lesson before every scene | Voice clips, then Tom to try it |
-| [sound-lessons](sound-lessons.md) | In Progress | 1/7 | Five pronunciation lessons before First words, with a sounds page: the Hungarian letters an English reader gets wrong | Finish the open tasks, then Tom to try it |
+| [completion-tracking](completion-tracking.md) | In Progress | 11/11 | A proper finish to each scene, levels for every line, endings to collect, and one progress page | Live; Tom to try it |
+| [learning-path](learning-path.md) | In Progress | 9/9 | Five levels, from the sounds to whole sentences, with a word lesson before every scene | Live; Tom to try it |
+| [sound-lessons](sound-lessons.md) | In Progress | 7/7 | Five pronunciation lessons before First words, with a sounds page: the Hungarian letters an English reader gets wrong | Live; Tom to try it and listen to the clips |
 | [speech-evaluation](speech-evaluation.md) | Draft | 1/5 | Whether the app can listen to the learner: findings, a measured trial, and a recommendation in steps | Tom to run the microphone test and review |
 
 All requirements and acceptance criteria on the first six specs above were verified against
