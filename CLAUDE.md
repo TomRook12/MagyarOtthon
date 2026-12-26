@@ -22,7 +22,7 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
 | `public/manifest.json` | PWA manifest |
 | `public/art/<art>/` | Scene pictures, one `.webp` per frame (ADR 0008). Drawn with anidoodle as an authoring tool only |
-| `public/audio/<audio>/` | Line clips, one `.mp3` per line. Made by the `hungarian-voice` skill (planned; see the spec) |
+| `public/audio/<audio>/` | Line clips, one `.mp3` per line. Made by the `hungarian-voice` skill |
 | `vite.config.js` | Build config; `base` must match GitHub Pages path |
 | `docs/architecture.md` | Deeper architecture notes |
 | `docs/conventions.md` | Coding standards |
@@ -41,7 +41,7 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 ## Deploy
 
 ```bash
-npm run deploy   # builds and pushes to gh-pages branch
+# Merging to main deploys, via .github/workflows/deploy.yml
 ```
 
 ## Sub-agents

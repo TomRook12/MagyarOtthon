@@ -14,7 +14,7 @@ address matters because saved progress and home-screen icons belong to one origi
 
 ## Decision
 
-- Keep GitHub Pages. `npm run deploy` builds and publishes the `gh-pages` branch.
+- Keep GitHub Pages. Merging to `main` builds and publishes it (`.github/workflows/deploy.yml`).
 - `https://tomrook.co.uk/MagyarOtthon` is the permanent address. The old
   `tomrook12.github.io/MagyarOtthon` address redirects to it.
 - Fix offline and font loading inside the app: a hand-written `sw.js` and a bundled Nunito.

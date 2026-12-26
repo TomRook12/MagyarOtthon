@@ -45,21 +45,28 @@ banner. Nothing below that banner may be needed at import time.
 - The quiz runs in `QuizEngine`. Remedial and Band Review are built in memory from wrong answers
   and are never saved.
 
-## Moment player (being built)
+## Moment player
 
-`MomentPlayer` will run one `MOMENTS[]` entry: a picture, speech bubbles, tap targets (Spots),
-and the steps Scene, Meet, Build, Your turn, Twist and Tonight. Its design is in
-`docs/specs/say-it-tonight-bath.md`. Its pure parts (queue, schedule, twist) are already in
-`App.jsx` under `// ── Moments:`.
+`MomentPlayer` runs one `MOMENTS[]` entry through its steps: warm-up (when lines are due), Scene,
+Meet, Build, Your turn, Twist and Tonight. The design is in `docs/specs/say-it-tonight-bath.md`.
 
-## Pictures, audio and offline (being built)
+- The rules (queue, answers, schedule) are pure helpers under `// ── Moments:`, above `STYLES`, so
+  the validator can simulate them. The components only draw.
+- `playLine()` owns all sound. Each play or stop bumps `audioRun`, so a replaced clip can neither
+  speak late nor start the next line. If a clip will not play, the phone's Hungarian voice says it.
+- The picture box shrinks on short screens. Spots are fractions of it, so they still line up.
+
+## Pictures, audio and offline
 
 - Pictures are `.webp` files in `public/art/<art>/`, one per frame. Audio is `.mp3` in
   `public/audio/<audio>/`, one per line. See ADR 0008.
-- A hand-written `sw.js` in `public/` will cache the shell, the font, the pictures and the clips,
-  so a lesson runs in aeroplane mode after one online visit. It will be scoped to `/MagyarOtthon/`.
-- The font is Nunito. It loads from Google Fonts today; bundling it is planned.
-- anidoodle is an authoring tool only. It is not a dependency.
+- `vite.config.js` writes `dist/sw.js` at build time. It caches every built file, so a lesson runs in
+  aeroplane mode after one online visit. It is scoped to `/MagyarOtthon/` and deletes only its own
+  caches, because other projects share the domain.
+- A new version is fetched in the background and used the next time the app is fully closed and
+  reopened. It never replaces a lesson in progress.
+- Nunito is bundled in `public/fonts/`, including the `latin-ext` file that holds ő and ű.
+- anidoodle (pictures) and Piper (voice) are authoring tools only. Neither is a dependency.
 
 ## Build & deploy
 
@@ -67,9 +74,9 @@ and the steps Scene, Meet, Build, Your turn, Twist and Tonight. Its design is in
 npm run dev                 # local dev server
 npm run build               # writes dist/, stamped with the git commit and date
 npm run validate:curriculum # lesson and Moment data checks
-npm run deploy              # build, then publish dist/ to the gh-pages branch
 ```
 
+Merging to `main` deploys: `.github/workflows/deploy.yml` builds and publishes to GitHub Pages.
+
 The build stamp (`__BUILD_SHA__`, `__BUILD_DATE__`) is shown on screen, so a stale client
-can be told from a missing feature. A service worker will make stale clients more likely, so the
-stamp matters more once it lands.
+can be told from a missing feature. Look at it first when an update seems not to have arrived.

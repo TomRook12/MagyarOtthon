@@ -31,7 +31,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
 | `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]`, `MOMENTS[]`               |
-| `// ─── UTILITIES`                       | `getRecommendedNext()`, `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers (`// ── Moments:` block) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers (`// ── Moments:` block) |
 | `// ─── STATS HOOK`                      | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments`, `lines`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
@@ -39,7 +39,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
-| `// ─── MOMENT PLAYER`                  | Moment player ("Say it tonight"). Placeholder until built; see `docs/specs/say-it-tonight-bath.md` |
+| `// ─── MOMENT PLAYER`                  | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer` |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `HomeScreen`, `TrackDetail` |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`), screen routing |
 
@@ -136,7 +136,8 @@ can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`
 ```js
 { id:"bath-in", title:"Getting into the bath", intro:"…",
   art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath",  // pictures and clips
-  spots:{ duck:{x:.435,y:.465,w:.15,h:.13}, … },          // fractions of the picture, 0..1
+  spots:{ duck:{x:.435,y:.465,w:.15,h:.13,en:"the duck"}, … },  // fractions of the picture, 0..1;
+                                       // optional frames:[…] limits a spot to some pictures
   lines:[
     { id:"come", who:"parent", hu:"Gyere a kádba!", pr:"DYE-re o KÁD-bo", en:"Come into the bath!",
       cue:"…", frame:"refuse", targets:["tub"], decoy:"víz",   // parent lines only
@@ -365,8 +366,7 @@ isUnlocked(lesson, lessonScores)  // → boolean — true if prev is null OR pre
 ```
 
 `getNextLesson` crosses band boundaries via `getNextBand`, so an empty band cannot strand
-the learner. It drives the results screen's **Next lesson →** button; `getRecommendedNext`
-is a different thing and belongs to the Home screen.
+the learner. It drives the results screen's **Next lesson →** button.
 
 Band order for crossing band boundaries: `A1 → A2 → B1 → B2 → C1` (the `BANDS` constant).
 The first lesson of A1 in any track is always unlocked.
