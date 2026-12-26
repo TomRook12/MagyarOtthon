@@ -938,9 +938,69 @@ const WORD_LESSONS=[
       {id:"p-hide-words-2",hu:"Itt vagy!",pr:"itt vody",en:"There you are!"},
     ] },
 ];
-// A step is ["w", word lesson id] or ["m", moment id]. The order is a suggestion: nothing is locked.
+// ── Sounds: the first level ──
+// SOUND_WORDS: example words that no word lesson teaches. Clips sit with the others, in public/audio/words/.
+const SOUND_WORDS=[
+  {id:"anya",hu:"anya",pr:"O-nyo",en:"mum"},
+  {id:"kutya",hu:"kutya",pr:"KU-tyo",en:"dog"},
+  {id:"zseb",hu:"zseb",pr:"zheb",en:"pocket"},
+  {id:"husz",hu:"húsz",pr:"hús",en:"twenty"},
+  {id:"gyuru",hu:"gyűrű",pr:"DYŰ-rű",en:"ring"},
+  {id:"vagy2",hu:"vágy",pr:"vády",en:"desire"},
+  {id:"kerek2",hu:"kerek",pr:"KE-rek",en:"round"},
+  {id:"so",hu:"só",pr:"shó",en:"salt"},
+  {id:"szo",hu:"szó",pr:"só",en:"word"},
+  {id:"orul",hu:"örül",pr:"Ö-rül",en:"is glad"},
+  {id:"orul2",hu:"őrül",pr:"Ő-rül",en:"goes mad"},
+];
+// `letter` is what is written, `guide` what our pronunciation guide writes for it. `word` is an id in WORDS or
+// SOUND_WORDS. `wrong`: two wrong guides for that word. `vs`: two letters it could be taken for; without
+// it the sound is only read, not spelled. `pair`: two real words that differ in one sound.
+const SOUND_LESSONS=[
+  { id:"sounds-1", title:"Letters that surprise you", sub:"Five you'd read wrongly in English", pair:["so", "szo"],
+    sounds:[
+      {id:"s",letter:"s",guide:"sh",tip:"Always sh, as in shoe.",word:"leves",wrong:["LE-ves", "LE-vez"],vs:["sz", "z"]},
+      {id:"sz",letter:"sz",guide:"s",tip:"A plain s, as in sun.",word:"szemed",wrong:["SHE-med", "ZE-med"],vs:["s", "zs"]},
+      {id:"cs",letter:"cs",guide:"ch",tip:"The ch in cheese.",word:"kacsa",wrong:["KO-ko", "KO-so"],vs:["c", "s"]},
+      {id:"c",letter:"c",guide:"ts",tip:"The ts in cats. Never a k.",word:"cica",wrong:["KI-ko", "SI-so"],vs:["cs", "k"]},
+      {id:"j",letter:"j",guide:"y",tip:"The y in yes. The letters ly sound exactly the same.",word:"jo",wrong:["dzhó", "hó"],vs:["gy", "h"]},
+    ] },
+  { id:"sounds-2", title:"Gy, ny, ty, zs and r", sub:"Two letters, one sound",
+    sounds:[
+      {id:"gy",letter:"gy",guide:"dy",tip:"A soft d with a y in it, close to the start of duke in British English. One sound, not two.",word:"gyere",wrong:["GE-re", "DZHE-re"],vs:["g", "d"]},
+      {id:"ny",letter:"ny",guide:"ny",tip:"The ny in canyon.",word:"anya",wrong:["O-no", "AN-ya"],vs:["n", "m"]},
+      {id:"ty",letter:"ty",guide:"ty",tip:"A soft t with a y in it, close to the start of tune in British English.",word:"kutya",wrong:["KU-to", "KU-cho"],vs:["t", "cs"]},
+      {id:"zs",letter:"zs",guide:"zh",tip:"The s in treasure.",word:"zseb",wrong:["zeb", "sheb"],vs:["z", "s"]},
+      {id:"r",letter:"r",guide:"r",tip:"Tap it once with the tip of your tongue. Never swallow it, even at the end of a word.",word:"ceruzad",wrong:["KE-ru-zád", "SE-ru-zád"],vs:["l", "d"]},
+    ] },
+  { id:"sounds-3", title:"A or á, e or é", sub:"Here the accent changes the sound itself", pair:["vagy", "vagy2"],
+    sounds:[
+      {id:"a",letter:"a",guide:"o",tip:"Short and dark, close to the o in hot in British English.",word:"labda",wrong:["LÁB-dá", "LEB-de"],vs:["á", "e"]},
+      {id:"aa",letter:"á",guide:"á",tip:"Long and open, the a in father.",word:"taskad",wrong:["TOSH-kod", "TÁS-kád"],vs:["a", "é"]},
+      {id:"e",letter:"e",guide:"e",tip:"Short, the e in bed.",word:"meleg",wrong:["MÉ-lég", "MI-lig"],vs:["é", "i"]},
+      {id:"ee",letter:"é",guide:"é",tip:"Long, close to the ay in day, but hold it steady.",word:"kerek",wrong:["KE-rek", "KI-rek"],vs:["e", "á"]},
+    ] },
+  { id:"sounds-4", title:"Ö, ő, ü and ű", sub:"Vowels you say with round lips", pair:["orul", "orul2"],
+    sounds:[
+      {id:"oe",letter:"ö",guide:"ö",tip:"Say the e in bed, then round your lips as if to whistle.",word:"oltozz",wrong:["OL-tozz fel", "EL-tezz fel"],vs:["o", "e"]},
+      {id:"ooe",letter:"ő",guide:"ő",tip:"The same as ö, held for longer.",word:"cipod",wrong:["TSI-pod", "KI-pőd"],vs:["o", "é"]},
+      {id:"ue",letter:"ü",guide:"ü",tip:"Say the ee in see, then round your lips.",word:"ugyes",wrong:["U-gesh vody", "Ü-gesh vody"],vs:["u", "i"]},
+      {id:"uue",letter:"ű",guide:"ű",tip:"The same as ü, held for longer.",word:"gyuru",wrong:["GU-ru", "DYU-ru"],vs:["u", "í"]},
+    ] },
+  { id:"sounds-5", title:"Long, short and loud", sub:"Hold it, double it, start strong", pair:["kerek2", "kerek"],
+    sounds:[
+      {id:"oo",letter:"ó",guide:"ó",tip:"The same as o, held about twice as long.",word:"kostold",wrong:["KÓS-told meg", "KO-told meg"],vs:["á", "ö"]},
+      {id:"ii",letter:"í",guide:"í",tip:"The ee in see, held.",word:"viz",wrong:["véz", "váz"],vs:["é", "á"]},
+      {id:"uu",letter:"ú",guide:"ú",tip:"The oo in moon, held.",word:"husz",wrong:["húsh", "hosz"],vs:["ó", "ü"]},
+      {id:"double",letter:"nn, tt, zz",guide:"",tip:"A doubled letter is held for longer: en-ni, not e-ni.",word:"enni",wrong:["E-ni", "EN-yi"]},
+      {id:"stress",letter:"1st",guide:"",tip:"Lean on the first part of every word, however long it is. The guide shows it in capitals.",word:"takarozz",wrong:["to-ko-RÓZZ be", "to-KO-rózz be"]},
+    ] },
+];
+// A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id]. The order is a suggestion: nothing is locked.
 const LEVELS=[
-  { id:"first", title:"First words", sub:"Start here if it's all new",
+  { id:"sounds", title:"The sounds", sub:"Start here: how to read and say it",
+    steps:[["s", "sounds-1"], ["s", "sounds-2"], ["s", "sounds-3"], ["s", "sounds-4"], ["s", "sounds-5"]] },
+  { id:"first", title:"First words", sub:"Things, and where they are",
     steps:[["w","first-things"],["w","here-where"],["w","come-on"]] },
   { id:"evening", title:"Evening at home", sub:"Come here, and here it is",
     steps:[["w","dinner-words"],["m","dinner"],["w","bed-words"],["m","bed-in"],["w","bath-words"],["m","bath-in"]] },
@@ -1141,6 +1201,8 @@ function requeueMissed(moment,rest,q){
 const LEVEL_NAMES=["New","Learning","Sticking","Known"];
 function boxLevel(rec){const b=rec?.box||0;return b===0?0:b<3?1:b<5?2:3;}
 function getWord(id){return WORDS.find(w=>w.id===id)||null;}
+function getSoundWord(id){return getWord(id)||SOUND_WORDS.find(w=>w.id===id)||null;}
+function getSoundLesson(id){return SOUND_LESSONS.find(l=>l.id===id)||null;}
 function getWordLesson(id){return WORD_LESSONS.find(l=>l.id===id)||null;}
 // An ending is a Twist reply that ends the scene. Its id is "<child line>.<reply line>".
 function sceneEndings(m){return m.twist.flatMap(ex=>ex.replies.filter(r=>r.end).map(r=>({id:`${ex.says}.${r.line}`,frame:r.frame,note:r.note})));}
@@ -1161,8 +1223,8 @@ function weekDays(stats,today=localDate()){
   const [y,m,d]=today.split("-").map(Number), back=(new Date(y,m-1,d).getDay()+6)%7;
   return Array.from({length:7},(_,i)=>stats.days.includes(addDays(today,i-back)));
 }
-function getStep([kind,id]){const item=kind==="w"?getWordLesson(id):getMoment(id);return{kind,id,item,title:item.title};}
-function stepDone(stats,[kind,id]){return((kind==="w"?stats.wordLessons:stats.moments)[id]?.runs||0)>0;}
+function getStep([kind,id]){const item=kind==="s"?getSoundLesson(id):kind==="w"?getWordLesson(id):getMoment(id);return{kind,id,item,title:item.title};}
+function stepDone(stats,[kind,id]){return((kind==="m"?stats.moments:stats.wordLessons)[id]?.runs||0)>0;}
 function levelDone(stats,level){return level.steps.filter(x=>stepDone(stats,x)).length;}
 function nextStep(stats){for(const level of LEVELS)for(const x of level.steps)if(!stepDone(stats,x))return{level,...getStep(x)};return null;}
 function levelOf(kind,id){return LEVELS.find(l=>l.steps.some(x=>x[0]===kind&&x[1]===id));}
@@ -1200,6 +1262,24 @@ function buildWordLesson(lesson,known=false){
     steps.push({type:"phrase",phrase:p.id,tiles:shuffle(extra?[...own,extra]:own)});
   });
   return steps;
+}
+// A sound lesson as a list of steps: meet two sounds, fill in their letters by ear, repeat; then choose how
+// each word is said; then hear one word of a pair, twice, and say which it was.
+function buildSoundLesson(lesson,known=false){
+  const steps=[], spell=x=>({type:"spell",sound:x.id,options:shuffle([x.letter,...x.vs])});
+  if(!known)for(let i=0;i<lesson.sounds.length;i+=2){
+    const two=lesson.sounds.slice(i,i+2);
+    two.forEach(x=>steps.push({type:"meet",sound:x.id}));
+    shuffle(two.filter(x=>x.vs)).forEach(x=>steps.push(spell(x)));
+  }
+  shuffle(lesson.sounds).forEach(x=>steps.push({type:"read",sound:x.id,options:shuffle([getSoundWord(x.word).pr,...x.wrong])}));
+  if(lesson.pair)shuffle(lesson.pair).forEach(word=>steps.push({type:"pair",word,options:lesson.pair}));
+  return steps;
+}
+// The example word cut around its letter: ["ka","cs","a"]. Null when there is no single letter to show.
+function cutWord(sound){
+  const hu=getSoundWord(sound.word).hu, i=sound.vs?hu.indexOf(sound.letter):-1;
+  return i<0?null:[hu.slice(0,i),sound.letter,hu.slice(i+sound.letter.length)];
 }
 function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,]/g,"").split(" ");}
 
