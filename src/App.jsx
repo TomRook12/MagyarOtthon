@@ -434,6 +434,55 @@ const LESSONS = [
     tip:"This capstone spans the whole Bath Time arc — A1 vocabulary carried all the way to C1 storytelling. Every word here is one you've met before." },
 ];
 
+// Moments — the "say it tonight" lessons (docs/specs/say-it-tonight-bath.md). One illustrated
+// scene, four lines to say. Pure data: the validator imports it. `spots` are fractions of the
+// 1080x1000 frame. `targets` lists every spot that is a right answer; the first is the one ringed.
+// `accept` lists other correct orderings of the same tiles.
+const MOMENTS=[
+  { id:"bath-in", title:"Getting into the bath", intro:"Bath's ready. Someone isn't keen.",
+    art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath",
+    spots:{
+      duck: {x:.435,y:.465,w:.15, h:.13},
+      water:{x:.555,y:.52, w:.30, h:.075},
+      tub:  {x:.43, y:.595,w:.51, h:.26},
+      face: {x:.145,y:.43, w:.15, h:.16},
+    },
+    lines:[
+      {id:"come",who:"parent",hu:"Gyere a kádba!",    pr:"DYE-re o KÁD-bo",     en:"Come into the bath!",
+        cue:"Bath's ready. Call them over.",frame:"refuse",targets:["tub"],decoy:"víz"},
+      {id:"warm",who:"parent",hu:"Jó meleg a víz!",   pr:"yó ME-leg o víz",     en:"The water's nice and warm!",
+        cue:"They think it'll be cold. Reassure them.",frame:"curious",targets:["water","tub"],decoy:"kacsa",accept:["A víz jó meleg!"]},
+      {id:"duck",who:"parent",hu:"Itt a kacsa!",      pr:"itt o KO-cho",        en:"Here's the duck!",
+        cue:"They want their favourite toy. You've found it.",frame:"curious",targets:["duck"],decoy:"meleg"},
+      {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"CHUKD be o SE-med",   en:"Close your eyes!",
+        cue:"Here comes the shampoo.",frame:"shampoo",targets:["face"],decoy:"kádba"},
+      {id:"wont", who:"child", hu:"Nem akarok!",      pr:"nem O-ko-rok",        en:"I don't want to!"},
+      {id:"where",who:"child", hu:"Hol a kacsa?",     pr:"hol o KO-cho",        en:"Where's the duck?"},
+      {id:"praise",who:"praise",hu:"Ügyes vagy!",     pr:"Ü-dyesh vody",        en:"Well done!"},
+    ],
+    scene:["come","wont"],
+    build:[
+      {type:"find", line:"duck",frame:"refuse"},
+      {type:"make", line:"come",frame:"refuse",after:"curious"},
+      {type:"find", line:"warm",frame:"curious"},
+      {type:"which",line:"eyes",frame:"shampoo",after:"in"},
+      {type:"make", line:"warm",frame:"in"},
+    ],
+    twistIntro:"Next evening. Here we go again.",
+    twist:[
+      {says:"wont",frame:"refuse",replies:[
+        {line:"come",frame:"refuse", note:"The arms fold tighter."},
+        {line:"warm",frame:"curious",note:"Really? They come over to look.",next:1},
+        {line:"eyes",frame:"eyes",   note:"They cover their eyes. Still not in the bath."},
+      ]},
+      {says:"where",frame:"curious",replies:[
+        {line:"duck",frame:"in",     note:"Splash! Straight in after it.",end:true},
+        {line:"warm",frame:"curious",note:"They check the water. No duck in there."},
+        {line:"come",frame:"in",     note:"In they get, still hunting for the duck.",end:true},
+      ]},
+    ] },
+];
+
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
 function getRecommendedNext(stats){
   const {lastActiveLessonId,lessonScores}=stats;
@@ -524,10 +573,90 @@ function getBandTypes(trackId,band){
   return [...s];
 }
 
+// ── Moments: schedule and lesson flow. All pure, so the validator can run them. ──
+const BOX_DAYS=[1,3,7,16,35];
+const TONIGHT_WAIT_MS=60*60*1000;      // don't ask "did you say it?" the minute the lesson ends
+function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function addDays(iso,n){const [y,m,d]=iso.split("-").map(Number);return localDate(new Date(y,m-1,d+n));}
+function getMoment(id){return MOMENTS.find(m=>m.id===id)||null;}
+function getLine(moment,id){return moment.lines.find(l=>l.id===id)||null;}
+function sayLines(moment){return moment.lines.filter(l=>l.who==="parent");}
+function lineKey(moment,line){return `${moment.id}.${line.id}`;}
+// "Got it" climbs a box, but only when the line was due — replaying a lesson the same evening
+// must not push it weeks away. "Nearly" always comes back tomorrow.
+function scheduleLine(prev,gotIt,today){
+  const p=prev||{box:0,due:today,said:0};
+  if(!gotIt)return{...p,box:1,due:addDays(today,1)};
+  if(p.box>0&&p.due>today)return p;
+  const box=Math.min(p.box+1,BOX_DAYS.length);
+  return{...p,box,due:addDays(today,BOX_DAYS[box-1])};
+}
+function getDueLines(stats,today=localDate(),max=2){
+  return MOMENTS.flatMap(m=>sayLines(m).map(line=>({moment:m,line,rec:stats.lines[lineKey(m,line)]})))
+    .filter(x=>x.rec&&x.rec.due<=today).sort((a,b)=>a.rec.due.localeCompare(b.rec.due)).slice(0,max);
+}
+function getPendingTonight(stats,now=Date.now()){
+  for(const m of MOMENTS){
+    const t=stats.moments[m.id]?.tonight, line=t&&getLine(m,t.line);
+    if(line&&t.said===null&&now-t.at>=TONIGHT_WAIT_MS)return{moment:m,line};
+  }
+  return null;
+}
+function countSaid(stats){return Object.values(stats.lines).reduce((n,l)=>n+(l.said||0),0);}
+const lineTokens=hu=>hu.split(" ");
+// Fills in the parts of a question that vary between runs.
+function makeQuestion(moment,spec){
+  const line=getLine(moment,spec.line);
+  if(spec.type==="make")return{...spec,tiles:shuffle([...lineTokens(line.hu),line.decoy])};
+  if(spec.type==="which")return{...spec,options:shuffle([line,...shuffle(sayLines(moment).filter(l=>l.id!==line.id)).slice(0,2)]).map(l=>l.id)};
+  return{...spec};
+}
+function buildQueue(moment){return moment.build.map(b=>makeQuestion(moment,b));}
+// `answer`: find → a spot name; which → a line id; make → the tiles, in order.
+function checkAnswer(moment,q,answer){
+  const line=getLine(moment,q.line);
+  if(q.type==="find")return line.targets.includes(answer);
+  if(q.type==="which")return answer===line.id;
+  const said=normalize(answer.join(" "));
+  return[line.hu,...(line.accept||[])].some(x=>normalize(x)===said);
+}
+const QUESTION_TYPES=["find","make","which"];
+function repeatQuestion(moment,lineId,avoid,extra={}){
+  const line=getLine(moment,lineId);
+  const type=shuffle(QUESTION_TYPES.filter(t=>!avoid.includes(t)))[0];
+  return makeQuestion(moment,{type,line:lineId,frame:type==="find"?"refuse":line.frame,...extra});
+}
+// Called with the queue AFTER the missed question `q`. The line returns once two others have been
+// asked, never next to its own format, at most twice. A short queue is topped up with other lines,
+// so the return is never immediate; those top-ups do not themselves come back.
+function requeueMissed(moment,rest,q){
+  const tries=q.tries||0;
+  if(q.filler||tries>=2)return rest;
+  const out=[...rest];
+  const topUp=()=>{
+    const prev=out[out.length-1]||q;
+    const others=sayLines(moment).filter(l=>l.id!==q.line&&l.id!==prev.line);
+    out.push(repeatQuestion(moment,shuffle(others)[0].id,[prev.type],{filler:true}));
+  };
+  while(out.length<2)topUp();
+  // First gap from there whose neighbours are both about other lines and leave a format free.
+  for(let i=2;;i++){
+    if(i>out.length)topUp();
+    const near=[out[i-1],out[i]].filter(Boolean);
+    if(near.some(n=>n.line===q.line))continue;
+    const free=QUESTION_TYPES.filter(t=>!near.some(n=>n.type===t));
+    if(!free.length)continue;
+    const type=free.find(t=>t!==q.type)||free[0];
+    out.splice(i,0,repeatQuestion(moment,q.line,QUESTION_TYPES.filter(t=>t!==type),{tries:tries+1}));
+    break;
+  }
+  return out;
+}
+
 // ─── STATS HOOK ───────────────────────────────────────────────────────────
 const STORAGE_KEY="magyar-otthon-stats-v3";
 const DEFAULT_SETTINGS={autoPlayAudio:true};
-function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},settings:{...DEFAULT_SETTINGS}};}
+function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},settings:{...DEFAULT_SETTINGS}};}
 function loadStats(){
   const base=defaultStats();
   try{
@@ -583,11 +712,31 @@ function useStats(){
 
   const setSetting=useCallback((key,value)=>{setStats(s=>({...s,settings:{...s.settings,[key]:value}}));},[]);
 
+  // Moments. `key` is lineKey(): progress hangs on ids, so correcting a phrase loses nothing.
+  const markLine=useCallback((key,gotIt)=>{
+    setStats(s=>({...s,lines:{...s.lines,[key]:scheduleLine(s.lines[key],gotIt,localDate())}}));
+  },[]);
+  const finishMoment=useCallback((id,lineId)=>{
+    setStats(s=>({...s,moments:{...s.moments,[id]:{
+      runs:(s.moments[id]?.runs||0)+1,last:localDate(),tonight:{line:lineId,at:Date.now(),said:null},
+    }}}));
+  },[]);
+  // "Not yet" is not a failure: it restarts the wait, so the question comes back next time.
+  const answerTonight=useCallback((id,said)=>{
+    setStats(s=>{
+      const m=s.moments[id];if(!m?.tonight)return s;
+      const key=`${id}.${m.tonight.line}`, prev=s.lines[key]||{box:0,due:localDate(),said:0};
+      return{...s,
+        moments:{...s.moments,[id]:{...m,tonight:said?{...m.tonight,said:true}:{...m.tonight,at:Date.now()}}},
+        lines:said?{...s.lines,[key]:{...prev,said:(prev.said||0)+1}}:s.lines};
+    });
+  },[]);
+
   const getWeakItems=useCallback((phrases)=>{
     return phrases.filter(p=>{const sc=stats.phraseScores[p.hu];return sc&&sc.wrong>0&&sc.wrong>=sc.right;});
   },[stats]);
 
-  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,getWeakItems};
+  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,getWeakItems,markLine,finishMoment,answerTonight};
 }
 
 // ─── QUESTION GENERATORS ──────────────────────────────────────────────────
