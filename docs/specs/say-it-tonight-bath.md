@@ -1,6 +1,6 @@
 # Spec: Say It Tonight — "Getting into the bath"
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
@@ -74,7 +74,7 @@ found that the lesson itself is what fails to hold attention:
 
 ### The lines
 
-All Hungarian here is a **draft until a fluent speaker has approved it** (see Open questions).
+The Hungarian is checked with the `hungarian-teacher` skill; a fluent speaker's eye is still welcome.
 Four is the limit: enough for an exchange, few enough to remember by bath time.
 
 | id | Said by | Hungarian | Guide | English | In the picture |
@@ -106,7 +106,7 @@ done) is the app's own praise, spoken in the scene at the end.
 | Format | Prompt | Answer | Used for |
 |---|---|---|---|
 | **Find it** | Audio only, with a "Show me the words" link | Tap the thing in the picture | `duck`, `warm` |
-| **Make it** | An English situation ("Call them into the bath") | Tap word tiles into order; one tile is a decoy | `come`, `eyes` |
+| **Make it** | An English situation ("Call them into the bath") | Tap word tiles into order; one tile is a decoy | `come`, `warm` |
 | **Which one?** | A picture and situation ("Shampoo's coming") | Choose from three lines, each playable | `eyes` |
 
 Order: find → make → find → which → make. Missed lines are re-asked after two other questions, in
@@ -206,7 +206,7 @@ at all, *Find it* shows the words from the start.
 Two keys join the saved stats. `loadStats()` merges over defaults, so **no key bump and no wipe**:
 
 ```js
-moments: { "bath-in": { runs:1, last:"2026-12-26", tonight:{ line:"duck", said:null } } },
+moments: { "bath-in": { runs:1, last:"2026-12-26", tonight:{ line:"duck", at:1798300000000, said:null } } },
 lines:   { "bath-in.duck": { box:1, due:"2026-12-27", said:0 } }
 ```
 
@@ -224,7 +224,7 @@ deploys automatically. None of the findings above is caused by hosting. The real
   `/MagyarOtthon/` and deletes only its own caches, because other projects may share the domain.
 - **Font:** Nunito currently loads from Google. Bundle it, including the `latin-ext` set for ő and ű.
 - **Address:** `tomrook12.github.io/MagyarOtthon` now redirects to `tomrook.co.uk/MagyarOtthon`.
-  Saved progress and home-screen icons belong to one address, so choose one and keep it.
+  Saved progress and home-screen icons belong to one address; `tomrook.co.uk` is the permanent one.
 
 Reasons to revisit: progress shared between two phones, spoken-answer scoring, or a conversation
 partner (all need a server), or **private family recordings**, since this repo and site are public.
@@ -232,12 +232,12 @@ The first step would be adding a small backend, not moving the app.
 
 ## Implementation tasks
 
-- [ ] Get the seven Hungarian lines approved by a fluent speaker; run the `hungarian-teacher` skill
+- [ ] Check the seven Hungarian lines with the `hungarian-teacher` skill, extended to cover `MOMENTS[]`
 - [ ] Draw `bath-curious`, `bath-eyes`, `bath-shampoo`; export all five frames to `public/art/bath/`
-- [ ] Add the seven audio clips, or confirm the phone voice is good enough for the trial
+- [ ] Create the `hungarian-voice` skill and generate the seven clips with an open-source voice
 - [ ] Replace the palette in `C`, move the 17 hardcoded colours in, check every existing screen
 - [ ] Bundle Nunito and remove the Google Fonts link
-- [ ] Add `MOMENTS[]`, extend `useStats` with `moments` and `lines`, add the schedule helper
+- [x] Add `MOMENTS[]`, extend `useStats` with `moments` and `lines`, add the schedule helper
 - [ ] Build the stage: picture, speech bubbles, hotspots, frame changes
 - [ ] Build steps 1–2 (Scene, Meet)
 - [ ] Build step 3 (three formats, missed-line return, `accept` lists)
@@ -248,13 +248,12 @@ The first step would be adding a small backend, not moving the app.
 - [ ] Update `CONTEXT.md`, `docs/app-map.md`, `docs/architecture.md` and `docs/conventions.md`
 - [ ] Add ADRs: image files now that a service worker exists (supersedes 0007); spaced schedule (amends 0003)
 
-## Open questions
+## Decisions (Tom, 2026-12-26)
 
-- Who can approve the Hungarian, and would they record the clips? Recordings in this repo are
-  public. — *Tom, before the data task*
-- Is the mid-century look right, and should the characters look more like your family (hair,
-  glasses, number of children)? — *Tom, before the remaining art*
-- Which address is permanent: `tomrook.co.uk` or `github.io`? — *Tom, before `sw.js`*
+- **Spec approved.** The mid-century look is approved as drawn.
+- **Voice:** use an open-source voice, produced by a repeatable skill (`hungarian-voice`), not family
+  recordings. Hungarian is checked with the `hungarian-teacher` skill.
+- **Address:** `tomrook.co.uk` is permanent.
 
 ## Acceptance criteria
 
