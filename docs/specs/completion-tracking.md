@@ -1,6 +1,6 @@
 # Spec: Scene completion and progress tracking
 
-> **Status:** Draft
+> **Status:** In Progress (go-ahead to build on the branch, 2026-12-26; publishing needs a separate yes)
 > **Branch:** `claude/determined-franklin-ho3se2`
 
 ## Goal
@@ -144,6 +144,7 @@ over the defaults.
 - [ ] Your Hungarian page and practising due lines
 - [ ] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md` (Level, Ending, Complete)
 - [ ] Test by someone who did not build it, against the criteria below
+- [ ] Changes from [learning-path](learning-path.md) win where the two differ (Home, due practice, day count)
 - [ ] Ask before merging to `main`, which publishes the app
 
 ## Open questions

@@ -817,6 +817,7 @@ const WORDS=[
   {id:"a",hu:"a",pr:"o",en:"the"},
   {id:"itt",hu:"itt",pr:"itt",en:"here"},
   {id:"hol",hu:"hol",pr:"hol",en:"where"},
+  {id:"ugyes",hu:"ügyes vagy",pr:"Ü-dyesh vody",en:"well done"},
   {id:"gyere",hu:"gyere",pr:"DYE-re",en:"come"},
   {id:"igen",hu:"igen",pr:"I-gen",en:"yes"},
   {id:"nem",hu:"nem",pr:"nem",en:"no, not"},
@@ -872,7 +873,7 @@ const WORDS=[
 const WORD_LESSONS=[
   { id:"first-things", title:"First things", sub:"Five things you'll meet around the house", words:["kacsa", "zokni", "maci", "labda", "cica"],
     phrases:[] },
-  { id:"here-where", title:"Here and where", sub:"Three small words that do a lot", words:["a", "itt", "hol"],
+  { id:"here-where", title:"Here and where", sub:"Small words that do a lot", words:["a", "itt", "hol", "ugyes"],
     phrases:[
       {id:"p-here-where-1",hu:"Itt a kacsa!",pr:"itt o KO-cho",en:"Here's the duck!",clip:["bath", "duck"]},
       {id:"p-here-where-2",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",clip:["dress", "where"]},
@@ -1213,7 +1214,8 @@ function loadStats(){
     // Merge over defaults so objects saved before `settings` existed still load.
     if(raw){const p=JSON.parse(raw)||{};
       // A damaged part falls back to empty on its own, so the rest of the progress is kept.
-      for(const k of["lessonScores","phraseScores","moments","lines","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
+      for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
+      if(!Array.isArray(p.days))p.days=[];
       return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};}
   }catch(e){}
   return base;
@@ -1840,6 +1842,26 @@ const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"
 function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
+// ── Words and levels: shared by the word lessons, Home and the progress page.
+const LEVEL_COLOURS=[C.line,C.mustard,C.red,C.teal];
+function LevelBar({level}){
+  return <span role="img" aria-label={LEVEL_NAMES[level]} style={{display:"inline-flex",gap:3,width:60,flexShrink:0}}>
+    {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line}}/>)}
+  </span>;
+}
+// A square crop of a scene picture, centred on the word's thing, with a little room around it.
+function WordPic({word,style}){
+  if(!word.pic)return null;
+  const [id,frame,spot]=word.pic, m=getMoment(id), s=m.spots[spot], W=1080, H=1000;
+  const side=Math.min(Math.max(s.w*W,s.h*H)*1.2,H);
+  const x=Math.max(0,Math.min((s.x+s.w/2)*W-side/2,W-side)), y=Math.max(0,Math.min((s.y+s.h/2)*H-side/2,H-side));
+  return <div aria-hidden style={{position:"relative",overflow:"hidden",aspectRatio:"1",borderRadius:14,background:C.line,...style}}>
+    <img src={`${B}art/${m.art}/${frame}.webp`} alt="" draggable={false} style={{position:"absolute",width:`${W/side*100}%`,maxWidth:"none",left:`${-x/side*100}%`,top:`${-y/side*100}%`}}/>
+  </div>;
+}
+function playWord(word,opts){playLine({audio:"words"},word,opts);}
+function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:"words"},p,opts);}
+
 // The conversation sits under the picture, never over it: the child on the left, the parent on the right.
 // Its room is always reserved (TALK_H), so the controls below never move when a line appears.
 const TALK_H=90, TALK_BARE=70;   // with labels / without (the tail needs 8px above the card)
