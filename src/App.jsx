@@ -436,20 +436,20 @@ const LESSONS = [
 
 // Moments — the "say it tonight" lessons (docs/specs/say-it-tonight-bath.md). One illustrated
 // scene, four lines to say. Pure data: the validator imports it. `spots` are fractions of the
-// 1080x1000 frame. `targets` lists every spot that is a right answer; the first is the one ringed.
+// 1080x1000 frame; `frames` limits a spot to the pictures it is true for. `targets` lists every spot that is a right answer; the first is the one ringed.
 // `accept` lists other correct orderings of the same tiles.
 const MOMENTS=[
   { id:"bath-in", title:"Getting into the bath", intro:"Bath's ready. Someone isn't keen.",
     art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath",
     spots:{
-      duck: {x:.435,y:.465,w:.15, h:.13},
-      water:{x:.555,y:.52, w:.30, h:.075},
-      tub:  {x:.43, y:.595,w:.51, h:.26},
-      face: {x:.145,y:.43, w:.15, h:.16},
+      duck: {x:.435,y:.465,w:.15, h:.13, en:"the duck"},
+      water:{x:.555,y:.52, w:.30, h:.075,en:"the water"},
+      tub:  {x:.43, y:.595,w:.51, h:.26, en:"the bath"},
+      face: {x:.145,y:.43, w:.15, h:.16, en:"their face",frames:["refuse"]},   // the child moves
     },
     lines:[
       {id:"come",who:"parent",hu:"Gyere a kádba!",    pr:"DYE-re o KÁD-bo",     en:"Come into the bath!",
-        cue:"Bath's ready. Call them over.",frame:"refuse",targets:["tub"],decoy:"víz"},
+        cue:"Bath's ready. Call them over.",frame:"refuse",targets:["tub","water"],decoy:"víz"},
       {id:"warm",who:"parent",hu:"Jó meleg a víz!",   pr:"yó ME-leg o víz",     en:"The water's nice and warm!",
         cue:"They think it'll be cold. Reassure them.",frame:"curious",targets:["water","tub"],decoy:"kacsa",accept:["A víz jó meleg!"]},
       {id:"duck",who:"parent",hu:"Itt a kacsa!",      pr:"itt o KO-cho",        en:"Here's the duck!",
@@ -597,10 +597,11 @@ function getPendingTonight(stats,now=Date.now()){
 }
 function countSaid(stats){return Object.values(stats.lines).reduce((n,l)=>n+(l.said||0),0);}
 const lineTokens=hu=>hu.split(" ");
-// Fills in the parts of a question that vary between runs.
+// Fills in the parts of a question that vary between runs. Tiles are plain lower-case words:
+// a capital letter or a "!" would give away which comes first and last.
 function makeQuestion(moment,spec){
   const line=getLine(moment,spec.line);
-  if(spec.type==="make")return{...spec,tiles:shuffle([...lineTokens(line.hu),line.decoy])};
+  if(spec.type==="make")return{...spec,tiles:shuffle([...lineTokens(normalize(line.hu,true)),line.decoy])};
   if(spec.type==="which")return{...spec,options:shuffle([line,...shuffle(sayLines(moment).filter(l=>l.id!==line.id)).slice(0,2)]).map(l=>l.id)};
   return{...spec};
 }
@@ -1235,29 +1236,32 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
 // Shared audio: one element, so a new tap always replaces the last clip.
 const B=import.meta.env.BASE_URL;
 let sharedAudio=null;
+let audioRun=0;            // bumped on every play and stop, so a superseded clip can never speak or chain
 function stopAudio(){
-  if(sharedAudio){sharedAudio.onerror=null;sharedAudio.pause();}
+  audioRun++;
+  if(sharedAudio)sharedAudio.pause();
   if(window.speechSynthesis)window.speechSynthesis.cancel();
 }
-// Plays a recorded clip; if the file is missing or playback is refused, falls back to the phone voice.
-function playLine(moment,line){
-  if(!line)return;
-  const fb=()=>speakHu(line.hu);
-  try{
-    if(!sharedAudio)sharedAudio=new Audio();
-    const a=sharedAudio;
-    a.onerror=fb;
-    a.src=`${B}audio/${moment.audio}/${line.id}.mp3`;
-    const p=a.play();
-    if(p&&p.catch)p.catch(fb);
-  }catch(e){fb();}
+// Plays the clip. If it can't, the phone's Hungarian voice says it and `onFail` is told.
+// `onEnd` runs once when the line is over, however it was played.
+function playLine(moment,line,{onEnd,onFail}={}){
+  stopAudio();
+  const run=audioRun;
+  const once=fn=>{let done=false;return()=>{if(done||run!==audioRun)return;done=true;fn();};};
+  const fallback=once(()=>{speakHu(line.hu);onFail?.();if(onEnd)setTimeout(once(onEnd),1600);});
+  if(!sharedAudio)sharedAudio=new Audio();
+  const a=sharedAudio;
+  a.onended=once(()=>onEnd?.());
+  a.onerror=fallback;
+  a.src=`${B}audio/${moment.audio}/${line.id}.mp3`;
+  a.play()?.catch(fallback);
 }
 const FRAME_ALT={
-  refuse:"Child stands on the bath mat with arms folded. Parent waves from the bath.",
-  curious:"Child leans over the edge of the bath, looking in. A rubber duck floats in the foam.",
-  eyes:"Child covers their eyes with both hands, still on the mat.",
-  shampoo:"Parent is about to pour shampoo. The child is on the mat, watching.",
-  in:"Child sits in the bath with foam on their head, the duck beside them.",
+  refuse:"A child stands on the bath mat with arms folded. A parent beckons from beside the bath.",
+  curious:"The child has come up to the bath and holds the edge, looking curious. A rubber duck sits in the foam.",
+  eyes:"The child covers their eyes with both hands, still on the mat.",
+  shampoo:"The child is in the bath. The parent is about to pour shampoo.",
+  in:"The child sits happily in the bath with foam on their head, next to the duck.",
 };
 const spotBox=s=>({left:`${s.x*100}%`,top:`${s.y*100}%`,width:`${s.w*100}%`,height:`${s.h*100}%`});
 const iconBtn={width:44,height:44,minWidth:44,border:"none",background:"none",color:C.text,fontSize:22,cursor:"pointer",flexShrink:0,padding:0,fontFamily:"inherit"};
@@ -1278,12 +1282,12 @@ function Bubble({side,text}){
 }
 function Stage({moment,frame,bubbles=[],ring,onSpot}){
   const reduce=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return <div style={{position:"relative",width:"100%",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
+  return <div style={{position:"relative",width:"min(100%, max(230px, 100dvh - 370px))",margin:"0 auto",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
     {moment.frames.map(f=>{const on=f===frame;return <img key={f} src={`${B}art/${moment.art}/${f}.webp`} alt={on?FRAME_ALT[f]||"":""} aria-hidden={!on} draggable={false}
       style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:on?1:0,transition:reduce?"none":"opacity 200ms ease"}}/>;})}
     {ring&&moment.spots[ring]&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"border-box",border:`3px solid ${C.red}`,borderRadius:"50%",...spotBox(moment.spots[ring])}}/>}
     {bubbles.map(b=><Bubble key={b.key} side={b.side} text={b.text}/>)}
-    {onSpot&&["tub","water","face","duck"].filter(k=>moment.spots[k]).map(k=>
+    {onSpot&&["tub","water","face","duck"].filter(k=>moment.spots[k]&&(moment.spots[k].frames||moment.frames).includes(frame)).map(k=>
       <button key={k} aria-label={k} onClick={()=>onSpot(k)} style={{position:"absolute",background:"transparent",border:"none",padding:0,cursor:"pointer",minWidth:44,minHeight:44,...spotBox(moment.spots[k])}}/>)}
   </div>;
 }
@@ -1298,7 +1302,7 @@ function LessonFrame({ctx,stage,footer,children}){
         </div>
       </div>
       {stage}
-      <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",gap:10,padding:"12px 16px 0",overflow:"hidden"}}>{children}</div>
+      <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",gap:10,padding:"12px 16px 0",overflowY:"auto"}}>{children}</div>
       <div style={{flexShrink:0,padding:"10px 16px 16px"}}>{footer}</div>
     </div>
   </div>;
@@ -1339,21 +1343,17 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,buttonLabel="Show me"})
   </LessonFrame>;
 }
 
-// ── Scene: the exchange plays out, one bubble per tap.
+// ── Scene: one tap plays the whole exchange, a bubble at a time.
 function SceneStep({moment,ctx,onNext}){
   const lines=moment.scene.map(id=>getLine(moment,id));
   const [n,setN]=useState(0);
-  const playNext=()=>{
-    if(n<lines.length){playLine(moment,lines[n]);setN(n+1);}
-    else playLine(moment,lines[lines.length-1]);
-  };
-  useEffect(()=>{if(ctx.auto)playLine(moment,lines[0]);},[]);
+  const playFrom=i=>{setN(i+1);playLine(moment,lines[i],{onEnd:i+1<lines.length?()=>playFrom(i+1):undefined});};
   const bubbles=lines.slice(0,n).map(l=>({key:l.id,side:l.who==="parent"?"parent":"child",text:l.hu}));
   return <LessonFrame ctx={ctx}
     stage={<Stage moment={moment} frame="refuse" bubbles={bubbles}/>}
-    footer={<button onClick={onNext} style={bigBtn("teal")}>Learn what to say</button>}>
+    footer={<button onClick={onNext} style={bigBtn(n?"primary":"card")}>Learn what to say</button>}>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <PlayBtn label="Play the next line" onClick={playNext}/>
+      <PlayBtn label="Play the scene" onClick={()=>playFrom(0)}/>
       <div style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{moment.intro}</div>
     </div>
   </LessonFrame>;
@@ -1385,10 +1385,11 @@ function Question({moment,q,ctx,res,judge,onNext}){
   const line=getLine(moment,q.line);
   const [placed,setPlaced]=useState([]);          // make: indices into q.tiles, in order
   const [revealed,setRevealed]=useState(false);   // find: Hungarian shown on request
-  useEffect(()=>{if(q.type==="find"&&ctx.auto)playLine(moment,line);},[]);
+  const [silent,setSilent]=useState(false);       // find: the clip would not play
+  const hear=()=>playLine(moment,line,{onFail:()=>setSilent(true)});
+  useEffect(()=>{if(q.type==="find"&&ctx.auto)hear();},[]);
   const frame=res&&res.ok&&q.after?q.after:(q.frame||line.frame);
   const answered=!!res;
-  const hear=()=>playLine(moment,line);
 
   const tapSpot=name=>{if(answered)return;judge(checkAnswer(moment,q,name),name);playLine(moment,line);};
   const tapTile=i=>{
@@ -1408,13 +1409,13 @@ function Question({moment,q,ctx,res,judge,onNext}){
   if(answered&&q.type==="which")chosen=getLine(moment,res.answer);
   if(answered){
     if(res.ok)verdict=<Verdict ok text="Ügyes vagy!"/>;
-    else if(q.type==="find")verdict=<Verdict ok={false} text={`Not quite. "${line.hu}" means "${line.en}".`}/>;
+    else if(q.type==="find")verdict=<Verdict ok={false} text={`Not quite. That's ${moment.spots[res.answer].en}.`}/>;
     else if(q.type==="which")verdict=<Verdict ok={false} text={`Not quite. "${chosen.hu}" means "${chosen.en}".`}/>;
     else verdict=<Verdict ok={false} text="Not quite. This is the line:"/>;
   }
 
   if(q.type==="find"){
-    const showWords=revealed||ctx.huVoiceAvail===false||answered;
+    const showWords=revealed||(silent&&ctx.huVoiceAvail===false)||answered;
     controls=<>
       <div style={{display:"flex",alignItems:"center",gap:12}}>
         <PlayBtn label="Play the line" onClick={hear}/>
@@ -1437,21 +1438,19 @@ function Question({moment,q,ctx,res,judge,onNext}){
             :<div key={k} aria-hidden style={{minWidth:72,minHeight:48,boxSizing:"border-box",border:`2px dashed ${C.sub}`,borderRadius:12}}/>;
         })}
       </div>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      {answered?<LineBlock line={line}/>:<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
         {q.tiles.map((t,i)=>placed.includes(i)?null
-          :<button key={i} onClick={()=>tapTile(i)} disabled={answered} style={tileStyle(answered)}>{t}</button>)}
-      </div>
+          :<button key={i} onClick={()=>tapTile(i)} style={tileStyle(false)}>{t}</button>)}
+      </div>}
     </>;
-    if(answered&&!res.ok)controls=<>{controls}<LineBlock line={line}/></>;
   }
   if(q.type==="which"){
     controls=<>
       <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
-      {q.options.map(id=>{const o=getLine(moment,id);return <div key={id} style={{display:"flex",gap:8,alignItems:"center"}}>
-        <button onClick={()=>pick(id)} disabled={answered} style={{...bigBtn("card",false),flex:1,textAlign:"left",fontSize:18,opacity:answered&&id!==line.id&&res.answer!==id?0.5:1}}>{o.hu}</button>
+      {answered?<LineBlock line={line}/>:q.options.map(id=>{const o=getLine(moment,id);return <div key={id} style={{display:"flex",gap:8,alignItems:"center"}}>
+        <button onClick={()=>pick(id)} style={{...bigBtn("card"),flex:1,textAlign:"left",fontSize:18}}>{o.hu}</button>
         <PlayBtn size={44} label={`Play ${o.hu}`} onClick={()=>playLine(moment,o)}/>
       </div>;})}
-      {answered&&!res.ok&&<LineBlock line={line}/>}
     </>;
   }
 
@@ -1542,7 +1541,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
   </LessonFrame>;
 }
 
-// ─── MOMENT PLAYER ────────────────────────────────────────────────────────
+// ── The lesson: one step after another.
 function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){
   const [phase,setPhase]=useState(warmup.length?"warm":"scene");
   const [idx,setIdx]=useState(0);
