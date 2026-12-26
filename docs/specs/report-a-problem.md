@@ -1,6 +1,6 @@
 # Spec: Report a Problem
 
-> **Status:** Draft
+> **Status:** Done
 > **Branch:** `claude/adoring-einstein-a53dy9`
 
 ## Goal
@@ -30,21 +30,21 @@ The Claude link parameters are documented under "Pre-fill sessions" at
 ## Requirements
 
 ### Must have
-- [ ] A Report button, at least 44 × 44 px, in the lesson top bar (`LessonFrame`), Word practice
+- [x] A Report button, at least 44 × 44 px, in the lesson top bar (`LessonFrame`), Word practice
       lessons, and as a card in Settings.
-- [ ] Three kinds: **Something's broken** (`bug`), **Wrong Hungarian** (`wrong-translation`),
+- [x] Three kinds: **Something's broken** (`bug`), **Wrong Hungarian** (`wrong-translation`),
       **Idea** (`suggestion`). All three labels already exist.
-- [ ] One text box. Both send buttons are disabled while it is empty.
-- [ ] Details added automatically and shown before sending: the scene, step and line on screen
+- [x] One text box. Both send buttons are disabled while it is empty.
+- [x] Details added automatically and shown before sending: the scene, step and line on screen
       (or the Word practice lesson id and title), build SHA and date, and phone and browser.
-- [ ] Opening and closing the report does not lose the place in a lesson, and stops any audio.
-- [ ] The text is kept on the phone until Tom taps Clear, so a report written offline, or not
+- [x] Opening and closing the report does not lose the place in a lesson, and stops any audio.
+- [x] The text is kept on the phone until Tom taps Clear, so a report written offline, or not
       submitted on the other page, is not lost.
-- [ ] "Save for later" says the issue is public.
-- [ ] No token or key in the bundle; no new dependency.
+- [x] "Save for later" says the issue is public.
+- [x] No token or key in the bundle; no new dependency.
 
 ### Nice to have
-- [ ] A Copy button, for when a link does not open or someone else wants to send Tom a report.
+- [x] A Copy button, for when a link does not open or someone else wants to send Tom a report.
 
 ### Out of scope
 - Screenshots. They can be added by hand on either page.
@@ -55,27 +55,27 @@ The Claude link parameters are documented under "Pre-fill sessions" at
 
 ## Design
 
-- A `ReportSheet` component: a bottom sheet over the current screen, so the lesson stays mounted
+- A `ReportSheet` component: a full-height `<dialog>` over the current screen, so the lesson stays mounted
   underneath. Opened by state in `App()`.
 - `reportContext()` is a pure function that turns the current place into plain lines. The player
-  passes its moment id, phase and line id up through `ctx`.
+  adds the scene and step; each step passes its line to `LessonFrame` as `at`.
 - `reportLinks({kind,text,context})` is a pure function returning the two URLs, each value
-  passed through `encodeURIComponent`. Text is capped at 1,500 characters to keep links short.
-- The draft lives under its own `localStorage` key, so the stats schema and `STORAGE_KEY` do not
-  change.
+  passed through `encodeURIComponent`. Text is capped at 1,000 characters to keep links short.
+- The draft is `stats.report`, saved through `useStats` as `docs/conventions.md` requires. It needs
+  no `STORAGE_KEY` bump. It keeps the place it was written about, wherever it is sent from.
 - The Claude prompt holds the report, the details, and a request to follow `CLAUDE.md`.
-- `micDevice()` already works out phone and browser, but its section is temporary. Move it to
-  UTILITIES so deleting the microphone test does not break reports.
+- `micDevice()` already works out phone and browser, but its section is temporary. It moves to
+  UTILITIES as `deviceInfo()`, so deleting the microphone test does not break reports.
 
 ## Implementation tasks
 
-- [ ] Move `micDevice()` to UTILITIES
-- [ ] Add `reportContext()` and `reportLinks()`
-- [ ] Add `ReportSheet` and the saved draft
-- [ ] Add the three entry points
-- [ ] Drive it in headless Chromium: each entry point, decoded links, accents, offline draft
-- [ ] Update `issue-manager`: it describes the old lesson schema and phases, not Moments
-- [ ] Update `docs/app-map.md`, `CONTEXT.md` and the feedback row in ADR 0004
+- [x] Move `micDevice()` to UTILITIES, as `deviceInfo()`
+- [x] Add `reportContext()` and `reportLinks()`
+- [x] Add `ReportSheet` and the saved draft
+- [x] Add the three entry points
+- [x] Drive it in headless Chromium: each entry point, decoded links, accents, offline draft
+- [x] Update `issue-manager`: it describes the old lesson schema and phases, not Moments
+- [x] Update `docs/app-map.md`, `CONTEXT.md` and the feedback row in ADR 0004
 
 ## Open questions
 
@@ -84,8 +84,12 @@ The Claude link parameters are documented under "Pre-fill sessions" at
 
 ## Acceptance criteria
 
-- [ ] From the middle of a scene, a report reaches a pre-filled Claude Code session naming the
+- [ ] On Tom's phone: from the middle of a scene, a report reaches a pre-filled Claude Code session naming the
       right scene, step and line, and closing the sheet returns to the same step.
-- [ ] The same report opens a pre-filled GitHub issue with the right label.
-- [ ] Text written offline is still there after closing and reopening the app.
-- [ ] The built bundle contains no token.
+- [ ] On Tom's phone: the same report opens a pre-filled GitHub issue with the right label.
+- [x] Text written offline is still there after closing and reopening the app.
+- [x] The built bundle contains no token.
+
+The links' contents, the return to the same step and the offline draft were checked in headless
+Chromium against the production build on 2026-12-26. The two real pages were not opened: that
+needs Tom's sign-in, so those two criteria stay open until his first use.
