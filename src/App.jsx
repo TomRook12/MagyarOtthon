@@ -4,14 +4,14 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 const BANDS=["A1","A2","B1","B2","C1"];
 const BAND_LABELS={"A1":"A1 — Foundation","A2":"A2 — Developing","B1":"B1 — Building","B2":"B2 — Expanding","C1":"C1 — Mastery"};
 const TRACKS = [
-  { id:"bath-time",     title:"Bath Time",              emoji:"🛁", color:"#2A6F95" },
-  { id:"bed-time",      title:"Bed Time",               emoji:"🌙", color:"#7256BD" },
-  { id:"getting-ready", title:"Getting Ready",          emoji:"🌅", color:"#9D5812" },
-  { id:"mealtimes",     title:"Mealtimes",              emoji:"🍽️", color:"#2F7459" },
-  { id:"school-run",    title:"School Run",             emoji:"🎒", color:"#AD4934" },
-  { id:"park",          title:"Going to the Park",      emoji:"🌳", color:"#447436" },
-  { id:"homework",      title:"Homework & School Prep", emoji:"📚", color:"#826435" },
-  { id:"playing",       title:"Playing",                emoji:"🧩", color:"#B53686" },
+  { id:"bath-time",     title:"Bath Time",              emoji:"🛁", color:"#276689" },
+  { id:"bed-time",      title:"Bed Time",               emoji:"🌙", color:"#694CB9" },
+  { id:"getting-ready", title:"Getting Ready",          emoji:"🌅", color:"#905010" },
+  { id:"mealtimes",     title:"Mealtimes",              emoji:"🍽️", color:"#2C6B52" },
+  { id:"school-run",    title:"School Run",             emoji:"🎒", color:"#9F4330" },
+  { id:"park",          title:"Going to the Park",      emoji:"🌳", color:"#3E6B32" },
+  { id:"homework",      title:"Homework & School Prep", emoji:"📚", color:"#775C31" },
+  { id:"playing",       title:"Playing",                emoji:"🧩", color:"#A5317A" },
 ];
 
 const LESSONS = [
@@ -1411,7 +1411,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
         <div style={{fontSize:11,fontWeight:800,color:C.sub,letterSpacing:0.5,textTransform:"uppercase",marginBottom:10}}>Missed</div>
         {missed.map(p=><div key={p.hu} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"10px 14px",marginBottom:6,display:"flex",alignItems:"center",gap:12}}>
           <div style={{flex:1}}>
-            <div style={{fontSize:15,fontWeight:700,color:C.text}}>{p.hu}</div>
+            <div lang="hu" style={{fontSize:15,fontWeight:700,color:C.text}}>{p.hu}</div>
             <div style={{fontSize:11,color:C.dim,fontStyle:"italic"}}>{p.pr}</div>
           </div>
           <div style={{fontSize:13,color:C.sub}}>{p.en}</div>
@@ -1432,7 +1432,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
           ?{width:"100%",padding:"13px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:10}
           :{width:"100%",padding:"14px",borderRadius:14,background:color,border:"none",color:C.white,fontSize:15,fontWeight:800,cursor:"pointer",marginTop:24}}>
         Next lesson → {nextLesson.title}
-        <span style={{display:"block",fontSize:11,fontWeight:600,opacity:0.75,marginTop:2}}>{BAND_LABELS[nextLesson.band]}</span>
+        <span style={{display:"block",fontSize:11,fontWeight:600,marginTop:2}}>{BAND_LABELS[nextLesson.band]}</span>
       </button>}
       {trackDone&&<div style={{textAlign:"center",fontSize:14,fontWeight:700,color:C.sub,marginTop:24}}>
         🏆 {track.title} complete — every lesson passed.
@@ -1449,7 +1449,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
 
   const mcBtn=(opt,i,isAns,isSel)=>{
     let st=null;if(ans!==null){if(isAns)st="correct";else if(isSel)st="wrong";}
-    return <button key={i} disabled={ans!==null} onClick={()=>{setAns(opt);advance(isAns);}}
+    return <button key={i} lang="hu" disabled={ans!==null} onClick={()=>{setAns(opt);advance(isAns);}}
       style={{width:"100%",padding:"13px 15px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,fontSize:15,fontWeight:600,cursor:ans?"default":"pointer",marginBottom:6,textAlign:"left"}}>{opt}</button>;
   };
 
@@ -1486,7 +1486,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
           return <button key={i} disabled={ans!==null} onClick={()=>{setAns(o.hu);advance(o.hu===q.answer);}}
             style={{padding:"14px 8px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,cursor:ans?"default":"pointer",display:"flex",flexDirection:"column",alignItems:"center",gap:6,minHeight:44}}>
             <Icon name={o.icon} color={color} size={60}/>
-            <span style={{fontSize:14,fontWeight:700}}>{o.hu}</span>
+            <span lang="hu" style={{fontSize:14,fontWeight:700}}>{o.hu}</span>
           </button>;})}
       </div>
     </div>}
@@ -1495,7 +1495,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       <div style={{fontSize:13,color:C.sub,textAlign:"center",marginBottom:6}}>Does this Hungarian:</div>
       {q.phrase.icon&&<div style={{textAlign:"center",marginBottom:4}}><Icon name={q.phrase.icon} color={color} size={40}/></div>}
       <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6}}>
-        <div style={{fontSize:19,fontWeight:800,color:C.text}}>{q.prompt}</div>
+        <div lang="hu" style={{fontSize:19,fontWeight:800,color:C.text}}>{q.prompt}</div>
         <SpeakBtn text={q.prompt} band={lesson.band} color={color}/>
       </div>
       <div style={{fontSize:12,color:C.dim,textAlign:"center",fontStyle:"italic",marginBottom:6}}>{q.promptPr}</div>
@@ -1513,15 +1513,15 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       {q.phrase.icon&&<div style={{textAlign:"center",marginTop:6}}><Icon name={q.phrase.icon} color={color} size={40}/></div>}
       <div style={{fontSize:12,color:C.dim,textAlign:"center",margin:"6px 0"}}>{q.prompt}</div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:6,margin:"10px 0 18px"}}>
-        <div style={{fontSize:19,fontWeight:800,color:C.text}}>{q.display}</div>
+        <div lang="hu" style={{fontSize:19,fontWeight:800,color:C.text}}>{q.display}</div>
         <SpeakBtn text={q.phrase.hu} band={lesson.band} color={color}/>
       </div>
       <div style={{display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",marginBottom:10}}>
         {q.options.map((opt,i)=>{let st=null;if(ans!==null){if(opt===q.answer)st="correct";else if(opt===ans)st="wrong";}
-          return <button key={i} disabled={ans!==null} onClick={()=>{setAns(opt);advance(opt===q.answer);}}
+          return <button key={i} lang="hu" disabled={ans!==null} onClick={()=>{setAns(opt);advance(opt===q.answer);}}
             style={{padding:"10px 16px",borderRadius:12,border:`2px solid ${st==="correct"?C.green:st==="wrong"?C.red:C.border}`,background:st==="correct"?`${C.green}12`:st==="wrong"?`${C.red}12`:C.card,color:st==="correct"?C.green:st==="wrong"?C.red:C.text,fontSize:15,fontWeight:700,cursor:ans?"default":"pointer"}}>{opt}</button>;})}
       </div>
-      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans===q.answer?C.green:C.red}}>{ans===q.answer?`✓ ${q.fullHu}`:`✗ ${q.answer} — ${q.fullHu}`}</div>}
+      {ans!==null&&<div lang="hu" style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans===q.answer?C.green:C.red}}>{ans===q.answer?`✓ ${q.fullHu}`:`✗ ${q.answer} — ${q.fullHu}`}</div>}
     </div>}
 
     {q.type==="fill_typed"&&<div>
@@ -1531,7 +1531,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
         style={{width:"100%",padding:"13px 15px",borderRadius:12,border:`2px solid ${ans===null?C.border:ans==="correct"?C.green:C.red}`,background:C.card,color:C.text,fontSize:16,fontWeight:600,outline:"none",boxSizing:"border-box"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!ans&&typed.trim())typeCheck();}}/>
       {!ans&&typed.trim()&&<button onClick={typeCheck} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:8}}>Check</button>}
-      {ans!==null&&<div style={{textAlign:"center",marginTop:10,fontSize:13,fontWeight:600,color:ans==="correct"?C.green:C.red}}>{ans==="correct"?`✓ ${q.answer}`:`✗ ${q.answer}`}{q.pr&&` — ${q.pr}`}</div>}
+      {ans!==null&&<div style={{textAlign:"center",marginTop:10,fontSize:13,fontWeight:600,color:ans==="correct"?C.green:C.red}}><span lang="hu">{ans==="correct"?`✓ ${q.answer}`:`✗ ${q.answer}`}</span>{q.pr&&` — ${q.pr}`}</div>}
     </div>}
 
     {q.type==="match"&&<div>
@@ -1547,7 +1547,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
             if(pair){const nm=[...ms.matched,pair.hu+"hu",pair.hu+"en"];setMs({sel:null,matched:nm,wrong:null});
               if(nm.length===q.pairs.length*2){q.pairs.forEach(p=>statsApi.recordPhrase(p.hu,true));setScore(s=>s+1);setAns("match_done");}}
             else{setMs({...ms,sel:null,wrong:item.text});setTimeout(()=>setMs(m=>({...m,wrong:null})),600);}
-          }} style={{padding:"12px 8px",borderRadius:11,border:`2px solid ${matched?C.green:sel?color:wr?C.red:C.border}`,background:matched?`${C.green}10`:sel?`${color}10`:wr?`${C.red}10`:C.card,color:matched?C.green:C.text,fontSize:13,fontWeight:600,cursor:matched?"default":"pointer",opacity:matched?0.4:1,textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center"}}>{item.icon?<Icon name={item.icon} color={color} size={38}/>:item.text}</button>;
+          }} lang={item.lang==="hu"?"hu":undefined} aria-label={item.icon?item.text:undefined} style={{padding:"12px 8px",borderRadius:11,border:`2px solid ${matched?C.green:sel?color:wr?C.red:C.border}`,background:matched?`${C.green}10`:sel?`${color}10`:wr?`${C.red}10`:C.card,color:matched?C.green:C.text,fontSize:13,fontWeight:600,cursor:matched?"default":"pointer",opacity:matched?0.4:1,textAlign:"center",display:"flex",alignItems:"center",justifyContent:"center"}}>{item.icon?<Icon name={item.icon} color={color} size={38}/>:item.text}</button>;
         })}
       </div>
     </div>}
@@ -1558,18 +1558,18 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       <div style={{minHeight:44,padding:"8px",borderRadius:11,border:`2px solid ${ans!==null?(ans==="sb_correct"?C.green:C.red):color+"60"}`,background:C.card,display:"flex",flexWrap:"wrap",gap:6,marginBottom:10,alignItems:"center"}}>
         {placed.length===0?<span style={{fontSize:12,color:C.dim,padding:"2px 4px"}}>tap tiles below to build the sentence</span>:
           placed.map((ti,pos)=><button key={pos} disabled={ans!==null} onClick={()=>setPlaced(p=>p.filter((_,j)=>j!==pos))}
-            style={{padding:"6px 10px",minHeight:44,borderRadius:8,border:`1.5px solid ${color}60`,background:`${color}15`,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{q.tiles[ti]}</button>)}
+            lang="hu" style={{padding:"6px 10px",minHeight:44,borderRadius:8,border:`1.5px solid ${color}60`,background:`${color}15`,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{q.tiles[ti]}</button>)}
       </div>
       <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:12}}>
         {q.tiles.map((tile,ti)=>placed.includes(ti)?null:
-          <button key={ti} disabled={ans!==null} onClick={()=>setPlaced(p=>[...p,ti])}
+          <button key={ti} lang="hu" disabled={ans!==null} onClick={()=>setPlaced(p=>[...p,ti])}
             style={{padding:"6px 10px",minHeight:44,borderRadius:8,border:`1.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:14,fontWeight:700,cursor:ans?"default":"pointer"}}>{tile}</button>)}
       </div>
       {ans===null&&placed.length===q.tiles.length&&<button onClick={()=>{
         const correct=JSON.stringify(placed.map(i=>q.tiles[i]))===JSON.stringify(q.correctTiles);
         advance(correct);setAns(correct?"sb_correct":"sb_wrong");speakHu(q.phrase.hu,lesson.band);
       }} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer"}}>Check</button>}
-      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans==="sb_correct"?C.green:C.red,marginBottom:6}}>{ans==="sb_correct"?"✓ Correct!":"✗ "+q.correctTiles.join(" ")}</div>}
+      {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans==="sb_correct"?C.green:C.red,marginBottom:6}}>{ans==="sb_correct"?"✓ Correct!":<span lang="hu">{"✗ "+q.correctTiles.join(" ")}</span>}</div>}
     </div>}
 
     </div>
@@ -1615,7 +1615,7 @@ function PlayBtn({onClick,label="Play",size=56}){
 }
 function Bubble({side,text}){
   const child=side==="child";
-  return <div style={{position:"absolute",left:child?"6%":"44%",top:child?"30%":"8%",maxWidth:child?"44%":"52%",background:C.card,border:`2.5px solid ${C.border}`,borderRadius:14,padding:"6px 10px",fontSize:15,fontWeight:700,color:C.text,lineHeight:1.25,boxSizing:"border-box"}}>
+  return <div lang="hu" style={{position:"absolute",left:child?"6%":"44%",top:child?"30%":"8%",maxWidth:child?"44%":"52%",background:C.card,border:`2.5px solid ${C.border}`,borderRadius:14,padding:"6px 10px",fontSize:15,fontWeight:700,color:C.text,lineHeight:1.25,boxSizing:"border-box"}}>
     {text}
     <span aria-hidden style={{position:"absolute",left:child?"30%":"24%",bottom:-8,width:12,height:12,background:C.card,borderRight:`2.5px solid ${C.border}`,borderBottom:`2.5px solid ${C.border}`,transform:"rotate(45deg)"}}/>
   </div>;
@@ -1654,15 +1654,16 @@ function Verdict({ok,text}){
 }
 function LineBlock({line}){
   return <div>
-    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
+    <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
     <div style={{fontSize:15,color:C.sub}}>{line.en}</div>
   </div>;
 }
 
 // ── Warm-up and Your turn: say it, reveal it, mark it.
-function SayCheck({moment,line,frame,prompt,ctx,onAnswer,buttonLabel="Show me"}){
+function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel="Show me"}){
   const [shown,setShown]=useState(false);
-  const reveal=()=>{setShown(true);playLine(moment,line);};
+  // A second tap on "Got it" lands on the next line's "Show me" button: ignore it for 400 ms.
+  const reveal=()=>{if(Date.now()-answeredAt.current<400)return;setShown(true);playLine(moment,line);};
   return <LessonFrame ctx={ctx}
     stage={<Stage moment={moment} frame={frame||line.frame}/>}
     footer={!shown
@@ -1676,7 +1677,7 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,buttonLabel="Show me"})
     {shown&&<div style={{display:"flex",alignItems:"center",gap:12,marginTop:6}}>
       <PlayBtn label={`Play ${line.hu}`} onClick={()=>playLine(moment,line)}/>
       <div>
-        <div style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
+        <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
         <div style={{fontSize:15,color:C.sub}}>{line.pr}</div>
       </div>
     </div>}
@@ -1709,7 +1710,7 @@ function MeetStep({moment,line,ctx,onNext}){
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label={`Play ${line.hu}`} onClick={()=>playLine(moment,line)}/>
       <div>
-        <div style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
+        <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}>{line.hu}</div>
         <div style={{fontSize:15,color:C.sub}}>{line.pr}</div>
       </div>
     </div>
@@ -1774,13 +1775,15 @@ function Question({moment,q,ctx,res,judge,onNext}){
         {Array.from({length:n},(_,k)=>{
           const j=placed[k];
           return j!==undefined
-            ?<button key={k} aria-label={`Remove ${q.tiles[j]}`} onClick={()=>untap(k)} style={tileStyle(answered)}>{q.tiles[j]}</button>
+            ?<button key={k} lang="hu" aria-label={`Remove ${q.tiles[j]}`} onClick={()=>untap(k)} style={tileStyle(answered)}>{q.tiles[j]}</button>
             :<div key={k} aria-hidden style={{minWidth:72,minHeight:48,boxSizing:"border-box",border:`2px dashed ${C.sub}`,borderRadius:12}}/>;
         })}
       </div>
       {answered?<LineBlock line={line}/>:<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        {q.tiles.map((t,i)=>placed.includes(i)?null
-          :<button key={i} onClick={()=>tapTile(i)} style={tileStyle(false)}>{t}</button>)}
+        {q.tiles.map((t,i)=>placed.includes(i)
+          // A used tile keeps its slot (hidden, so it neither shows nor takes taps); the others never move.
+          ?<button key={i} aria-hidden tabIndex={-1} disabled style={{...tileStyle(true),visibility:"hidden"}}>{t}</button>
+          :<button key={i} lang="hu" onClick={()=>tapTile(i)} style={tileStyle(false)}>{t}</button>)}
       </div>}
     </>;
   }
@@ -1788,7 +1791,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
     controls=<>
       <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
       {answered?<LineBlock line={line}/>:q.options.map(id=>{const o=getLine(moment,id);return <div key={id} style={{display:"flex",gap:8,alignItems:"center"}}>
-        <button onClick={()=>pick(id)} style={{...bigBtn("card"),flex:1,textAlign:"left",fontSize:18}}>{o.hu}</button>
+        <button lang="hu" onClick={()=>pick(id)} style={{...bigBtn("card"),flex:1,textAlign:"left",fontSize:18}}>{o.hu}</button>
         <PlayBtn size={44} label={`Play ${o.hu}`} onClick={()=>playLine(moment,o)}/>
       </div>;})}
     </>;
@@ -1855,7 +1858,7 @@ function TwistExchange({moment,ex,ctx,go}){
       ?<div aria-live="polite" style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{chosen.note}</div>
       :<>
         <div style={{fontSize:20,fontWeight:800,color:C.text}}>What do you say?</div>
-        {left.map(r=><button key={r.line} onClick={()=>pick(r)} style={{...bigBtn("card"),textAlign:"left",fontSize:18,minHeight:56}}>{getLine(moment,r.line).hu}</button>)}
+        {left.map(r=><button key={r.line} lang="hu" onClick={()=>pick(r)} style={{...bigBtn("card"),textAlign:"left",fontSize:18,minHeight:56}}>{getLine(moment,r.line).hu}</button>)}
       </>}
   </LessonFrame>;
 }
@@ -1875,7 +1878,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
     stage={<Stage moment={moment} frame={lastFrame(moment)} bubbles={[{key:"p",side:"parent",text:praise.hu}]}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say tonight</div>
-    {sayLines(moment).map(l=><button key={l.id} aria-pressed={pick===l.id}
+    {sayLines(moment).map(l=><button key={l.id} lang="hu" aria-pressed={pick===l.id}
       onClick={()=>{setPick(l.id);playLine(moment,l);}}
       style={{...bigBtn(pick===l.id?"mustard":"card"),minHeight:48,textAlign:"left",fontSize:17}}>{l.hu}</button>)}
   </LessonFrame>;
@@ -1885,6 +1888,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
 function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){
   const [phase,setPhase]=useState(warmup.length?"warm":"scene");
   const [idx,setIdx]=useState(0);
+  const answeredAt=useRef(0);   // when the last warm-up or Your turn answer was given
   useEffect(()=>()=>stopAudio(),[]);
   const says=sayLines(moment);
   const go=(p,i=0)=>{setPhase(p);setIdx(i);};
@@ -1893,16 +1897,16 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit}){
   const k=`${phase}-${idx}`;
   if(phase==="warm"){
     const item=warmup[idx];
-    return <SayCheck key={k} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx}
-      onAnswer={g=>{statsApi.markLine(lineKey(item.moment,item.line),g);idx+1<warmup.length?go("warm",idx+1):go("scene");}}/>;
+    return <SayCheck key={k} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx} answeredAt={answeredAt}
+      onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);idx+1<warmup.length?go("warm",idx+1):go("scene");}}/>;
   }
   if(phase==="scene")return <SceneStep key={k} moment={moment} ctx={ctx} onNext={()=>go("meet")}/>;
   if(phase==="meet")return <MeetStep key={k} moment={moment} line={says[idx]} ctx={ctx} onNext={()=>idx+1<says.length?go("meet",idx+1):go("build")}/>;
   if(phase==="build")return <BuildStep key={k} moment={moment} ctx={ctx} onDone={()=>go("turn")}/>;
   if(phase==="turn"){
     const line=says[idx];
-    return <SayCheck key={k} moment={moment} line={line} prompt="Say it out loud, then check." ctx={ctx}
-      onAnswer={g=>{statsApi.markLine(lineKey(moment,line),g);idx+1<says.length?go("turn",idx+1):go("twistIntro");}}/>;
+    return <SayCheck key={k} moment={moment} line={line} prompt="Say it out loud, then check." ctx={ctx} answeredAt={answeredAt}
+      onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(moment,line),g);idx+1<says.length?go("turn",idx+1):go("twistIntro");}}/>;
   }
   if(phase==="twistIntro")return <TwistIntro key={k} moment={moment} ctx={ctx} onNext={()=>go("twist")}/>;
   if(phase==="twist")return <TwistStep key={k} moment={moment} ctx={ctx} go={go}/>;
@@ -2011,7 +2015,7 @@ function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
   return <div>
     <div style={{padding:"18px 16px 14px",display:"flex",alignItems:"center",gap:10}}>
       <div style={{flex:1}}>
-        <div style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{greet[0]}</div>
+        <div lang="hu" style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{greet[0]}</div>
         <div style={{fontSize:14,color:C.sub,marginTop:2}}>{greet[1]}</div>
       </div>
       <button onClick={onOpenSettings} title="Settings" aria-label="Settings"
@@ -2020,7 +2024,7 @@ function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
     <div style={{padding:"4px 16px 80px"}}>
       {pending&&answered!==pending.moment.id&&<div style={{background:C.mustard,borderRadius:16,padding:"16px",marginBottom:16}}>
         <div style={{fontSize:14,color:C.text}}>Last time you picked</div>
-        <div style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
+        <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
         <div style={{display:"flex",gap:8,marginTop:12}}>
           <button onClick={()=>{answerTonight(pending.moment.id,true);setAnswered(pending.moment.id);}}
             style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:"none",background:C.teal,color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>I said it</button>
@@ -2087,18 +2091,20 @@ function TrackDetail({track,statsApi,onOpenLesson,onBack}){
           {bandLessons.map(l=>{
             const sc=stats.lessonScores[String(l.id)];
             const unlocked=isUnlocked(l,stats.lessonScores);
-            return <div key={l.id} onClick={()=>{if(unlocked)onOpenLesson(l);}}
-              style={{background:C.card,border:`1px solid ${sc?.passed?`${track.color}40`:C.border}`,borderRadius:10,padding:"11px 14px",marginBottom:6,cursor:unlocked?"pointer":"default",display:"flex",alignItems:"center",gap:10,opacity:unlocked?1:0.45}}>
-              <div style={{width:36,height:36,borderRadius:8,background:`${track.color}18`,color:track.color,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,flexShrink:0,lineHeight:1.2}}>
+            // A real button: keyboard users reach it with Tab and open it with Enter. Locked rows are disabled,
+            // shown at full opacity in C.sub (4.5:1+) with the lock icon saying so.
+            return <button key={l.id} type="button" disabled={!unlocked} onClick={()=>onOpenLesson(l)}
+              style={{display:"flex",alignItems:"center",gap:10,width:"100%",boxSizing:"border-box",textAlign:"left",font:"inherit",color:"inherit",background:C.card,border:`1px solid ${sc?.passed?`${track.color}40`:C.border}`,borderRadius:10,padding:"11px 14px",marginBottom:6,cursor:unlocked?"pointer":"default"}}>
+              <span style={{width:36,height:36,borderRadius:8,background:`${track.color}18`,color:track.color,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,flexShrink:0,lineHeight:1.2}}>
                 <span>{l.band}</span><span>{l.seq}</span>
-              </div>
-              <div style={{flex:1}}>
-                <div style={{fontSize:14,fontWeight:700,color:C.text}}>{l.title}</div>
-                {l.sub&&<div style={{fontSize:11,color:C.sub,marginTop:1}}>{l.sub}</div>}
-              </div>
+              </span>
+              <span style={{flex:1,minWidth:0}}>
+                <span style={{display:"block",fontSize:14,fontWeight:700,color:unlocked?C.text:C.sub}}>{l.title}</span>
+                {l.sub&&<span style={{display:"block",fontSize:11,color:C.sub,marginTop:1}}>{l.sub}</span>}
+              </span>
               {sc&&<span style={{fontSize:11,fontWeight:700,color:sc.passed?C.green:sc.best>=60?C.amber:C.red}}>{sc.best}%</span>}
-              <span style={{fontSize:15,color:C.dim}}>{unlocked?"›":"🔒"}</span>
-            </div>;
+              <span role="img" aria-label={unlocked?undefined:"Locked"} aria-hidden={unlocked||undefined} style={{fontSize:15,color:C.dim}}>{unlocked?"›":"🔒"}</span>
+            </button>;
           })}
         </div>;
       })}
