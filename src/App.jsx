@@ -1344,7 +1344,7 @@ function HomeScreen({statsApi,onStartMoment,onOpenPractice,onOpenSettings}){
       </div>}
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
         <img src={`${import.meta.env.BASE_URL}art/${moment.art}/refuse.webp`}
-          alt="A child with folded arms stands by the bath while a parent waits in the water with a duck"
+          alt="A child with folded arms stands by the bath while a parent beckons from beside it"
           style={{width:"100%",height:200,objectFit:"cover",display:"block",background:C.line}}/>
         <div style={{padding:"16px"}}>
           <div style={{fontSize:20,fontWeight:800,color:C.text}}>{moment.title}</div>
