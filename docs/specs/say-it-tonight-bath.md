@@ -163,11 +163,11 @@ colour can change without redrawing. It is an **authoring tool only**: it never 
 
 | Frame | Shows | Status |
 |---|---|---|
-| `bath-refuse` | Arms folded on the mat | Sample drawn ([view](assets/say-it-tonight-bath/bath-refuse.webp)), 63 KB |
-| `bath-in` | In the bath, foam on head | Sample drawn ([view](assets/say-it-tonight-bath/bath-in.webp)), 60 KB |
-| `bath-curious` | Leaning over the rim | To draw |
-| `bath-eyes` | Hands over eyes, on the mat | To draw |
-| `bath-shampoo` | Shampoo about to be poured | To draw |
+| `bath-refuse` | Arms folded on the mat | Done ([view](../../public/art/bath/refuse.webp)) |
+| `bath-in` | In the bath, foam on head | Done ([view](../../public/art/bath/in.webp)) |
+| `bath-curious` | Leaning over the rim | Done ([view](../../public/art/bath/curious.webp)) |
+| `bath-eyes` | Hands over eyes, on the mat | Done ([view](../../public/art/bath/eyes.webp)) |
+| `bath-shampoo` | Shampoo about to be poured | Done ([view](../../public/art/bath/shampoo.webp)) |
 
 Each frame is 1080 × 1000, five of them about 300 KB in total. The child is always clothed or
 covered by the tub and foam. Hotspots are fractions of the frame, not pixels, so they hold at any
@@ -179,7 +179,7 @@ Source: [`bathScene.ts`](assets/say-it-tonight-bath/bathScene.ts). To re-render,
 node <anidoodle>/skills/anidoodle/engine/tools/scaffold.mjs ~/art --still bathScene --size 1080x1000
 cp docs/specs/assets/say-it-tonight-bath/bathScene.ts ~/art/src/canvas-core/
 cd ~/art && npm install && npx playwright-core install chromium
-node tools/still.mjs bathScene --frames 0,30 --out out/bath-{frame}.png
+node tools/still.mjs bathScene --frames 0,30,60,90,120 --out out/bath-{frame}.png
 ```
 
 ### Audio
@@ -233,7 +233,7 @@ The first step would be adding a small backend, not moving the app.
 ## Implementation tasks
 
 - [ ] Check the seven Hungarian lines with the `hungarian-teacher` skill, extended to cover `MOMENTS[]`
-- [ ] Draw `bath-curious`, `bath-eyes`, `bath-shampoo`; export all five frames to `public/art/bath/`
+- [x] Draw `bath-curious`, `bath-eyes`, `bath-shampoo`; export all five frames to `public/art/bath/`
 - [ ] Create the `hungarian-voice` skill and generate the seven clips with an open-source voice
 - [ ] Replace the palette in `C`, move the 17 hardcoded colours in, check every existing screen
 - [ ] Bundle Nunito and remove the Google Fonts link
