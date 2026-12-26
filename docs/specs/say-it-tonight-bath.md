@@ -82,7 +82,7 @@ Four is the limit: enough for an exchange, few enough to remember by bath time.
 | `come` | parent | Gyere a kádba! | DYE-re o KÁD-bo | Come into the bath! | the tub |
 | `warm` | parent | Jó meleg a víz! | yó ME-leg o víz | The water's nice and warm! | the bubbles |
 | `duck` | parent | Itt a kacsa! | itt o KO-cho | Here's the duck! | the duck |
-| `eyes` | parent | Csukd be a szemed! | CHUKD be o SE-med | Close your eyes! | the child's face |
+| `eyes` | parent | Csukd be a szemed! | chukd be o SE-med | Close your eyes! | the child's face |
 | `wont` | child | Nem akarok! | nem O-ko-rok | I don't want to! | — |
 | `where` | child | Hol a kacsa? | hol o KO-cho | Where's the duck? | — |
 

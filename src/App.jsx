@@ -454,7 +454,7 @@ const MOMENTS=[
         cue:"They think it'll be cold. Reassure them.",frame:"curious",targets:["water","tub"],decoy:"kacsa",accept:["A víz jó meleg!"]},
       {id:"duck",who:"parent",hu:"Itt a kacsa!",      pr:"itt o KO-cho",        en:"Here's the duck!",
         cue:"They want their favourite toy. You've found it.",frame:"curious",targets:["duck"],decoy:"meleg"},
-      {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"CHUKD be o SE-med",   en:"Close your eyes!",
+      {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"chukd be o SE-med",   en:"Close your eyes!",
         cue:"Here comes the shampoo.",frame:"shampoo",targets:["face"],decoy:"kádba"},
       {id:"wont", who:"child", hu:"Nem akarok!",      pr:"nem O-ko-rok",        en:"I don't want to!"},
       {id:"where",who:"child", hu:"Hol a kacsa?",     pr:"hol o KO-cho",        en:"Where's the duck?"},
