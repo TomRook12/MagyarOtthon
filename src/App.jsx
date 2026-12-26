@@ -805,6 +805,150 @@ const MOMENTS=[
     ] },
 ];
 
+// ── Path: words first, then the scene that uses them ──
+// WORDS: `hu` is the form the scene uses. `pic` is [moment, frame, spot]: a crop of that picture.
+// Clips are public/audio/words/<id>.mp3; a phrase with `clip` reuses [audio folder, line].
+const WORDS=[
+  {id:"kacsa",hu:"kacsa",pr:"KO-cho",en:"duck",pic:["bath-in", "curious", "duck"]},
+  {id:"zokni",hu:"zokni",pr:"ZOK-ni",en:"sock",pic:["hide-seek", "behind", "feet"]},
+  {id:"maci",hu:"maci",pr:"MO-tsi",en:"teddy",pic:["bed-in", "refuse", "teddy"]},
+  {id:"labda",hu:"labda",pr:"LOB-do",en:"ball",pic:["park-home", "refuse", "ball"]},
+  {id:"cica",hu:"cica",pr:"TSI-tso",en:"cat",pic:["hide-seek", "behind", "cat"]},
+  {id:"a",hu:"a",pr:"o",en:"the"},
+  {id:"itt",hu:"itt",pr:"itt",en:"here"},
+  {id:"hol",hu:"hol",pr:"hol",en:"where"},
+  {id:"gyere",hu:"gyere",pr:"DYE-re",en:"come"},
+  {id:"igen",hu:"igen",pr:"I-gen",en:"yes"},
+  {id:"nem",hu:"nem",pr:"nem",en:"no, not"},
+  {id:"jo",hu:"jó",pr:"yó",en:"good"},
+  {id:"meg",hu:"még",pr:"még",en:"more, still"},
+  {id:"leves",hu:"leves",pr:"LE-vesh",en:"soup",pic:["dinner", "seated", "soup"]},
+  {id:"enni",hu:"enni",pr:"EN-ni",en:"to eat"},
+  {id:"kostold",hu:"kóstold meg",pr:"KÓSH-told meg",en:"taste it"},
+  {id:"egyel",hu:"egyél",pr:"E-dyél",en:"eat"},
+  {id:"kerek",hu:"kérek",pr:"KÉ-rek",en:"I'd like some"},
+  {id:"agyba",hu:"az ágyba",pr:"oz ÁDY-bo",en:"into bed",pic:["bed-in", "refuse", "bed"]},
+  {id:"takarozz",hu:"takarózz be",pr:"TO-ko-rózz be",en:"tuck yourself in"},
+  {id:"ejt",hu:"jó éjt",pr:"yó éyt",en:"goodnight"},
+  {id:"faradt",hu:"fáradt",pr:"FÁ-rodt",en:"tired"},
+  {id:"kadba",hu:"a kádba",pr:"o KÁD-bo",en:"into the bath",pic:["bath-in", "refuse", "tub"]},
+  {id:"viz",hu:"víz",pr:"víz",en:"water",pic:["bath-in", "curious", "water"]},
+  {id:"meleg",hu:"meleg",pr:"ME-leg",en:"warm"},
+  {id:"csukd",hu:"csukd be",pr:"chukd be",en:"close"},
+  {id:"szemed",hu:"szemed",pr:"SE-med",en:"your eyes"},
+  {id:"cipod",hu:"cipőd",pr:"TSI-pőd",en:"your shoes",pic:["out-door", "refuse", "shoes"]},
+  {id:"kabatod",hu:"kabátod",pr:"KO-bá-tod",en:"your coat",pic:["out-door", "refuse", "coat"]},
+  {id:"taskad",hu:"táskád",pr:"TÁSH-kád",en:"your bag",pic:["out-door", "refuse", "bag"]},
+  {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "found", "pencil"]},
+  {id:"nadragod",hu:"nadrágod",pr:"NOD-rá-god",en:"your trousers",pic:["dress-up", "dressed", "trousers"]},
+  {id:"oltozz",hu:"öltözz fel",pr:"ÖL-tözz fel",en:"get dressed"},
+  {id:"vedd",hu:"vedd fel",pr:"vedd fel",en:"put on"},
+  {id:"akarok",hu:"nem akarok",pr:"nem O-ko-rok",en:"I don't want to"},
+  {id:"talalom",hu:"nem találom",pr:"nem TO-lá-lom",en:"I can't find it"},
+  {id:"elkesunk",hu:"elkésünk",pr:"EL-ké-shünk",en:"we'll be late"},
+  {id:"megyek",hu:"megyek",pr:"ME-dyek",en:"I'm going"},
+  {id:"taskam",hu:"táskám",pr:"TÁSH-kám",en:"my bag"},
+  {id:"ulj",hu:"ülj ide",pr:"üly I-de",en:"sit here"},
+  {id:"szep",hu:"de szép",pr:"de sép",en:"how lovely"},
+  {id:"nincs",hu:"nincs",pr:"ninch",en:"there isn't one"},
+  {id:"ceruzam",hu:"ceruzám",pr:"TSE-ru-zám",en:"my pencil"},
+  {id:"en",hu:"én",pr:"én",en:"I, me"},
+  {id:"vagy",hu:"vagy",pr:"vody",en:"you are"},
+  {id:"vagyok",hu:"vagyok",pr:"VO-dyok",en:"I am"},
+  {id:"latom",hu:"látom",pr:"LÁ-tom",en:"I can see it"},
+  {id:"most",hu:"most",pr:"mosht",en:"now"},
+  {id:"menjunk",hu:"menjünk",pr:"MEN-yünk",en:"let's go"},
+  {id:"haza",hu:"haza",pr:"HO-zo",en:"home (going there)"},
+  {id:"egyszer",hu:"még egyszer",pr:"még EDY-ser",en:"once more"},
+  {id:"aztan",hu:"aztán",pr:"OZ-tán",en:"then"},
+  {id:"megyunk",hu:"megyünk",pr:"ME-dyünk",en:"we're going"},
+  {id:"fogd",hu:"fogd meg",pr:"fogd meg",en:"hold"},
+  {id:"kezem",hu:"kezem",pr:"KE-zem",en:"my hand",pic:["park-home", "hand", "hand"]},
+  {id:"labad",hu:"lábad",pr:"LÁ-bod",en:"your foot"},
+  {id:"megvagy",hu:"megvagy",pr:"MEG-vody",en:"got you"},
+  {id:"bujok",hu:"bújok el",pr:"BÚ-yok el",en:"I'm hiding"},
+  {id:"talalsz",hu:"nem találsz meg",pr:"nem TO-láls meg",en:"you won't find me"},
+];
+const WORD_LESSONS=[
+  { id:"first-things", title:"First things", sub:"Five things you'll meet around the house", words:["kacsa", "zokni", "maci", "labda", "cica"],
+    phrases:[] },
+  { id:"here-where", title:"Here and where", sub:"Three small words that do a lot", words:["a", "itt", "hol"],
+    phrases:[
+      {id:"p-here-where-1",hu:"Itt a kacsa!",pr:"itt o KO-cho",en:"Here's the duck!",clip:["bath", "duck"]},
+      {id:"p-here-where-2",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",clip:["dress", "where"]},
+      {id:"p-here-where-3",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",clip:["park", "ball"]},
+      {id:"p-here-where-4",hu:"Hol a maci?",pr:"hol o MO-tsi",en:"Where's the teddy?",clip:["bed", "where"]},
+    ] },
+  { id:"come-on", title:"Come, yes and no", sub:"The words you'll say most", words:["gyere", "igen", "nem", "jo", "meg"],
+    phrases:[
+      {id:"p-come-on-1",hu:"Gyere, itt a cica!",pr:"DYE-re, itt o TSI-tso",en:"Come here, here's the cat!"},
+      {id:"p-come-on-2",hu:"Igen, itt a labda!",pr:"I-gen, itt o LOB-do",en:"Yes, here's the ball!"},
+    ] },
+  { id:"dinner-words", title:"Dinner words", sub:"For soup and second helpings", words:["leves", "enni", "kostold", "egyel", "kerek"],
+    phrases:[
+      {id:"p-dinner-words-1",hu:"Itt a leves!",pr:"itt o LE-vesh",en:"Here's the soup!",clip:["dinner", "soup"]},
+      {id:"p-dinner-words-2",hu:"Jó a leves!",pr:"yó o LE-vesh",en:"The soup's good!"},
+    ] },
+  { id:"bed-words", title:"Bedtime words", sub:"For the last ten minutes of the day", words:["agyba", "takarozz", "ejt", "faradt"],
+    phrases:[
+      {id:"p-bed-words-1",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",clip:["bed", "come"]},
+      {id:"p-bed-words-2",hu:"Jó éjt, maci!",pr:"yó éyt, MO-tsi",en:"Goodnight, teddy!"},
+    ] },
+  { id:"bath-words", title:"Bath words", sub:"Water, eyes and getting in", words:["kadba", "viz", "meleg", "csukd", "szemed"],
+    phrases:[
+      {id:"p-bath-words-1",hu:"Meleg a víz!",pr:"ME-leg o víz",en:"The water's warm!"},
+      {id:"p-bath-words-2",hu:"Gyere a kádba!",pr:"DYE-re o KÁD-bo",en:"Come into the bath!",clip:["bath", "come"]},
+    ] },
+  { id:"your-things", title:"Your things", sub:"A -d on the end means it's yours", words:["cipod", "kabatod", "taskad", "ceruzad", "nadragod"],
+    phrases:[
+      {id:"p-your-things-1",hu:"Hol a cipőd?",pr:"hol o TSI-pőd",en:"Where are your shoes?"},
+      {id:"p-your-things-2",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",clip:["door", "coat"]},
+      {id:"p-your-things-3",hu:"Hol a táskád?",pr:"hol o TÁSH-kád",en:"Where's your bag?"},
+    ] },
+  { id:"dress-words", title:"Getting dressed words", sub:"Put it on, and why they won't", words:["oltozz", "vedd", "akarok", "talalom"],
+    phrases:[
+      {id:"p-dress-words-1",hu:"Vedd fel a kabátod!",pr:"vedd fel o KO-bá-tod",en:"Put your coat on!"},
+      {id:"p-dress-words-2",hu:"Gyere, öltözz fel!",pr:"DYE-re, ÖL-tözz fel",en:"Come on, get dressed!",clip:["dress", "come"]},
+    ] },
+  { id:"door-words", title:"Leaving the house words", sub:"Late again", words:["elkesunk", "megyek", "taskam"],
+    phrases:[
+      {id:"p-door-words-1",hu:"Gyere, elkésünk!",pr:"DYE-re, EL-ké-shünk",en:"Come on, we'll be late!",clip:["door", "hurry"]},
+      {id:"p-door-words-2",hu:"Hol a táskám?",pr:"hol o TÁSH-kám",en:"Where's my bag?",clip:["door", "where"]},
+    ] },
+  { id:"homework-words", title:"Homework words", sub:"Sitting down is half of it", words:["ulj", "szep", "nincs", "ceruzam"],
+    phrases:[
+      {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üly I-de",en:"Come and sit here!",clip:["homework", "sit"]},
+      {id:"p-homework-words-2",hu:"De szép maci!",pr:"de sép MO-tsi",en:"What a lovely teddy!"},
+    ] },
+  { id:"i-and-you", title:"I and you", sub:"The ending says who it is", words:["en", "vagy", "vagyok", "latom", "most"],
+    phrases:[
+      {id:"p-i-and-you-1",hu:"Itt vagyok!",pr:"itt VO-dyok",en:"I'm here!"},
+      {id:"p-i-and-you-2",hu:"Hol vagy?",pr:"hol vody",en:"Where are you?",clip:["hide", "where"]},
+      {id:"p-i-and-you-3",hu:"Most én!",pr:"mosht én",en:"My turn now!"},
+    ] },
+  { id:"park-words", title:"Going home words", sub:"One more go, then home", words:["menjunk", "haza", "egyszer", "aztan", "megyunk", "fogd", "kezem"],
+    phrases:[
+      {id:"p-park-words-1",hu:"Menjünk haza!",pr:"MEN-yünk HO-zo",en:"Let's go home!"},
+      {id:"p-park-words-2",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",clip:["park", "hand"]},
+    ] },
+  { id:"hide-words", title:"Hide and seek words", sub:"For finding feet under curtains", words:["labad", "megvagy", "bujok", "talalsz"],
+    phrases:[
+      {id:"p-hide-words-1",hu:"Látom a lábad!",pr:"LÁ-tom o LÁ-bod",en:"I can see your foot!",clip:["hide", "see"]},
+      {id:"p-hide-words-2",hu:"Itt vagy!",pr:"itt vody",en:"There you are!"},
+    ] },
+];
+// A step is ["w", word lesson id] or ["m", moment id]. The order is a suggestion: nothing is locked.
+const LEVELS=[
+  { id:"first", title:"First words", sub:"Start here if it's all new",
+    steps:[["w","first-things"],["w","here-where"],["w","come-on"]] },
+  { id:"evening", title:"Evening at home", sub:"Come here, and here it is",
+    steps:[["w","dinner-words"],["m","dinner"],["w","bed-words"],["m","bed-in"],["w","bath-words"],["m","bath-in"]] },
+  { id:"things", title:"Your things", sub:"Shoes, coats and lost pencils",
+    steps:[["w","your-things"],["w","dress-words"],["m","dress-up"],["w","door-words"],["m","out-door"],["w","homework-words"],["m","homework"]] },
+  { id:"talk", title:"Whole sentences", sub:"Saying what you mean",
+    steps:[["w","i-and-you"],["w","park-words"],["m","park-home"],["w","hide-words"],["m","hide-seek"]] },
+];
+
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 // Reorder so no two adjacent questions drill the same phrase. Greedy: repeatedly take the
@@ -992,10 +1136,76 @@ function requeueMissed(moment,rest,q){
   return out;
 }
 
+// ── Path and progress. Pure, so the validator can run them. ──
+const LEVEL_NAMES=["New","Learning","Sticking","Known"];
+function boxLevel(rec){const b=rec?.box||0;return b===0?0:b<3?1:b<5?2:3;}
+function getWord(id){return WORDS.find(w=>w.id===id)||null;}
+function getWordLesson(id){return WORD_LESSONS.find(l=>l.id===id)||null;}
+// An ending is a Twist reply that ends the scene. Its id is "<child line>.<reply line>".
+function sceneEndings(m){return m.twist.flatMap(ex=>ex.replies.filter(r=>r.end).map(r=>({id:`${ex.says}.${r.line}`,frame:r.frame,note:r.note})));}
+function foundEndings(stats,m){const f=stats.moments[m.id]?.endings||[];return sceneEndings(m).filter(e=>f.includes(e.id));}
+function lineLevels(stats,m){return sayLines(m).map(l=>boxLevel(stats.lines[lineKey(m,l)]));}
+function isSceneComplete(stats,m){return lineLevels(stats,m).every(n=>n===3)&&foundEndings(stats,m).length===sceneEndings(m).length;}
+// Stamps the date a scene becomes complete. Never removed, even if a line is forgotten later.
+function stampComplete(stats,today=localDate()){
+  const done=MOMENTS.filter(m=>!stats.moments[m.id]?.complete&&isSceneComplete(stats,m));
+  if(!done.length)return stats;
+  const moments={...stats.moments};
+  done.forEach(m=>{moments[m.id]={...moments[m.id],complete:today};});
+  return{...stats,moments};
+}
+function addDay(stats,today=localDate()){return stats.days.includes(today)?stats:{...stats,days:[...stats.days,today]};}
+// Monday to Sunday of this week: was each day practised?
+function weekDays(stats,today=localDate()){
+  const [y,m,d]=today.split("-").map(Number), back=(new Date(y,m-1,d).getDay()+6)%7;
+  return Array.from({length:7},(_,i)=>stats.days.includes(addDays(today,i-back)));
+}
+function getStep([kind,id]){const item=kind==="w"?getWordLesson(id):getMoment(id);return{kind,id,item,title:item.title};}
+function stepDone(stats,[kind,id]){return((kind==="w"?stats.wordLessons:stats.moments)[id]?.runs||0)>0;}
+function levelDone(stats,level){return level.steps.filter(x=>stepDone(stats,x)).length;}
+function nextStep(stats){for(const level of LEVELS)for(const x of level.steps)if(!stepDone(stats,x))return{level,...getStep(x)};return null;}
+function levelOf(kind,id){return LEVELS.find(l=>l.steps.some(x=>x[0]===kind&&x[1]===id));}
+// Everything due, lines and words together, oldest first.
+function getDuePractice(stats,today=localDate(),max=8){
+  const words=WORDS.map(word=>({kind:"word",word,rec:stats.words[word.id]})).filter(x=>x.rec&&x.rec.due<=today);
+  const lines=getDueLines(stats,today,99).map(x=>({kind:"line",...x}));
+  return[...lines,...words].sort((a,b)=>a.rec.due.localeCompare(b.rec.due)).slice(0,max);
+}
+// The played, unfinished scene with least left to do.
+function closestToComplete(stats){
+  return MOMENTS.filter(m=>stats.moments[m.id]?.runs>0&&!stats.moments[m.id].complete)
+    .map(m=>({moment:m,lines:lineLevels(stats,m).filter(n=>n<3).length,endings:sceneEndings(m).length-foundEndings(stats,m).length}))
+    .sort((a,b)=>(a.lines+a.endings)-(b.lines+b.endings))[0]||null;
+}
+// A word lesson as a list of steps: meet two words, hear them, repeat; then read them all; then phrases.
+// `known` skips the meeting. Options come from this lesson first, then from words met earlier on the path.
+function buildWordLesson(lesson,known=false){
+  const ids=lesson.words, order=LEVELS.flatMap(l=>l.steps).filter(x=>x[0]==="w").map(x=>x[1]);
+  const earlier=order.slice(0,order.indexOf(lesson.id)).flatMap(id=>getWordLesson(id).words);
+  const options=id=>{
+    const same=x=>x!==id&&getWord(x).en!==getWord(id).en&&getWord(x).hu!==getWord(id).hu;
+    return shuffle([id,...[...shuffle(ids.filter(same)),...shuffle(earlier.filter(same))].slice(0,2)]);
+  };
+  const steps=[];
+  if(!known)for(let i=0;i<ids.length;i+=2){
+    const pair=ids.slice(i,i+2);
+    pair.forEach(word=>steps.push({type:"meet",word}));
+    shuffle(pair).forEach(word=>steps.push({type:"hear",word,options:options(word)}));
+  }
+  shuffle(ids).forEach(word=>steps.push({type:"pick",word,options:options(word)}));
+  lesson.phrases.forEach(p=>{
+    const own=plainTokens(p.hu);
+    const extra=shuffle([...ids,...earlier].map(id=>getWord(id).hu).filter(h=>!h.includes(" ")&&!own.includes(h)))[0];
+    steps.push({type:"phrase",phrase:p.id,tiles:shuffle(extra?[...own,extra]:own)});
+  });
+  return steps;
+}
+function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,]/g,"").split(" ");}
+
 // ─── STATS HOOK ───────────────────────────────────────────────────────────
 const STORAGE_KEY="magyar-otthon-stats-v3";
 const DEFAULT_SETTINGS={autoPlayAudio:true};
-function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},settings:{...DEFAULT_SETTINGS}};}
+function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},days:[],settings:{...DEFAULT_SETTINGS}};}
 function loadStats(){
   const base=defaultStats();
   try{
@@ -1056,13 +1266,28 @@ function useStats(){
 
   // Moments. `key` is lineKey(): progress hangs on ids, so correcting a phrase loses nothing.
   const markLine=useCallback((key,gotIt)=>{
-    setStats(s=>({...s,lines:{...s.lines,[key]:scheduleLine(s.lines[key],gotIt,localDate())}}));
+    setStats(s=>stampComplete({...s,lines:{...s.lines,[key]:scheduleLine(s.lines[key],gotIt,localDate())}}));
   },[]);
   const finishMoment=useCallback((id,lineId)=>{
-    setStats(s=>({...s,moments:{...s.moments,[id]:{
+    setStats(s=>addDay({...s,moments:{...s.moments,[id]:{...s.moments[id],
       runs:(s.moments[id]?.runs||0)+1,last:localDate(),tonight:{line:lineId,at:Date.now(),said:null},
     }}}));
   },[]);
+  // Saved the moment it is reached, so closing the scene afterwards does not lose it.
+  const recordEnding=useCallback((id,endingId)=>{
+    setStats(s=>{
+      const found=s.moments[id]?.endings||[];
+      if(found.includes(endingId))return s;
+      return stampComplete({...s,moments:{...s.moments,[id]:{...s.moments[id],endings:[...found,endingId]}}});
+    });
+  },[]);
+  const markWord=useCallback((id,gotIt)=>{
+    setStats(s=>({...s,words:{...s.words,[id]:scheduleLine(s.words[id],gotIt,localDate())}}));
+  },[]);
+  const finishWordLesson=useCallback((id)=>{
+    setStats(s=>addDay({...s,wordLessons:{...s.wordLessons,[id]:{runs:(s.wordLessons[id]?.runs||0)+1,last:localDate()}}}));
+  },[]);
+  const finishPractice=useCallback(()=>{setStats(s=>addDay(s));},[]);
   // "Not yet" is not a failure: it restarts the wait, so the question comes back next time.
   const answerTonight=useCallback((id,said)=>{
     setStats(s=>{
@@ -1078,7 +1303,7 @@ function useStats(){
     return phrases.filter(p=>{const sc=stats.phraseScores[p.hu];return sc&&sc.wrong>0&&sc.wrong>=sc.right;});
   },[stats]);
 
-  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,getWeakItems,markLine,finishMoment,answerTonight};
+  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,finishWordLesson,finishPractice};
 }
 
 // ─── QUESTION GENERATORS ──────────────────────────────────────────────────
