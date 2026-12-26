@@ -232,21 +232,21 @@ The first step would be adding a small backend, not moving the app.
 
 ## Implementation tasks
 
-- [ ] Check the seven Hungarian lines with the `hungarian-teacher` skill, extended to cover `MOMENTS[]`
+- [x] Check the seven Hungarian lines with the `hungarian-teacher` skill, extended to cover `MOMENTS[]`
 - [x] Draw `bath-curious`, `bath-eyes`, `bath-shampoo`; export all five frames to `public/art/bath/`
 - [ ] Create the `hungarian-voice` skill and generate the seven clips with an open-source voice
-- [ ] Replace the palette in `C`, move the 17 hardcoded colours in, check every existing screen
-- [ ] Bundle Nunito and remove the Google Fonts link
+- [x] Replace the palette in `C`, move the 17 hardcoded colours in, check every existing screen
+- [x] Bundle Nunito and remove the Google Fonts link
 - [x] Add `MOMENTS[]`, extend `useStats` with `moments` and `lines`, add the schedule helper
-- [ ] Build the stage: picture, speech bubbles, hotspots, frame changes
-- [ ] Build steps 1–2 (Scene, Meet)
-- [ ] Build step 3 (three formats, missed-line return, `accept` lists)
-- [ ] Build steps 4–6 (Your turn, Twist, Tonight) and the step 0 warm-up
-- [ ] Rebuild Home; move the old lessons behind "Word practice"
-- [ ] Add `sw.js` and its registration
-- [ ] Extend `validate-curriculum.mjs` to check `MOMENTS[]`: ids resolve, every line is met before use, every twist path reaches the end
-- [ ] Update `CONTEXT.md`, `docs/app-map.md`, `docs/architecture.md` and `docs/conventions.md`
-- [ ] Add ADRs: image files now that a service worker exists (supersedes 0007); spaced schedule (amends 0003)
+- [x] Build the stage: picture, speech bubbles, hotspots, frame changes
+- [x] Build steps 1–2 (Scene, Meet)
+- [x] Build step 3 (three formats, missed-line return, `accept` lists)
+- [x] Build steps 4–6 (Your turn, Twist, Tonight) and the step 0 warm-up
+- [x] Rebuild Home; move the old lessons behind "Word practice"
+- [x] Add `sw.js` and its registration
+- [x] Extend `validate-curriculum.mjs` to check `MOMENTS[]`: ids resolve, every line is met before use, every twist path reaches the end
+- [x] Update `CONTEXT.md`, `docs/app-map.md`, `docs/architecture.md` and `docs/conventions.md`
+- [x] Add ADRs: image files now that a service worker exists (supersedes 0007); spaced schedule (amends 0003)
 
 ## Decisions (Tom, 2026-12-26)
 
