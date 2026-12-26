@@ -2304,7 +2304,7 @@ function micReport({rows,opens,info,check,asked}){
     `SpeechRecognition exists: ${speech?"yes":"no"} (never used)`,
     `Milliseconds to open the microphone: first ${ms.length?opens[0]:"-"}, median ${median}, max ${ms.length?ms[ms.length-1]:"-"}`,
     `Sound check: clip sounded ${check.q1??"not answered"}; could hear self ${check.q2??"not answered"}`,
-    `Totals: right line ${right} of ${counted.length}; sure ${sure}; wrong when sure ${wrong}; too quiet ${quiet} (not counted); retries ${retries}; no counted attempt ${none}`,
+    `Totals: best guess right (sure or not) ${right} of ${counted.length}; sure ${sure}; wrong when sure ${wrong}; too quiet ${quiet} (not counted); retries ${retries}; no counted attempt ${none}`,
     `Phone asked for the microphone: ${asked??"not answered"}`,
     "Lines: scene.line | best | ratio | distances | seconds | loudness | swing | retries",
   ];
@@ -2497,13 +2497,14 @@ function MicTest({onBack}){
   // Leaving the page or hiding it closes the microphone and stops any clip.
   useEffect(()=>{
     M.alive=true;
-    const hide=()=>{if(document.hidden)micStop(false);};
+    const leave=()=>micStop(false);
+    const hide=()=>{if(document.hidden)leave();};
     document.addEventListener("visibilitychange",hide);
-    window.addEventListener("pagehide",hide);
+    window.addEventListener("pagehide",leave);
     return()=>{
       M.alive=false;
       document.removeEventListener("visibilitychange",hide);
-      window.removeEventListener("pagehide",hide);
+      window.removeEventListener("pagehide",leave);
       micStop(false);
       stopAudio();
       if(M.latest)URL.revokeObjectURL(M.latest.url);
@@ -2547,7 +2548,7 @@ function MicTest({onBack}){
   if(phase==="check"){
     const hasRec=!!latest&&latest.key==="check";
     return <div>
-      <Header title="Sound check" sub="Microphone test"/>
+      <Header title="Sound check" sub="Microphone test" onBack={onBack}/>
       <div style={micPad}>
         <div style={micCard}>
           <div lang="hu" style={{fontSize:24,fontWeight:800,color:C.text}}>{MIC_CHECK.line.hu}</div>
@@ -2623,8 +2624,8 @@ function MicTest({onBack}){
     <Header title="Results" sub="Microphone test" onBack={onBack}/>
     <div style={micPad}>
       <div style={micCard}>
-        <p style={{fontSize:18,fontWeight:800,color:C.text,margin:"0 0 8px"}}>I picked the right line for {right} of {counted.length}.</p>
-        <p style={{fontSize:16,fontWeight:700,color:C.text,margin:"0 0 8px"}}>Sure {micTimes(sure)}, and wrong {micTimes(wrong)} when sure.</p>
+        <p style={{fontSize:18,fontWeight:800,color:C.text,margin:"0 0 8px"}}>My best guess was the right line for {right} of {counted.length}.</p>
+        <p style={{fontSize:16,fontWeight:700,color:C.text,margin:"0 0 8px"}}>I was sure {micTimes(sure)}, and wrong {micTimes(wrong)} when sure.</p>
         <p style={micSub}>Too quiet {micTimes(quiet)}, not counted. Retries: {retries}. No counted attempt: {rows.length-counted.length} of {MIC_TOTAL}.</p>
       </div>
       <div style={micCard}>
