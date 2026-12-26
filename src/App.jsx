@@ -520,7 +520,7 @@ const MOMENTS=[
       {type:"make",line:"come",frame:"refuse"},
       {type:"which",line:"where",frame:"refuse",after:"search"},
       {type:"find",line:"trousers",frame:"dressed"},
-      {type:"make",line:"found",frame:"search",after:"cat"},
+      {type:"make",line:"found",frame:"cat"},
     ],
     twistIntro:"Next morning. Same pyjamas, same missing sock.",
     twist:[
