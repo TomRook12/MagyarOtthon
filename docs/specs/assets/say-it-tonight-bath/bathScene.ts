@@ -1,5 +1,5 @@
 // BATH SCENE · look sample for the "Say it tonight" lesson (docs/specs/say-it-tonight-bath.md).
-// Two states of one picture: frame 0, the child won't get in; frame 30, the child is in the bath.
+// Five states of one picture, one per 30 frames: 0 refuse, 30 curious, 60 eyes, 90 shampoo, 120 in.
 // Drawn with anidoodle (github.com/alexgreensh/anidoodle, Apache-2.0) in its mid-century gouache
 // medium: opaque flats with ragged edges, dry brush over them, a loose ink line off register.
 // The edge/dry-brush helpers below are adapted (modified) from that project's midCentury.ts,
@@ -24,7 +24,10 @@ const limb = (c: P[], r: number[]): P[] => {
   return [...A, ...B.reverse()];
 };
 
-const paint = (ctx: Ctx, env: Env, after: boolean) => {
+export type State = "refuse" | "curious" | "eyes" | "shampoo" | "in";
+export const STATES: State[] = ["refuse", "curious", "eyes", "shampoo", "in"];
+const paint = (ctx: Ctx, env: Env, st: State) => {
+  const after = st === "shampoo" || st === "in";
   const g = new Gfx(ctx, env, 0, BRUSH), C = PAL; let seed = 1;
   ctx.setTransform(env.scale, 0, 0, env.scale, 0, 0);
   const S = (pts: P[], col: string) => { const a = Math.sqrt(area(pts)), e = displace(dens(pts), clamp(a * 0.011, 0.3, 2.6), 0.11, 2, 40 + seed++); ctx.fillStyle = col; ctx.beginPath(); e.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); };
@@ -58,7 +61,7 @@ const paint = (ctx: Ctx, env: Env, after: boolean) => {
   [[74, 62, 72, 220], [96, 62, 88, 170], [302, 62, 304, 220], [280, 62, 288, 170]].forEach(([a, b, c, d]) => L([[a, b], [c, d]], 1.4)); L([[36, 50], [342, 48]], 4);
   // shelf
   S(rect(884, 268, 178, 16), C.hairA); L([[884, 285], [1062, 284]], 2);
-  S(sm([[912, 266], [906, 226], [910, 196], [926, 184], [946, 184], [960, 196], [964, 226], [958, 266]]), C.leaf); S(rect(925, 164, 20, 22), C.white); S(rect(914, 214, 42, 28), C.white); L([[912, 266], [906, 226], [910, 196], [926, 184]], 1.8); L([[919, 163], [952, 161], [960, 170]], 3);
+  if (st !== "shampoo") { S(sm([[912, 266], [906, 226], [910, 196], [926, 184], [946, 184], [960, 196], [964, 226], [958, 266]]), C.leaf); S(rect(925, 164, 20, 22), C.white); S(rect(914, 214, 42, 28), C.white); L([[912, 266], [906, 226], [910, 196], [926, 184]], 1.8); L([[919, 163], [952, 161], [960, 170]], 3); }
   S(rect(986, 244, 58, 24), C.pink); S(rect(994, 222, 46, 22), C.mustard); L([[986, 244], [1044, 243], [1044, 266]], 1.6); L([[994, 243], [994, 222], [1040, 221]], 1.6);
   // towel on its hook
   S(sm([[392, 318], [420, 316], [442, 350], [450, 440], [446, 556], [410, 562], [368, 556], [362, 440], [370, 350]]), C.white);
@@ -96,13 +99,15 @@ const paint = (ctx: Ctx, env: Env, after: boolean) => {
     L([[x - 66, y - 24], [x - 46, y + 16], [x - 22, y + 32]], 2); L([[x - 66, y - 24], [x - 30, y - 18], [x + 4, y - 22], [x + 2, y - 46], [x + 14, y - 66], [x + 36, y - 69], [x + 52, y - 56]], 2); L([[x + 50, y - 41], [x + 70, y - 42]], 1.3); L([[x - 26, y + 12], [x - 6, y + 18], [x + 14, y + 6]], 1.5);
   };
   // the child's head, from the front; mood changes only the features, never the head
-  const kid = (x: number, y: number, happy: boolean) => {
+  const kid = (x: number, y: number, mood: "cross" | "happy" | "oh" | "hidden") => {
     S(ell(x - 57, y + 8, 11, 14), C.skin); S(ell(x + 57, y + 8, 11, 14), C.skin); L([[x - 60, y - 4], [x - 69, y + 8], [x - 60, y + 21]], 1.7); L([[x + 60, y - 4], [x + 69, y + 8], [x + 60, y + 21]], 1.7);
     S(sm([[x - 56, y - 16], [x - 40, y - 54], [x, y - 64], [x + 40, y - 54], [x + 56, y - 16], [x + 54, y + 22], [x + 30, y + 52], [x, y + 60], [x - 30, y + 52], [x - 54, y + 22]]), C.skin);
     S(sm([[x - 62, y - 2], [x - 62, y - 42], [x - 38, y - 72], [x - 8, y - 80], [x - 2, y - 98], [x + 14, y - 82], [x + 42, y - 70], [x + 62, y - 40], [x + 61, y - 2], [x + 48, y - 26], [x + 22, y - 40], [x + 6, y - 28], [x - 14, y - 42], [x - 34, y - 28], [x - 50, y - 24]]), C.hairC);
     L([[x - 62, y - 2], [x - 62, y - 42], [x - 38, y - 72], [x - 8, y - 80], [x - 2, y - 98], [x + 14, y - 82], [x + 42, y - 70], [x + 62, y - 40], [x + 61, y - 2]], 1.9); L([[x - 54, y + 22], [x - 30, y + 52], [x, y + 60], [x + 30, y + 52], [x + 54, y + 22]], 2);
     S(ell(x - 34, y + 22, 12, 8), C.blush); S(ell(x + 34, y + 22, 12, 8), C.blush); L([[x - 5, y + 13], [x + 1, y + 17], [x + 6, y + 13]], 1.8);
-    if (happy) { L(sm([[x - 32, y + 5], [x - 22, y - 6], [x - 12, y + 5]], false), 3); L(sm([[x + 12, y + 5], [x + 22, y - 6], [x + 32, y + 5]], false), 3); S(sm([[x - 20, y + 25], [x, y + 29], [x + 20, y + 25], [x + 12, y + 43], [x, y + 48], [x - 12, y + 43]]), C.red); S(sm([[x - 17, y + 26], [x, y + 30], [x + 17, y + 26], [x, y + 35]]), C.white); L([[x - 23, y + 24], [x, y + 29], [x + 23, y + 24]], 1.8); }
+    if (mood === "happy") { L(sm([[x - 32, y + 5], [x - 22, y - 6], [x - 12, y + 5]], false), 3); L(sm([[x + 12, y + 5], [x + 22, y - 6], [x + 32, y + 5]], false), 3); S(sm([[x - 20, y + 25], [x, y + 29], [x + 20, y + 25], [x + 12, y + 43], [x, y + 48], [x - 12, y + 43]]), C.red); S(sm([[x - 17, y + 26], [x, y + 30], [x + 17, y + 26], [x, y + 35]]), C.white); L([[x - 23, y + 24], [x, y + 29], [x + 23, y + 24]], 1.8); }
+    else if (mood === "oh") { S(ell(x - 20, y + 1, 5, 6.4), C.dark); S(ell(x + 23, y + 1, 5, 6.4), C.dark); L(sm([[x - 33, y - 16], [x - 21, y - 23], [x - 9, y - 17]], false), 3, C.hairC); L(sm([[x + 11, y - 17], [x + 23, y - 23], [x + 34, y - 16]], false), 3, C.hairC); S(ell(x + 1, y + 37, 8, 9), C.red); L(ell(x + 1, y + 37, 8, 9, 0, 14).concat([[x + 9, y + 37]]), 1.8); }
+    else if (mood === "hidden") L(sm([[x - 11, y + 38], [x, y + 41], [x + 12, y + 37]], false), 3);
     else { S(ell(x - 24, y + 1, 4.6, 5.6), C.dark); S(ell(x + 16, y + 1, 4.6, 5.6), C.dark); L([[x - 38, y - 19], [x - 24, y - 14], [x - 12, y - 7]], 3.4, C.hairC); L([[x + 4, y - 7], [x + 16, y - 14], [x + 31, y - 19]], 3.4, C.hairC); L(sm([[x - 16, y + 41], [x - 2, y + 32], [x + 13, y + 40]], false), 3); }
   };
 
@@ -111,8 +116,8 @@ const paint = (ctx: Ctx, env: Env, after: boolean) => {
     const kx = 574;
     S(limb([[kx - 50, 592], [kx - 104, 548], [kx - 112, 482]], [17, 14, 11]), C.skin); L([[kx - 66, 584], [kx - 120, 545], [kx - 125, 486]], 1.9);
     S(sm([[kx - 122, 486], [kx - 130, 462], [kx - 120, 446], [kx - 104, 446], [kx - 96, 462], [kx - 101, 486]]), C.skin); [[-124, 452, -134, 432], [-115, 446, -118, 424], [-105, 447, -101, 427]].forEach(([a, b, c, d]) => S(limb([[kx + a, b], [kx + c, d]], [5.4, 4.6]), C.skin)); S(limb([[kx - 99, 466], [kx - 84, 454]], [5.4, 4.6]), C.skin); L([[kx - 130, 462], [kx - 138, 432], [kx - 131, 428], [kx - 123, 446], [kx - 121, 422], [kx - 114, 423], [kx - 112, 445], [kx - 104, 425], [kx - 97, 429], [kx - 100, 450], [kx - 84, 450]], 1.6);
-    kid(kx, 484, true);
-    foam([[kx - 30, 414, 22], [kx + 24, 410, 24], [kx - 4, 394, 26], [kx + 6, 370, 15]]);
+    kid(kx, 484, st === "in" ? "happy" : "oh");
+    if (st === "in") foam([[kx - 30, 414, 22], [kx + 24, 410, 24], [kx - 4, 394, 26], [kx + 6, 370, 15]]);
     foam([[kx - 74, 580, 28], [kx - 30, 574, 32], [kx + 18, 578, 30], [kx + 60, 574, 32]]);
     [[500, 360, 24], [474, 268, 17], [560, 292, 14], [640, 214, 20]].forEach(([x, y, r]) => { L(ell(x, y, r, r, 0, 16).concat([[x + r, y]]), 1.7, C.teal); L([[x - r * 0.5, y - r * 0.2], [x - r * 0.2, y - r * 0.55]], 1.6, C.white); });
     duck(786, 558);
@@ -120,7 +125,17 @@ const paint = (ctx: Ctx, env: Env, after: boolean) => {
   foam([[522, 590, 20], [566, 594, 22], [692, 594, 22], [776, 594, 22], [822, 594, 20], [866, 594, 22], [946, 596, 18]]);
 
   // the parent's arms, in front of the foam
-  if (after) { S(limb([[px - 72, 478], [px - 96, 512], [px - 88, 562]], [26, 23, 18]), C.jumper); L([[px - 92, 468], [px - 121, 512], [px - 108, 564]], 2); S(limb([[px - 88, 562], [px - 82, 590]], [14, 12]), C.skin); }
+  if (st === "shampoo") {
+    // bottle tipped over the child's head, a hand round it
+    S(limb([[px - 70, 480], [px - 128, 462], [px - 132, 372]], [27, 23, 18]), C.jumper); L([[px - 84, 504], [px - 146, 484], [px - 154, 380]], 2); L([[px - 88, 456], [px - 108, 440], [px - 113, 376]], 2);
+    S(limb([[px - 132, 372], [px - 138, 344]], [13, 12]), C.skin);
+    const bx = px - 158, by = 312, B = (x: number, y: number): P => { const a = -2.0; return [bx + x * Math.cos(a) - y * Math.sin(a), by + x * Math.sin(a) + y * Math.cos(a)]; };
+    S(sm([B(-26, 44), B(-28, 0), B(-24, -34), B(-10, -46), B(10, -46), B(24, -34), B(28, 0), B(26, 44)]), C.leaf); S([B(-9, -44), B(9, -44), B(9, -62), B(-9, -62)], C.white); S([B(-19, -14), B(19, -14), B(19, 18), B(-19, 18)], C.white);
+    L([B(-26, 44), B(-28, 0), B(-24, -34), B(-10, -46)], 2); L([B(10, -46), B(24, -34), B(28, 0), B(26, 44), B(-26, 44)], 2); L([B(-9, -46), B(-9, -62), B(9, -62), B(9, -46)], 1.7);
+    S(sm([[px - 158, 350], [px - 160, 328], [px - 142, 316], [px - 120, 322], [px - 116, 342], [px - 130, 356]]), C.skin); [[-160, 330, -178, 322], [-157, 339, -178, 334], [-153, 348, -173, 346]].forEach(([a, b, c, d]) => { S(limb([[px + a + 8, b], [px + c, d]], [6, 5.4]), C.skin); L([[px + a + 6, b + 6], [px + c - 3, d + 5]], 1.4); }); L([[px - 142, 316], [px - 120, 322], [px - 116, 342], [px - 130, 356]], 1.7);
+    const d = B(0, -66); S(sm([[d[0], d[1]], [d[0] + 7, d[1] + 18], [d[0], d[1] + 28], [d[0] - 7, d[1] + 18]]), C.white); L([[d[0] - 8, d[1] + 17], [d[0] - 1, d[1] + 29], [d[0] + 8, d[1] + 17], [d[0], d[1] + 1]], 1.6);
+  }
+  else if (after) { S(limb([[px - 72, 478], [px - 96, 512], [px - 88, 562]], [26, 23, 18]), C.jumper); L([[px - 92, 468], [px - 121, 512], [px - 108, 564]], 2); S(limb([[px - 88, 562], [px - 82, 590]], [14, 12]), C.skin); }
   else {
     S(limb([[px - 72, 474], [px - 142, 498], [px - 194, 452]], [27, 23, 18]), C.jumper); L([[px - 80, 502], [px - 142, 522], [px - 208, 466]], 2); L([[px - 92, 452], [px - 142, 474], [px - 184, 438]], 2);
     S(limb([[px - 194, 452], [px - 214, 432]], [13, 12]), C.skin); const hx = px - 226, hy = 414; S(sm([[hx + 16, hy + 20], [hx - 6, hy + 14], [hx - 18, hy - 2], [hx - 10, hy - 16], [hx + 8, hy - 16], [hx + 24, hy + 2]]), C.skin);
@@ -138,27 +153,37 @@ const paint = (ctx: Ctx, env: Env, after: boolean) => {
   L([[474, 628], [484, 700], [512, 778], [556, 826], [620, 846], [840, 846], [908, 826], [956, 778], [982, 700], [992, 628]], 2.4); L(rim.slice(0, 13), 2.1); L(rim.slice(13), 2.1); L([[466, 590], [734, 589], [1002, 590]], 2.1); L([[466, 626], [734, 627], [1002, 626]], 2.1);
   // the far hand resting on the rim
   S(limb([[px + 84, 484], [px + 128, 542], [px + 108, 584]], [27, 24, 18]), mix(C.jumper, C.dark, 0.18)); L([[px + 104, 470], [px + 154, 540], [px + 126, 590]], 2); S(sm([[px + 90, 584], [px + 124, 582], [px + 130, 604], [px + 112, 616], [px + 90, 612], [px + 82, 598]]), C.skin); [96, 106, 117].forEach((d) => L([[px + d, 600], [px + d - 1, 613]], 1.4)); L([[px + 82, 598], [px + 90, 612], [px + 112, 616], [px + 130, 604]], 1.6);
-  if (after) { S(sm([[px - 100, 584], [px - 70, 582], [px - 62, 600], [px - 72, 614], [px - 94, 614], [px - 104, 600]]), C.skin); [-92, -83, -74].forEach((d) => L([[px + d, 599], [px + d, 612]], 1.4)); L([[px - 104, 600], [px - 94, 614], [px - 72, 614], [px - 62, 600]], 1.6); }
+  if (st === "in") { S(sm([[px - 100, 584], [px - 70, 582], [px - 62, 600], [px - 72, 614], [px - 94, 614], [px - 104, 600]]), C.skin); [-92, -83, -74].forEach((d) => L([[px + d, 599], [px + d, 612]], 1.4)); L([[px - 104, 600], [px - 94, 614], [px - 72, 614], [px - 62, 600]], 1.6); }
   // tap
   S(limb([[1010, 612], [1012, 520], [990, 492], [962, 506]], [10, 9, 9, 9]), C.mustard); S(limb([[1000, 494], [1002, 472]], [5, 5]), C.mustard); S(limb([[982, 470], [1022, 467]], [6.5, 6.5]), C.tomato); L([[1021, 600], [1023, 516], [994, 482], [956, 498]], 1.8); L([[978, 463], [1026, 460]], 1.5);
 
   // ── the child on the mat, or the clothes left behind ───────────────────
   if (!after) {
-    const x = 236;
-    S(sm([[150, 902], [220, 890], [330, 896], [352, 908], [260, 916], [170, 914]]), mix(C.teal, C.dark, 0.35));
+    const x = st === "curious" ? 384 : 236, m = x - 236;
+    S(sm([[150 + m, 902], [220 + m, 890], [330 + m, 896], [352 + m, 908], [260 + m, 916], [170 + m, 914]]), mix(C.teal, C.dark, 0.35));
     [-1, 1].forEach((s) => { S(limb([[x + s * 28, 790], [x + s * 31, 846], [x + s * 31, 884]], [21, 17, 13]), C.skin); S(sm([[x + s * 31 - 15, 874], [x + s * 31 + 14, 874], [x + s * 31 + 18 + s * 6, 896], [x + s * 31 + s * 4, 904], [x + s * 31 - 18 + s * 6, 896]]), C.skin); L([[x + s * 31 - 16, 830], [x + s * 31 - 15, 874], [x + s * 31 - 18 + s * 6, 896], [x + s * 31 + s * 4, 904], [x + s * 31 + 18 + s * 6, 896], [x + s * 31 + 14, 874], [x + s * 31 + 17, 830]], 1.9); [-6, 1, 8].forEach((d) => L([[x + s * 31 + d + s * 5, 893], [x + s * 31 + d + s * 5, 901]], 1.2)); });
     S(sm([[x - 58, 730], [x + 58, 730], [x + 62, 800], [x + 56, 822], [x + 8, 820], [x, 792], [x - 8, 820], [x - 56, 822], [x - 62, 800]]), C.teal); L([[x - 60, 760], [x - 62, 800], [x - 56, 822], [x - 8, 820], [x, 790], [x + 8, 820], [x + 56, 822], [x + 62, 800], [x + 60, 760]], 2);
     S([[x - 16, 560], [x + 16, 560], [x + 18, 606], [x - 18, 606]], C.skinD);
     const tee: P[] = sm([[x - 24, 592], [x, 602], [x + 24, 592], [x + 58, 606], [x + 72, 650], [x + 62, 700], [x + 64, 752], [x, 760], [x - 64, 752], [x - 62, 700], [x - 72, 650], [x - 58, 606]]);
     S(tee, C.white); ctx.save(); ctx.beginPath(); tee.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.clip(); [622, 654, 686, 718, 748].forEach((y) => S([[x - 90, y], [x, y + 5], [x + 90, y], [x + 90, y + 14], [x, y + 19], [x - 90, y + 14]], C.tomato)); ctx.restore();
     L([[x - 24, 592], [x - 58, 606], [x - 72, 650], [x - 62, 700], [x - 64, 752], [x, 760], [x + 64, 752], [x + 62, 700], [x + 72, 650], [x + 58, 606], [x + 24, 592]], 2.1); L([[x - 24, 592], [x, 602], [x + 24, 592]], 1.8);
+    if (st === "refuse") {
     // arms folded tight: one forearm over the other, a hand tucked, a hand on the sleeve
     S(limb([[x + 62, 630], [x + 76, 680], [x + 20, 692], [x - 34, 676]], [17, 15, 13, 11]), C.skin); L([[x + 77, 640], [x + 90, 684], [x + 24, 706], [x - 20, 694]], 1.9);
     S(limb([[x - 62, 630], [x - 78, 684], [x - 20, 704], [x + 40, 678]], [17, 15, 13, 11]), C.skin); L([[x - 78, 640], [x - 92, 688], [x - 22, 718], [x + 42, 692]], 1.9); L([[x - 58, 678], [x - 20, 690], [x + 34, 666]], 1.9);
     S(sm([[x + 34, 668], [x + 52, 658], [x + 66, 664], [x + 66, 680], [x + 50, 690], [x + 38, 688]]), C.skin); [664, 672, 680].forEach((y) => L([[x + 54, y], [x + 67, y + 1]], 1.3)); L([[x + 34, 668], [x + 52, 658], [x + 66, 664]], 1.6);
+    } else if (st === "curious") { // both hands on the rim, up on the edge of it
+      S(limb([[x + 58, 630], [x + 74, 652], [x + 98, 606]], [17, 14, 11]), C.skin); L([[x + 46, 652], [x + 74, 672], [x + 110, 616]], 1.9);
+      S(limb([[x - 60, 632], [x - 38, 690], [x + 26, 668], [x + 62, 612]], [17, 15, 13, 11]), C.skin); L([[x - 76, 640], [x - 48, 704], [x + 30, 684], [x + 73, 622]], 1.9); L([[x - 42, 660], [x - 28, 674], [x + 16, 656], [x + 50, 606]], 1.9);
+      [[x + 66, 596], [x + 104, 592]].forEach(([a, b]) => { S(sm([[a - 14, b + 14], [a - 13, b - 6], [a, b - 13], [a + 14, b - 7], [a + 15, b + 14], [a, b + 20]]), C.skin); L([[a - 13, b - 6], [a, b - 13], [a + 14, b - 7], [a + 15, b + 14]], 1.6); [-6, 1, 8].forEach((d) => L([[a + d, b + 3], [a + d, b + 16]], 1.3)); });
+    }
     S(sm([[x - 72, 618], [x - 46, 606], [x - 40, 650], [x - 82, 660]]), C.white); S([[x - 76, 640], [x - 42, 632], [x - 41, 644], [x - 80, 654]], C.tomato); S(sm([[x + 72, 618], [x + 46, 606], [x + 40, 650], [x + 82, 660]]), C.white); S([[x + 76, 640], [x + 42, 632], [x + 41, 644], [x + 80, 654]], C.tomato); L([[x - 58, 606], [x - 72, 620], [x - 82, 660], [x - 42, 650]], 1.8); L([[x + 58, 606], [x + 72, 620], [x + 82, 660], [x + 42, 650]], 1.8);
-    kid(x, 520, false);
-    L([[x + 92, 462], [x + 112, 448]], 3); L([[x + 98, 484], [x + 122, 482]], 3); L([[x + 80, 444], [x + 88, 424]], 3);
+    kid(x, 520, st === "refuse" ? "cross" : st === "eyes" ? "hidden" : "oh");
+    if (st === "refuse") { L([[x + 92, 462], [x + 112, 448]], 3); L([[x + 98, 484], [x + 122, 482]], 3); L([[x + 80, 444], [x + 88, 424]], 3); }
+    if (st === "eyes") [-1, 1].forEach((k) => { // elbows out, a flat hand over each eye
+      S(limb([[x + k * 62, 636], [x + k * 104, 610], [x + k * 62, 546]], [17, 15, 12]), C.skin); L([[x + k * 60, 658], [x + k * 122, 614], [x + k * 73, 540]], 1.9); L([[x + k * 76, 618], [x + k * 88, 604], [x + k * 52, 558]], 1.9);
+      S(sm([[x + k * 66, 552], [x + k * 44, 552], [x + k * 14, 534], [x + k * 8, 520], [x + k * 14, 506], [x + k * 42, 500], [x + k * 62, 512], [x + k * 70, 532]]), C.skin); L([[x + k * 44, 552], [x + k * 14, 534], [x + k * 8, 520], [x + k * 14, 506], [x + k * 42, 500], [x + k * 62, 512]], 1.8); [513, 521, 529].forEach((y) => L([[x + k * 10, y], [x + k * 34, y + 4]], 1.3));
+    });
   } else {
     S(sm([[172, 884], [214, 858], [286, 862], [330, 884], [306, 908], [204, 910]]), C.white); S(sm([[184, 886], [230, 872], [312, 886], [306, 896], [230, 884], [190, 898]]), C.tomato); S(sm([[246, 866], [312, 852], [352, 874], [336, 896], [276, 892]]), C.teal); L([[172, 884], [214, 858], [250, 861]], 1.9); L([[204, 910], [306, 908], [330, 890]], 1.9); L([[250, 864], [312, 852], [352, 874], [336, 896]], 1.9);
     [[430, 900], [462, 914], [408, 926]].forEach(([a, b]) => S(ell(a, b, 9, 5), mix(C.tile, C.white, 0.4)));
@@ -166,9 +191,9 @@ const paint = (ctx: Ctx, env: Env, after: boolean) => {
   g.paper("coldpress", 0.14);
 };
 
-export const drawBathScene = (ctx: Ctx, f: number, env: Env) => paint(ctx, env, f >= 30);
+export const drawBathScene = (ctx: Ctx, f: number, env: Env) => paint(ctx, env, STATES[Math.min(4, Math.floor(f / 30))]);
 export const bathScene: Film = {
-  meta: { title: "Bath time · before and after", W, H, fps: 30, bpm: 60, durationFrames: 60 },
+  meta: { title: "Bath time · five moments", W, H, fps: 30, bpm: 60, durationFrames: 150 },
   assets: { images: {} },
-  shots: [{ id: "refuse", start: 0, end: 30, draw: (c, _l, e) => paint(c, e, false) }, { id: "inbath", start: 30, end: 60, draw: (c, _l, e) => paint(c, e, true) }],
+  shots: STATES.map((id, i) => ({ id, start: i * 30, end: (i + 1) * 30, draw: (c: Ctx, _l: number, e: Env) => paint(c, e, id) })),
 };
