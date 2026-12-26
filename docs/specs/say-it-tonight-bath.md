@@ -66,7 +66,7 @@ found that the lesson itself is what fails to hold attention:
 - [ ] A darker evening palette.
 
 ### Out of scope
-- Any second scene. Bedtime, breakfast and leaving the house wait for the one-week trial.
+- Any second scene. Now covered by [say-it-tonight-rollout](say-it-tonight-rollout.md).
 - Deleting the existing 30 lessons. They stay reachable as "Word practice" during the trial.
 - Speech recognition or pronunciation scoring, streaks, points, accounts, sync between devices.
 

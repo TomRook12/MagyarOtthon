@@ -19,6 +19,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [quiz-repeat-fix](quiz-repeat-fix.md) | Done | 9/9 | Draw phrases without replacement; never repeat a phrase back to back | — |
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 14/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Build in progress |
+| [say-it-tonight-rollout](say-it-tonight-rollout.md) | Draft | 0/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Awaiting approval |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
@@ -69,17 +70,9 @@ dropping icons from it rather than redrawing them a third time.
 
 ## Next up
 
-**[say-it-tonight-bath](say-it-tonight-bath.md) is being built.** If its one-week trial
-succeeds, its format replaces the plan below, so hold off authoring new tracks until then.
-
-The seven remaining tracks, as content, now that `progression-ladder` has landed and
-proven the rung-ladder shape on Bath Time. `CONTEXT.md` § TRACKS Registry lists the
-remaining seven: Bed Time, Getting Ready, Mealtimes, School Run, Park, Homework, Playing.
-Per ADR 0005, the second track's spec should open by evaluating whether cross-track
-lexical carry-over is worth adopting before authoring begins.
-
-Note that `picture-association` keys icons by concept rather than by phrase precisely so a
-second track can reuse `víz`, `kéz` and friends without redrawing them.
+**[say-it-tonight-rollout](say-it-tonight-rollout.md)** is written and awaiting approval. The family
+liked the bath scene and asked for the format in every track, so this replaces the earlier plan of
+building a full ladder of lessons for each remaining track.
 
 ## Pre-rewrite (historical record)
 
