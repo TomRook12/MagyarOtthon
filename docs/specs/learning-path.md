@@ -19,13 +19,13 @@ This is built together with [completion-tracking](completion-tracking.md).
 ## Requirements
 
 ### Must have
-- [ ] A path of four levels and 21 steps: 13 word lessons and the eight scenes
-- [ ] Every word of a scene's parent lines is taught in an earlier step
-- [ ] Word lessons that need no Hungarian to start, about three minutes each
-- [ ] Home shows the next step first, then the whole path
-- [ ] Words come back on the same schedule as lines, and count on the progress page
-- [ ] Nothing is locked: any step can be opened at any time
-- [ ] "I know these" skips straight to the questions
+- [x] A path of four levels and 21 steps: 13 word lessons and the eight scenes
+- [x] Every word of a scene's parent lines is taught in an earlier step
+- [x] Word lessons that need no Hungarian to start, about three minutes each
+- [x] Home shows the next step first, then the whole path
+- [x] Words come back on the same schedule as lines, and count on the progress page
+- [x] Nothing is locked: any step can be opened at any time
+- [x] "I know these" skips straight to the questions
 
 ### Out of scope
 - New scenes, new pictures, locks, points, percentages
@@ -88,13 +88,13 @@ among scenes already played. To record in ADR 0010.
 ## Implementation tasks
 
 - [x] Word list, lessons, levels, saved progress and helpers
-- [ ] Hungarian review of every new word and phrase
+- [x] Hungarian review of every new word and phrase
 - [ ] Clips for every word and new phrase
-- [ ] Word lesson player
-- [ ] Home as a path
-- [ ] Validator rules: ids exist, every scene is on the path once, no scene line uses an untaught word
-- [ ] ADR 0010 and docs
-- [ ] Test by someone who did not build it
+- [x] Word lesson player
+- [x] Home as a path
+- [x] Validator rules: ids exist, every scene is on the path once, no scene line uses an untaught word
+- [x] ADR 0010 and docs
+- [x] Test by someone who did not build it
 - [ ] Ask before publishing
 
 ## Open questions

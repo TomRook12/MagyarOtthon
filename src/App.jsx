@@ -1215,7 +1215,8 @@ function loadStats(){
     if(raw){const p=JSON.parse(raw)||{};
       // A damaged part falls back to empty on its own, so the rest of the progress is kept.
       for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
-      if(!Array.isArray(p.days))p.days=[];
+      p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
+      for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
       return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};}
   }catch(e){}
   return base;
@@ -1846,7 +1847,7 @@ function PlayBtn({onClick,label="Play",size=56}){
 const LEVEL_COLOURS=[C.line,C.mustard,C.amber,C.teal];
 function LevelBar({level}){
   return <span role="img" aria-label={LEVEL_NAMES[level]} style={{display:"inline-flex",gap:3,width:60,flexShrink:0}}>
-    {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line}}/>)}
+    {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line,border:`1px solid ${C.sub}`,boxSizing:"border-box"}}/>)}
   </span>;
 }
 // A square crop of a scene picture, centred on the word's thing, with a little room around it.
@@ -2159,6 +2160,7 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
   const answeredAt=useRef(0);   // when the last warm-up or Your turn answer was given
   useEffect(()=>()=>stopAudio(),[]);
   const [before]=useState(()=>lineLevels(statsApi.stats,moment));   // levels at the start, to show what moved up
+  const [nearly,setNearly]=useState([]);   // lines marked "Nearly" in Your turn
   const [ending,setEnding]=useState(null);
   const onEnding=id=>{
     setEnding({...sceneEndings(moment).find(e=>e.id===id),isNew:!foundEndings(statsApi.stats,moment).some(e=>e.id===id)});
@@ -2180,11 +2182,11 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
   if(phase==="turn"){
     const line=says[idx];
     return <SayCheck key={k} moment={moment} line={line} prompt="Say it out loud, then check." ctx={ctx} answeredAt={answeredAt}
-      onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(moment,line),g);idx+1<says.length?go("turn",idx+1):go("twistIntro");}}/>;
+      onAnswer={g=>{answeredAt.current=Date.now();if(!g)setNearly(n=>[...n,line.id]);statsApi.markLine(lineKey(moment,line),g);idx+1<says.length?go("turn",idx+1):go("twistIntro");}}/>;
   }
   if(phase==="twistIntro")return <TwistIntro key={k} moment={moment} ctx={ctx} onNext={()=>go("twist")}/>;
   if(phase==="twist")return <TwistStep key={k} moment={moment} ctx={ctx} go={go} onEnding={onEnding}/>;
-  if(phase==="done")return <SceneFinished key={k} moment={moment} ending={ending} before={before} statsApi={statsApi} onDone={onDone} onAgain={onAgain} onNext={onNext}/>;
+  if(phase==="done")return <SceneFinished key={k} moment={moment} ending={ending} before={before} nearly={nearly} statsApi={statsApi} onDone={onDone} onAgain={onAgain} onNext={onNext}/>;
   return <TonightStep key={k} moment={moment} ctx={ctx} statsApi={statsApi} onDone={()=>go("done")}/>;
 }
 
@@ -3159,7 +3161,7 @@ function PathStep({step,stats,isNext,first,last,onOpen}){
   } else {
     const m=step.item, played=(stats.moments[m.id]?.runs||0)>0, levels=lineLevels(stats,m);
     const total=sceneEndings(m).length, found=foundEndings(stats,m).length;
-    detail=played?<>
+    detail=played||found?<>
       <span>{found} of {total} {total===1?"ending":"endings"}</span>
       {blocks(levels,"Lines")}
       {stats.moments[m.id]?.complete&&<span style={pill}>Complete</span>}
@@ -3355,7 +3357,7 @@ function ProgressScreen({statsApi,onBack,onPractise}){
 }
 
 // ── Scene finished: shown after "That's my line". `before` is the line levels when the scene was opened.
-function SceneFinished({moment,ending,before,statsApi,onDone,onAgain,onNext}){
+function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,onNext}){
   const {stats}=statsApi;
   const settled=useSettled();
   const today=localDate();
@@ -3370,29 +3372,31 @@ function SceneFinished({moment,ending,before,statsApi,onDone,onAgain,onNext}){
   ].filter(Boolean);
 
   return <LessonFrame ctx={{onExit:onDone,filled:6}}
-    stage={<Stage moment={moment} frame={ending.frame}/>}
     footer={<div style={{display:"flex",flexDirection:"column",gap:8}}>
       {next
         ?<button onClick={settled(()=>onNext(next))} style={bigBtn("primary")}>{`Next: ${next.title}`}</button>
         :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}
       {row.length>0&&<div style={{display:"flex",gap:10}}>{row}</div>}
     </div>}>
-    <div style={{fontSize:24,fontWeight:900,color:C.text,lineHeight:1.2}}>
-      {stats.moments[moment.id]?.complete===today?"Scene complete":"Scene finished"}
+    {/* The picture sits beside the text, so all four lines fit on a small phone. */}
+    <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+      <img src={`${B}art/${moment.art}/${ending.frame}.webp`} alt={moment.alt?.[ending.frame]||""} style={{width:132,height:132,objectFit:"cover",borderRadius:14,flexShrink:0}}/>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:22,fontWeight:900,color:C.text,lineHeight:1.15}}>{stats.moments[moment.id]?.complete===today?"Scene complete":"Scene finished"}</div>
+        <div style={{fontSize:15,color:C.text,lineHeight:1.3,marginTop:6}}>{ending.note}</div>
+      </div>
     </div>
-    {ending.isNew&&<div style={{alignSelf:"flex-start",background:C.mustard,color:C.text,borderRadius:8,padding:"3px 10px",fontSize:15,fontWeight:800}}>New ending.</div>}
-    {ending.note&&<div style={{fontSize:16,color:C.text,lineHeight:1.4}}>{ending.note}</div>}
-    <div style={{fontSize:15,fontWeight:700,color:C.text}}>{found} of {total} {total===1?"ending":"endings"} found</div>
-    <div style={{display:"flex",flexDirection:"column",gap:6}}>
+    <div style={{display:"flex",alignItems:"center",gap:8,fontSize:15,fontWeight:700,color:C.text}}>
+      {ending.isNew&&<span style={{background:C.mustard,borderRadius:8,padding:"2px 8px",fontWeight:800}}>New ending</span>}
+      <span>{found} of {total} {total===1?"ending":"endings"} found</span>
+    </div>
+    <div>
       {sayLines(moment).map((l,i)=>{
-        const lv=levels[i], rec=stats.lines[lineKey(moment,l)];
-        const rose=lv>(before?.[i]??lv);
-        const note=rose?`Moved up to ${LEVEL_NAMES[lv]}`
-          :rec?.box===1&&rec.due===addDays(today,1)?"Back tomorrow":LEVEL_NAMES[lv];
-        return <div key={l.id} style={{display:"flex",alignItems:"center",gap:12,background:C.card,border:`1.5px solid ${C.border}`,borderRadius:12,padding:"8px 12px",boxSizing:"border-box"}}>
+        const lv=levels[i], rose=lv>(before?.[i]??lv);
+        return <div key={l.id} style={{display:"flex",alignItems:"center",gap:10,padding:"5px 0",borderTop:i?`1px solid ${C.line}`:"none"}}>
           <div style={{flex:1,minWidth:0}}>
-            <div lang="hu" style={{fontSize:17,fontWeight:800,color:C.text}}>{l.hu}</div>
-            <div style={{fontSize:14,color:C.sub}}>{note}</div>
+            <div lang="hu" style={{fontSize:16,fontWeight:800,color:C.text,lineHeight:1.2}}>{l.hu}</div>
+            <div style={{fontSize:14,color:C.sub,lineHeight:1.2}}>{nearly.includes(l.id)?"Needs another go":rose?`Moved up to ${LEVEL_NAMES[lv]}`:LEVEL_NAMES[lv]}</div>
           </div>
           <LevelBar level={lv}/>
         </div>;

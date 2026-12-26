@@ -12,3 +12,4 @@ reasoning first, then the model. "Pass" means used with at most small edits by t
 | 5 | Join the parts, look at every screen | Coordinator | n/a | Home was a wall of 21 cards: now one level open at a time. Practice button moved to the top. Two texts cut off at 620 px fixed |
 | 6 | Update three docs | Haiku, low | Pass | Three small inaccuracies corrected |
 | 7 | Test word lessons and path | Haiku, medium | Pass | 104 runs. Found double taps skipping a word and the finish screen, unclear two-letter thumbnails, a tick beside "0 known". Fixed |
+| 8 | Test scenes, endings, dates, upgrade, offline | Haiku, medium | Pass | All 16 endings and day 27 right. Found the finish screen hiding lines at 620 px, and damaged saved endings blanking the app. Fixed |

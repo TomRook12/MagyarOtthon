@@ -21,14 +21,14 @@ nothing says there are others.
 ## Requirements
 
 ### Must have
-- [ ] A **Scene finished** screen after Tonight
-- [ ] Each scene on Home shows its endings found and the level of each of its four lines
-- [ ] A **Your Hungarian** page with lines, days, endings and lines said at home
-- [ ] Endings and days practised are saved
-- [ ] A scene is **complete** when all four lines have reached Known and every ending is found
-- [ ] Complete is permanent. Forgetting a line later lowers that line, never the scene
-- [ ] Lines due today can be practised without starting a scene
-- [ ] Progress already saved on the phone is kept, and counts from the first day
+- [x] A **Scene finished** screen after Tonight
+- [x] Each scene on Home shows its endings found and the level of each of its four lines
+- [x] A **Your Hungarian** page with lines, days, endings and lines said at home
+- [x] Endings and days practised are saved
+- [x] A scene is **complete** when all four lines have reached Known and every ending is found
+- [x] Complete is permanent. Forgetting a line later lowers that line, never the scene
+- [x] Lines due today can be practised without starting a scene
+- [x] Progress already saved on the phone is kept, and counts from the first day
 
 ### Nice to have
 - [ ] An album: tap a found ending to see its picture and text again
@@ -135,17 +135,25 @@ over the defaults.
 
 ## Implementation tasks
 
-- [ ] ADR 0010: completion and tracking, amending ADR 0004
-- [ ] Helpers: line level, endings of a scene, completion, days this week, closest to complete
-- [ ] `useStats`: `days`, `recordEnding`, `finishMoment` that keeps the other fields, completion check
-- [ ] Validator rule M19: ending ids are unique within a scene and every ending can be reached
-- [ ] Save the ending in the Twist, and add the Scene finished screen
-- [ ] Home tiles and the link to Your Hungarian
-- [ ] Your Hungarian page and practising due lines
-- [ ] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md` (Level, Ending, Complete)
-- [ ] Test by someone who did not build it, against the criteria below
-- [ ] Changes from [learning-path](learning-path.md) win where the two differ (Home, due practice, day count)
+- [x] ADR 0010: completion and tracking, amending ADR 0004
+- [x] Helpers: line level, endings of a scene, completion, days this week, closest to complete
+- [x] `useStats`: `days`, `recordEnding`, `finishMoment` that keeps the other fields, completion check
+- [x] Validator rule M19: ending ids are unique within a scene and every ending can be reached
+- [x] Save the ending in the Twist, and add the Scene finished screen
+- [x] Home tiles and the link to Your Hungarian
+- [x] Your Hungarian page and practising due lines
+- [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md` (Level, Ending, Complete)
+- [x] Test by someone who did not build it, against the criteria below
+- [x] Changes from [learning-path](learning-path.md) win where the two differ (Home, due practice, day count)
 - [ ] Ask before merging to `main`, which publishes the app
+
+## Changes made while building
+
+- The finish screen puts a small picture beside the text, so all four lines fit at 375 x 620. "Times
+  played" and "days this week" were left off it for the same reason.
+- A line marked "Nearly" says "Needs another go". "Back tomorrow" was true of every new line.
+- Practice is offered at the top of Your Hungarian, and Home shows how many are due.
+- Buttons ignore taps for 400 ms after a finish or word screen appears. A double tap used to skip it.
 
 ## Open questions
 
