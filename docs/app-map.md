@@ -31,18 +31,18 @@ Grep the exact banner text to jump to any region of App.jsx.
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
 | `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]`, `MOMENTS[]` (eight scenes) |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block); `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()`, `reportLinks()` (`// ── Reports:` block) |
 | `// ─── STATS HOOK`                      | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments`, `lines`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
 | `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
-| `// ─── SMALL COMPONENTS`               | `Header`, `ProgressBar`                                     |
+| `// ─── SMALL COMPONENTS`               | `Header`, `ReportBtn`, `ProgressBar`                        |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── MOMENT PLAYER`                  | `playLine()`, `Stage`, `LessonFrame`, one component per step, `MomentPlayer` |
 | `// ─── MIC TEST (temporary, see docs/specs/speech-evaluation.md)` | Temporary microphone test for one adult, opened from Settings (`mictest` screen): `MicTest`, the copied `MicMatch` matcher, clip decoding and the results text. Delete this section, the Settings card and the `mictest` route together |
-| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `HomeScreen` (suggestion card, "All scenes" grid), `TrackDetail` |
-| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`), screen routing |
+| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `HomeScreen` (suggestion card, "All scenes" grid), `TrackDetail`, `ReportSheet` |
+| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `remedialPhrases`, `reviewBand`, `runId`, `reportPlace`), screen routing |
 
 ---
 
@@ -217,6 +217,8 @@ spot is never inside another spot in the same picture.
     // box 0 = never scheduled; said = times the parent said it
   },
 
+  report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
+
   settings: { autoPlayAudio: true },   // see DEFAULT_SETTINGS
 }
 ```
@@ -240,6 +242,7 @@ const {
   markLessonPassed,    // (id: number) => void — Remedial pass; leaves best/attempts alone
   setLastActiveLesson, // (id: number) => void
   setSetting,          // (key: string, value: any) => void
+  setReport,           // (report | null) => void — the report being written
   getWeakItems,        // (phrases: phrase[]) => phrase[]  — wrong >= right
   markLine,            // (key: string, gotIt: boolean) => void — key = lineKey(); "Got it" climbs a box if due, "Nearly" returns tomorrow
   finishMoment,        // (id: string, lineId: string) => void — counts a run, picks the Tonight line, starts its wait

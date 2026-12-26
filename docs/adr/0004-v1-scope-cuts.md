@@ -18,7 +18,7 @@ The following components and systems are removed in the rewrite and not replaced
 | `TIME_TAGS`, `WEEKEND_BOOST`, `WEEKDAY_BOOST` | No scheduling weights in new model |
 | `ReviewDueCard` | SRS surfaces within lessons; no standalone review screen |
 | `StatsView` | No stats dashboard in v1 (data is persisted for future use) |
-| `FeedbackModal` | No user feedback mechanism in PRD |
+| `FeedbackModal` | No user feedback mechanism in PRD. Reinstated 2026-12-26 as the Report sheet, without an access token (`docs/specs/report-a-problem.md`) |
 | `StoryView` / `ListenView` / `STORIES[]` | No comprehensible-input stories concept in PRD |
 | `FlashView` / `PhraseView` | Lesson entry is quiz-only; no browse or flashcard tabs |
 | `streakDays` in stats | No gamification in v1 |

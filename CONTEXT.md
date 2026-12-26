@@ -94,7 +94,7 @@ The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the eight Moments, shown on Home. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, speech scoring, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, feedback modal, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
+The main experience is the eight Moments, shown on Home. The old quiz lessons stay reachable as Word practice. Not in the app: daily goals, streaks, points, accounts, sync between devices, speech scoring, a stats dashboard, time tracking, story/listen modes, flashcard browse, phrase browse, time-of-day routing of Word practice, or standalone SRS review screen. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score and Moment data is still persisted — the display layer is cut, not the tracking.
 
 ## Screen Inventory
 
@@ -111,6 +111,7 @@ The main experience is the eight Moments, shown on Home. The old quiz lessons st
 | → Remedial Quiz | "Try the Remedial" from Results (failed lesson) |
 | Band Review | After passing final Lesson of a Band (advisory, skippable) |
 | Settings | Accessible from Home (audio auto-play toggle) |
+| Report | The Report button in any lesson, or the card in Settings. Opens over the current screen; links to a pre-filled Claude Code session or GitHub issue |
 
 No phrase-browse or flashcard mode. The Word practice lesson flow is quiz-only. The Moment player is designed not to be quiz-only: each step changes the picture or is answered in it.
 
