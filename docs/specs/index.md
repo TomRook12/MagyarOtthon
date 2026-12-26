@@ -19,7 +19,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [quiz-repeat-fix](quiz-repeat-fix.md) | Done | 9/9 | Draw phrases without replacement; never repeat a phrase back to back | — |
 | [build-stamp](build-stamp.md) | Done | 5/5 | Commit SHA and build date in Settings, so a stale client is diagnosable | — |
 | [say-it-tonight-bath](say-it-tonight-bath.md) | In Progress | 14/15 | One illustrated, interactive bath-time scene teaching four lines to say that evening; new palette and offline support | Build in progress |
-| [say-it-tonight-rollout](say-it-tonight-rollout.md) | Draft | 0/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Awaiting approval |
+| [say-it-tonight-rollout](say-it-tonight-rollout.md) | In Progress | 0/7 | The same kind of scene for the other seven tracks, plus a Home screen that picks one for the time of day | Build in progress |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
@@ -70,7 +70,7 @@ dropping icons from it rather than redrawing them a third time.
 
 ## Next up
 
-**[say-it-tonight-rollout](say-it-tonight-rollout.md)** is written and awaiting approval. The family
+**[say-it-tonight-rollout](say-it-tonight-rollout.md)** is approved and being built. The family
 liked the bath scene and asked for the format in every track, so this replaces the earlier plan of
 building a full ladder of lessons for each remaining track.
 

@@ -1,6 +1,6 @@
 # Spec: Say It Tonight, seven more scenes
 
-> **Status:** Draft
+> **Status:** In Progress (approved 2026-12-26)
 > **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
