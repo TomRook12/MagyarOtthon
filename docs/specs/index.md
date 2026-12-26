@@ -70,9 +70,12 @@ dropping icons from it rather than redrawing them a third time.
 
 ## Next up
 
-**[say-it-tonight-rollout](say-it-tonight-rollout.md)** is approved and being built. The family
-liked the bath scene and asked for the format in every track, so this replaces the earlier plan of
-building a full ladder of lessons for each remaining track.
+All eight scenes are live since 2026-12-26 and now need a week of real use.
+
+- **Gamification:** ready for an agent to pick up, starting from
+  [the hand-off](../handoffs/gamification.md). First result: a spec for approval.
+- **Speech:** whether the app could listen to the learner is being scoped. Nothing is approved.
+- **Known fault:** the browser's Back button in the middle of a scene leaves the app.
 
 ## Pre-rewrite (historical record)
 
