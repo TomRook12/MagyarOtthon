@@ -1,6 +1,6 @@
 # Spec: Listening to the learner
 
-> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. The speaking coach below is not approved
+> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. Tom asked on 2026-12-26 for our own scorer from open source tools: building and measuring it is approved, publishing it is not
 > **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
@@ -84,7 +84,20 @@ not proven: the copied figures cannot show it. Script:
 | Ordinary browser recognition sends audio to Apple or Google and needs internet | Search summaries only |
 | An iPhone home screen app may ask for the microphone each time, and sound may drop in quality while it is open | Search summaries only |
 
-## Recommendation: a speaking coach in "Your turn"
+## Decision: our own scorer, on the phone
+
+No service was found that scores Hungarian, so we build one. It replaces the Google word check as layer 2 if it
+measures well, and then nothing leaves the phone.
+
+- **Model:** Hungarian CV acoustic model v2.0.0 (Vox Communis, distributed by Montreal Forced Aligner). Licence
+  CC-0, about 11 MB zipped. Trained on real Hungarian speakers. Long and short sounds are separate in it.
+- **Method:** line up the recording with the sounds of the line, then ask for each sound whether a likely mistake
+  (`á` said as `a`, `gy` as `d`, `ö` as `e`) fits better. Plain JavaScript, no dependency, no server.
+- **Before it goes in the app:** measured on recordings with known mistakes, with pauses, taps and room noise.
+  Settings are chosen on one part and tested on scenes and voices kept apart. Then tried on Tom's own voice.
+- **It speaks up only where it is reliable.** A kind of mistake it cannot tell apart is not mentioned.
+
+## Earlier recommendation: a speaking coach in "Your turn"
 
 Tom asked on 2026-12-26 for something more complete than record and compare. One feature, three layers, each
 still useful if the next is missing.
