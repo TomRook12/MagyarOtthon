@@ -117,6 +117,33 @@ Prints, per clip: duration, size, integrated loudness, true peak, median pitch, 
 the shipped MP3. It exits non-zero if a clip is outside 0.5-3 s, under 1 KB, silent, or above -1 dBTP.
 Compare each transcript with the line's `hu`; a mismatch is a clip to fix or listen to.
 
+## Words
+
+`--words` makes the beginner word clips in `public/audio/words/<id>.mp3`. It reads `WORDS` and
+`WORD_LESSONS` from `src/App.jsx` and makes one clip for every `WORDS` entry and every
+`WORD_LESSONS` phrase that has no `clip` field (phrases with `clip` reuse a moment's audio). Phrase
+ids such as `p-dinner-words-2` name the file. Voice, settings, take selection, verification and
+`CREDITS.txt` are the same as for moments; `--words` cannot be combined with `--moment`.
+
+```bash
+~/.venvs/hungarian-voice/bin/python3 .claude/skills/hungarian-voice/generate.py --words \
+  --voice-dir ~/voices/anna/vits-piper-hu_HU-anna-medium \
+  --recogniser ~/recognisers/whisper-turbo/sherpa-onnx-whisper-turbo --threads 2
+```
+
+- `SOUND_WORDS` (pronunciation examples, flagged `sound`) are included. When the first 12 takes do not
+  verify, 12 more takes from `EXTRA_NOISE_GRID` are tried. Those extra takes are not in the settings hash.
+- In the words folder, an existing clip with unchanged text is kept even if unverified (synthesis is
+  deterministic, so a retry would give the same take). Its manifest entry still says `verified: false`.
+- Reruns regenerate only entries whose `hu` text (or settings) changed. After a language review,
+  run the same command: the changed id is regenerated and the rest are skipped.
+- The whole set (about 73 clips, 12 takes each) takes a long time on two threads. Run it in the
+  background with a log, e.g. `nohup ... > log 2>&1 &`.
+- `--check` covers the words folder too. Words use a 0.25 s minimum duration (a, én, jó are short);
+  moment clips keep 0.5 s.
+- A word the recogniser misreads on every take is kept as the closest take, recorded with
+  `verified: false` in the manifest, and reported. Do not change the comparison to make it pass.
+
 ## What this cannot tell you
 
 - **Whether it sounds right.** Nobody has listened to these clips. A person who speaks Hungarian

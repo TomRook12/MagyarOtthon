@@ -9,6 +9,10 @@ public/audio/<moment.audio>/<line.id>.mp3, plus a CREDITS.txt per moment folder.
   python3 .claude/skills/hungarian-voice/generate.py --voice-dir DIR --child-voice-dir DIR --recogniser DIR
   python3 .claude/skills/hungarian-voice/generate.py --moment bath-in --voice-dir DIR   # one take, unchecked
   python3 .claude/skills/hungarian-voice/generate.py --check --recogniser DIR          # checks + transcripts
+  python3 .claude/skills/hungarian-voice/generate.py --words --voice-dir DIR --recogniser DIR  # word clips
+
+--words reads WORDS and WORD_LESSONS from App.jsx and writes public/audio/words/<id>.mp3 for every
+WORDS entry and every WORD_LESSONS phrase without a `clip` field (phrase ids such as p-dinner-words-2).
 
 Requires: python3 with piper-tts, numpy and (for --recogniser) sherpa-onnx; ffmpeg and ffprobe
 on PATH; node. Keep it to --threads 2 on small machines and run long jobs in the background.
@@ -41,6 +45,7 @@ OUT_SR = 22050
 PARENT_LENGTH_SCALE = 1.3   # >1 is slower; slower speech for a beginner
 CHILD_LENGTH_SCALE = 2.25   # longer raw speech, so the sped-up child clip stays about 1 s or more
 CHILD_PITCH_UP = 1.25       # child: samples declared at 1.25x rate (higher and faster), then resampled
+PAD_SHORT_S = 0.5           # clips shorter than this are padded with silence for loudnorm, then cut
 START_PAD_S = 0.08          # silence kept before speech
 END_PAD_S = 0.15            # silence kept after speech
 SILENCE_DB = -45.0          # quieter than this (relative to full scale) counts as silence
@@ -50,9 +55,14 @@ BITRATE = "64k"
 TAKES = 12                  # takes per line when a recogniser is used
 # Piper variation grid: 4 noise_scale x 3 noise_w = 12 distinct takes.
 NOISE_GRID = [(ns, nw) for ns in (0.5, 0.667, 0.8, 0.9) for nw in (0.6, 0.8, 1.0)]
+# Extra takes for SOUND_WORDS only, tried when the first TAKES do not verify. Not in the settings hash.
+EXTRA_NOISE_GRID = [(ns, nw) for ns in (0.45, 0.55, 0.75, 0.95) for nw in (0.5, 0.7, 0.9)]
 # Spelling pairs a recogniser may write for one spoken word; applied to both sides of the comparison.
 ASR_SPELLING_EQUIVALENTS = [("gd", "kd")]   # "csukd" is said, and often transcribed, as "csugd"
 SETTINGS_VERSION = 4        # bump to force every clip to regenerate
+MIN_DUR_S = 0.5             # --check: shortest clip for moment folders
+WORDS_MIN_DUR_S = 0.25      # --check: very short words (a, én, jó) can be under 0.5 s
+WORDS_DIR_NAME = "words"    # public/audio/words/ for --words
 
 # Reads MOMENTS from App.jsx the way scripts/validate-curriculum.mjs does: everything above the
 # STYLES banner is JSX-free, so it can be evaluated with React hooks stubbed out.
@@ -63,8 +73,9 @@ const logic = src.split("// ─── STYLES")[0].replace(/^import .*$/gm, "");
 const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
              "const localStorage={getItem:()=>null,setItem:()=>{}};";
 const mod = await import("data:text/javascript;base64," +
-  Buffer.from(stub + logic + "\nexport {MOMENTS};").toString("base64"));
-process.stdout.write(JSON.stringify(mod.MOMENTS));
+  Buffer.from(stub + logic + "\nexport {MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS};").toString("base64"));
+process.stdout.write(JSON.stringify({MOMENTS: mod.MOMENTS, WORDS: mod.WORDS, WORD_LESSONS: mod.WORD_LESSONS,
+  SOUND_WORDS: mod.SOUND_WORDS}));
 """
 
 
@@ -72,10 +83,28 @@ def log(msg):
     print(msg, file=sys.stderr, flush=True)
 
 
-def load_moments():
+def load_app():
     out = subprocess.run(["node", "--input-type=module", "-e", NODE_READER, "--", str(APP)],
                          check=True, capture_output=True, text=True, cwd=ROOT)
     return json.loads(out.stdout)
+
+
+def load_moments():
+    return load_app()["MOMENTS"]
+
+
+def word_lines(app):
+    """Pseudo-moment lines for --words: every WORDS entry, then every phrase without a `clip`,
+    then every SOUND_WORDS entry (flagged `sound`: they get extra takes when the first ones fail)."""
+    lines = [{"id": w["id"], "hu": w["hu"]} for w in app["WORDS"]]
+    for lesson in app["WORD_LESSONS"]:
+        lines += [{"id": p["id"], "hu": p["hu"]} for p in lesson["phrases"] if "clip" not in p]
+    lines += [{"id": s["id"], "hu": s["hu"], "sound": True} for s in app.get("SOUND_WORDS", [])]
+    ids = [l["id"] for l in lines]
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes:
+        sys.exit(f"duplicate word clip ids in App.jsx: {dupes}")
+    return lines
 
 
 def ffmpeg_resample(audio, sr_in, sr_out):
@@ -126,9 +155,9 @@ class Voice:
         self.source_url = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
                            f"vits-piper-{self.name}.tar.bz2")
 
-    def take(self, text, k):
-        """One take at OUT_SR, trimmed. k picks a (noise_scale, noise_w) pair from NOISE_GRID."""
-        ns, nw = NOISE_GRID[k % len(NOISE_GRID)]
+    def take(self, text, k, grid=NOISE_GRID):
+        """One take at OUT_SR, trimmed. k picks a (noise_scale, noise_w) pair from grid."""
+        ns, nw = grid[k % len(grid)]
         cfg = SynthesisConfig(length_scale=self.length_scale, noise_scale=ns, noise_w_scale=nw)
         chunks = list(self.piper.synthesize(text, syn_config=cfg))
         if not chunks:
@@ -184,11 +213,11 @@ def edit_distance(a, b):
     return prev[-1]
 
 
-def synth_takes(voice, text, recogniser):
+def synth_takes(voice, text, recogniser, grid=NOISE_GRID, count=None):
     """(audio, noise, transcript) for each take; one unchecked take when there is no recogniser."""
     out = []
-    for k in range(TAKES if recogniser else 1):
-        audio, noise = voice.take(text, k)
+    for k in range(count or (TAKES if recogniser else 1)):
+        audio, noise = voice.take(text, k, grid)
         out.append((audio, noise, recogniser.text(audio) if recogniser else None))
     return out
 
@@ -251,6 +280,14 @@ def encode(audio, out_path):
     out_path.parent.mkdir(parents=True, exist_ok=True)
     raw = audio.astype("<f4").tobytes()
     base = f"loudnorm=I={TARGET_LUFS}:TP={TRUE_PEAK_DB}:LRA=11"
+    # loudnorm cannot measure less than about 0.4 s ("Numerical result out of range"). Short words get
+    # trailing silence for the measurement and the pass; gating ignores silence, so the gain is the same.
+    # Clips of PAD_SHORT_S or more are unchanged.
+    n = len(audio)
+    dur_args = []
+    if n < int(PAD_SHORT_S * OUT_SR):
+        raw = (audio.astype("<f4").tobytes() + np.zeros(int(PAD_SHORT_S * OUT_SR) - n, "<f4").tobytes())
+        dur_args = ["-t", f"{n / OUT_SR:.6f}"]
     measure = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-f", "f32le", "-ar", str(OUT_SR), "-ac", "1", "-i", "pipe:0",
          "-af", base + ":print_format=json", "-f", "null", "-"],
@@ -261,7 +298,7 @@ def encode(audio, out_path):
                f":offset={j['target_offset']}")
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(OUT_SR), "-ac", "1",
-         "-i", "pipe:0", "-af", applied, "-ac", "1", "-ar", str(OUT_SR), "-c:a", "libmp3lame",
+         "-i", "pipe:0", "-af", applied, *dur_args, "-ac", "1", "-ar", str(OUT_SR), "-c:a", "libmp3lame",
          "-b:a", BITRATE, str(out_path)],
         input=raw, check=True)
 
@@ -305,10 +342,15 @@ def write_credits(folder, voices, respelt_ids):
 
 
 def generate(args):
-    moments = load_moments()
-    targets = [m for m in moments if args.moment in (None, "all", m["id"])]
-    if not targets:
-        sys.exit(f"no moment named {args.moment!r} in MOMENTS[]")
+    if args.words:
+        # Same pipeline as a moment: one pseudo-moment whose folder is public/audio/words.
+        targets = [{"id": WORDS_DIR_NAME, "audio": WORDS_DIR_NAME, "credit": "Word and phrase clips",
+                    "lines": word_lines(load_app())}]
+    else:
+        moments = load_moments()
+        targets = [m for m in moments if args.moment in (None, "all", m["id"])]
+        if not targets:
+            sys.exit(f"no moment named {args.moment!r} in MOMENTS[]")
 
     parent = Voice(args.voice_dir, PARENT_LENGTH_SCALE)
     child = Voice(args.child_voice_dir, CHILD_LENGTH_SCALE, CHILD_PITCH_UP) if args.child_voice_dir else None
@@ -336,13 +378,20 @@ def generate(args):
             path = folder / f"{line['id']}.mp3"
             h = settings_hash(line["hu"], voice, takes_on)
             entry = manifest.get(key) if isinstance(manifest.get(key), dict) else {}
-            if entry.get("hash") == h and path.exists() and (not takes_on or entry.get("verified")):
+            # Words folder: an existing clip with the same text is kept even if unverified. Synthesis is
+            # deterministic, so a retry would give the same take; it is reported from the manifest instead.
+            kept_unverified = folder.name == WORDS_DIR_NAME
+            if entry.get("hash") == h and path.exists() and (not takes_on or entry.get("verified") or kept_unverified):
                 skipped += 1
                 continue
             takes = synth_takes(voice, line["hu"], recogniser)
             respelt = False
             if takes_on:
                 audio, info, ok = choose_verified(takes, line["hu"], recogniser, path)
+                if not ok and line.get("sound"):
+                    # SOUND_WORDS: teach the exact vowel, so try more takes before giving up.
+                    takes = takes + synth_takes(voice, line["hu"], recogniser, grid=EXTRA_NOISE_GRID)
+                    audio, info, ok = choose_verified(takes, line["hu"], recogniser, path)
                 if not ok and respell(line["hu"]) != line["hu"]:
                     # Fallback only: a respelling the voice says the same way, verified the same way.
                     alt = synth_takes(voice, respell(line["hu"]), recogniser)
@@ -361,11 +410,12 @@ def generate(args):
                 info["shipped_transcript"] = shipped
             not_verified += 0 if (ok or not takes_on) else 1
             manifest[key] = {"hash": h, "verified": ok, "duration": round(len(audio) / OUT_SR, 3), **info}
+            MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
             made += 1
             log(f"wrote {path.relative_to(ROOT)} take={info['take']} verified={ok} respelt={respelt} "
                 f"transcript={info['transcript']!r}")
         if used:
-            labels = {"parent": "Parent and praise lines", "child": 'Child lines (who:"child")'}
+            labels = {"parent": m.get("credit", "Parent and praise lines"), "child": 'Child lines (who:"child")'}
             desc = {"parent": f"length_scale {PARENT_LENGTH_SCALE}, no pitch change",
                     "child": f"length_scale {CHILD_LENGTH_SCALE}, samples played at {CHILD_PITCH_UP}x rate"}
             respelt_ids = [l["id"] for l in m["lines"] if manifest.get(f"{m['id']}.{l['id']}", {}).get("respelt")]
@@ -413,8 +463,9 @@ def check(args):
         pcm = pcm16k(mp3)
         pitch = median_pitch(pcm)
         flags = []
-        if not (0.5 <= dur <= 3.0):
-            flags.append("duration outside 0.5-3 s")
+        min_dur = WORDS_MIN_DUR_S if mp3.parent.name == WORDS_DIR_NAME else MIN_DUR_S
+        if not (min_dur <= dur <= 3.0):
+            flags.append(f"duration outside {min_dur}-3 s")
         if size < 1000:
             flags.append("file too small")
         if tp is None or tp > -1.0:
@@ -442,10 +493,14 @@ def main():
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="output root (default public/audio)")
     ap.add_argument("--threads", type=int, default=2, help="recogniser threads (default 2)")
     ap.add_argument("--check", action="store_true", help="only run checks on existing clips")
+    ap.add_argument("--words", action="store_true",
+                    help="make public/audio/words/ from WORDS and phrases without a clip (not with --moment)")
     args = ap.parse_args()
     if args.check:
         check(args)
         return
+    if args.words and args.moment:
+        ap.error("--words and --moment are separate runs")
     if not args.voice_dir:
         ap.error("--voice-dir is required (or set HUNGARIAN_VOICE_DIR)")
     generate(args)

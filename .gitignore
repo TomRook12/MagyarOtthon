@@ -3,3 +3,4 @@ dist/
 .DS_Store
 .env.local
 .claude/skills/hungarian-voice/manifest.json
+__pycache__/
