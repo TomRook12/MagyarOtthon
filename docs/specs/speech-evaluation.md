@@ -1,6 +1,6 @@
 # Spec: Listening to the learner
 
-> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. Steps 1 and 2 not approved
+> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. The speaking coach below is not approved
 > **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
@@ -68,11 +68,11 @@ the sound of the taps on the screen. Adding pauses, quiet room noise and tap sou
 | With pauses and taps, after cutting out the words first | 90% | 58% |
 
 So the comparison as built fails on tap sounds. Cutting out the words first repairs most of it, but beginner
-speech still falls well short of the 28 of 32 needed for step 2. Whether taps caused Tom's result is likely,
+speech still falls well short of the 28 of 32 first set as the bar. Whether taps caused Tom's result is likely,
 not proven: the copied figures cannot show it. Script:
 [pauses-and-taps](assets/speech-evaluation/pauses-and-taps.mjs) (needs the trial recordings, which were not kept).
 
-**For step 1:** cut out the words and raise the volume before playing the recording back.
+**For playback:** cut out the words and raise the volume before playing the recording back.
 
 ### What phones allow
 
@@ -84,71 +84,72 @@ not proven: the copied figures cannot show it. Script:
 | Ordinary browser recognition sends audio to Apple or Google and needs internet | Search summaries only |
 | An iPhone home screen app may ask for the microphone each time, and sound may drop in quality while it is open | Search summaries only |
 
-## Recommendation
+## Recommendation: a speaking coach in "Your turn"
 
-Build in steps, and stop at any step that does not work.
+Tom asked on 2026-12-26 for something more complete than record and compare. One feature, three layers, each
+still useful if the next is missing.
 
-**Step 0. Try it on a real phone.** A small test page, for Tom's own voice only. It checks whether the
-microphone works from the home screen, whether clips still sound right, and how often the comparison
-picks the right line. About five minutes. Recordings stay on the page and vanish when it closes.
+| Layer | What the parent gets | Needs |
+|---|---|---|
+| 1. Hear yourself | The clip, then your voice, with pauses and taps cut out and the volume raised | Microphone. Works offline |
+| 2. Word check | The line with each word marked "heard" or "not heard", and what was heard instead | Internet, and a yes to the voice going to Google |
+| 3. What to work on | One thing to listen for in each line, and a short list of the words most often not heard | Layer 2 for the list |
 
-**Step 1. Hear yourself.** In "Your turn", an optional record button. The app plays its clip, then you,
-one after the other. You still choose "Got it" or "Nearly". Private, offline, no model, and it does not
-depend on how step 0 scores, only on the microphone working.
+**How the word check works.** Chrome's built-in speech recognition, set to Hungarian. Free, no account, no
+server of ours. The app compares the words, leniently: small spelling differences and the recogniser's second
+and third guesses count as heard. The trial supports this kind of check: strong recognisers picked the right
+line for 95 to 98% of attempts and let a wrong line through about 1% of the time.
 
-**Step 2. "That sounded like…"** Only if step 0 goes well. The app says which line it heard. It speaks up
-when it is sure, and otherwise says nothing. It never blocks, never says "wrong", and never changes the
-schedule: you still mark yourself.
+**What it cannot do.** It catches missing and wrong words. It will often miss a poor accent or a short vowel,
+because recognisers write the word they expect. The app must say "heard", never "correct" or "well said".
 
-**Not recommended: a pronunciation score.** Nothing we can run privately measures it, and a number would
-look more certain than it is.
+**Vowel length** (`kádba`, not `kadba`) might be measured on the phone by lining the recording up with the clip
+and comparing how long each vowel lasts. Not tested. Try it on the trial method before promising it.
 
 | Rejected for now | Why |
 |---|---|
-| Whisper in the app | At least 104 MB for a 3 MB app. A tiny version trained on Hungarian exists and could not be tested here |
-| Azure pronunciation assessment | Made for this and appears to support Hungarian, but needs internet, an account and a server, and recordings leave the phone |
-| Browser speech recognition | Audio leaves the phone, needs internet, Hungarian on iPhone not confirmed |
+| Azure pronunciation assessment | An earlier draft said it appears to support Hungarian. **That looks wrong:** the list of 33 languages seen in search results does not include it. The page itself could not be opened |
+| Other scoring services | None found that states Hungarian support |
+| A sound-by-sound model on the phone | About 355 MB for an English one. No Hungarian accuracy figures found |
+| Whisper in the app | At least 104 MB for a 3 MB app |
+| The no-model comparison | Fails on tap sounds, and too weak for beginners even when repaired |
 
 ## Requirements
 
 ### Must have
-- [ ] Works offline. No recording leaves the phone, and none is saved
+- [ ] Layer 1 works offline, and its recordings never leave the phone and are never saved
+- [ ] The word check is off until the parent turns it on, after reading that their voice goes to Google
+- [ ] With no internet, no permission or no recogniser, layer 1 and the current "Your turn" still work
 - [ ] The microphone opens only after a tap, and closes before any clip plays
-- [ ] Without a microphone, or if permission is refused, "Your turn" works exactly as today
 - [ ] The parent's own mark decides the schedule
 - [ ] No percentage, no "wrong", nothing that stops the lesson
 
 ### Out of scope
 - Recording children. The button is for the parent
-- Scores, or rewards that depend on speech
-- Any new dependency
-
-## Design
-
-- `SayCheck` in `// ─── MOMENT PLAYER` gains an optional record button. It uses `getUserMedia` and
-  `MediaRecorder`; the recording is held in memory until the next line.
-- Step 2 uses `mfcc_dtw.mjs` ([kept here](assets/speech-evaluation/mfcc_dtw.mjs), 228 lines, no
-  packages, about 5 ms per attempt on a computer). Its features for the 32 clips are made at build time.
-- `noClip` lines are child lines, so every line in "Your turn" has a clip to compare with.
+- Rewards that depend on speech
+- Any new dependency or paid service
 
 ## Implementation tasks
 
-- [x] Step 0: test screen, reached from Settings (`// ─── MIC TEST`, temporary). It is a screen in the app
-  and not a separate page, because the service worker answers every page request with the app
-- [ ] Decide on steps 1 and 2 from what the phone shows
-- [ ] Step 1: record and compare in "Your turn"
-- [ ] Step 2: "That sounded like…"
-- [ ] ADR, `docs/app-map.md`, `CONTEXT.md` (speech is listed as not in the app)
+- [x] Step 0: test screen in Settings (`// ─── MIC TEST`, temporary)
+- [ ] Phone check: does Chrome recognise Hungarian from the home screen, and can it run while recording? If it
+  cannot do both at once, the word check becomes its own button
+- [ ] Layer 1 in `SayCheck`, and remove the `MIC TEST` section, its card and its route
+- [ ] Layer 2, with the switch and the wording about Google in Settings
+- [ ] Layer 3. The "listen for" prompts are checked with the `hungarian-teacher` skill and by a Hungarian speaker
+- [ ] Try the vowel length measurement on the trial recordings, with pauses and taps added
+- [ ] ADR (the word check is the app's first online feature), `docs/app-map.md`, `CONTEXT.md`
 
 ## Open questions
 
+- May your voice go to Google when the word check is on? *Tom*
 - Is it right to record the parent only, never the children? *Tom*
-- Is "did I say the right line?" useful, or was the hope a judgement of the accent? *Tom*. If it is the
-  accent, the honest private answer is step 1, and a paid online service is the only scorer we found.
+- Can a Hungarian speaker check the "listen for" prompts? *Tom*
 
 ## Acceptance criteria
 
-- [ ] Step 0: Tom says all 32 lines once. **Go on to step 2 only if** the right line is picked for at
-      least 28 of them and a wrong line is named with confidence at most once
-- [ ] Step 1: works from the home screen in aeroplane mode, and clips sound the same after recording
+- [ ] Tom says 12 lines on the phone: at least 10 have every word marked "heard", and a line said with one word
+  left out has that word marked "not heard" in at least 4 of 5 tries
+- [ ] Layer 1 works from the home screen in aeroplane mode, and clips sound the same after recording
+- [ ] With the word check off, nothing is sent. Shown by recording all requests
 - [ ] After a week, Tom still uses the button without being reminded
