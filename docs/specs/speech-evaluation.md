@@ -1,6 +1,6 @@
 # Spec: Listening to the learner
 
-> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. Tom asked on 2026-12-26 for our own scorer from open source tools: building and measuring it is approved, publishing it is not
+> **Status:** Draft. Step 0 approved, and approved to publish, 2026-12-26. Tom asked on 2026-12-26 for our own scorer from open source tools: approved, and approved to go live once the tests below pass
 > **Branch:** `claude/awesome-archimedes-9z80lh`
 
 ## Goal
@@ -96,6 +96,22 @@ measures well, and then nothing leaves the phone.
 - **Before it goes in the app:** measured on recordings with known mistakes, with pauses, taps and room noise.
   Settings are chosen on one part and tested on scenes and voices kept apart. Then tried on Tom's own voice.
 - **It speaks up only where it is reliable.** A kind of mistake it cannot tell apart is not mentioned.
+
+### What counts as a pass
+
+Set on 2026-12-26, before any result was known. Measured on the scenes and voices kept apart, with pauses, taps
+and room noise.
+
+| Check | Bar |
+|---|---|
+| A good recording gets a hint it did not deserve | At most 1 in 10 |
+| A kind of mistake is included in the app | Only if at least half of those mistakes are caught, within the bar above |
+| A wrong line or a missing word is noticed | At least 8 in 10 |
+| Silence, noise or taps are scored as speech | At most 1 in 20 |
+| At least one kind of vowel mistake qualifies | Otherwise there is no scorer to publish |
+| The app: offline, nothing sent, progress unchanged, scenes play to the end | All |
+
+If the scorer misses the bar it stays out, and "Hear yourself" goes live without it.
 
 ## Earlier recommendation: a speaking coach in "Your turn"
 
