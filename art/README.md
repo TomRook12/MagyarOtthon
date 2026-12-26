@@ -6,7 +6,7 @@ The app's pictures and icon, drawn from code. The app never loads these files: i
 | File | What it draws |
 |---|---|
 | `cast.ts` | The parent, the child, their hands, and room pieces. Every scene uses it |
-| `bathScene.ts` | `public/art/bath/` |
+| `<name>Scene.ts` | One scene's pictures, `public/art/<name>/` |
 | `logo.ts` | The app icon |
 
 Drawn with [anidoodle](https://github.com/alexgreensh/anidoodle), Copyright 2026 Alex Greenshpun,
@@ -21,6 +21,10 @@ Apache-2.0. The brush helpers in `cast.ts` are adapted (modified) from its `midC
 - To put a character behind something, draw them first, then the thing, then `parentArm` or
   `childArm` in front.
 - Every frame of a scene shares one background. Only what the story changes should change.
+- Big furniture stands in the foreground, legs at about y 900. Nobody stands in front of a thing a line names.
+- A hand hanging from a raised elbow looks broken. Stretch the arm towards the thing, elbow "down".
+- Outline straight-edged things with `k.box`. `L` rounds corners off.
+- If a character puts something on or picks it up, it is gone from where it was.
 - Look at each frame at full size and check the hands before exporting.
 
 ## Redraw
