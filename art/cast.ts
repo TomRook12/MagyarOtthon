@@ -66,7 +66,7 @@ export const kit = (ctx: Ctx, env: Env) => {
   const clip = (shape: P[], draw: () => void) => { ctx.save(); ctx.beginPath(); shape.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.clip(); draw(); ctx.restore(); };
 
   // Move and scale whatever `draw` draws: the point (0, 0) lands on (dx, dy).
-  const place = (dx: number, dy: number, s: number, draw: () => void) => { ctx.save(); ctx.translate(dx, dy); ctx.scale(s, s); draw(); ctx.restore(); };
+  const place = (dx: number, dy: number, s: number, draw: () => void) => { g.push(dx, dy, s); draw(); g.pop(); }; // not ctx.translate: the pen resets it
   // Plain lettering, for the picture sheet only. A scene never has words in it.
   const label = (text: string, x: number, y: number, size = 20) => { ctx.fillStyle = C.ink; ctx.font = `600 ${size}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(text, x, y); };
 
@@ -169,6 +169,15 @@ export const kit = (ctx: Ctx, env: Env) => {
     hand([x + 32, y + 673], 1.28, "flat", 0.8, -1);
     ([1, -1] as const).forEach((s) => { const cap = X([[s * 38, 604], [s * 60, 612], [s * 82, 654], [s * 46, 664]]); if (!f.long) { S(cap, f.top); if (f.stripe) S(X([[s * 43, 636], [s * 73, 632], [s * 78, 645], [s * 44, 649]]), f.stripe); L(X([[s * 52, 606], [s * 62, 613], [s * 83, 654], [s * 46, 664]]), 1.8); } });
   };
+  // Only the hand of that arm, drawn again so the fingers close over a thing's edge. Arm, then thing, then this.
+  const childHand = (o: ArmsO, side: 1 | -1, a: Arm) => { const { mid, end } = joint([o.x + side * 55, o.y + 104], a.to, CH.u, CH.f, (m) => ({ out: m[0] * side, in: -m[0] * side, up: -m[1], down: m[1] })[a.elbow ?? "out"]);
+    hand(lerp(end, mid, -0.02), Math.atan2(end[1] - mid[1], end[0] - mid[0]) + Math.PI / 2 + ((a.turn ?? 0) * Math.PI) / 180, a.hand ?? "rest", CH.size, a.thumb ?? side); };
+  // Slumped at a table: forearms folded on its top (at y `top`), under the chin. The face goes at `top` - 80.
+  const chinOnArms = (x: number, top: number, f: Outfit = TEE) => {
+    ([-1, 1] as const).forEach((s) => tube([[x + s * 62, top - 4], [x + s * 40, top - 9], [x + s * 18, top - 11]], [11, 10, 9], C.skin, 1.6));
+    ([-1, 1] as const).forEach((s) => tube([[x + s * 64, top - 2], [x + s * 48, top - 6]], [13, 12], f.top, 1.4)); // short sleeves, so the child stays dressed
+    ([-1, 1] as const).forEach((s) => hand([x + s * 18, top - 11], Math.atan2(s * 7, -s * 44) + Math.PI / 2, "flat", CH.size, -s as 1 | -1));
+  };
   // The cross child: arms folded, scowling. Use this, not the three calls it makes.
   const crossChild = (o: Omit<ChildO, "mood">) => { child({ ...o, mood: "cross" }); foldedArms(o); childHead(o.x, o.y, "cross"); };
 
@@ -212,10 +221,8 @@ export const kit = (ctx: Ctx, env: Env) => {
     if (curtains) { S(sm(o([[54, 52], [128, 54], [116, 130], [84, 210], [60, 262], [48, 160]])), curtains); S(sm(o([[322, 52], [250, 54], [262, 130], [294, 210], [318, 262], [330, 160]])), curtains); [[74, 62, 72, 220], [96, 62, 88, 170], [302, 62, 304, 220], [280, 62, 288, 170]].forEach(([a, b, c, d]) => L(o([[a, b], [c, d]]), 1.4)); L(o([[36, 50], [342, 48]]), 4); } };
   const rug = (cx: number, cy: number, w: number, h: number, col: string = C.teal) => { S(ell(cx, cy, w / 2, h / 2, 0, 30), col); S(ell(cx, cy, w / 2 - 38, h / 2 - 16, 0, 30), mix(col, C.tile, 0.55)); L(ell(cx, cy, w / 2, h / 2, 0, 30).slice(14, 30), 1.8); };
   const shadow = (cx: number, cy: number, w: number, col: string) => S(ell(cx, cy, w / 2, 11), mix(col, C.dark, 0.35));
-  // The part of a chair or stool that shows under a table: the seat's edge and its two front legs down to `foot`.
-  const seat = (cx: number, y: number, w: number, foot: number, col: string) => { [-1, 1].forEach((s) => { const x = cx + s * (w / 2 - 8) - 7, p = rect(x, y + 10, 14, foot - y - 10); S(p, col); box(p, 1.6); }); const p = rect(cx - w / 2, y, w, 18); S(p, col); box(p, 1.6); };
   const finish = () => g.paper("coldpress", 0.14);
-  return { g, S, L, Q, box, D, tube, clip, place, label, hand, child, childHead, childArm, foldedArms, crossChild, parent, parentArm, wall, floor, window, rug, seat, shadow, finish };
+  return { g, S, L, Q, box, D, tube, clip, place, label, hand, child, childHead, childArm, foldedArms, childHand, chinOnArms, crossChild, parent, parentArm, wall, floor, window, rug, shadow, finish };
 };
 export type Kit = ReturnType<typeof kit>;
 export const film = (title: string, states: string[], paint: (k: Kit, st: string) => void): Film => ({

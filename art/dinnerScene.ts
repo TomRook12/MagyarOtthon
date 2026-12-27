@@ -1,14 +1,11 @@
 // DINNER · "Dinner's ready" (Mealtimes). Characters come from cast.ts. Evening kitchen, lamp on, night outside.
-import { ell, film, mix, PAL as C, rect, sm, TEE, type Kit } from "./cast";
-import { pendantLamp, spoon, soupBowl, bowlHat, crossMarks } from "./props";
+import { ell, film, mix, PAL as C, TEE, type Kit } from "./cast";
+import { pendantLamp, spoon, soupBowl, bowlHat, crossMarks, chair, table } from "./props";
 
-const WOOD = mix(C.hairA, C.floorD, 0.45);
-const WOOD_D = mix(WOOD, C.dark, 0.35);
-const TOP = mix(C.floor, C.white, 0.45);
 const CX = 350, CY = 430; // the child's seat at the table (face centre); the chair is under them
 
 export const dinnerScene = film("Dinner's ready", ["refuse", "seated", "taste", "empty"], (k: Kit, st) => {
-  const { S, L, D } = k;
+  const { S } = k;
   const sat = st !== "refuse";
   const mum = { x: 640, y: 300, look: 1 as const, legs: "stand" as const }; // stands behind the table; the legs show under it
   const KID = { ...TEE, shoes: C.tomato };
@@ -21,10 +18,7 @@ export const dinnerScene = film("Dinner's ready", ["refuse", "seated", "taste", 
   S(ell(596, 904, 384, 14), mix(C.floorD, C.dark, 0.35));
 
   // ── chair: the child's, pulled out at the table, behind it ───────────────────
-  S(rect(292, 340, 14, 290), WOOD); S(rect(394, 340, 14, 290), WOOD);
-  S(sm([[284, 336], [416, 332], [418, 372], [286, 376]]), WOOD); L([[284, 336], [416, 332]], 1.8);
-  S(rect(292, 420, 116, 12), WOOD);
-  k.seat(CX, 690, 156, 884, WOOD); // wider than the child's legs, so both show under the table
+  chair(k, CX, { top: 336, seat: 690, foot: 884, w: 164 });
 
   // ── the child: standing apart at the left (refuse), or seated at the table ─
   if (!sat) {
@@ -40,15 +34,7 @@ export const dinnerScene = film("Dinner's ready", ["refuse", "seated", "taste", 
   k.parent({ ...mum, mood: st === "empty" || st === "taste" ? "happy" : "smile" });
 
   // ── the table: one flat slab on two legs, standing in the foreground ───────
-  S(rect(908, 700, 34, 202), WOOD_D); S(rect(230, 700, 34, 202), WOOD_D);
-  L([[230, 700], [230, 902]], 1.6); L([[264, 700], [264, 902]], 1.6);
-  L([[908, 700], [908, 902]], 1.6); L([[942, 700], [942, 902]], 1.6);
-  S(rect(222, 650, 740, 52), WOOD); L([[222, 650], [962, 650]], 2);
-  D([300, 670], [440, 670], 8, WOOD_D); D([600, 684], [800, 684], 8, WOOD_D);
-  S(rect(210, 616, 760, 38), TOP);
-  L([[210, 616], [970, 616]], 2.1); L([[210, 654], [970, 654]], 2.1);
-  L([[210, 616], [210, 654]], 2.1); L([[970, 616], [970, 654]], 2.1);
-  D([300, 632], [560, 632], 7, mix(TOP, C.dark, 0.2));
+  table(k);
 
   // ── things on the table, and in hands (after the table) ──────────────────
 

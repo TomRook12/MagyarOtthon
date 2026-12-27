@@ -27,12 +27,77 @@ export const sofa = (k: Kit, x = 700, y = 900, s = 1) => at(k, 700, 900, x, y, s
     box([[700, 690], [1075, 690], [1075, 872], [700, 872]], 1.6, false);
 });
 
+const WOOD = mix(C.hairA, C.floorD, 0.45), WOOD_D = mix(WOOD, C.dark, 0.35), TOP = mix(C.floor, C.white, 0.45);
+// The family table from the front. x: its left edge. w: its width. top: the height hands and things rest at.
+// apron: the depth of wood under the top. foot: the floor. The floor shows below `tableUnder`, so legs must too.
+export const tableUnder = (o: { top?: number; apron?: number }) => (o.top ?? 616) + 32 + (o.apron ?? 52);
+export const table = (k: Kit, o: { x?: number; w?: number; top?: number; apron?: number; foot?: number } = {}) => {
+  const { S, L, D } = k, { x = 210, w = 760, top = 616, apron = 52, foot = 902 } = o, r = x + w, under = tableUnder(o), low = top + 34;
+  S(rect(r - 62, under, 34, foot - under), WOOD_D); S(rect(x + 20, under, 34, foot - under), WOOD_D);
+  [x + 20, x + 54, r - 62, r - 28].forEach((q) => L([[q, under], [q, foot]], 1.6));
+  S(rect(x + 12, low, w - 20, apron), WOOD); L([[x + 12, low], [r - 8, low]], 2);
+  if (apron > 40) { D([x + 90, low + 20], [x + 230, low + 20], 8, WOOD_D); D([x + 390, low + 34], [x + 590, low + 34], 8, WOOD_D); }
+  S(rect(x, top, w, 38), TOP);
+  L([[x, top], [r, top]], 2.1); L([[x, top + 38], [r, top + 38]], 2.1); L([[x, top], [x, top + 38]], 2.1); L([[r, top], [r, top + 38]], 2.1);
+  D([x + 90, top + 16], [x + 350, top + 16], 7, mix(TOP, C.dark, 0.2));
+};
+
+const CHAIR = mix(C.hairA, C.mustard, 0.42), CHAIR_D = mix(C.hairA, C.dark, 0.25);
+// A wooden chair from the front. x: its middle. top, seat, foot: the heights of its back, seat and floor.
+// Someone sitting on it is drawn after it; at a table make w at least 160, so its legs clear theirs.
+export const chair = (k: Kit, x: number, o: { top?: number; seat?: number; foot?: number; w?: number } = {}) => {
+  const { S, box } = k, { top = 480, seat = 720, foot = 920, w = 148 } = o, l = x - w / 2, r = x + w / 2;
+  S(rect(l + 10, top + 22, 16, seat - top), CHAIR_D); S(rect(r - 26, top + 22, 16, seat - top), CHAIR_D); S(rect(l + 26, top + 68, w - 40, 12), CHAIR_D);
+  const bar = rect(l + 4, top, w - 8, 22), sit = rect(l, seat, w, 20);
+  S(bar, CHAIR); box(bar); S(sit, CHAIR); S(rect(l + 4, seat + 20, w - 8, 8), CHAIR_D); box(sit);
+  S(rect(l + 12, seat + 28, 16, foot - seat - 28), CHAIR_D); S(rect(r - 28, seat + 28, 16, foot - seat - 28), CHAIR_D);
+};
+
+const SHEET = C.white, SHEET_D = mix(C.white, C.shade, 0.5), BLANKET = C.mustard, FRAME = mix(C.hairA, C.floorD, 0.12);
+// The child's bed, headboard on the right. cover: "up" over someone lying in it, "folded" back at the foot,
+// or "made" with a blue blanket. w: the mattress; only a made bed can be shorter than 420.
+// x: the right edge. y: the floor. The mattress is 200 above the floor, and the floor shows below 136.
+export const bed = (k: Kit, cover: "up" | "folded" | "made", w = 420, x = 1062, y = 900, s = 1) => at(k, 1062, 900, x, y, s, () => {
+  const { S, L, clip } = k, l = 1010 - w;
+    S(rect(l, 700, w, 14), SHEET_D); L([[l, 700], [1010, 700]], 2); // sheet along the top of the mattress
+    S(rect(l, 714, w, 28), mix(SHEET, C.shade, 0.6)); L([[l, 742], [1010, 742]], 1.4); // mattress edge
+    S(rect(l, 742, w, 22), FRAME); L([[l, 764], [1010, 764]], 1.6); // frame
+    S(rect(l + 8, 764, 22, 136), C.hairA); S(rect(978, 764, 22, 136), C.hairA); // legs to the floor at y 900
+    S(sm([[1010, 900], [1010, 546], [1022, 524], [1040, 518], [1058, 528], [1062, 548], [1062, 900]]), C.hairA); // solid headboard
+    L([[1010, 546], [1022, 524], [1040, 518], [1058, 528], [1062, 548]], 2); L([[1010, 900], [1010, 546]], 2);
+    if (cover === "made") {
+      const o: P[] = [[l + 16, 698], [1004, 698], [1006, 754]], hem: P[] = [];
+      for (let q = 1006, i = 0; q > l + 30; q -= 28, i++) hem.push([q, i % 2 ? 770 : 755]);
+      hem.push([l + 16, 754]);
+      const sheet = [...o, ...hem]; S(sheet, C.jumper); clip(sheet, () => S(rect(l + 10, 698, w, 16), C.shade)); L([...hem].reverse(), 1.6);
+      S(sm([[918, 690], [938, 666], [978, 660], [1002, 672], [1004, 698], [982, 710], [938, 712], [920, 704]]), SHEET); L([[922, 698], [938, 670], [978, 664], [1002, 676]], 1.4);
+      return;
+    }
+    S(sm([[770, 646], [796, 626], [900, 620], [976, 624], [1000, 644], [1002, 688], [982, 704], [790, 706], [770, 690]]), C.white); // plump pillow
+    L([[770, 646], [796, 626], [900, 620], [976, 624], [1000, 644], [1002, 688], [982, 704], [790, 706], [770, 690]], 1.8);
+    L([[812, 690], [900, 680], [980, 690]], 1.1, mix(C.white, C.dark, 0.3));
+    if (cover === "up") {
+      S(sm([[560, 700], [566, 650], [600, 616], [660, 604], [740, 600], [820, 604], [866, 620], [884, 654], [872, 700]]), BLANKET); // pulled up over the whole body
+      S(sm([[846, 622], [866, 620], [884, 654], [870, 662], [858, 642]]), SHEET); // the top turned over at the chin
+      L([[566, 650], [600, 616], [660, 604], [740, 600], [820, 604], [866, 620], [884, 654]], 2.2);
+      [660, 740].forEach((x) => L([[x, 606], [x + 2, 692]], 1.2, mix(BLANKET, C.dark, 0.35)));
+    } else {
+      S(sm([[586, 700], [584, 654], [598, 626], [690, 618], [772, 622], [780, 700]]), BLANKET); // thick blanket lying on the mattress, folded back at the foot
+      S(sm([[598, 628], [690, 620], [772, 624], [776, 644], [690, 640], [600, 650]]), SHEET); // the turned-back cuff, showing the lining
+      L([[600, 650], [690, 640], [776, 644]], 1.6); // the fold
+      S(sm([[578, 698], [576, 722], [580, 756], [600, 758], [598, 718], [598, 698]]), BLANKET); // a corner hanging over the front of the bed
+      S(sm([[616, 664], [652, 662], [654, 692], [618, 694]]), C.tomato); S(sm([[700, 664], [738, 666], [736, 694], [702, 692]]), C.teal); // two patches
+      L([[616, 664], [652, 662], [654, 692], [618, 694]], 1.3); L([[700, 664], [738, 666], [736, 694], [702, 692]], 1.3);
+      L([[584, 654], [598, 626], [690, 618], [772, 622], [780, 700]], 2); L([[578, 698], [576, 722], [580, 756], [600, 758]], 1.6);
+    }
+});
+
 // A low wooden stool, 200 wide, seat 190 above the floor. x: its middle. y: the floor.
 export const stool = (k: Kit, x = 160, y = 890, s = 1) => at(k, 160, 890, x, y, s, () => {
   const { S, L } = k;
-  S(rect(78, 724, 18, 166), C.hairA); S(rect(224, 724, 18, 166), C.hairA); // legs to y 890
+  S(rect(78, 724, 18, 166), C.hairA); S(rect(224, 724, 18, 166), C.hairA);
   S(rect(96, 796, 136, 12), C.hairA);                                        // stretcher
-  S(rect(60, 700, 200, 24), C.hairA); L([[60, 700], [260, 700]], 2); L([[60, 724], [260, 724]], 1.6); // seat top y 700
+  S(rect(60, 700, 200, 24), C.hairA); L([[60, 700], [260, 700]], 2); L([[60, 724], [260, 724]], 1.6);
 });
 
 // A wall shelf, 178 wide. x: its left end. y: its top.
@@ -275,6 +340,45 @@ export const curtain = (k: Kit, drawn: boolean, x = 16, y = 865, s = 1) => at(k,
     }
 });
 
+const FUR = mix(C.dark, C.white, 0.55), FUR_D = mix(FUR, C.dark, 0.3), TAIL = mix(FUR, FUR_D, 0.45);
+// The cat's head. t: how far its face is turned to the left, 0 is straight at us.
+const catHead = (k: Kit, x: number, y: number, s: number, awake: boolean, sock = false, t = 0) => at(k, 646, 806, x, y, s, () => {
+  const { S, L, clip } = k, hx = 646, hy = 806, head = ell(hx, hy, 50, 40, 0, 30);
+    S(head, FUR); clip(head, () => S(ell(hx, hy + 46, 74, 18, 0, 26), FUR_D)); L(head.slice(16, 30), 1.8);
+    if (sock) { // a whole striped sock, pulled down over the head: cuff on the cat, foot flopping to the right
+      const o: P[] = sm([[606, 778], [602, 700], [606, 634], [640, 598], [710, 598], [772, 606], [800, 640], [776, 676], [716, 678], [692, 700], [692, 778]]);
+      S(o, C.white); clip(o, () => { [690, 722].forEach((y) => S(rect(590, y, 116, 15), C.tomato)); S(sm([[590, 580], [664, 580], [640, 640], [590, 668]]), C.tomato); S(rect(698, 580, 15, 110), C.tomato); S(rect(730, 580, 15, 110), C.tomato); S(rect(762, 580, 60, 110), C.tomato); });
+      L([...o, o[0]], 1.9);
+      const cuff = limb([[598, 780], [622, 766], [648, 762], [676, 766], [698, 780]], [12, 12, 12, 12, 12]); S(cuff, C.tomato); L([...cuff, cuff[0]], 1.6);
+    }
+    // ears last, so they poke out through the cuff when the cat wears the sock
+    S([[604, 790], [598, 744], [632, 774]], FUR); S([[686, 790], [694, 744], [658, 774]], FUR);
+    S([[610, 778], [606, 756], [624, 772]], FUR_D); S([[680, 778], [688, 756], [668, 772]], FUR_D);
+    L([[604, 790], [598, 744], [632, 774]], 1.6); L([[686, 790], [694, 744], [658, 774]], 1.6);
+    if (awake) { S(ell(hx - 14 - t, 804, 5.4, 6.6, 0, 14), C.dark); S(ell(hx + 16 - t, 804, 5.4, 6.6, 0, 14), C.dark); }
+    else { L(sm([[626, 806], [634, 812], [642, 806]], false), 2.6); L(sm([[648, 806], [656, 812], [664, 806]], false), 2.6); }
+    S(ell(hx - t * 2.4, 824, 6, 4.4, 0, 12), C.blush); L([[hx - t * 2.4, 828], [hx - t * 2.4, 834]], 1.4); L(sm([[636 - t * 2, 836], [646 - t * 2, 840], [656 - t * 2, 836]], false), 1.4);
+    L([[614, 824], [574, 818]], 1.2); L([[614, 832], [576, 838]], 1.2); if (!t) { L([[678, 824], [718, 818]], 1.2); L([[678, 832], [716, 838]], 1.2); }
+});
+// The family's grey cat. x: the middle of its body. y: what it lies or sits on.
+// asleep: curled up, 280 wide, and drawn larger: beside or after another pose, give it s = 0.74 to match.
+// sitting: upright, 180 tall. sniffing: crouched, nose to the ground at its left.
+export const cat = (k: Kit, pose: "asleep" | "asleep in a sock" | "sitting" | "sniffing", x: number, y: number, tailUp = false, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L, Q, clip } = k;
+  if (pose === "asleep" || pose === "asleep in a sock") {
+    const by = y - 50, body = ell(x, by, 116, 50, 0, 30);
+    S(body, FUR); clip(body, () => S(ell(x, by + 60, 140, 28, 0, 30), FUR_D)); L(body.slice(14, 30), 1.8);
+    const tail = limb([[x + 90, y - 14], [x + 26, y - 2], [x - 48, y - 8], [x - 98, y - 32], [x - 120, y - 70]], [12, 13, 13, 12, 9]); S(tail, TAIL); Q([...tail, tail[0]], 1.5, 0.7, 4); // curled round the front
+    catHead(k, x + 86, y - 110, 1, false, pose === "asleep in a sock");
+    return;
+  }
+  const sniff = pose === "sniffing";
+  S(limb(tailUp ? [[x + 34, y - 30], [x + 84, y - 40], [x + 92, y - 112]] : [[x + 40, y - 16], [x + 92, y - 12], [x + 120, y - 26]], [9, 8, 7]), TAIL);
+  const body = sniff ? ell(x + 12, y - 40, 74, 46, 0, 30) : ell(x, y - 62, 52, 60, 0, 30);
+  S(body, FUR); clip(body, () => S(ell(x + 6, y + 6, 100, 24, 0, 30), FUR_D)); L([...body, body[0]], 1.8);
+  if (sniff) catHead(k, x - 44, y - 14, 0.74, true, false, 12); else catHead(k, x + 4, y - 124, 0.74, true);
+});
+
 // The night light on its shelf. dark: the wall colour of a dark room, which switches it off; null is on. (x, y): the middle of the shelf's top.
 export const nightLight = (k: Kit, dark: string | null, x = 145, y = 240, s = 1) => at(k, 145, 240, x, y, s, () => {
   const { S, L } = k;
@@ -420,7 +524,7 @@ export const milk = (k: Kit, x = 985, y = 692, s = 1) => at(k, 985, 692, x, y, s
 
 export const SKY_DUSK = mix(mix(C.board, C.mustard, 0.3), C.pink, 0.45);
 export const GRASS = mix(C.leaf, C.white, 0.22), GRASS_D = mix(C.leaf, C.dark, 0.22);
-export const TREE = mix(C.leaf, C.teal, 0.2), TREE_L = mix(C.leaf, C.white, 0.35), WOOD = mix(C.hairA, C.floorD, 0.4), SEAT = mix(C.floorD, C.mustard, 0.3);
+export const TREE = mix(C.leaf, C.teal, 0.2), TREE_L = mix(C.leaf, C.white, 0.35), PARK_WOOD = mix(C.hairA, C.floorD, 0.4), SEAT = mix(C.floorD, C.mustard, 0.3);
 
 export const PX = 230, PY = 300; // the swing's beam, at the middle of its top
 
@@ -466,8 +570,8 @@ export const gate = (k: Kit, x = 560, y = 740, s = 1) => at(k, 560, 740, x, y, s
 // a bench in the foreground: one seat, a back rest on two uprights, two legs standing on the grass
 export const bench = (k: Kit, x = 925, y = 904, s = 1) => at(k, 925, 904, x, y, s, () => {
   const { S, box } = k;
-  S(rect(846, 834, 16, 70), WOOD); S(rect(990, 834, 16, 70), WOOD); // legs
-  S(rect(836, 748, 14, 66), WOOD); S(rect(1000, 748, 14, 66), WOOD); // back uprights
+  S(rect(846, 834, 16, 70), PARK_WOOD); S(rect(990, 834, 16, 70), PARK_WOOD); // legs
+  S(rect(836, 748, 14, 66), PARK_WOOD); S(rect(1000, 748, 14, 66), PARK_WOOD); // back uprights
   S(rect(830, 748, 190, 22), SEAT); box([[830, 748], [1020, 748], [1020, 770], [830, 770]], 1.8); // back rest
   S(rect(830, 812, 190, 22), SEAT); box([[830, 812], [1020, 812], [1020, 834], [830, 834]], 1.8); // seat
 });
@@ -485,8 +589,8 @@ export const lamp = (k: Kit, x: number) => {
 // the swing set: A-frame legs, top bar, two ropes, and the wooden seat when it is hanging
 export const swingSet = (k: Kit, w: Swing, seat: boolean) => {
   const { S, L } = k;
-  [-1, 1].forEach((s) => { S(limb([[PX + s * 118, PY], [PX + s * 172, 884]], [8, 6]), WOOD); L([[PX + s * 118, PY], [PX + s * 172, 884]], 1.6); });
-  S(rect(PX - 140, PY - 15, 280, 30), WOOD); L([[PX - 140, PY - 15], [PX + 140, PY - 15]], 1.8);
+  [-1, 1].forEach((s) => { S(limb([[PX + s * 118, PY], [PX + s * 172, 884]], [8, 6]), PARK_WOOD); L([[PX + s * 118, PY], [PX + s * 172, 884]], 1.6); });
+  S(rect(PX - 140, PY - 15, 280, 30), PARK_WOOD); L([[PX - 140, PY - 15], [PX + 140, PY - 15]], 1.8);
   [-1, 1].forEach((s) => { const top = PX + (s < 0 ? w.tl : w.tr), bot = w.sx + s * w.hw; L([[top, PY], [bot, w.sy]], 1.6); L([[top + 7, PY], [bot + 7, w.sy]], 1.6); });
   if (seat) { S(rect(w.sx - w.hw, w.sy - 10, 2 * w.hw, 22), SEAT); L([[w.sx - w.hw, w.sy - 10], [w.sx + w.hw, w.sy - 10]], 1.8); }
 };
