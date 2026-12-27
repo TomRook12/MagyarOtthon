@@ -995,7 +995,7 @@ const SOUND_LESSONS=[
       {id:"ii",letter:"í",guide:"í",tip:"The ee in see, held.",word:"sziv",wrong:["shív", "zív"],vs:["é", "á"]},
       {id:"uu",letter:"ú",guide:"ú",tip:"The oo in pool, with your lips tightly rounded, held long.",word:"husz",wrong:["húsh", "hosz"],vs:["ó", "ü"]},
       {id:"double",letter:"nn, tt",guide:"",tip:"A doubled letter is held for longer: en-ni, not e-ni.",word:"enni",wrong:["E-ni", "EN-yi"]},
-      {id:"stress",letter:"Stress",guide:"",tip:"Lean on the first part of every word, however long it is. The guide shows it in capitals.",word:"takarozz",wrong:["to-ko-RÓZZ be", "to-KO-rózz be"]},
+      {id:"stress",letter:"Stress",guide:"",tip:"Lean on the first part of every word, however long it is. The line under each word shows it in capitals.",word:"takarozz",wrong:["to-ko-RÓZZ be", "to-KO-rózz be"]},
     ] },
 ];
 // A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id]. The order is a suggestion: nothing is locked.
@@ -3030,13 +3030,13 @@ function SoundMeet({sound,ctx,onNext}){
   useAutoPlay(ctx.auto,play);
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     <div lang="hu" style={{fontSize:sound.letter.length>3?40:72,fontWeight:900,color:C.text,lineHeight:1}}>{sound.letter}</div>
-    {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{sound.guide===sound.letter?"Our guide writes it the same way":`Our guide writes: ${sound.guide}`}</div>}
+    {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{`Under each word, we write this sound as ${sound.guide}`}</div>}
     <div style={{fontSize:17,color:C.text,lineHeight:1.35}}>{sound.tip}</div>
     <div style={{display:"flex",alignItems:"center",gap:12,background:C.card,border:`2px solid ${C.border}`,borderRadius:14,padding:10}}>
       <PlayBtn label={`Play ${w.hu}`} onClick={play}/>
       <div style={{minWidth:0}}>
         <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}><HuWord word={w} sound={sound}/></div>
-        <div lang="hu" style={{fontSize:16,color:C.sub}}>{w.pr}</div>
+        <div style={{fontSize:16,color:C.sub}}>Say it: <span lang="hu">{w.pr}</span></div>
         <div style={{fontSize:17,color:C.text}}>{w.en}</div>
       </div>
     </div>
@@ -3116,7 +3116,7 @@ function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
       {lesson.sounds.map(x=>{const w=getSoundWord(x.word);return <div key={x.id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
         <div lang="hu" style={{fontSize:20,fontWeight:900,color:C.text,width:72,flexShrink:0}}>{x.letter}</div>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&x.guide!==x.letter&&`Guide: ${x.guide}`,missed[x.id]&&"needs another go"].filter(Boolean).join(" · ")}</div>
+          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&x.guide!==x.letter&&`Say it: ${x.guide}`,missed[x.id]&&"needs another go"].filter(Boolean).join(" · ")}</div>
           <div style={{fontSize:15,color:C.text}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> · {w.en}</div>
         </div>
       </div>;})}
@@ -3187,7 +3187,7 @@ function SoundsScreen({onBack}){
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap"}}>
             <span lang="hu" style={{fontSize:26,fontWeight:900,color:C.text}}>{x.letter}</span>
-            {x.guide&&x.guide!==x.letter&&<span style={{fontSize:15,fontWeight:700,color:C.sub}}>{`Guide: ${x.guide}`}</span>}
+            {x.guide&&x.guide!==x.letter&&<span style={{fontSize:15,fontWeight:700,color:C.sub}}>{`Say it: ${x.guide}`}</span>}
           </div>
           <div style={{fontSize:15,color:C.text,lineHeight:1.35,marginTop:2}}>{x.tip}</div>
           <div style={{fontSize:15,color:C.text,marginTop:6}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> <span lang="hu" style={{color:C.sub}}>{w.pr}</span> · {w.en}</div>
