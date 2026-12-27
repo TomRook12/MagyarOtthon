@@ -45,6 +45,8 @@ export type Arm = { to: P; hand?: Hand; elbow?: "out" | "in" | "up" | "down"; tu
 export type ParentMood = "smile" | "happy" | "surprised" | "closed" | "unsure";
 export type ChildMood = "cross" | "happy" | "oh" | "hidden" | "asleep" | "smile";
 export type Outfit = { top: string; stripe?: string; long?: boolean; legs: string; longLegs?: boolean; shoes?: string };
+// Every person says where their legs are. If the floor shows below what hides them, the legs must show too.
+export type Legs = "stand" | "sit" | { hiddenBy: string };
 export const TEE: Outfit = { top: PAL.white, stripe: PAL.tomato, legs: PAL.teal };
 export const PYJAMAS: Outfit = { top: "#8fb8c9", stripe: PAL.white, long: true, legs: "#8fb8c9", longLegs: true };
 export const COAT: Outfit = { top: PAL.mustard, long: true, legs: PAL.teal, longLegs: true, shoes: PAL.tomato };
@@ -62,6 +64,11 @@ export const kit = (ctx: Ctx, env: Env) => {
   };
 
   const clip = (shape: P[], draw: () => void) => { ctx.save(); ctx.beginPath(); shape.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.clip(); draw(); ctx.restore(); };
+
+  // Move and scale whatever `draw` draws: the point (0, 0) lands on (dx, dy).
+  const place = (dx: number, dy: number, s: number, draw: () => void) => { g.push(dx, dy, s); draw(); g.pop(); }; // not ctx.translate: the pen resets it
+  // Plain lettering, for the picture sheet only. A scene never has words in it.
+  const label = (text: string, x: number, y: number, size = 20) => { ctx.fillStyle = C.ink; ctx.font = `600 ${size}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(text, x, y); };
 
   // Small shapes need a calmer pen: fewer points, less wobble, and less of the off-register shift.
   const Q = (pts: P[], w: number, shift = 0.35, step = 3) => { const sd = 300 + seed++, a = pts.length > 6 ? pts.filter((_, i) => i % step === 0 || i === pts.length - 1) : pts; g.push(REG[0] * shift, REG[1] * shift, 1); g.group("plain", () => g.pen(a, { w, color: C.ink, seed: sd, wobble: 0.12, opacity: 0.92, progress: 1 })); g.pop(); };
@@ -131,12 +138,13 @@ export const kit = (ctx: Ctx, env: Env) => {
     else if (mood === "hidden") L(sm([[x - 11, y + 38], [x, y + 41], [x + 12, y + 37]], false), 3);
     else { S(ell(x - 24, y + 1, 4.6, 5.6), C.dark); S(ell(x + 16, y + 1, 4.6, 5.6), C.dark); L([[x - 38, y - 19], [x - 24, y - 14], [x - 12, y - 7]], 3.4, C.hairC); L([[x + 4, y - 7], [x + 16, y - 14], [x + 31, y - 19]], 3.4, C.hairC); L(sm([[x - 16, y + 41], [x - 2, y + 32], [x + 13, y + 40]], false), 3); }
   };
-  type ChildO = { x: number; y: number; mood: ChildMood; outfit?: Outfit; legs?: "stand" | "sit" | "none"; left?: Arm | null; right?: Arm | null; armsFirst?: boolean };
+  type ChildO = { x: number; y: number; mood: ChildMood; outfit?: Outfit; legs: Legs; left?: Arm | null; right?: Arm | null; armsFirst?: boolean };
+  type ArmsO = { x: number; y: number; outfit?: Outfit };
   const CH = { u: 62, f: 56, r: [15.5, 13.5, 11] as [number, number, number], size: 0.92 };
   // `left` and `right` are the picture's left and right. Arms go over the body and under the head.
-  const childArm = (o: ChildO, side: 1 | -1, a: Arm) => { const f = o.outfit ?? TEE; arm([o.x + side * 55, o.y + 104], a, { ...CH, col: f.top, long: !!f.long, stripe: f.stripe, side }); };
+  const childArm = (o: ArmsO, side: 1 | -1, a: Arm) => { const f = o.outfit ?? TEE; arm([o.x + side * 55, o.y + 104], a, { ...CH, col: f.top, long: !!f.long, stripe: f.stripe, side }); };
   const child = (o: ChildO) => {
-    const { x } = o, y = o.y - 520, f = o.outfit ?? TEE, legs = o.legs ?? "stand", X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]);
+    const { x } = o, y = o.y - 520, f = o.outfit ?? TEE, legs = o.legs, X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]);
     if (legs === "stand") [-1, 1].forEach((s) => {
       const col = f.longLegs ? f.legs : C.skin; tube(X([[s * 28, 780], [s * 30, 846], [s * 30, 886]]), f.longLegs ? [27, 22, 19] : [21, 17, 13], col, 1.9);
       if (f.shoes) { S(sm(X([[s * 30 - 19, 878], [s * 30 + 19, 878], [s * 34 + 25, 898], [s * 34 + 20, 908], [s * 34 - 20, 908], [s * 34 - 25, 898]])), f.shoes); L(sm(X([[s * 30 - 19, 880], [s * 34 - 25, 898], [s * 34 - 20, 908], [s * 34 + 20, 908], [s * 34 + 25, 898], [s * 30 + 19, 880]]), false), 1.9); }
@@ -156,24 +164,35 @@ export const kit = (ctx: Ctx, env: Env) => {
     if (o.left && o.armsFirst) childArm(o, -1, o.left); if (o.right && o.armsFirst) childArm(o, 1, o.right); // armsFirst: hands in FRONT of the face
   };
   // Arms folded tight across the chest: the one pose that is two arms at once.
-  const foldedArms = (o: ChildO) => { const f = o.outfit ?? TEE, x = o.x, y = o.y - 520, X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), col = f.long ? f.top : C.skin;
+  const foldedArms = (o: ArmsO) => { const f = o.outfit ?? TEE, x = o.x, y = o.y - 520, X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), col = f.long ? f.top : C.skin;
     tube(X([[58, 632], [72, 676], [58, 694], [-26, 674]]), [15, 14, 13, 11], col, 1.9); tube(X([[-58, 632], [-73, 682], [-58, 702], [34, 672]]), [15, 14, 13.5, 11], col, 1.9);
     hand([x + 32, y + 673], 1.28, "flat", 0.8, -1);
     ([1, -1] as const).forEach((s) => { const cap = X([[s * 38, 604], [s * 60, 612], [s * 82, 654], [s * 46, 664]]); if (!f.long) { S(cap, f.top); if (f.stripe) S(X([[s * 43, 636], [s * 73, 632], [s * 78, 645], [s * 44, 649]]), f.stripe); L(X([[s * 52, 606], [s * 62, 613], [s * 83, 654], [s * 46, 664]]), 1.8); } });
   };
+  // Only the hand of that arm, drawn again so the fingers close over a thing's edge. Arm, then thing, then this.
+  const childHand = (o: ArmsO, side: 1 | -1, a: Arm) => { const { mid, end } = joint([o.x + side * 55, o.y + 104], a.to, CH.u, CH.f, (m) => ({ out: m[0] * side, in: -m[0] * side, up: -m[1], down: m[1] })[a.elbow ?? "out"]);
+    hand(lerp(end, mid, -0.02), Math.atan2(end[1] - mid[1], end[0] - mid[0]) + Math.PI / 2 + ((a.turn ?? 0) * Math.PI) / 180, a.hand ?? "rest", CH.size, a.thumb ?? side); };
+  // Slumped at a table: forearms folded on its top (at y `top`), under the chin. The face goes at `top` - 80.
+  const chinOnArms = (x: number, top: number, f: Outfit = TEE) => {
+    ([-1, 1] as const).forEach((s) => tube([[x + s * 62, top - 4], [x + s * 40, top - 9], [x + s * 18, top - 11]], [11, 10, 9], C.skin, 1.6));
+    ([-1, 1] as const).forEach((s) => tube([[x + s * 64, top - 2], [x + s * 48, top - 6]], [13, 12], f.top, 1.4)); // short sleeves, so the child stays dressed
+    ([-1, 1] as const).forEach((s) => hand([x + s * 18, top - 11], Math.atan2(s * 7, -s * 44) + Math.PI / 2, "flat", CH.size, -s as 1 | -1));
+  };
+  // The cross child: arms folded, scowling. Use this, not the three calls it makes.
+  const crossChild = (o: Omit<ChildO, "mood">) => { child({ ...o, mood: "cross" }); foldedArms(o); childHead(o.x, o.y, "cross"); };
 
   // ── THE PARENT ── (x, y) is the middle of the FACE. Standing, the feet are 584 below it.
-  type ParentO = { x: number; y: number; look: 1 | -1; mood?: ParentMood; legs?: "stand" | "sit" | "none"; left?: Arm | null; right?: Arm | null };
+  type ParentO = { x: number; y: number; look: 1 | -1; mood?: ParentMood; legs: Legs; left?: Arm | null; right?: Arm | null };
   const PA = { u: 96, f: 88, r: [24, 20, 13.5] as [number, number, number], size: 1.16 };
-  const parentArm = (o: ParentO, side: 1 | -1, a: Arm) => arm([o.x + 4 + side * 76, o.y + 142], a, { ...PA, col: C.jumper, long: true, side });
+  const parentArm = (o: { x: number; y: number }, side: 1 | -1, a: Arm) => arm([o.x + 4 + side * 76, o.y + 142], a, { ...PA, col: C.jumper, long: true, side });
   const parent = (o: ParentO) => {
-    const { x, y } = o, k = -o.look, mood = o.mood ?? "smile", legs = o.legs ?? "none", X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), F = (a: P[]) => a.map(([p, q]): P => [x + p * k, q + y]);
+    const { x, y } = o, k = -o.look, mood = o.mood ?? "smile", legs = o.legs, hidden = typeof legs === "object", X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), F = (a: P[]) => a.map(([p, q]): P => [x + p * k, q + y]);
     if (legs === "stand") [-1, 1].forEach((s) => { tube(X([[4 + s * 42, 370], [4 + s * 44, 470], [4 + s * 42, 566]]), [44, 33, 25], C.trouser, 2); S(sm(X([[4 + s * 42 - 26, 556], [4 + s * 42 + 26, 556], [4 + s * 50 + 34, 578], [4 + s * 50 + 28, 590], [4 + s * 50 - 28, 590], [4 + s * 50 - 34, 578]])), C.hairA); L(sm(X([[4 + s * 50 - 34, 578], [4 + s * 50 - 28, 590], [4 + s * 50 + 28, 590], [4 + s * 50 + 34, 578]]), false), 2); });
     if (legs === "sit") [-1, 1].forEach((s) => { tube(X([[4 + s * 54, 372], [4 + s * 58, 450], [4 + s * 54, 520]]), [36, 30, 24], C.trouser, 2); S(sm(X([[4 + s * 54 - 25, 510], [4 + s * 54 + 25, 510], [4 + s * 60 + 30, 534], [4 + s * 60, 544], [4 + s * 60 - 30, 534]])), C.hairA); S(ell(x + 4 + s * 54, y + 350, 48, 36), C.trouser); L(sm(X([[4 + s * 54 - 46, 356], [4 + s * 54 - 28, 380], [4 + s * 54, 387], [4 + s * 54 + 28, 380], [4 + s * 54 + 46, 356]]), false), 2); });
-    const body = sm(X([[-88, 138], [-54, 104], [-12, 92], [38, 92], [84, 108], [104, 142], [98, 230], [104, legs === "none" ? 340 : 366], [4, legs === "none" ? 350 : 376], [-96, legs === "none" ? 340 : 366], [-90, 230]]));
+    const body = sm(X([[-88, 138], [-54, 104], [-12, 92], [38, 92], [84, 108], [104, 142], [98, 230], [104, hidden ? 340 : 366], [4, hidden ? 350 : 376], [-96, hidden ? 340 : 366], [-90, 230]]));
     S(body, C.jumper); D([x + 46, y + 180], [x + 56, y + 290], 28, mix(C.jumper, "#ffffff", 0.22));
     S(X([[-18, 52], [34, 52], [38, 98], [8, 112], [-22, 98]]), C.skinD); S(sm(X([[-26, 94], [8, 110], [42, 94], [48, 106], [8, 126], [-32, 106]])), C.white);
-    L(X([[-88, 138], [-54, 104], [-26, 95]]), 2.2); L(X([[42, 95], [84, 108], [104, 142]]), 2.2); L(X([[-90, 200], [-90, 230], [-96, 335]]), 2.2); L(X([[98, 200], [98, 230], [104, 335]]), 2.2); if (legs !== "none") L(X([[-94, 364], [4, 376], [102, 364]]), 2);
+    L(X([[-88, 138], [-54, 104], [-26, 95]]), 2.2); L(X([[42, 95], [84, 108], [104, 142]]), 2.2); L(X([[-90, 200], [-90, 230], [-96, 335]]), 2.2); L(X([[98, 200], [98, 230], [104, 335]]), 2.2); if (!hidden) L(X([[-94, 364], [4, 376], [102, 364]]), 2);
     // head: drawn facing left, mirrored to face right
     S(sm(F([[6, -86], [52, -74], [76, -30], [76, 22], [58, 52], [20, 40], [-20, -40], [-40, -60], [-20, -80]])), C.hairA);
     S(sm(F([[-54, -22], [-44, -54], [-6, -68], [34, -54], [50, -12], [44, 30], [14, 62], [-16, 66], [-42, 48], [-52, 16]])), C.skin);
@@ -203,7 +222,7 @@ export const kit = (ctx: Ctx, env: Env) => {
   const rug = (cx: number, cy: number, w: number, h: number, col: string = C.teal) => { S(ell(cx, cy, w / 2, h / 2, 0, 30), col); S(ell(cx, cy, w / 2 - 38, h / 2 - 16, 0, 30), mix(col, C.tile, 0.55)); L(ell(cx, cy, w / 2, h / 2, 0, 30).slice(14, 30), 1.8); };
   const shadow = (cx: number, cy: number, w: number, col: string) => S(ell(cx, cy, w / 2, 11), mix(col, C.dark, 0.35));
   const finish = () => g.paper("coldpress", 0.14);
-  return { g, S, L, Q, box, D, tube, clip, hand, child, childHead, childArm, foldedArms, parent, parentArm, wall, floor, window, rug, shadow, finish };
+  return { g, S, L, Q, box, D, tube, clip, place, label, hand, child, childHead, childArm, foldedArms, childHand, chinOnArms, crossChild, parent, parentArm, wall, floor, window, rug, shadow, finish };
 };
 export type Kit = ReturnType<typeof kit>;
 export const film = (title: string, states: string[], paint: (k: Kit, st: string) => void): Film => ({

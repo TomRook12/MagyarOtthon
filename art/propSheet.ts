@@ -1,0 +1,72 @@
+// THE PICTURE SHEET · every pose, hand, mood, outfit and prop, with the name to call it by.
+// Exported to art/sheet.webp by the scene-art skill's draw.mjs. A new prop or pose gets a cell here.
+import { COAT, film, mix, PAL as C, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
+import * as p from "./props";
+
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors"], (k: Kit, page) => {
+  k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
+  // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
+  const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
+  k.label(page.toUpperCase(), W / 2, 30, 22);
+
+  if (page === "people") {
+    const A = { left: { to: [-66, 722] as [number, number] }, right: { to: [66, 722] as [number, number] } };
+    (["smile", "happy", "oh", "asleep", "hidden"] as ChildMood[]).forEach((m, i) => cell(`child ${m}`, 100 + i * 180, 175, 0.72, 0, 600, () => k.childHead(0, 520, m)));
+    cell("childHead cross", 990, 175, 0.72, 0, 600, () => k.childHead(0, 520, "cross"));
+    cell("TEE, stand", 90, 490, 0.52, 0, 910, () => k.child({ x: 0, y: 520, mood: "smile", legs: "stand", ...A }));
+    cell("PYJAMAS", 250, 490, 0.52, 0, 910, () => k.child({ x: 0, y: 520, mood: "smile", legs: "stand", outfit: PYJAMAS, ...A }));
+    cell("COAT + coatTrim", 420, 490, 0.52, 0, 910, () => { k.child({ x: 0, y: 520, mood: "smile", legs: "stand", outfit: COAT, ...A }); p.coatTrim(k, 0); });
+    cell("bag, child, bagStraps", 620, 490, 0.52, 0, 910, () => { p.bag(k, -88, 596, 176, 140); k.child({ x: 0, y: 520, mood: "happy", legs: "stand", outfit: COAT, ...A }); p.coatTrim(k, 0); p.bagStraps(k, 0); });
+    cell("crossChild + crossMarks", 830, 490, 0.52, 0, 910, () => { k.crossChild({ x: 0, y: 520, legs: "stand" }); p.crossMarks(k, 0, 520); });
+    cell("legs: sit", 1000, 490, 0.52, 0, 910, () => k.child({ x: 0, y: 520, mood: "smile", legs: "sit", outfit: { ...TEE, shoes: C.tomato }, ...A }));
+    (["smile", "happy", "surprised", "closed", "unsure"] as ParentMood[]).forEach((m, i) => cell(`parent ${m}`, 100 + i * 170, 950, 0.58, 0, 890, () => k.parent({ x: 0, y: 300, look: i % 2 ? 1 : -1, mood: m, legs: "stand", left: { to: [-80, 600], hand: "rest" }, right: { to: [88, 600], hand: "rest" } })));
+    cell("parent legs: sit", 975, 950, 0.58, 0, 890, () => { p.stool(k, 4, 890, 1.05); k.parent({ x: 0, y: 340, look: -1, legs: "sit", left: { to: [-60, 660], hand: "flat" }, right: { to: [70, 660], hand: "flat" } }); });
+  }
+  if (page === "hands") {
+    (["open", "flat", "grip", "fist", "point", "rest"] as Hand[]).forEach((h, i) => cell(h, 100 + i * 175, 190, 2.4, 0, 4, () => k.hand([0, 0], 0, h, 1.1, 1)));
+    (["out", "in", "up", "down"] as const).forEach((e, i) => cell(`elbow: ${e}`, 140 + i * 265, 530, 0.72, 0, 380, () => { k.child({ x: 0, y: 100, mood: "smile", legs: { hiddenBy: "the sheet" }, right: { to: [120, 200], hand: "open", elbow: e }, left: { to: [-60, 300] } }); }));
+    cell("armsFirst: hands over the face", 160, 900, 0.8, 0, 380, () => k.child({ x: 0, y: 100, mood: "hidden", legs: { hiddenBy: "the sheet" }, armsFirst: true, left: { to: [-48, 128], hand: "flat" }, right: { to: [48, 128], hand: "flat" } }));
+    cell("arm, thing, childHand", 530, 900, 0.8, 0, 380, () => { const o = { x: 0, y: 100 }; k.child({ ...o, mood: "happy", legs: { hiddenBy: "the sheet" } }); ([-1, 1] as const).forEach((s) => k.childArm(o, s, { to: [s * 104, 186], hand: "grip" })); p.paper(k, -108, 160, 216, 180); p.catDrawing(k, 0, 220, 0.75); ([-1, 1] as const).forEach((s) => k.childHand(o, s, { to: [s * 104, 186], hand: "grip" })); });
+    cell("chinOnArms at a table", 890, 900, 0.8, 0, 380, () => { k.clip(rect(-200, -100, 400, 300), () => k.child({ x: 0, y: 110, mood: "cross", legs: { hiddenBy: "the table" } })); p.table(k, { x: -170, w: 340, top: 190, apron: 22, foot: 380 }); k.chinOnArms(0, 190); });
+  }
+  if (page === "furniture") {
+    cell("table", 260, 260, 0.6, 590, 902, () => p.table(k));
+    cell("table, apron: 22", 800, 260, 0.6, 590, 902, () => p.table(k, { apron: 22 }));
+    cell("chair", 100, 600, 0.55, 110, 920, () => p.chair(k, 110));
+    cell("stool", 260, 600, 0.7, 160, 890, () => p.stool(k));
+    cell("sofa", 480, 600, 0.6, 888, 900, () => p.sofa(k));
+    cell("shelf", 700, 600, 0.9, 973, 290, () => p.shelf(k));
+    cell("nightLight", 920, 600, 0.75, 145, 256, () => p.nightLight(k, null));
+    cell('bed "folded"', 180, 950, 0.55, 820, 945, () => p.bed(k, "folded"));
+    cell('bed "up"', 530, 950, 0.55, 820, 945, () => p.bed(k, "up"));
+    cell('bed "made", w: 290', 870, 950, 0.55, 890, 945, () => p.bed(k, "made", 290));
+  }
+  if (page === "rooms") {
+    (["night", "day", "dusk"] as const).forEach((t, i) => cell(`k.window ${t}`, 120 + i * 210, 270, 0.65, 188, 340, () => k.window(70, 70, t, i % 2 ? C.tile : C.tomato)));
+    cell("k.rug", 860, 150, 0.6, 0, 60, () => k.rug(0, 0, 500, 120)); cell("bathMat", 860, 270, 0.8, 244, 940, () => p.bathMat(k));
+    cell("frontDoor", 120, 650, 0.45, 900, 742, () => p.frontDoor(k, false)); cell("frontDoor open", 320, 650, 0.45, 900, 812, () => p.frontDoor(k, true));
+    cell("curtain drawn", 540, 650, 0.38, 202, 865, () => p.curtain(k, true)); cell("curtain", 720, 650, 0.38, 83, 865, () => p.curtain(k, false));
+    cell("pendantLamp", 900, 660, 0.8, 470, 330, () => p.pendantLamp(k));
+    cell("tub + tap + foam", 250, 950, 0.62, 734, 890, () => { p.foam(k, [[560, 580, 28], [620, 572, 32], [680, 578, 28]]); p.tub(k); p.tap(k); });
+    cell("towel", 600, 940, 0.7, 406, 565, () => p.towel(k)); cell("coatHook", 750, 940, 0.7, 175, 432, () => p.coatHook(k, true)); cell("clock", 920, 940, 1, 430, 214, () => p.clock(k));
+  }
+  if (page === "things") {
+    cell('cat "sitting"', 110, 270, 1, 540, 890, () => p.cat(k, "sitting", 520, 890)); cell("tailUp", 300, 270, 1, 540, 890, () => p.cat(k, "sitting", 520, 890, true));
+    cell('cat "sniffing"', 500, 270, 0.9, 540, 912, () => p.cat(k, "sniffing", 540, 890)); cell('"asleep"', 745, 270, 0.62, 560, 920, () => p.cat(k, "asleep", 560, 916));
+    cell('"asleep in a sock"', 960, 270, 0.55, 610, 920, () => p.cat(k, "asleep in a sock", 560, 916));
+    cell("teddy", 90, 500, 0.9, 0, 0, () => p.teddy(k, 0, 0, 1)); cell("teddyHead", 230, 500, 0.9, 0, 45, () => p.teddyHead(k, 0, 0, 1));
+    cell("duck", 380, 500, 1, 0, 36, () => p.duck(k, 0, 0)); cell("soupBowl", 580, 500, 0.8, 610, 630, () => p.soupBowl(k)); cell("bowlHat", 780, 500, 0.8, 0, 6, () => p.bowlHat(k, 0, 0));
+    cell("spoon", 970, 500, 1, 70, 20, () => p.spoon(k, [0, 0], [140, 4], 24, 15));
+    cell("book", 110, 700, 1, 610, 698, () => p.book(k)); cell("lifted, written", 300, 700, 0.95, 610, 698, () => p.book(k, { lifted: true, written: true }));
+    cell("milk", 455, 700, 1, 985, 694, () => p.milk(k)); cell("pencil", 580, 700, 1, 65, 14, () => p.pencil(k, [0, 0], 1, 0, 130));
+    cell("paper + catDrawing", 740, 700, 0.75, 108, 184, () => { p.paper(k, 0, 0, 216, 180); p.catDrawing(k, 108, 60, 0.75); });
+    cell("shampoo", 870, 700, 1, 935, 268, () => p.shampoo(k)); cell("shampooPouring", 1000, 700, 1, 0, 80, () => p.shampooPouring(k, 0, 0));
+    cell("foldedTee", 100, 930, 0.8, 160, 702, () => p.foldedTee(k)); cell("trousersOver", 270, 930, 0.8, 160, 792, () => p.trousersOver(k)); cell("trousersHeld", 420, 930, 0.8, 0, 190, () => p.trousersHeld(k, 0, 0));
+    cell("sockFoot", 580, 930, 0.7, 385, 960, () => p.sockFoot(k)); cell("shoe", 720, 930, 0.85, 58, 122, () => p.shoe(k, 0, 0, 0.95)); cell("bag", 850, 930, 0.8, 65, 122, () => p.bag(k, 0, 0, 130, 120)); cell("clothesHeap, soaps", 990, 930, 0.7, 262, 912, () => { p.clothesHeap(k); p.soaps(k, 230, 840); });
+  }
+  if (page === "outdoors") {
+    cell("swingSet", 210, 480, 0.62, p.PX, 890, () => p.swingSet(k, p.REST, true)); cell("swingSet HIGH", 610, 480, 0.62, p.PX, 890, () => p.swingSet(k, p.HIGH, true));
+    cell("tree", 930, 480, 1, 0, 300, () => p.tree(k, 0, 0, 100, 120, 300));
+    cell("gate", 150, 880, 1, 560, 742, () => p.gate(k)); cell("bench", 420, 880, 1, 925, 906, () => p.bench(k)); cell("ball", 640, 880, 1, 0, 74, () => p.ball(k, 0, 0, 66)); cell("lamp", 880, 880, 1, 900, 744, () => p.lamp(k, 900));
+  }
+});
