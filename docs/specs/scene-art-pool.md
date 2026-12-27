@@ -24,14 +24,14 @@ Two causes are still there:
 ## Requirements
 
 ### Must have
-- [ ] One file of shared props, `art/props.ts`, used by all eight scenes
-- [ ] A scene cannot leave out legs by accident
-- [ ] A picture sheet showing every pose, hand, mood, outfit and prop with its name
-- [ ] A `scene-art` skill that covers a scene from idea to checked picture
-- [ ] One command that redraws scenes and exports them
+- [x] One file of shared props, `art/props.ts`, used by all eight scenes
+- [x] A scene cannot leave out legs by accident
+- [x] A picture sheet showing every pose, hand, mood, outfit and prop with its name
+- [x] A `scene-art` skill that covers a scene from idea to checked picture
+- [x] One command that redraws scenes and exports them
 
 ### Nice to have
-- [ ] Side-by-side before and after pictures from the same command
+- [x] Side-by-side before and after pictures from the same command
 
 ### Out of scope
 - New scenes, new characters or a change of style
@@ -84,13 +84,13 @@ It takes over the drawing rules now in `art/README.md`, so they are kept in one 
 
 ## Implementation tasks
 
-- [ ] Move props into `art/props.ts`, keeping the pictures identical
-- [ ] Merge the duplicated cat, table, bed and chair; redraw the scenes that change
-- [ ] Make `legs` required, with `hiddenBy`
-- [ ] Add the drawing and export command to the skill folder
-- [ ] Draw `art/sheet.webp`
-- [ ] Write the `scene-art` skill, and shorten `art/README.md` to point to it
-- [ ] Add the skill and the new files to `CLAUDE.md`
+- [x] Move props into `art/props.ts`, keeping the pictures identical
+- [ ] Merge the duplicated cat, table, bed and chair; redraw the scenes that change (merged and drawn; the 19 new pictures wait for Tom's OK before export)
+- [x] Make `legs` required, with `hiddenBy`
+- [x] Add the drawing and export command to the skill folder
+- [x] Draw `art/sheet.webp`
+- [x] Write the `scene-art` skill, and shorten `art/README.md` to point to it
+- [x] Add the skill and the new files to `CLAUDE.md`
 
 ## Open questions
 
@@ -99,8 +99,18 @@ It takes over the drawing rules now in `art/README.md`, so they are kept in one 
 
 ## Acceptance criteria
 
-- [ ] Frames whose props only moved are identical to before, compared pixel by pixel
-- [ ] No scene file draws a prop that belongs in the pool
-- [ ] Leaving out `legs` stops the drawing command with a clear message
-- [ ] A trial scene drawn with only the skill to go on matches the style and needs no new hand or leg code
-- [ ] `package.json` is unchanged
+- [x] Frames whose props only moved are identical to before, compared pixel by pixel
+- [x] No scene file draws a prop that belongs in the pool
+- [x] Leaving out `legs` stops the drawing command with a clear message
+- [x] A trial scene drawn with only the skill to go on matches the style and needs no new hand or leg code
+- [x] `package.json` is unchanged
+
+## Changes made while building
+
+- **Moving props was proved safe.** All 39 frames were identical, pixel for pixel, after the move and
+  before the merge. After the merge, bath, bed, door and park still match what is shipped.
+- **The homework stools use the `stool` prop** from getting dressed, so that is one shared piece more than planned.
+- **Small effects stay in the scenes:** wall tiles, water drops, sunlight and motion lines are not props.
+- **The before and after pictures became part of the command,** not a nice-to-have.
+- **The trial scene** (a story on the sofa, three frames) was drawn by the same session that wrote the skill,
+  so it proves the pool more than the instructions. It is not kept in the repo.

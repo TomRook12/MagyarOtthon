@@ -21,7 +21,8 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | `src/App.jsx` | Entire app — data, logic, and UI (single file by design) |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
 | `public/manifest.json` | PWA manifest |
-| `art/` | Source of the pictures and icon; read its README before drawing |
+| `art/` | Source of the pictures and icon: shared people (`cast.ts`), shared props (`props.ts`), one file per scene. Use the `scene-art` skill to draw |
+| `art/sheet.webp` | Picture sheet of everything there is to reuse in a scene |
 | `public/art/<art>/` | Scene pictures, one `.webp` per frame (ADR 0008). Drawn with anidoodle as an authoring tool only |
 | `public/audio/<audio>/` | Line clips, one `.mp3` per line. Made by the `hungarian-voice` skill |
 | `vite.config.js` | Build config; `base` must match GitHub Pages path |
@@ -56,7 +57,7 @@ Specialised read-only sub-agents live in `.claude/agents/`. Launch them via the 
 | `convention-reviewer` | Reviewing `git diff` against the hard rules in this file and `docs/conventions.md` before committing or pushing |
 | `quiz-engine-explorer` | Explaining or debugging `getDailyFocus`, `generateQuestions`, `TIME_TAGS`, and the six quiz types with file:line citations |
 
-All four are read-only. Translation review stays with the `hungarian-teacher` skill; spec-index rewrites stay with the `spec-tracker` skill; issue triage stays with the `issue-manager` skill.
+All four are read-only. Drawing or fixing scene pictures stays with the `scene-art` skill; translation review stays with the `hungarian-teacher` skill; spec-index rewrites stay with the `spec-tracker` skill; issue triage stays with the `issue-manager` skill.
 
 ## Agent skills
 
