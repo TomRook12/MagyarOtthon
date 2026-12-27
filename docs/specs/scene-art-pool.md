@@ -1,6 +1,6 @@
 # Spec: Shared Scene Art and a Drawing Skill
 
-> **Status:** In Progress (approved 2026-12-27)
+> **Status:** Done (approved 2026-12-27)
 > **Branch:** `claude/determined-goldberg-hrkvp9`
 
 ## Goal
@@ -85,7 +85,7 @@ It takes over the drawing rules now in `art/README.md`, so they are kept in one 
 ## Implementation tasks
 
 - [x] Move props into `art/props.ts`, keeping the pictures identical
-- [ ] Merge the duplicated cat, table, bed and chair; redraw the scenes that change (merged and drawn; the 19 new pictures wait for Tom's OK before export)
+- [x] Merge the duplicated cat, table, bed and chair; redraw the scenes that change (Tom approved the 19 new pictures on 2026-12-27)
 - [x] Make `legs` required, with `hiddenBy`
 - [x] Add the drawing and export command to the skill folder
 - [x] Draw `art/sheet.webp`
