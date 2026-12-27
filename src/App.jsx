@@ -2363,6 +2363,20 @@ function playLine(moment,line,{onEnd,onFail}={}){
   a.src=`${B}audio/${moment.audio}/${line.id}.mp3`;
   a.play()?.catch(fallback);
 }
+// Plays a step's clip when its screen appears, after a short gap so it can't run into the last screen's clip.
+// Any other sound or a stop during the gap cancels it. The first clip has no gap: a phone may only allow
+// that one straight after a tap.
+const STEP_GAP_MS=600;
+function useAutoPlay(on,play){
+  useEffect(()=>{
+    if(!on)return;
+    if(!sharedAudio){play();return;}
+    stopAudio();
+    const run=audioRun;
+    const t=setTimeout(()=>{if(run===audioRun)play();},STEP_GAP_MS);
+    return()=>clearTimeout(t);
+  },[]);
+}
 const spotBox=s=>({left:`${s.x*100}%`,top:`${s.y*100}%`,width:`${s.w*100}%`,height:`${s.h*100}%`});
 const iconBtn={width:44,height:44,minWidth:44,border:"none",background:"none",color:C.text,fontSize:22,cursor:"pointer",flexShrink:0,padding:0,fontFamily:"inherit"};
 const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"10px 16px",borderRadius:14,fontSize:17,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer",opacity:disabled?0.45:1,
@@ -2429,6 +2443,7 @@ function Stage({moment,frame,targets=[],onSpot}){
 // Every step sits in this frame: progress row, stage, controls, and the main button at the bottom.
 // `at` says what is on screen beyond the step, for a report: usually the line's key.
 function LessonFrame({ctx,at,stage,footer,children}){
+  useEffect(()=>()=>stopAudio(),[]);   // each step has its own frame, so leaving a step ends its sound
   return <div style={{height:"100dvh",background:C.bg,display:"flex",justifyContent:"center"}}>
     <div style={{width:"100%",maxWidth:480,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden"}}>
       <div style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",flexShrink:0}}>
@@ -2533,7 +2548,7 @@ function SceneStep({moment,ctx,onNext}){
 // ── Meet: hear it, learn what it means, say it.
 function MeetStep({moment,line,ctx,onNext}){
   const [en,setEn]=useState(false);
-  useEffect(()=>{if(ctx.auto)playLine(moment,line);},[]);
+  useAutoPlay(ctx.auto,()=>playLine(moment,line));
   return <LessonFrame ctx={ctx} at={lineAt(moment,line)}
     stage={<Stage moment={moment} frame={line.frame} targets={line.targets}/>}
     footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>I said it</button>}>
@@ -2558,7 +2573,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
   const [revealed,setRevealed]=useState(false);   // find: Hungarian shown on request
   const [silent,setSilent]=useState(false);       // find: the clip would not play
   const hear=()=>playLine(moment,line,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(q.type==="find"&&ctx.auto)hear();},[]);
+  useAutoPlay(q.type==="find"&&ctx.auto,hear);
   const frame=res&&res.ok&&q.after?q.after:(q.frame||line.frame);
   const answered=!!res;
 
@@ -2670,7 +2685,7 @@ function TwistExchange({moment,ex,ctx,go,onEnding}){
   const child=getLine(moment,ex.says);
   const [chosen,setChosen]=useState(null);
   const [used,setUsed]=useState([]);
-  useEffect(()=>{if(ctx.auto)playLine(moment,child);},[]);
+  useAutoPlay(ctx.auto,()=>playLine(moment,child));
   const left=ex.replies.filter(r=>!used.includes(r.line));
   const pick=r=>{setChosen(r);if(r.end)onEnding(`${ex.says}.${r.line}`);playLine(moment,getLine(moment,r.line));};
   let footer=null;
@@ -2702,7 +2717,7 @@ function TwistStep({moment,ctx,go,onEnding}){
 function TonightStep({moment,ctx,statsApi,onDone}){
   const [pick,setPick]=useState(null);
   const praise=getLine(moment,"praise");
-  useEffect(()=>{if(ctx.auto)playLine(moment,praise);},[]);
+  useAutoPlay(ctx.auto,()=>playLine(moment,praise));
   return <LessonFrame ctx={ctx}
     stage={<Stage moment={moment} frame={lastFrame(moment)}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
@@ -2784,7 +2799,7 @@ function WordIntro({lesson,ctx,onStart}){
 }
 function WordMeet({word,ctx,onNext}){
   const settled=useSettled();
-  useEffect(()=>{if(ctx.auto)playWord(word);},[]);
+  useAutoPlay(ctx.auto,()=>playWord(word));
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     {word.pic&&<WordPic word={word} style={{width:200,height:200,alignSelf:"center",flexShrink:0}}/>}
     <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -2801,7 +2816,7 @@ function WordMeet({word,ctx,onNext}){
 function WordHear({word,options,ctx,res,answer,next}){
   const [silent,setSilent]=useState(false);
   const hear=()=>playWord(word,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(ctx.auto)hear();},[]);
+  useAutoPlay(ctx.auto,hear);
   const opts=options.map(getWord), pics=opts.every(w=>w.pic);
   const pick=id=>{if(!res)answer(id===word.id,id,word.id);};
   return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
@@ -3002,7 +3017,7 @@ function SoundMeet({sound,ctx,onNext}){
   const settled=useSettled();
   const w=getSoundWord(sound.word);
   const play=()=>playWord(w);
-  useEffect(()=>{if(ctx.auto)play();},[]);
+  useAutoPlay(ctx.auto,play);
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     <div lang="hu" style={{fontSize:sound.letter.length>3?40:72,fontWeight:900,color:C.text,lineHeight:1}}>{sound.letter}</div>
     {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{sound.guide===sound.letter?"Our guide writes it the same way":`Our guide writes: ${sound.guide}`}</div>}
@@ -3023,7 +3038,7 @@ function SoundSpell({sound,options,ctx,res,answer,next}){
   const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false);
   const w=getSoundWord(sound.word);
   const hear=()=>playWord(w,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(ctx.auto)hear();},[]);
+  useAutoPlay(ctx.auto,hear);
   const guide=!ctx.auto||silent||asked;
   const pick=opt=>{if(!res)answer(opt===sound.letter,opt,sound.id);};
   return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
@@ -3074,7 +3089,7 @@ function SoundPair({word,options,ctx,res,answer,next}){
   const [order]=useState(()=>shuffle(options));   // a new order each time the step is shown
   const target=getSoundWord(word);
   const hear=()=>playWord(target,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(ctx.auto)hear();},[]);
+  useAutoPlay(ctx.auto,hear);
   const guide=!ctx.auto||silent||asked;
   const pick=id=>{if(res)return;answer(id===word,id,word);playWord(target);};
   return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
