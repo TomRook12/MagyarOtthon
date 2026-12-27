@@ -1,6 +1,7 @@
 // DRESS · "Getting dressed" (final/getting-ready.mjs, art "dress"). Characters come from cast.ts.
 // The child stands in pyjamas in every frame but the last, where they wear the kit's TEE outfit.
 import { ell, film, limb, mix, PAL as C, PYJAMAS, rect, sm, TEE, type Arm, type Kit } from "./cast";
+import { stool, foldedTee, trousersOver, trousersHeld } from "./props";
 
 export const dressScene = film("Getting dressed", ["refuse", "search", "cat", "dressed", "happy"], (k: Kit, st) => {
   const { S, L, clip } = k;
@@ -19,31 +20,16 @@ export const dressScene = film("Getting dressed", ["refuse", "search", "cat", "d
 
   // ── low wooden stool, left; its legs stand on the floor at the front ──
   k.shadow(160, 892, 230, C.floorD);
-  S(rect(78, 724, 18, 166), C.hairA); S(rect(224, 724, 18, 166), C.hairA); // legs to y 890
-  S(rect(96, 796, 136, 12), C.hairA);                                        // stretcher
-  S(rect(60, 700, 200, 24), C.hairA); L([[60, 700], [260, 700]], 2); L([[60, 724], [260, 724]], 1.6); // seat top y 700
+  stool(k);
 
   // folded red-and-cream T-shirt, with its neck showing and two short sleeves
   if (hasTee) {
-    const body = [[100, 608], [160, 600], [220, 608], [224, 700], [96, 700]];
-    const sl = [[100, 612], [72, 626], [58, 664], [86, 676], [104, 650]], sr = [[220, 612], [248, 626], [262, 664], [234, 676], [216, 650]];
-    S(sl, C.white); S(sr, C.white);
-    clip(sl, () => [632, 648].forEach((y) => S(rect(40, y, 60, 9), C.tomato)));
-    clip(sr, () => [632, 648].forEach((y) => S(rect(220, y, 60, 9), C.tomato)));
-    L(sl, 1.6); L(sr, 1.6);
-    S(body, C.white);
-    clip(body, () => [622, 644, 666, 688].forEach((y) => S(rect(90, y, 140, 9), C.tomato)));
-    S(ell(160, 604, 24, 9, 0, 18), mix(C.white, C.shade, 0.6)); L(ell(160, 604, 24, 9, 0, 18).slice(0, 10), 1.7); // neck
-    L([[96, 700], [100, 608], [160, 600], [220, 608], [224, 700]], 1.9);
+    foldedTee(k);
   }
 
   // trousers laid over the front of the T-shirt: dark teal, clear waistband, two legs
   if (hasShorts) {
-    S(rect(106, 628, 108, 20), mix(C.teal, C.tile, 0.35));                 // waistband
-    S([[106, 646], [158, 646], [154, 790], [110, 790]], C.teal);           // left leg
-    S([[162, 646], [214, 646], [210, 790], [166, 790]], C.teal);           // right leg
-    L([[106, 628], [214, 628]], 2); L([[106, 648], [214, 648]], 1.6); L([[160, 650], [160, 780]], 1.4);
-    L([[110, 790], [154, 790]], 1.6); L([[166, 790], [210, 790]], 1.6);
+    trousersOver(k);
   }
 
   // ── low bed, right: thin mattress, a visible gap under the frame ──────
@@ -92,25 +78,18 @@ export const dressScene = film("Getting dressed", ["refuse", "search", "cat", "d
 
   // ── the child, standing, in front of the cat ─────────────────────────────
   if (st === "refuse") {
-    k.child({ x: CX, y: CY, mood: "cross", outfit: kid });
-    k.foldedArms({ x: CX, y: CY, mood: "cross", outfit: kid });
-    k.childHead(CX, CY, "cross");
+    k.crossChild({ x: CX, y: CY, outfit: kid, legs: "stand" });
     L([[CX + 96, CY - 86], [CX + 114, CY - 102]], 3); L([[CX + 104, CY - 62], [CX + 128, CY - 64]], 3);
   }
-  if (st === "search") k.child({ x: CX, y: CY, mood: "smile", outfit: kid, left: { to: [CX - 114, CY + 200], hand: "open", elbow: "down" }, right: { to: [CX + 114, CY + 200], hand: "open", elbow: "down" } }); // shrug: palms open, arms out at waist height
-  if (st === "cat") k.child({ x: CX, y: CY, mood: "happy", outfit: kid, left: { to: [CX - 74, CY + 236], hand: "rest", elbow: "down" }, right: { to: [CX + 150, CY + 200], hand: "point", elbow: "down" } });
+  if (st === "search") k.child({ x: CX, y: CY, legs: "stand", mood: "smile", outfit: kid, left: { to: [CX - 114, CY + 200], hand: "open", elbow: "down" }, right: { to: [CX + 114, CY + 200], hand: "open", elbow: "down" } }); // shrug: palms open, arms out at waist height
+  if (st === "cat") k.child({ x: CX, y: CY, legs: "stand", mood: "happy", outfit: kid, left: { to: [CX - 74, CY + 236], hand: "rest", elbow: "down" }, right: { to: [CX + 150, CY + 200], hand: "point", elbow: "down" } });
   if (st === "dressed") {
-    k.child({ x: CX, y: CY, mood: "smile", outfit: kid, left: { to: [CX - 126, CY + 52], hand: "fist", elbow: "down" }, right: { to: [CX + 74, CY + 236], hand: "rest", elbow: "down" } });
+    k.child({ x: CX, y: CY, legs: "stand", mood: "smile", outfit: kid, left: { to: [CX - 126, CY + 52], hand: "fist", elbow: "down" }, right: { to: [CX + 74, CY + 236], hand: "rest", elbow: "down" } });
     // the trousers, held out to the side so that nobody takes them for worn: they hang from the raised fist
-    const tx = CX - 128, top = CY + 34, sc = mix(C.teal, C.tile, 0.35);
-    const T = (pts: P2[]) => pts.map(([x, y]) => [tx + x + (y * -0.06), top + y] as P2);
-    S(T([[0, 20], [-58, 20], [-60, 176], [-12, 180], [0, 60]]), C.teal); S(T([[0, 20], [58, 20], [64, 180], [16, 184], [0, 60]]), C.teal);
-    S(T([[-58, 0], [58, 0], [58, 22], [-58, 22]]), sc);
-    k.box(T([[-58, 0], [58, 0], [58, 22], [-58, 22]]));
-    k.box(T([[-58, 22], [-60, 176], [-12, 180], [0, 60], [16, 184], [64, 180], [58, 22]]), 1.8, false);
-    k.childArm({ x: CX, y: CY, outfit: kid } as any, -1, { to: [CX - 126, CY + 52], hand: "fist", elbow: "down" });
+    trousersHeld(k, CX - 128, CY + 34);
+    k.childArm({ x: CX, y: CY, outfit: kid }, -1, { to: [CX - 126, CY + 52], hand: "fist", elbow: "down" });
   }
-  if (st === "happy") k.child({ x: CX, y: CY, mood: "happy", outfit: DAY, left: { to: [CX - 92, CY - 10], hand: "open" }, right: { to: [CX + 92, CY - 10], hand: "open" } });
+  if (st === "happy") k.child({ x: CX, y: CY, legs: "stand", mood: "happy", outfit: DAY, left: { to: [CX - 92, CY - 10], hand: "open" }, right: { to: [CX + 92, CY - 10], hand: "open" } });
 });
 
 type P2 = [number, number];

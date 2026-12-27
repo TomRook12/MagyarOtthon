@@ -1,32 +1,12 @@
 // BED · "Getting into bed" (track bed-time). Characters come from cast.ts. Round 2: the bed is in the foreground on the right.
-import { ell, film, mix, PAL as C, PYJAMAS, rect, sm, type Kit } from "./cast";
+import { film, mix, PAL as C, PYJAMAS, rect, sm, type Kit } from "./cast";
+import { nightLight, teddyHead, teddy } from "./props";
 
-const TEDDY = mix(C.hairA, C.floorD, 0.35);
-const MUZZLE = mix(TEDDY, C.white, 0.45);
 const SHEET = C.white;
 const SHEET2 = mix(C.white, C.shade, 0.5); // the sheet on the mattress top, a little greyer than the pillow
 const BLANKET = C.mustard;
 const FRAME = mix(C.hairA, C.floorD, 0.12);
 const DARKWALL = mix(C.board, C.night, 0.45);
-
-// the teddy's head alone: centre (cx, hc), scale s. Used standing, and on the pillow.
-const teddyHead = (k: Kit, cx: number, hc: number, s: number) => {
-  const { S, L } = k;
-  S(ell(cx - 36 * s, hc - 36 * s, 14 * s, 14 * s), TEDDY); S(ell(cx + 36 * s, hc - 36 * s, 14 * s, 14 * s), TEDDY); // ears
-  S(ell(cx, hc, 46 * s, 40 * s), TEDDY); L(ell(cx, hc, 46 * s, 40 * s, 0, 22).slice(3, 19), 1.7); // head
-  S(ell(cx, hc + 16 * s, 20 * s, 15 * s), MUZZLE);
-  S(ell(cx, hc + 9 * s, 5 * s, 4 * s), C.dark);
-  S(ell(cx - 16 * s, hc - 10 * s, 4 * s, 4.6 * s), C.dark); S(ell(cx + 16 * s, hc - 10 * s, 4 * s, 4.6 * s), C.dark);
-};
-
-// a standing brown teddy, feet on `base`; about 132 wide and 190 tall at s = 1
-const teddy = (k: Kit, cx: number, base: number, s: number) => {
-  const { S, L } = k, Y = (d: number) => base - d * s;
-  S(ell(cx - 28 * s, Y(9), 20 * s, 10 * s), TEDDY); S(ell(cx + 28 * s, Y(9), 20 * s, 10 * s), TEDDY); // feet
-  S(ell(cx, Y(62), 50 * s, 58 * s), TEDDY); L(ell(cx, Y(62), 50 * s, 58 * s, 0, 22).slice(4, 18), 1.7); // body
-  S(ell(cx - 60 * s, Y(72), 14 * s, 26 * s), TEDDY); S(ell(cx + 60 * s, Y(72), 14 * s, 26 * s), TEDDY); // arms
-  teddyHead(k, cx, Y(150), s);
-};
 
 export const bedScene = film("Bed time", ["refuse", "bounce", "teddy", "tucked", "asleep"], (k: Kit, st) => {
   const { S, L } = k;
@@ -39,11 +19,7 @@ export const bedScene = film("Bed time", ["refuse", "bounce", "teddy", "tucked",
   if (dim) S(sm([[810, 486], [1030, 486], [1050, 700], [740, 700]]), mix(DARKWALL, C.moon, 0.45)); // moonlight on the wall above the bed
 
   // night light on its shelf, top left; no glow when asleep
-  if (!dim) S(ell(132, 150, 130, 96), mix(C.board, C.moon, 0.7));
-  S(rect(40, 240, 210, 16), C.hairA); L([[40, 256], [250, 256]], 2);
-  S(sm([[108, 240], [114, 206], [122, 198], [148, 198], [156, 206], [162, 240]]), C.teal); L([[114, 206], [122, 198], [148, 198], [156, 206]], 1.6);
-  S(sm([[66, 190], [88, 118], [128, 98], [162, 98], [196, 118], [214, 190]]), dim ? mix(C.mustard, DARKWALL, 0.45) : C.mustard);
-  L([[66, 190], [88, 118], [128, 98], [162, 98], [196, 118], [214, 190]], 1.9); L([[66, 190], [214, 190]], 2);
+  nightLight(k, dim ? DARKWALL : null);
 
   k.rug(340, 872, 640, 170, C.teal);
 
@@ -81,9 +57,7 @@ export const bedScene = film("Bed time", ["refuse", "bounce", "teddy", "tucked",
     bed(false);
     k.parent({ x: 310, y: 300, look: -1, mood: "smile", legs: "stand", left: { to: [236, 600], hand: "fist", elbow: "out" }, right: { to: [548, 352], hand: "point", elbow: "down", turn: 22 } });
     k.shadow(506, 910, 170, C.teal);
-    k.child({ x: 500, y: 520, mood: "cross", outfit: PYJAMAS, legs: "stand" });
-    k.foldedArms({ x: 500, y: 520, mood: "cross", outfit: PYJAMAS });
-    k.childHead(500, 520, "cross");
+    k.crossChild({ x: 500, y: 520, outfit: PYJAMAS, legs: "stand" });
   } else if (st === "bounce") {
     teddy(k, 120, 880, 1);
     bed(false);
@@ -101,7 +75,7 @@ export const bedScene = film("Bed time", ["refuse", "bounce", "teddy", "tucked",
     k.childArm(o, -1, { to: [462, 706], hand: "grip" });
     k.childArm(o, 1, { to: [538, 706], hand: "grip" });
   } else if (st === "tucked") {
-    const pa = { x: 660, y: 330, look: -1 as const, mood: "smile" as const, legs: "none" as const };
+    const pa = { x: 660, y: 330, look: -1 as const, mood: "smile" as const, legs: { hiddenBy: "the bed; drawn on the next line" } };
     k.parent(pa); // behind the bed: drawn before it, leaning down
     k.clip(rect(-20, 720, 1120, 300), () => k.parent({ ...pa, x: 698, y: 300, legs: "stand" })); // the legs, seen under the bed, clear of its end
     bed(true);

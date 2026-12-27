@@ -1,6 +1,6 @@
 # Spec: Shared Scene Art and a Drawing Skill
 
-> **Status:** Draft
+> **Status:** In Progress (approved 2026-12-27)
 > **Branch:** `claude/determined-goldberg-hrkvp9`
 
 ## Goal
