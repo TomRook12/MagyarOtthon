@@ -20,6 +20,10 @@ Apache-2.0. The brush helpers in `cast.ts` are adapted (modified) from its `midC
   and, if "out" looks wrong, an `elbow` direction. Its length is fixed, so keep targets in reach.
 - To put a character behind something, draw them first, then the thing, then `parentArm` or
   `childArm` in front.
+- `legs: "none"` is only for a body hidden down to the floor (behind the bath or the sofa). Under a
+  table or a bed the floor shows, so the legs must too: `"stand"`, or `"sit"` with `k.seat` behind them.
+  If the upper body leans or slumps, draw the legs in a second pass with `k.clip` (see `homeworkScene.ts`).
+- Keep the furniture's own legs clear of a character's legs, or one hides the other.
 - Every frame of a scene shares one background. Only what the story changes should change.
 - Big furniture stands in the foreground, legs at about y 900. Nobody stands in front of a thing a line names.
 - A hand hanging from a raised elbow looks broken. Stretch the arm towards the thing, elbow "down".

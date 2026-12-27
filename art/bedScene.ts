@@ -102,7 +102,8 @@ export const bedScene = film("Bed time", ["refuse", "bounce", "teddy", "tucked",
     k.childArm(o, 1, { to: [538, 706], hand: "grip" });
   } else if (st === "tucked") {
     const pa = { x: 660, y: 330, look: -1 as const, mood: "smile" as const, legs: "none" as const };
-    k.parent(pa); // behind the bed: drawn before it
+    k.parent(pa); // behind the bed: drawn before it, leaning down
+    k.clip(rect(-20, 720, 1120, 300), () => k.parent({ ...pa, x: 698, y: 300, legs: "stand" })); // the legs, seen under the bed, clear of its end
     bed(true);
     k.childHead(938, 592, "smile");
     teddyHead(k, 806, 620, 0.85);

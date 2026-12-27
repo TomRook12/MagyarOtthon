@@ -55,9 +55,12 @@ export const homeworkScene = film("Homework at the table", ["slump", "look", "fo
     S(ell(580, 246, 6, 6, 0, 10), C.tomato); S(ell(720, 246, 6, 6, 0, 10), C.tomato);
   }
 
-  // ── the people, sitting behind the table: their legs are hidden and the table line cuts them off ──
+  // ── the people, sitting behind the table, on stools; the legs show under it ──
+  // Two passes, split at the table's lower edge: when the child slumps, only the upper half moves down.
   const dad = { x: 420, y: 362, look: -1 as const, legs: "none" as const, mood: (st === "look" ? "unsure" : st === "found" || st === "cat" ? "happy" : "smile") as ParentMood };
   const kid = { x: 800, y: st === "slump" ? 610 : 520, legs: "none" as const, mood: (st === "slump" ? "cross" : st === "look" ? "oh" : "happy") as ChildMood };
+  k.seat(424, 738, 216, 896, woodD); k.seat(kid.x, 738, 172, 896, woodD);
+  k.clip(rect(-20, 730, W + 40, 300), () => { k.parent({ ...dad, legs: "sit" }); k.child({ ...kid, y: 520, legs: "sit" }); });
   k.clip(rect(-20, -20, W + 40, 750), () => { k.parent(dad); k.child(kid); });
 
   // ── the empty chair at the far left, facing the table ────────────────

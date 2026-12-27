@@ -202,8 +202,10 @@ export const kit = (ctx: Ctx, env: Env) => {
     if (curtains) { S(sm(o([[54, 52], [128, 54], [116, 130], [84, 210], [60, 262], [48, 160]])), curtains); S(sm(o([[322, 52], [250, 54], [262, 130], [294, 210], [318, 262], [330, 160]])), curtains); [[74, 62, 72, 220], [96, 62, 88, 170], [302, 62, 304, 220], [280, 62, 288, 170]].forEach(([a, b, c, d]) => L(o([[a, b], [c, d]]), 1.4)); L(o([[36, 50], [342, 48]]), 4); } };
   const rug = (cx: number, cy: number, w: number, h: number, col: string = C.teal) => { S(ell(cx, cy, w / 2, h / 2, 0, 30), col); S(ell(cx, cy, w / 2 - 38, h / 2 - 16, 0, 30), mix(col, C.tile, 0.55)); L(ell(cx, cy, w / 2, h / 2, 0, 30).slice(14, 30), 1.8); };
   const shadow = (cx: number, cy: number, w: number, col: string) => S(ell(cx, cy, w / 2, 11), mix(col, C.dark, 0.35));
+  // The part of a chair or stool that shows under a table: the seat's edge and its two front legs down to `foot`.
+  const seat = (cx: number, y: number, w: number, foot: number, col: string) => { [-1, 1].forEach((s) => { const x = cx + s * (w / 2 - 8) - 7, p = rect(x, y + 10, 14, foot - y - 10); S(p, col); box(p, 1.6); }); const p = rect(cx - w / 2, y, w, 18); S(p, col); box(p, 1.6); };
   const finish = () => g.paper("coldpress", 0.14);
-  return { g, S, L, Q, box, D, tube, clip, hand, child, childHead, childArm, foldedArms, parent, parentArm, wall, floor, window, rug, shadow, finish };
+  return { g, S, L, Q, box, D, tube, clip, hand, child, childHead, childArm, foldedArms, parent, parentArm, wall, floor, window, rug, seat, shadow, finish };
 };
 export type Kit = ReturnType<typeof kit>;
 export const film = (title: string, states: string[], paint: (k: Kit, st: string) => void): Film => ({
