@@ -14,3 +14,7 @@ the model. "Pass" means used with at most small edits by the coordinator.
 | 6 | Second review of the Stage 2 Hungarian, with six planted mistakes | Haiku, medium | Pass | Found all six, and 3 real word-order points (4 phrases changed). 3 of its pronunciation points were wrong and refused. Use Haiku, medium for this job from now on |
 | 7 | Test the new level by hand | Haiku, low | Partial | Found one real fault (Report unlocked the story questions early, fixed), but left most chat branches and five steps untested. Rest given to Haiku, medium |
 | 8 | Test chat branches, leaving and Report mid-step | Haiku, medium | Pass | All 14 replies and both sizes covered. Found the story stuck after Report, and a read-back list that scrolled. Both fixed |
+| 9 | 78 clips | Coordinator (scripts) | Partial | 15 of 66 lines failed their check first time; 13 passed when cut out of a longer phrase. Two in the child voice still fail: `c-offer` (heard as sajtót) and `t-5` (heard as lebest). Nobody has listened to any of them yet |
+
+Delegated jobs: 4 of 7 passed. By reasoning level: Haiku, low 2 of 5; Haiku, medium 2 of 2. Low was below 85%, so
+delegated work starts at **Haiku, medium** from here. Low is still fine for plain updates to existing docs.

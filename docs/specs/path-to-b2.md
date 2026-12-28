@@ -195,14 +195,14 @@ piszkos!`) become the bath steps of Stages 3 to 6. Its A1–C1 labels should go,
 Only part A is for approval now. Stop after it and use it at home for a week.
 
 **A. Foundation and one Level**
-- [ ] Decision record: course content in `src/content/`
-- [ ] ADR: Stages, threads and the longer review schedule
-- [ ] Move the present Path data, with no change the user can see
-- [ ] Patterns on phrases, `threads` list, rules T1 to T8 in `validate-curriculum.mjs`
-- [ ] Pattern lesson, Mix and Chat
-- [ ] Review by sentence, with 90- and 180-day gaps
-- [ ] The nine steps above, reviewed and with clips. Story in its simplest form
-- [ ] Update `CONTEXT.md` (Stage, Thread, Pattern, Mix, Chat, Story), `docs/app-map.md`, `docs/architecture.md`
+- [x] Decision record: course content in `src/content/`
+- [x] ADR: Stages, threads and the longer review schedule
+- [x] Move the present Path data, with no change the user can see
+- [x] Patterns on phrases, `threads` list, rules T1 to T8 in `validate-curriculum.mjs`
+- [x] Pattern lesson, Mix and Chat
+- [x] Review by sentence, with 90- and 180-day gaps
+- [x] The nine steps above, reviewed and with clips. Story in its simplest form
+- [x] Update `CONTEXT.md` (Stage, Thread, Pattern, Mix, Chat, Story), `docs/app-map.md`, `docs/architecture.md`
 
 **B. Rest of Stage 2**, in its own spec, changed by what the trial shows. Downloads by Stage come here.
 
@@ -217,9 +217,9 @@ Only part A is for approval now. Stop after it and use it at home for a week.
 ## Acceptance criteria
 
 Part A:
-- [ ] A learner who has finished the present Path can do all nine steps without meeting an unexplained word or pattern
-- [ ] The build fails when a test phrase with an untaught pattern is added
-- [ ] Saved progress from the live version loads with nothing lost
-- [ ] A simulated learner with 500 known items has no more than 15 minutes of review a day
-- [ ] Works offline and at 375 x 620
+- [x] A learner who has finished the present Path can do all nine steps without meeting an unexplained word or pattern
+- [x] The build fails when a test phrase with an untaught pattern is added
+- [x] Saved progress from the live version loads with nothing lost
+- [x] A simulated learner with 500 known items has no more than 15 minutes of review a day
+- [x] Works offline and at 375 x 620
 - [ ] After a week: opened on four days without a reminder, and one new line said at home
