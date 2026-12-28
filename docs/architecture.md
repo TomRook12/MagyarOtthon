@@ -19,21 +19,21 @@ is in the phone's `localStorage`.
 
 ## Data
 
-Data sits in `// ─── LESSON DATA` in `App.jsx`:
+Lesson data sits in `// ─── LESSON DATA` in `App.jsx`. The Path's data sits in `src/content/`, one file per Stage, joined by `src/content/index.mjs`:
 
 - `LESSONS[]`: the 30 Bath Time quiz lessons, now called **Word practice**. Each has phrases,
   question types and a rung on the progression ladder.
-- `MOMENTS[]`: the "Say it tonight" scenes, eight of them, one per daily situation. Each has pictures
+- `MOMENTS[]` (in `src/content/stage-1.mjs`): the "Say it tonight" scenes, eight of them, one per daily situation. Each has pictures
   (`frames`), a screen-reader description for each picture (`alt`), the hours Home may suggest it
   (`hours`, with `weekdaysOnly` where it is for weekdays), lines of speech, a build sequence and a
   twist. Its shape is in `docs/app-map.md` (section C2).
-- `SOUND_WORDS[]` and `SOUND_LESSONS[]` (just before `LEVELS[]`): five short lessons on the Hungarian letters an English reader gets wrong, and the example words they use. Their runs are kept in `wordLessons`; sounds are not scheduled.
-- `WORDS[]`, `WORD_LESSONS[]` and `LEVELS[]` (`// ── Path: words first`): the words, the short word lessons that teach
+- `SOUND_WORDS[]` and `SOUND_LESSONS[]` (in `src/content/stage-1.mjs`, just before `LEVELS[]`): five short lessons on the Hungarian letters an English reader gets wrong, and the example words they use. Their runs are kept in `wordLessons`; sounds are not scheduled.
+- `WORDS[]`, `WORD_LESSONS[]` and `LEVELS[]` (in `src/content/stage-1.mjs`): the words, the short word lessons that teach
   them, and the Path that orders sound lessons, word lessons and Scenes into five Levels, starting with The sounds. A word lesson comes before every Scene that
-  uses its words. Shape in `docs/app-map.md` (section C3).
+  uses its words. Shape in `docs/app-map.md` (section C3). Stage 2 (`src/content/stage-2.mjs`) adds sentences, patterns, mixes, chats and stories: section C4.
 
-The lesson, Moment and path data are checked by `validate-curriculum.mjs`, which imports `App.jsx` up to the `// ─── STYLES`
-banner. Nothing below that banner may be needed at import time.
+The lesson, Moment and path data are checked by `validate-curriculum.mjs`, which imports `src/content/index.mjs` and `App.jsx` up to the `// ─── STYLES`
+banner. Nothing below that banner may be needed at import time. New course content goes in `src/content/stage-N.mjs` as data only (`docs/decisions/course-content-outside-app-jsx.md`).
 
 ## State
 

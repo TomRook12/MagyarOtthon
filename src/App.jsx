@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
 
 // ─── LESSON DATA ──────────────────────────────────────────────────────────
 const BANDS=["A1","A2","B1","B2","C1"];
@@ -434,583 +435,7 @@ const LESSONS = [
     tip:"This capstone spans the whole Bath Time arc — A1 vocabulary carried all the way to C1 storytelling. Every word here is one you've met before." },
 ];
 
-// Moments — the "say it tonight" lessons (docs/specs/say-it-tonight-bath.md). One illustrated
-// scene, four lines to say. Pure data: the validator imports it. `spots` are fractions of the
-// 1080x1000 frame; `frames` limits a spot to the pictures it is true for. `targets` lists every spot that is a right answer; the first one true for the picture shown is ringed (none if none is).
-// `accept` lists other correct orderings of the same tiles.
-const MOMENTS=[
-  { id:"bath-in", title:"Getting into the bath", intro:"Bath's ready. Someone isn't keen.",
-    art:"bath", frames:["refuse","curious","eyes","shampoo","in"], audio:"bath", hours:[[18,24],[0,5]],
-    alt:{
-      refuse:"A child stands on the bath mat with arms folded. A parent beckons from beside the bath.",
-      curious:"The child has come up to the bath and holds the edge, looking curious. A rubber duck sits in the foam.",
-      eyes:"The child covers their eyes with both hands, still on the mat.",
-      shampoo:"The child is in the bath. The parent is about to pour shampoo.",
-      in:"The child sits happily in the bath with foam on their head, next to the duck.",
-    },
-    spots:{
-      duck: {x:.435,y:.465,w:.15, h:.13, en:"the duck",frames:["refuse","curious","eyes"]},
-      water:{x:.555,y:.52, w:.30, h:.075,en:"the water",frames:["refuse","curious","eyes"]},
-      tub:  {x:.43, y:.595,w:.51, h:.26, en:"the bath"},
-      face: {x:.145,y:.43, w:.15, h:.16, en:"their face",frames:["refuse","eyes"]},   // the child and the duck move
-      soapy:{x:.465,y:.40,w:.14, h:.15, en:"their face",frames:["shampoo","in"]},
-      floating:{x:.67,y:.47,w:.14,h:.12,en:"the duck",frames:["shampoo","in"]},
-    },
-    lines:[
-      {id:"come",who:"parent",hu:"Gyere a kádba!",    pr:"DYE-re o KÁD-bo",     en:"Come into the bath!",
-        cue:"Bath's ready. Call them over.",frame:"refuse",targets:["tub","water"],decoy:"víz"},
-      {id:"warm",who:"parent",hu:"Jó meleg a víz!",   pr:"yó ME-leg o víz",     en:"The water's nice and warm!",
-        cue:"They think it'll be cold. Reassure them.",frame:"curious",targets:["water","tub"],decoy:"kacsa",accept:["A víz jó meleg!"]},
-      {id:"duck",who:"parent",hu:"Itt a kacsa!",      pr:"itt o KO-cho",        en:"Here's the duck!",
-        cue:"They want their favourite toy. You've found it.",frame:"curious",targets:["duck","floating"],decoy:"meleg"},
-      {id:"eyes",who:"parent",hu:"Csukd be a szemed!",pr:"chugd be o SE-med",   en:"Close your eyes!",
-        cue:"Here comes the shampoo.",frame:"shampoo",targets:["face","soapy"],decoy:"kádba"},
-      {id:"wont", who:"child", hu:"Nem akarok!",      pr:"nem O-ko-rok",        en:"I don't want to!"},
-      {id:"where",who:"child", hu:"Hol a kacsa?",     pr:"hol o KO-cho",        en:"Where's the duck?"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",     pr:"Ü-dyesh vody",        en:"Well done!"},
-    ],
-    scene:["come","wont"],
-    build:[
-      {type:"find", line:"duck",frame:"refuse"},
-      {type:"make", line:"come",frame:"refuse",after:"curious"},
-      {type:"find", line:"warm",frame:"curious"},
-      {type:"which",line:"eyes",frame:"shampoo",after:"in"},
-      {type:"make", line:"warm",frame:"in"},
-    ],
-    twistIntro:"Next evening. Here we go again.",
-    twist:[
-      {says:"wont",frame:"refuse",replies:[
-        {line:"come",frame:"refuse", note:"The arms fold tighter."},
-        {line:"warm",frame:"curious",note:"Really? They come over to look.",next:1},
-        {line:"eyes",frame:"eyes",   note:"They cover their eyes. Still not in the bath."},
-      ]},
-      {says:"where",frame:"curious",replies:[
-        {line:"duck",frame:"in",     note:"Splash! Straight in after it.",end:true},
-        {line:"warm",frame:"curious",note:"They check the water. No duck in there."},
-        {line:"come",frame:"in",     note:"In they get, still hunting for the duck.",end:true},
-      ]},
-    ] },
-  { id:"dress-up", title:"Getting dressed", intro:"Morning. Still in pyjamas, and not budging.",
-    art:"dress", frames:["refuse","search","cat","dressed","happy"], audio:"dress", hours:[[0,10]],
-    alt:{
-      refuse:"A child in striped pyjamas stands with folded arms and a cross face. A parent stands with hands on hips. A T-shirt and trousers lie on a stool, and a grey cat sleeps on the rug.",
-      search:"The child shrugs with both hands open. The parent looks puzzled and holds one arm out towards the bed. The cat is asleep.",
-      cat:"The sleeping cat has a big striped sock pulled over its head. The child points at it and laughs, and the parent laughs too.",
-      dressed:"The child, still in pyjamas, holds a pair of dark green trousers out to one side. The parent raises a hand to encourage them.",
-      happy:"The child is dressed in a striped T-shirt and trousers, arms in the air. The parent cheers. The stool is empty.",
-    },
-    spots:{
-      clothes: {x:.052,y:.596,w:.196,h:.2,en:"the clothes",frames:["refuse","search","cat"]},
-      bed: {x:.745,y:.52,w:.25,h:.38,en:"the bed"},
-      cat: {x:.407,y:.6,w:.333,h:.346,en:"the cat",frames:["refuse","search","cat"]},
-      trousers: {x:.185,y:.53,w:.135,h:.225,en:"the trousers",frames:["dressed"]},
-    },
-    lines:[
-      {id:"come",who:"parent",hu:"Gyere, öltözz fel!",pr:"DYE-re, ÖL-tözz fel",en:"Come on, get dressed!",cue:"Morning. They're still in pyjamas and not moving.",frame:"refuse",targets:["clothes"],decoy:"zokni"},
-      {id:"where",who:"parent",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",cue:"One sock has gone missing. Ask where it is.",frame:"search",targets:["bed"],decoy:"nadrágod"},
-      {id:"found",who:"parent",hu:"Itt a zokni!",pr:"itt o ZOK-ni",en:"Here's the sock!",cue:"You've spotted the missing one. Tell them.",frame:"cat",targets:["cat"],decoy:"hol"},
-      {id:"trousers",who:"parent",hu:"Vedd fel a nadrágod!",pr:"vedd fel o NOD-rá-god",en:"Put your trousers on!",cue:"They're holding them, not wearing them. Tell them what to do.",frame:"dressed",targets:["trousers"],decoy:"zokni"},
-      {id:"wont",who:"child",hu:"Nem akarok öltözni!",pr:"nem O-ko-rok ÖL-töz-ni",en:"I don't want to get dressed!"},
-      {id:"lost",who:"child",hu:"Nem találom!",pr:"nem TO-lá-lom",en:"I can't find it!"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["come","wont"],
-    build:[
-      {type:"find",line:"found",frame:"cat"},
-      {type:"make",line:"come",frame:"refuse"},
-      {type:"which",line:"where",frame:"refuse",after:"search"},
-      {type:"find",line:"trousers",frame:"dressed"},
-      {type:"make",line:"found",frame:"cat"},
-    ],
-    twistIntro:"Next morning. Same pyjamas, same missing sock.",
-    twist:[
-      {says:"wont", frame:"refuse", replies:[
-        {line:"come",frame:"refuse",note:"Arms folded tighter. Still in pyjamas."},
-        {line:"trousers",frame:"dressed",note:"They hold the trousers up and have a good look. Not on yet."},
-        {line:"where",frame:"search",note:"That works. They shrug and start looking.",next:1},
-      ]},
-      {says:"lost", frame:"search", replies:[
-        {line:"come",frame:"search",note:"They shrug. Nobody can get dressed with one sock."},
-        {line:"trousers",frame:"dressed",note:"Trousers found. Still no sock, though."},
-        {line:"found",frame:"cat",note:"The sock is on the cat's head. They giggle and point.",end:true},
-      ]},
-    ] },
-  { id:"out-door", title:"Out of the door", intro:"We're late. Shoes, coat, bag, door.",
-    art:"door", frames:["refuse","shoes","coat","bag","door"], audio:"door", hours:[[0,10]], weekdaysOnly:true,
-    alt:{
-      refuse:"A child in sky-blue socks and shorts stands with arms folded and a cross face beside a closed red front door, while a parent with hands on hips stands next to it; a yellow coat hangs on a hook, red shoes lie on the floor, a navy school bag stands on the floor, and a plain clock hangs on the wall.",
-      shoes:"The child, still cross, now has red shoes on and arms hanging down, while the parent's arm stretches towards the yellow coat on the hook.",
-      coat:"The child wears the yellow coat with arms folded inside it, and the parent points down towards the navy school bag on the floor.",
-      bag:"The child stands with the navy school bag on their back, straps over both shoulders, and the parent smiles by the red door with one arm out to the side.",
-      door:"The red front door is open onto a sunny street; the child stands in front of it waving, and the parent, further left, looks surprised with one arm raised.",
-    },
-    spots:{
-      door: {x:.72,y:.1,w:.23,h:.645,en:"the door"},
-      coat: {x:.08,y:.21,w:.17,h:.23,en:"the coat",frames:["refuse","shoes"]},
-      shoes: {x:.028,y:.76,w:.17,h:.125,en:"the shoes",frames:["refuse"]},
-      bag: {x:.385,y:.745,w:.13,h:.14,en:"the school bag",frames:["refuse","shoes","coat"]},
-    },
-    lines:[
-      {id:"hurry",who:"parent",hu:"Gyere, elkésünk!",pr:"DYE-re, EL-ké-shünk",en:"Come on, we'll be late!",cue:"The clock says go. Get them moving.",frame:"refuse",targets:["door"],decoy:"kabátod"},
-      {id:"shoes",who:"parent",hu:"Vedd fel a cipőd!",pr:"vedd fel o TSI-pőd",en:"Put your shoes on!",cue:"Still in socks, and not moving.",frame:"refuse",targets:["shoes"],decoy:"táskád"},
-      {id:"coat",who:"parent",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",cue:"It might be cold out. Offer them something warm.",frame:"shoes",targets:["coat"],decoy:"cipőd"},
-      {id:"bag",who:"parent",hu:"Itt a táskád!",pr:"itt o TÁSH-kád",en:"Here's your bag!",cue:"All their school things are in it. Hand it over.",frame:"coat",targets:["bag"],decoy:"kabátod"},
-      {id:"wont",who:"child",hu:"Nem megyek!",pr:"nem ME-dyek",en:"I'm not going!"},
-      {id:"where",who:"child",hu:"Hol a táskám?",pr:"hol o TÁSH-kám",en:"Where's my bag?"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["hurry","wont"],
-    build:[
-      {type:"make",line:"hurry",frame:"refuse"},
-      {type:"find",line:"shoes",frame:"refuse"},
-      {type:"which",line:"coat",frame:"shoes",after:"coat"},
-      {type:"make",line:"bag",frame:"coat",after:"bag"},
-      {type:"find",line:"coat",frame:"shoes",after:"coat"},
-    ],
-    twistIntro:"Next morning. Same hallway, same clock.",
-    twist:[
-      {says:"wont", frame:"refuse", replies:[
-        {line:"hurry",frame:"refuse",note:"Arms folded tighter. Not moving yet."},
-        {line:"shoes",frame:"shoes",note:"The shoes go on. The cross face stays on too.",next:1},
-        {line:"coat",frame:"coat",note:"Coat on, but the arms stay folded."},
-      ]},
-      {says:"where", frame:"bag", replies:[
-        {line:"bag",frame:"bag",note:"They twist round and find it on their own back. Oops.",end:true},
-        {line:"hurry",frame:"door",note:"They are already at the open door, waving. Now you are the slow one.",end:true},
-        {line:"shoes",frame:"refuse",note:"Shoes kicked off again. Arms folded. Back to the start.",end:true},
-      ]},
-    ] },
-  { id:"park-home", title:"Time to leave the park", intro:"At the park. They won't come off the swing.",
-    art:"park", frames:["refuse","more","ball","hand","home"], audio:"park", hours:[[10,16]],
-    alt:{
-      refuse:"A child sits on a still wooden swing with arms folded and a cross face, while a parent stands beside it holding out one hand; a red and cream ball lies in the grass.",
-      more:"The child swings high, grinning and holding both ropes, while the parent stands raising one finger; the red and cream ball is still in the grass.",
-      ball:"The child stands clear of the swing with both hands raised in surprise, while the parent points down at the red and cream ball in the grass.",
-      hand:"The child reaches up to take the parent's outstretched hand, with the red and cream ball tucked under the other arm.",
-      home:"The child and parent hold hands in front of a park gate at dusk, the child holding the ball in the other hand, with a lamp post lit beside the bench.",
-    },
-    spots:{
-      swing: {x:.052,y:.282,w:.328,h:.608,en:"the swing"},
-      ball: {x:.383,y:.814,w:.128,h:.142,en:"the ball",frames:["refuse","more","ball"]},
-      hand: {x:.454,y:.53,w:.12,h:.12,en:"your hand",frames:["hand","home"]},
-    },
-    lines:[
-      {id:"come",who:"parent",hu:"Gyere, menjünk haza!",pr:"DYE-re, MEN-nyünk HO-zo",en:"Come on, let's go home!",cue:"Time to go. Call them off the swing.",frame:"refuse",targets:["swing"],decoy:"egyszer"},
-      {id:"last",who:"parent",hu:"Még egyszer, aztán megyünk!",pr:"még ETY-ser, OS-tán ME-dyünk",en:"One more go, then we're off!",cue:"They beg for another turn. Give in, but set a limit.",frame:"more",targets:["swing"],decoy:"haza"},
-      {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"They've lost their ball. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
-      {id:"hand",who:"parent",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",cue:"Walking home now. Offer your hand.",frame:"hand",targets:["hand"],decoy:"labda"},
-      {id:"wont",who:"child",hu:"Nem akarok hazamenni!",pr:"nem O-ko-rok HO-zo-men-ni",en:"I don't want to go home!"},
-      {id:"where",who:"child",hu:"Hol a labda?",pr:"hol o LOB-do",en:"Where's the ball?"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["come","wont"],
-    build:[
-      {type:"find",line:"ball",frame:"refuse"},
-      {type:"make",line:"come",frame:"refuse",after:"ball"},
-      {type:"which",line:"last",frame:"refuse",after:"more"},
-      {type:"make",line:"ball",frame:"more",after:"ball"},
-      {type:"find",line:"hand",frame:"hand",after:"home"},
-    ],
-    twistIntro:"Next visit. Same park, same swing.",
-    twist:[
-      {says:"wont", frame:"refuse", replies:[
-        {line:"come",frame:"refuse",note:"The arms fold tighter. Still on the swing."},
-        {line:"last",frame:"more",note:"They whoop and swing higher.",next:1},
-        {line:"ball",frame:"ball",note:"Off the swing in a flash. But they are not going home yet."},
-      ]},
-      {says:"where", frame:"more", replies:[
-        {line:"ball",frame:"ball",note:"There it is! Their hands fly up.",end:true},
-        {line:"hand",frame:"hand",note:"They grab your hand, then the ball too. Two hands, both full.",end:true},
-        {line:"come",frame:"home",note:"They walk off with you. The ball was under their arm all along.",end:true},
-      ]},
-    ] },
-  { id:"homework", title:"Homework at the table", intro:"Homework time. Someone's not having it.",
-    art:"homework", frames:["slump","look","found","cat","done"], audio:"homework", hours:[[16,18]], weekdaysOnly:true,
-    alt:{
-      slump:"The child sits at the far end of the table, cross-faced, with chin resting on folded forearms, while the parent reaches an open hand towards the empty chair on the left.",
-      look:"The child, surprised, lifts the corner of the open homework book, while the parent looks puzzled and points down at the book.",
-      found:"The child holds up a chunky yellow pencil and smiles, while the parent beams beside the table.",
-      cat:"The child holds up a big sheet of paper with a mustard cat drawn on it, while the parent laughs with both hands on the table and the pencil lies on the table at the left.",
-      done:"A cat drawing is pinned to the wall above the table, the open book has a few pencil dashes on it, the pencil lies on the table, and both the parent and the child are smiling with one of the child's arms raised.",
-    },
-    spots:{
-      chair: {x:.037,y:.48,w:.133,h:.44,en:"the chair"},
-      book: {x:.481,y:.606,w:.15,h:.12,en:"the homework book"},
-      milk: {x:.852,y:.581,w:.12,h:.12,en:"the glass of milk"},
-      cat: {x:.665,y:.586,w:.154,h:.172,en:"the cat drawing",frames:["cat"]},
-      pencil: {x:.79,y:.36,w:.125,h:.17,en:"the pencil",frames:["found"]},
-    },
-    lines:[
-      {id:"sit",who:"parent",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",cue:"They're draped over the wrong end of the table. Get them to their chair.",frame:"slump",targets:["chair"],decoy:"ceruzád"},
-      {id:"where",who:"parent",hu:"Hol a ceruzád?",pr:"hol o TSE-ru-zád",en:"Where's your pencil?",cue:"They say they've no pencil. Ask where it is.",frame:"look",targets:["book"],decoy:"macska"},
-      {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
-      {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
-      {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rott VO-dyok",en:"I'm tired!"},
-      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!",noClip:true},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["sit","tired"],
-    build:[
-      {type:"make",line:"sit",frame:"slump"},
-      {type:"which",line:"where",frame:"slump",after:"look"},
-      {type:"find",line:"found",frame:"found"},
-      {type:"make",line:"cat",frame:"found",after:"cat"},
-      {type:"which",line:"found",frame:"cat",after:"done"},
-    ],
-    twistIntro:"Next evening. Homework again.",
-    twist:[
-      {says:"nopencil", frame:"slump", replies:[
-        {line:"where",frame:"look",note:"They lift the book and peek underneath. Still no pencil.",next:1},
-        {line:"sit",frame:"slump",note:"They slump even lower. Still no pencil."},
-        {line:"found",frame:"cat",note:"There was a pencil after all. They draw a cat instead of sums."},
-      ]},
-      {says:"tired", frame:"look", replies:[
-        {line:"sit",frame:"slump",note:"They sit up, then flop straight back down."},
-        {line:"cat",frame:"cat",note:"They hold it up proudly and forget they are tired."},
-        {line:"found",frame:"done",note:"Sums done, cat on the wall, big smile.",end:true},
-      ]},
-    ] },
-  { id:"dinner", title:"Dinner's ready", intro:"Soup's on the table. Someone isn't keen.",
-    art:"dinner", frames:["refuse","seated","taste","empty"], audio:"dinner", hours:[[16,18]],
-    alt:{
-      refuse:"A child stands apart on the left in tomato-red shoes with folded arms and a cross face, while a parent by the kitchen table stretches one arm towards an empty wooden chair and rests the other hand on the table; a bowl of red soup with pale steam sits on the table.",
-      seated:"The child now sits at the table on the wooden chair, arms folded and leaning to look at the bowl of soup, while the parent reaches an open hand towards the bowl and rests the other hand on the table.",
-      taste:"The child holds a spoonful of soup just below their mouth with a curious expression, and the parent leans in smiling with both hands resting on the table.",
-      empty:"The child holds the empty upturned bowl over their head with both hands, grinning, and the parent laughs with both hands resting on the table.",
-    },
-    spots:{
-      chair: {x:.26,y:.33,w:.14,h:.3,en:"the chair",frames:["refuse"]},
-      soup: {x:.44,y:.45,w:.25,h:.18,en:"the soup",frames:["refuse","seated","taste"]},
-      spoon: {x:.705,y:.575,w:.17,h:.12,en:"the spoon",frames:["refuse","seated"]},
-    },
-    lines:[
-      {id:"come",who:"parent",hu:"Gyere enni!",pr:"DYE-re EN-ni",en:"Come and eat!",cue:"Dinner's ready. Call them to the table.",frame:"refuse",targets:["chair"],decoy:"leves"},
-      {id:"soup",who:"parent",hu:"Itt a leves!",pr:"itt o LE-vesh",en:"Here's the soup!",cue:"They've sat down. Point out the soup.",frame:"seated",targets:["soup"],decoy:"enni"},
-      {id:"taste",who:"parent",hu:"Kóstold meg!",pr:"KÓSH-told meg",en:"Taste it!",cue:"They're still wary of it. Ask for one spoonful.",frame:"seated",targets:["spoon"],decoy:"leves"},
-      {id:"more",who:"parent",hu:"Egyél még!",pr:"E-dyél még",en:"Eat some more!",cue:"They like it after all. Keep them eating.",frame:"taste",targets:["soup"],decoy:"kóstold"},
-      {id:"wont",who:"child",hu:"Nem kérek!",pr:"nem KÉ-rek",en:"I don't want any!"},
-      {id:"seconds",who:"child",hu:"Kérek még!",pr:"KÉ-rek még",en:"More, please!"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["come","wont"],
-    build:[
-      {type:"find",line:"soup",frame:"seated"},
-      {type:"make",line:"come",frame:"refuse"},
-      {type:"which",line:"taste",frame:"seated",after:"taste"},
-      {type:"make",line:"more",frame:"taste",after:"empty"},
-      {type:"which",line:"come",frame:"refuse",after:"seated"},
-    ],
-    twistIntro:"Next evening. Soup again.",
-    twist:[
-      {says:"wont", frame:"refuse", replies:[
-        {line:"come",frame:"refuse",note:"Arms fold tighter. They stay in the corner."},
-        {line:"taste",frame:"refuse",note:"From over there? The spoon won't reach."},
-        {line:"soup",frame:"seated",note:"They lean over to look. Hmm. It does smell good.",next:1},
-      ]},
-      {says:"seconds", frame:"taste", replies:[
-        {line:"more",frame:"empty",note:"The bowl goes up in the air. Scraped clean.",end:true},
-        {line:"taste",frame:"taste",note:"Another spoonful goes in. Still good, then."},
-        {line:"praise",frame:"empty",note:"They beam, then go looking for the cat's bowl too.",end:true},
-      ]},
-    ] },
-  { id:"hide-seek", title:"Hide and seek", intro:"Hide and seek. Someone's hiding somewhere.",
-    art:"hide", frames:["behind","cat","found","swap","happy"], audio:"hide", hours:[[10,16]],
-    alt:{
-      behind:"The child is hidden behind the curtain, with one eye, a cheek and half their hair showing at its edge and one striped sock poking out at the bottom, while the parent stands with hands on hips.",
-      cat:"The grey cat leans down to sniff the striped sock, its nose at the toe, while the parent looks over, smiling.",
-      found:"The curtain is pulled aside and the child laughs with both arms up, while the parent stands to the right with one arm stretched towards them and the other hand on the hip.",
-      swap:"The parent peeks over the back of the sofa with both hands on it, while the child stands in the middle of the room with both hands over their eyes.",
-      happy:"The child and parent stand close together, the parent's hand resting on the child's shoulder and the child's near arm hanging down, while the grey cat sits on the sofa seat.",
-    },
-    spots:{
-      curtain: {x:.01,y:.01,w:.36,h:.82,en:"the curtain"},
-      feet: {x:.27,y:.83,w:.18,h:.14,en:"the foot",frames:["behind","cat"]},
-      cat: {x:.45,y:.72,w:.12,h:.23,en:"the cat",frames:["behind","found","swap"]},
-      sofa: {x:.63,y:.5,w:.37,h:.41,en:"the sofa"},
-    },
-    lines:[
-      {id:"where",who:"parent",hu:"Hol vagy?",pr:"hol vody",en:"Where are you?",cue:"Hide and seek. They've vanished. Look for them.",frame:"behind",targets:["curtain"],decoy:"lábad"},
-      {id:"see",who:"parent",hu:"Látom a lábad!",pr:"LÁ-tom o LÁ-bod",en:"I can see your foot!",cue:"Something is poking out from under the curtain.",frame:"cat",targets:["feet"],decoy:"vagy"},
-      {id:"found",who:"parent",hu:"Megvagy! Itt vagy!",pr:"MEG-vody, itt vody",en:"Got you! There you are!",cue:"Pull the curtain back. There they are!",frame:"found",targets:["curtain"],decoy:"hol"},
-      {id:"hide",who:"parent",hu:"Most én bújok el!",pr:"mosht én BÚ-yok el",en:"Now I'll hide!",cue:"Swap places. Now they count.",frame:"swap",targets:["sofa"],decoy:"látom"},
-      {id:"nope",who:"child",hu:"Nem találsz meg!",pr:"nem TO-láls meg",en:"You won't find me!"},
-      {id:"caught",who:"child",hu:"Megtaláltalak!",pr:"MEK-to-lál-to-lok",en:"Found you!"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["where","nope"],
-    build:[
-      {type:"make",line:"where",frame:"behind"},
-      {type:"find",line:"see",frame:"cat"},
-      {type:"which",line:"found",frame:"cat",after:"found"},
-      {type:"make",line:"hide",frame:"found",after:"swap"},
-      {type:"which",line:"where",frame:"behind"},
-    ],
-    twistIntro:"Another game. Here we go again.",
-    twist:[
-      {says:"nope", frame:"behind", replies:[
-        {line:"where",frame:"behind",note:"They giggle and wriggle, but stay hidden."},
-        {line:"see",frame:"cat",note:"The foot wriggles. Too late: the cat has found the sock."},
-        {line:"hide",frame:"swap",note:"You dash behind the sofa while they count.",next:1},
-      ]},
-      {says:"caught", frame:"swap", replies:[
-        {line:"found",frame:"happy",note:"Giggles all round. Best game ever.",end:true},
-        {line:"praise",frame:"happy",note:"Proud grin and a high five.",end:true},
-        {line:"hide",frame:"swap",note:"Back behind the sofa, but your hair sticks out. Caught at once."},
-      ]},
-    ] },
-  { id:"bed-in", title:"Getting into bed", intro:"Bedtime. They're wide awake, and they know it.",
-    art:"bed", frames:["refuse","bounce","teddy","tucked","asleep"], audio:"bed", hours:[[18,24],[0,5]],
-    alt:{
-      refuse:"The child stands in striped pyjamas with arms folded and a cross face, left of the bed, while the parent points towards the bed with a hand on hip, and the teddy sits on the rug at the far left.",
-      bounce:"The child jumps in the air above the bed in striped pyjamas with arms up, while the parent stands smiling with hands on hips and the teddy sits on the rug.",
-      teddy:"The child stands in striped pyjamas hugging the brown teddy to their chest, while the parent stands smiling beside them.",
-      tucked:"The child lies in bed with their head on the pillow beside the teddy and the blanket pulled up to the chin, while the parent leans in from behind the bed with one hand on the blanket.",
-      asleep:"The child sleeps with eyes closed under the blanket beside the teddy, the night light is off and the room is darker with moonlight from the window, while the parent stands smiling at the left.",
-    },
-    spots:{
-      lamp: {x:.04,y:.09,w:.2,h:.17,en:"the night light"},
-      blanket: {x:.53,y:.6,w:.185,h:.17,en:"the blanket"},
-      bed: {x:.725,y:.5,w:.265,h:.4,en:"the bed"},
-      teddy: {x:.04,y:.68,w:.16,h:.23,en:"the teddy",frames:["refuse","bounce"]},
-    },
-    lines:[
-      {id:"come",who:"parent",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",cue:"Bedtime, and they have other plans. Call them over.",frame:"refuse",targets:["bed"],decoy:"maci"},
-      {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for their teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
-      {id:"tuck",who:"parent",hu:"Takarózz be!",pr:"TO-ko-rózz be",en:"Tuck yourself in!",cue:"Teddy's in. Now the blanket.",frame:"teddy",targets:["blanket"],decoy:"maci"},
-      {id:"night",who:"parent",hu:"Jó éjt!",pr:"yó éyt",en:"Goodnight!",cue:"Lights down. One last thing to say.",frame:"asleep",targets:["lamp"],decoy:"ágyba"},
-      {id:"wont",who:"child",hu:"Nem vagyok fáradt!",pr:"nem VO-dyok FÁ-rott",en:"I'm not tired!"},
-      {id:"where",who:"child",hu:"Hol a maci?",pr:"hol o MO-tsi",en:"Where's the teddy?"},
-      {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
-    ],
-    scene:["come","wont"],
-    build:[
-      {type:"make",line:"come",frame:"refuse"},
-      {type:"find",line:"teddy",frame:"bounce"},
-      {type:"which",line:"tuck",frame:"teddy"},
-      {type:"make",line:"night",frame:"tucked",after:"asleep"},
-      {type:"which",line:"come",frame:"bounce"},
-    ],
-    twistIntro:"Next evening. Still wide awake.",
-    twist:[
-      {says:"wont", frame:"refuse", replies:[
-        {line:"come",frame:"refuse",note:"The arms fold tighter."},
-        {line:"tuck",frame:"refuse",note:"The blanket? Not without teddy.",next:1},
-        {line:"teddy",frame:"teddy",note:"They hug teddy tight. Still not in bed, though."},
-      ]},
-      {says:"where", frame:"bounce", replies:[
-        {line:"teddy",frame:"tucked",note:"Teddy found! Under the blanket they dive.",end:true},
-        {line:"come",frame:"bounce",note:"They keep bouncing. Teddy is still on the rug."},
-        {line:"night",frame:"asleep",note:"They shut their eyes very loudly, pretending to sleep. Caught out, they giggle.",end:true},
-      ]},
-    ] },
-];
-
-// ── Path: words first, then the scene that uses them ──
-// WORDS: `hu` is the form the scene uses. `pic` is [moment, frame, spot]: a crop of that picture.
-// Clips are public/audio/words/<id>.mp3; a phrase with `clip` reuses [audio folder, line].
-const WORDS=[
-  {id:"kacsa",hu:"kacsa",pr:"KO-cho",en:"duck",pic:["bath-in", "curious", "duck"]},
-  {id:"zokni",hu:"zokni",pr:"ZOK-ni",en:"sock",pic:["hide-seek", "behind", "feet"]},
-  {id:"maci",hu:"maci",pr:"MO-tsi",en:"teddy",pic:["bed-in", "refuse", "teddy"]},
-  {id:"labda",hu:"labda",pr:"LOB-do",en:"ball",pic:["park-home", "refuse", "ball"]},
-  {id:"cica",hu:"cica",pr:"TSI-tso",en:"cat",pic:["hide-seek", "behind", "cat"]},
-  {id:"a",hu:"a",pr:"o",en:"the (az before a vowel)"},
-  {id:"itt",hu:"itt",pr:"itt",en:"here"},
-  {id:"hol",hu:"hol",pr:"hol",en:"where"},
-  {id:"ugyes",hu:"ügyes vagy",pr:"Ü-dyesh vody",en:"well done"},
-  {id:"gyere",hu:"gyere",pr:"DYE-re",en:"come"},
-  {id:"igen",hu:"igen",pr:"I-gen",en:"yes"},
-  {id:"nem",hu:"nem",pr:"nem",en:"no, not"},
-  {id:"jo",hu:"jó",pr:"yó",en:"good"},
-  {id:"meg",hu:"még",pr:"még",en:"more, still"},
-  {id:"leves",hu:"leves",pr:"LE-vesh",en:"soup",pic:["dinner", "seated", "soup"]},
-  {id:"enni",hu:"enni",pr:"EN-ni",en:"to eat"},
-  {id:"kostold",hu:"kóstold meg",pr:"KÓSH-told meg",en:"taste it"},
-  {id:"egyel",hu:"egyél",pr:"E-dyél",en:"eat"},
-  {id:"kerek",hu:"kérek",pr:"KÉ-rek",en:"I'd like some"},
-  {id:"agyba",hu:"az ágyba",pr:"oz ÁDY-bo",en:"into bed",pic:["bed-in", "refuse", "bed"]},
-  {id:"takarozz",hu:"takarózz be",pr:"TO-ko-rózz be",en:"tuck yourself in"},
-  {id:"ejt",hu:"jó éjt",pr:"yó éyt",en:"goodnight"},
-  {id:"faradt",hu:"fáradt",pr:"FÁ-rott",en:"tired"},
-  {id:"kadba",hu:"a kádba",pr:"o KÁD-bo",en:"into the bath",pic:["bath-in", "refuse", "tub"]},
-  {id:"viz",hu:"víz",pr:"víz",en:"water"},
-  {id:"meleg",hu:"meleg",pr:"ME-leg",en:"warm"},
-  {id:"csukd",hu:"csukd be",pr:"chugd be",en:"close"},
-  {id:"szemed",hu:"szemed",pr:"SE-med",en:"your eyes"},
-  {id:"cipod",hu:"cipőd",pr:"TSI-pőd",en:"your shoes",pic:["out-door", "refuse", "shoes"]},
-  {id:"kabatod",hu:"kabátod",pr:"KO-bá-tod",en:"your coat",pic:["out-door", "refuse", "coat"]},
-  {id:"taskad",hu:"táskád",pr:"TÁSH-kád",en:"your bag",pic:["out-door", "refuse", "bag"]},
-  {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "found", "pencil"]},
-  {id:"nadragod",hu:"nadrágod",pr:"NOD-rá-god",en:"your trousers",pic:["dress-up", "dressed", "trousers"]},
-  {id:"oltozz",hu:"öltözz fel",pr:"ÖL-tözz fel",en:"get dressed"},
-  {id:"vedd",hu:"vedd fel",pr:"vedd fel",en:"put on"},
-  {id:"akarok",hu:"nem akarok",pr:"nem O-ko-rok",en:"I don't want to"},
-  {id:"talalom",hu:"nem találom",pr:"nem TO-lá-lom",en:"I can't find it"},
-  {id:"elkesunk",hu:"elkésünk",pr:"EL-ké-shünk",en:"we'll be late"},
-  {id:"megyek",hu:"megyek",pr:"ME-dyek",en:"I'm going"},
-  {id:"taskam",hu:"táskám",pr:"TÁSH-kám",en:"my bag"},
-  {id:"ulj",hu:"ülj ide",pr:"üy I-de",en:"sit here"},
-  {id:"szep",hu:"de szép",pr:"de sép",en:"how lovely"},
-  {id:"nincs",hu:"nincs",pr:"ninch",en:"there isn't one"},
-  {id:"ceruzam",hu:"ceruzám",pr:"TSE-ru-zám",en:"my pencil"},
-  {id:"en",hu:"én",pr:"én",en:"I, me"},
-  {id:"vagy",hu:"vagy",pr:"vody",en:"you are"},
-  {id:"vagyok",hu:"vagyok",pr:"VO-dyok",en:"I am"},
-  {id:"latom",hu:"látom",pr:"LÁ-tom",en:"I can see it"},
-  {id:"most",hu:"most",pr:"mosht",en:"now"},
-  {id:"menjunk",hu:"menjünk",pr:"MEN-nyünk",en:"let's go"},
-  {id:"haza",hu:"haza",pr:"HO-zo",en:"home (going there)"},
-  {id:"egyszer",hu:"még egyszer",pr:"még ETY-ser",en:"once more"},
-  {id:"aztan",hu:"aztán",pr:"OS-tán",en:"then"},
-  {id:"megyunk",hu:"megyünk",pr:"ME-dyünk",en:"we're going"},
-  {id:"fogd",hu:"fogd meg",pr:"fogd meg",en:"hold"},
-  {id:"kezem",hu:"kezem",pr:"KE-zem",en:"my hand",pic:["park-home", "hand", "hand"]},
-  {id:"labad",hu:"lábad",pr:"LÁ-bod",en:"your foot"},
-  {id:"megvagy",hu:"megvagy",pr:"MEG-vody",en:"got you"},
-  {id:"bujok",hu:"én bújok el",pr:"én BÚ-yok el",en:"I'm the one hiding"},
-  {id:"talalsz",hu:"nem találsz meg",pr:"nem TO-láls meg",en:"you won't find me"},
-];
-const WORD_LESSONS=[
-  { id:"first-things", title:"First things", sub:"Five things you'll meet around the house", words:["kacsa", "zokni", "maci", "labda", "cica"],
-    phrases:[] },
-  { id:"here-where", title:"Here and where", sub:"Small words that do a lot", words:["a", "itt", "hol", "ugyes"],
-    phrases:[
-      {id:"p-here-where-1",hu:"Itt a kacsa!",pr:"itt o KO-cho",en:"Here's the duck!",clip:["bath", "duck"]},
-      {id:"p-here-where-2",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",clip:["dress", "where"]},
-      {id:"p-here-where-3",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",clip:["park", "ball"]},
-      {id:"p-here-where-4",hu:"Hol a maci?",pr:"hol o MO-tsi",en:"Where's the teddy?",clip:["bed", "where"]},
-    ] },
-  { id:"come-on", title:"Come, yes and no", sub:"The words you'll say most", words:["gyere", "igen", "nem", "jo", "meg"],
-    phrases:[
-      {id:"p-come-on-1",hu:"Gyere, itt a cica!",pr:"DYE-re, itt o TSI-tso",en:"Come here, here's the cat!"},
-      {id:"p-come-on-2",hu:"Igen, itt a labda!",pr:"I-gen, itt o LOB-do",en:"Yes, here's the ball!"},
-    ] },
-  { id:"dinner-words", title:"Dinner words", sub:"For soup and second helpings", words:["leves", "enni", "kostold", "egyel", "kerek"],
-    phrases:[
-      {id:"p-dinner-words-1",hu:"Itt a leves!",pr:"itt o LE-vesh",en:"Here's the soup!",clip:["dinner", "soup"]},
-      {id:"p-dinner-words-2",hu:"Jó a leves!",pr:"yó o LE-vesh",en:"The soup's good!"},
-    ] },
-  { id:"bed-words", title:"Bedtime words", sub:"For the last ten minutes of the day", words:["agyba", "takarozz", "ejt", "faradt"],
-    phrases:[
-      {id:"p-bed-words-1",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",clip:["bed", "come"]},
-      {id:"p-bed-words-2",hu:"Jó éjt, maci!",pr:"yó éyt, MO-tsi",en:"Goodnight, teddy!"},
-    ] },
-  { id:"bath-words", title:"Bath words", sub:"Water, eyes and getting in", words:["kadba", "viz", "meleg", "csukd", "szemed"],
-    phrases:[
-      {id:"p-bath-words-1",hu:"Meleg a víz!",pr:"ME-leg o víz",en:"The water's warm!"},
-      {id:"p-bath-words-2",hu:"Gyere a kádba!",pr:"DYE-re o KÁD-bo",en:"Come into the bath!",clip:["bath", "come"]},
-    ] },
-  { id:"your-things", title:"Your things", sub:"On a thing, -d at the end means it's yours", words:["cipod", "kabatod", "taskad", "ceruzad", "nadragod"],
-    phrases:[
-      {id:"p-your-things-1",hu:"Hol a cipőd?",pr:"hol o TSI-pőd",en:"Where are your shoes?"},
-      {id:"p-your-things-2",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",clip:["door", "coat"]},
-      {id:"p-your-things-3",hu:"Hol a táskád?",pr:"hol o TÁSH-kád",en:"Where's your bag?"},
-    ] },
-  { id:"dress-words", title:"Getting dressed words", sub:"Put it on, and why they won't", words:["oltozz", "vedd", "akarok", "talalom"],
-    phrases:[
-      {id:"p-dress-words-1",hu:"Vedd fel a kabátod!",pr:"vedd fel o KO-bá-tod",en:"Put your coat on!"},
-      {id:"p-dress-words-2",hu:"Gyere, öltözz fel!",pr:"DYE-re, ÖL-tözz fel",en:"Come on, get dressed!",clip:["dress", "come"]},
-    ] },
-  { id:"door-words", title:"Leaving the house words", sub:"Late again", words:["elkesunk", "megyek", "taskam"],
-    phrases:[
-      {id:"p-door-words-1",hu:"Gyere, elkésünk!",pr:"DYE-re, EL-ké-shünk",en:"Come on, we'll be late!",clip:["door", "hurry"]},
-      {id:"p-door-words-2",hu:"Hol a táskám?",pr:"hol o TÁSH-kám",en:"Where's my bag?",clip:["door", "where"]},
-    ] },
-  { id:"homework-words", title:"Homework words", sub:"Sitting down is half of it", words:["ulj", "szep", "nincs", "ceruzam"],
-    phrases:[
-      {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",clip:["homework", "sit"]},
-      {id:"p-homework-words-2",hu:"De szép maci!",pr:"de sép MO-tsi",en:"What a lovely teddy!"},
-    ] },
-  { id:"i-and-you", title:"I and you", sub:"The ending says who it is", words:["en", "vagy", "vagyok", "latom", "most"],
-    phrases:[
-      {id:"p-i-and-you-1",hu:"Itt vagyok!",pr:"itt VO-dyok",en:"I'm here!"},
-      {id:"p-i-and-you-2",hu:"Hol vagy?",pr:"hol vody",en:"Where are you?",clip:["hide", "where"]},
-      {id:"p-i-and-you-3",hu:"Most én!",pr:"mosht én",en:"My turn now!"},
-    ] },
-  { id:"park-words", title:"Going home words", sub:"One more go, then home", words:["menjunk", "haza", "egyszer", "aztan", "megyunk", "fogd", "kezem"],
-    phrases:[
-      {id:"p-park-words-1",hu:"Menjünk haza!",pr:"MEN-nyünk HO-zo",en:"Let's go home!"},
-      {id:"p-park-words-2",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",clip:["park", "hand"]},
-    ] },
-  { id:"hide-words", title:"Hide and seek words", sub:"For finding feet under curtains", words:["labad", "megvagy", "bujok", "talalsz"],
-    phrases:[
-      {id:"p-hide-words-1",hu:"Látom a lábad!",pr:"LÁ-tom o LÁ-bod",en:"I can see your foot!",clip:["hide", "see"]},
-      {id:"p-hide-words-2",hu:"Itt vagy!",pr:"itt vody",en:"There you are!"},
-    ] },
-];
-// ── Sounds: the first level ──
-// SOUND_WORDS: example words that no word lesson teaches. Clips sit with the others, in public/audio/words/.
-const SOUND_WORDS=[
-  {id:"anya",hu:"anya",pr:"O-nyo",en:"mum"},
-  {id:"kutya",hu:"kutya",pr:"KU-tyo",en:"dog"},
-  {id:"zseb",hu:"zseb",pr:"zheb",en:"pocket"},
-  {id:"sziv",hu:"szív",pr:"sív",en:"heart"},
-  {id:"husz",hu:"húsz",pr:"hús",en:"twenty"},
-  {id:"gyuru",hu:"gyűrű",pr:"DYŰ-rű",en:"ring"},
-  {id:"vagy2",hu:"vágy",pr:"vády",en:"desire"},
-  {id:"kor",hu:"kor",pr:"kor",en:"age"},
-  {id:"kor2",hu:"kór",pr:"kór",en:"disease"},
-  {id:"so",hu:"só",pr:"shó",en:"salt"},
-  {id:"szo",hu:"szó",pr:"só",en:"word"},
-  {id:"orul",hu:"örül",pr:"Ö-rül",en:"is glad"},
-  {id:"orul2",hu:"őrül",pr:"Ő-rül",en:"goes mad"},
-];
-// `letter` is what is written, `guide` what our pronunciation guide writes for it. `word` is an id in WORDS or
-// SOUND_WORDS. `wrong`: two wrong guides for that word. `vs`: two letters it could be taken for; without
-// it the sound is only read, not spelled. `pair`: two real words that differ in one sound.
-const SOUND_LESSONS=[
-  { id:"sounds-1", title:"Letters that surprise you", sub:"Five you'd read wrongly in English", pair:["so", "szo"],
-    sounds:[
-      {id:"s",letter:"s",guide:"sh",tip:"Say sh, as in shoe. Before d or g it turns to zh, as in mosd.",word:"leves",wrong:["LE-ves", "LE-vez"],vs:["sz", "z"]},
-      {id:"sz",letter:"sz",guide:"s",tip:"A plain s, as in sun.",word:"szemed",wrong:["SHE-med", "ZE-med"],vs:["s", "zs"]},
-      {id:"cs",letter:"cs",guide:"ch",tip:"The ch in cheese.",word:"kacsa",wrong:["KO-ko", "KO-so"],vs:["c", "s"]},
-      {id:"c",letter:"c",guide:"ts",tip:"The ts in cats. Never a k.",word:"cica",wrong:["KI-ko", "SI-so"],vs:["cs", "k"]},
-      {id:"j",letter:"j",guide:"y",tip:"The y in yes. The letters ly sound exactly the same.",word:"jo",wrong:["dzhó", "hó"],vs:["gy", "h"]},
-    ] },
-  { id:"sounds-2", title:"Gy, ny, ty, zs and r", sub:"Two letters, one sound",
-    sounds:[
-      {id:"gy",letter:"gy",guide:"dy",tip:"Say d with the middle of your tongue against the roof of your mouth. Like a careful due, never the j in juice.",word:"gyere",wrong:["GE-re", "DZHE-re"],vs:["g", "d"]},
-      {id:"ny",letter:"ny",guide:"ny",tip:"The ny in canyon.",word:"anya",wrong:["O-no", "AN-ya"],vs:["n", "m"]},
-      {id:"ty",letter:"ty",guide:"ty",tip:"The same tongue position as gy, but saying t. Like a careful tune, never the ch in chew.",word:"kutya",wrong:["KU-to", "KU-cho"],vs:["t", "cs"]},
-      {id:"zs",letter:"zs",guide:"zh",tip:"The s in treasure.",word:"zseb",wrong:["zeb", "sheb"],vs:["z", "s"]},
-      {id:"r",letter:"r",guide:"r",tip:"Tap it once with the tip of your tongue. Never swallow it, even at the end of a word.",word:"ceruzad",wrong:["KE-ru-zád", "SE-ru-zád"],vs:["l", "d"]},
-    ] },
-  { id:"sounds-3", title:"A or á, e or é", sub:"Here the accent changes the sound itself", pair:["vagy", "vagy2"],
-    sounds:[
-      {id:"a",letter:"a",guide:"o",tip:"Short and dark, close to the o in hot in British English.",word:"labda",wrong:["LÁB-dá", "LEB-de"],vs:["á", "e"]},
-      {id:"aa",letter:"á",guide:"á",tip:"Long and wide open: the a in father, but brighter and further forward.",word:"taskad",wrong:["TOSH-kod", "TÁS-kád"],vs:["a", "é"]},
-      {id:"e",letter:"e",guide:"e",tip:"Short, the e in bed.",word:"meleg",wrong:["MÉ-lég", "MI-lig"],vs:["é", "i"]},
-      {id:"ee",letter:"é",guide:"é",tip:"Long, close to the ay in day, but hold it steady.",word:"kerek",wrong:["KE-rek", "KI-rek"],vs:["e", "á"]},
-    ] },
-  { id:"sounds-4", title:"Ö, ő, ü and ű", sub:"Vowels you say with round lips", pair:["orul", "orul2"],
-    sounds:[
-      {id:"oe",letter:"ö",guide:"ö",tip:"Say é, keep it short, and round your lips as if to whistle.",word:"oltozz",wrong:["OL-tozz fel", "EL-tezz fel"],vs:["o", "e"]},
-      {id:"ooe",letter:"ő",guide:"ő",tip:"The same as ö, held for longer.",word:"cipod",wrong:["TSI-pod", "KI-pőd"],vs:["o", "é"]},
-      {id:"ue",letter:"ü",guide:"ü",tip:"Say the ee in see, then round your lips.",word:"ugyes",wrong:["U-dyesh vody", "I-dyesh vody"],vs:["u", "i"]},
-      {id:"uue",letter:"ű",guide:"ű",tip:"The same as ü, held for longer.",word:"gyuru",wrong:["GU-ru", "DYU-ru"],vs:["u", "í"]},
-    ] },
-  { id:"sounds-5", title:"Long, short and loud", sub:"Hold it, double it, start strong", pair:["kor", "kor2"],
-    sounds:[
-      {id:"oo",letter:"ó",guide:"ó",tip:"A pure aw with round lips, held long. It never slides like the English oh.",word:"kostold",wrong:["KÓS-told meg", "KO-told meg"],vs:["á", "ö"]},
-      {id:"ii",letter:"í",guide:"í",tip:"The ee in see, held.",word:"sziv",wrong:["shív", "zív"],vs:["é", "á"]},
-      {id:"uu",letter:"ú",guide:"ú",tip:"The oo in pool, with your lips tightly rounded, held long.",word:"husz",wrong:["húsh", "hosz"],vs:["ó", "ü"]},
-      {id:"double",letter:"nn, tt",guide:"",tip:"A doubled letter is held for longer: en-ni, not e-ni.",word:"enni",wrong:["E-ni", "EN-yi"]},
-      {id:"stress",letter:"Stress",guide:"",tip:"Lean on the first part of every word, however long it is. The line under each word shows it in capitals.",word:"takarozz",wrong:["to-ko-RÓZZ be", "to-KO-rózz be"]},
-    ] },
-];
-// A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id]. The order is a suggestion: nothing is locked.
-const LEVELS=[
-  { id:"sounds", title:"The sounds", sub:"Start here: how to read and say it",
-    steps:[["s", "sounds-1"], ["s", "sounds-2"], ["s", "sounds-3"], ["s", "sounds-4"], ["s", "sounds-5"]] },
-  { id:"first", title:"First words", sub:"Things, and where they are",
-    steps:[["w","first-things"],["w","here-where"],["w","come-on"]] },
-  { id:"evening", title:"Evening at home", sub:"Come here, and here it is",
-    steps:[["w","dinner-words"],["m","dinner"],["w","bed-words"],["m","bed-in"],["w","bath-words"],["m","bath-in"]] },
-  { id:"things", title:"Your things", sub:"Shoes, coats and lost pencils",
-    steps:[["w","your-things"],["w","dress-words"],["m","dress-up"],["w","door-words"],["m","out-door"],["w","homework-words"],["m","homework"]] },
-  { id:"talk", title:"Whole sentences", sub:"Saying what you mean",
-    steps:[["w","i-and-you"],["w","park-words"],["m","park-home"],["w","hide-words"],["m","hide-seek"]] },
-];
+// The Path (MOMENTS, WORDS, LEVELS and the rest) is in src/content/, one file per Stage.
 
 // ─── UTILITIES ─────────────────────────────────────────────────────────────
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
@@ -1096,7 +521,7 @@ function getBandTypes(trackId,band){
 }
 
 // ── Moments: schedule and lesson flow. All pure, so the validator can run them. ──
-const BOX_DAYS=[1,3,7,16,35];
+const BOX_DAYS=[1,3,7,16,35,90,180];   // the last two keep review small once there is a lot to know (ADR 0012)
 const TONIGHT_WAIT_MS=60*60*1000;      // don't ask "did you say it?" the minute the lesson ends
 function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function addDays(iso,n){const [y,m,d]=iso.split("-").map(Number);return localDate(new Date(y,m-1,d+n));}
@@ -1121,8 +546,8 @@ function getDueLines(stats,today=localDate(),max=2){
     .filter(x=>x.rec&&x.rec.due<=today).sort((a,b)=>a.rec.due.localeCompare(b.rec.due)).slice(0,max);
 }
 function getPendingTonight(stats,now=Date.now()){
-  for(const m of MOMENTS){
-    const t=stats.moments[m.id]?.tonight, line=t&&getLine(m,t.line);
+  for(const m of [...MOMENTS,...CHATS]){
+    const t=stats.moments[m.id]?.tonight, line=t&&(m.turns?getSentence(t.line):getLine(m,t.line));
     if(line&&t.said===null&&now-t.at>=TONIGHT_WAIT_MS)return{moment:m,line};
   }
   return null;
@@ -1225,16 +650,68 @@ function weekDays(stats,today=localDate()){
   const [y,m,d]=today.split("-").map(Number), back=(new Date(y,m-1,d).getDay()+6)%7;
   return Array.from({length:7},(_,i)=>stats.days.includes(addDays(today,i-back)));
 }
-function getStep([kind,id]){const item=kind==="s"?getSoundLesson(id):kind==="w"?getWordLesson(id):getMoment(id);return{kind,id,item,title:item.title};}
-function stepDone(stats,[kind,id]){return((kind==="m"?stats.moments:stats.wordLessons)[id]?.runs||0)>0;}
+// Where each kind of step lives. s sound, w word, m scene, p pattern, x mix, c chat, t story.
+const STEP_KINDS={s:SOUND_LESSONS,w:WORD_LESSONS,m:MOMENTS,p:PATTERNS,x:MIXES,c:CHATS,t:STORIES};
+function getStep([kind,id]){const item=STEP_KINDS[kind].find(x=>x.id===id);return{kind,id,item,title:item.title};}
+// Scenes and chats are saved in `moments`, because they end with a Tonight line. The rest are in `wordLessons`.
+function stepDone(stats,[kind,id]){return((kind==="m"||kind==="c"?stats.moments:stats.wordLessons)[id]?.runs||0)>0;}
 function levelDone(stats,level){return level.steps.filter(x=>stepDone(stats,x)).length;}
 function nextStep(stats){for(const level of LEVELS)for(const x of level.steps)if(!stepDone(stats,x))return{level,...getStep(x)};return null;}
 function levelOf(kind,id){return LEVELS.find(l=>l.steps.some(x=>x[0]===kind&&x[1]===id));}
-// Everything due, lines and words together, oldest first.
+// ── Review by sentence: a due word comes back inside a sentence, and the sentence credits every word in it. ──
+function getSentence(id){return SENTENCES.find(x=>x.id===id)||null;}
+// Every sentence that can be used in review, once each.
+const BANK=[...SENTENCES,...WORD_LESSONS.flatMap(l=>l.phrases)].filter((p,i,all)=>all.findIndex(x=>x.hu===p.hu)===i);
+// The words in a sentence: `at` are its places in the sentence. A word can be several tokens ("kóstold meg").
+// A pattern decides between two words spelled alike: vagy (you are) and vagy (or).
+function wordSpots(p){
+  const own=plainTokens(p.hu), has=id=>PATTERNS.find(x=>x.id===id).find.test(p.hu), out=[];
+  for(const w of WORDS){
+    if((w.unless&&has(w.unless))||(w.only&&!has(w.only)))continue;
+    for(const hu of [w.hu,...(w.also||[])]){
+      const want=plainTokens(hu);
+      for(let i=0;i+want.length<=own.length;i++)if(want.every((t,k)=>own[i+k]===t))out.push({id:w.id,at:want.map((_,k)=>i+k)});
+    }
+  }
+  return out;
+}
+// Ids of every word a sentence practises: those in it, and the plain word behind each form (sajtot, so sajt too).
+function wordsIn(p){return[...new Set(wordSpots(p).flatMap(x=>[x.id,getWord(x.id).form].filter(Boolean)))];}
+// A sentence may be used once every part of it belongs to a word the learner has started.
+function canUse(stats,p){
+  const met=new Set(wordSpots(p).filter(x=>stats.words[x.id]).flatMap(x=>x.at));
+  return plainTokens(p.hu).every((_,i)=>met.has(i));
+}
+function getBank(id){return BANK.some(p=>p.id===id);}
+// Moves the started words in `ids` up a box if they are due, and the `slipped` ones back to tomorrow.
+function creditWords(words,ids,slipped=[],today=localDate()){
+  const out={...words};
+  new Set(ids).forEach(id=>{if(out[id])out[id]=scheduleLine(out[id],!slipped.includes(id),today);});
+  return out;
+}
+// Everything due, oldest first. Due words are gathered into as few sentences as possible, sentences not seen
+// before going first. A word that no usable sentence holds is asked on its own.
 function getDuePractice(stats,today=localDate(),max=8){
-  const words=WORDS.map(word=>({kind:"word",word,rec:stats.words[word.id]})).filter(x=>x.rec&&x.rec.due<=today);
-  const lines=getDueLines(stats,today,99).map(x=>({kind:"line",...x}));
-  return[...lines,...words].sort((a,b)=>a.rec.due.localeCompare(b.rec.due)).slice(0,max);
+  const lines=getDueLines(stats,today,max).map(x=>({kind:"line",...x,due:x.rec.due}));
+  const words=WORDS.map(word=>({word,rec:stats.words[word.id]})).filter(x=>x.rec&&x.rec.due<=today).sort((a,b)=>a.rec.due.localeCompare(b.rec.due));
+  const left=new Set(words.map(x=>x.word.id)), used=new Set(), out=[];
+  const pool=words.length?BANK.filter(p=>canUse(stats,p)).map(p=>({p,ids:wordsIn(p)})):[];
+  for(const{word,rec}of words){
+    if(out.length>=max)break;
+    if(!left.has(word.id))continue;
+    let best=null, top=null;
+    for(const x of pool){
+      if(used.has(x.p.id)||!x.ids.includes(word.id))continue;
+      const seen=stats.sentences[x.p.id]||"", rank=[seen?0:1,x.ids.filter(id=>left.has(id)).length,seen];
+      if(!best||rank[0]>top[0]||(rank[0]===top[0]&&(rank[1]>top[1]||(rank[1]===top[1]&&rank[2]<top[2])))){best=x;top=rank;}
+    }
+    if(best){
+      const due=best.ids.filter(id=>left.has(id));
+      used.add(best.p.id);due.forEach(id=>left.delete(id));
+      out.push({kind:"sentence",sentence:best.p,words:due,due:rec.due});
+    }else{left.delete(word.id);out.push({kind:"word",word,rec,due:rec.due});}
+  }
+  return[...lines,...out].sort((a,b)=>a.due.localeCompare(b.due)).slice(0,max);
 }
 // The played, unfinished scene with least left to do.
 function closestToComplete(stats){
@@ -1264,6 +741,53 @@ function buildWordLesson(lesson,known=false){
     steps.push({type:"phrase",phrase:p.id,tiles:shuffle(extra?[...own,extra]:own)});
   });
   return steps;
+}
+// ── Pattern lessons and Mixes: a list of steps about sentences. hear: what does it mean? gap: choose the missing
+// word. make: build it from tiles. say: say it aloud, then check.
+function sentenceStep(type,id,item){
+  const p=getSentence(id), others=(item.make?[...item.meet,...item.make]:item.use).filter(x=>x.en!==p.en&&x.hu!==p.hu);
+  if(type==="hear"){
+    const more=SENTENCES.filter(x=>!x.review&&x.en!==p.en&&!others.some(o=>o.en===x.en));
+    const wrong=[...new Set(shuffle(others).map(x=>x.en))].slice(0,2);
+    return{type,s:id,options:shuffle([p.en,...wrong,...shuffle(more).map(x=>x.en).slice(0,2-wrong.length)])};
+  }
+  if(type==="gap"){const g=item.gaps.find(x=>x[0]===id);return{type,s:id,answer:g[1],options:shuffle([g[1],...g[2]])};}
+  if(type==="make"){
+    const own=plainTokens(p.hu), extra=shuffle(others.flatMap(x=>plainTokens(x.hu)).filter(t=>!own.includes(t)))[0];
+    return{type,s:id,tiles:shuffle(extra?[...own,extra]:own)};
+  }
+  return{type,s:id};
+}
+// Puts groups of steps one after another without the same sentence twice in a row where two groups meet.
+function joinSteps(groups){
+  const out=[];
+  for(const g of groups){
+    const list=shuffle(g);
+    if(out.length&&list.length>1&&list[0].s===out[out.length-1].s)list.push(list.shift());
+    out.push(...list);
+  }
+  return out;
+}
+// A pattern: the idea, three sentences to meet, then listening, choosing, building and saying.
+function buildPattern(item){
+  const ask=(type,list)=>list.map(p=>sentenceStep(type,p.id,item));
+  return[{type:"idea"},...item.meet.map(p=>({type:"meet",s:p.id})),
+    ...joinSteps([ask("hear",item.hear||item.meet.slice(0,2)),item.gaps.map(g=>sentenceStep("gap",g[0],item)),ask("make",shuffle(item.make).slice(0,3)),ask("say",shuffle(item.make).slice(0,2))])];
+}
+// A Mix: every sentence is heard or has its gap filled once, then most are built and two are said.
+function buildMix(item){
+  const gap=item.gaps.map(g=>g[0]), ask=(type,list)=>list.map(p=>sentenceStep(type,p.id,item));
+  const longer=item.use.filter(p=>plainTokens(p.hu).length>2), say=shuffle(item.use).slice(0,2);
+  return[...(item.note?[{type:"note"}]:[]),
+    ...joinSteps([ask("hear",item.use.filter(p=>!gap.includes(p.id))),gap.map(id=>sentenceStep("gap",id,item)),ask("make",shuffle(longer).slice(0,4)),ask("say",say)])];
+}
+// Is this what the sentence says, in its own order or another that is as good?
+function saysIt(p,said){const t=said.join(" ");return[plainTokens(p.hu).join(" "),...(p.accept||[])].includes(t);}
+// One reply in a chat: its tiles, with one that does not belong.
+function replyTiles(chat,id){
+  const own=plainTokens(getSentence(id).hu), all=chat.turns.flatMap(t=>t.replies).flatMap(x=>plainTokens(getSentence(x.s).hu));
+  const extra=shuffle(all.filter(t=>!own.includes(t)))[0];
+  return shuffle([...own,extra]);
 }
 // A sound lesson as a list of steps: meet two sounds, fill in their letters by ear, repeat; then choose how
 // each word is said; then hear one word of a pair, twice, and say which it was.
@@ -1335,7 +859,7 @@ function reportLinks(report){
 // ─── STATS HOOK ───────────────────────────────────────────────────────────
 const STORAGE_KEY="magyar-otthon-stats-v3";
 const DEFAULT_SETTINGS={autoPlayAudio:true,speakingCoach:true};
-function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},days:[],report:null,settings:{...DEFAULT_SETTINGS}};}
+function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{...DEFAULT_SETTINGS}};}
 function loadStats(){
   const base=defaultStats();
   try{
@@ -1343,7 +867,7 @@ function loadStats(){
     // Merge over defaults so objects saved before `settings` existed still load.
     if(raw){const p=JSON.parse(raw)||{};
       // A damaged part falls back to empty on its own, so the rest of the progress is kept.
-      for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
+      for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","sentences","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
       p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
       for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
       if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
@@ -1420,6 +944,26 @@ function useStats(){
   const markWord=useCallback((id,gotIt)=>{
     setStats(s=>({...s,words:{...s.words,[id]:scheduleLine(s.words[id],gotIt,localDate())}}));
   },[]);
+  // A line or sentence said at review credits the words in it that are due. `slipped` are the ones that caused trouble.
+  const markSentence=useCallback((p,slipped=[])=>{
+    setStats(s=>({...s,words:creditWords(s.words,wordsIn(p),slipped),sentences:p.id&&getBank(p.id)?{...s.sentences,[p.id]:localDate()}:s.sentences}));
+  },[]);
+  // A pattern, mix, chat or story is over. New forms are scheduled, then the sentences that went well credit
+  // their words. A sentence that went wrong credits nothing: it does not say which word was the trouble.
+  // `tonight` (chats only) is the sentence picked to say at home.
+  const finishStep=useCallback((kind,id,{well=[],badly=[],forms=[],tonight=null}={})=>{
+    setStats(s=>{
+      const today=localDate(), words={...s.words};
+      const slipped=new Set(badly.flatMap(wordsIn));
+      forms.forEach(w=>{words[w]=scheduleLine(words[w],!slipped.has(w),today);});
+      const seen=Object.fromEntries([...well,...badly].filter(p=>getBank(p.id)).map(p=>[p.id,today]));
+      const base={...s,words:creditWords(words,well.flatMap(wordsIn).filter(w=>!slipped.has(w))),sentences:{...s.sentences,...seen}};
+      const run=x=>({...x,runs:(x?.runs||0)+1,last:today});
+      return addDay(kind==="c"
+        ?{...base,moments:{...s.moments,[id]:{...run(s.moments[id]),...(tonight?{tonight:{line:tonight,at:Date.now(),said:null}}:{})}}}
+        :{...base,wordLessons:{...s.wordLessons,[id]:run(s.wordLessons[id])}});
+    });
+  },[]);
   const finishWordLesson=useCallback((id)=>{
     setStats(s=>addDay({...s,wordLessons:{...s.wordLessons,[id]:{runs:(s.wordLessons[id]?.runs||0)+1,last:localDate()}}}));
   },[]);
@@ -1439,7 +983,7 @@ function useStats(){
     return phrases.filter(p=>{const sc=stats.phraseScores[p.hu];return sc&&sc.wrong>0&&sc.wrong>=sc.right;});
   },[stats]);
 
-  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,finishWordLesson,finishPractice};
+  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,markSentence,finishStep,finishWordLesson,finishPractice};
 }
 
 // ─── QUESTION GENERATORS ──────────────────────────────────────────────────
@@ -2416,8 +1960,8 @@ function useSettled(){
   const at=useRef(Date.now());
   return fn=>(...a)=>{if(Date.now()-at.current>=400)fn(...a);};
 }
-function playWord(word,opts){playLine({audio:"words"},word,opts);}
-function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:"words"},p,opts);}
+function playWord(word,opts){playLine({audio:word.audio||"words"},word,opts);}
+function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:p.audio||"words"},p,opts);}
 
 // The conversation sits under the picture, never over it: the child on the left, the parent on the right.
 // Its room is always reserved (TALK_H), so the controls below never move when a line appears.
@@ -2904,7 +2448,7 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
   const want=plainTokens(phrase.hu), full=placed.length===want.length;
   const check=()=>{
     const said=placed.map(j=>step.tiles[j]);
-    answer(JSON.stringify(said)===JSON.stringify(want),said);
+    answer(saysIt(phrase,said),said);
     playPhrase(phrase);
   };
   return <LessonFrame ctx={ctx} footer={<CheckFooter ready={full} res={res} onCheck={check} onNext={next}/>}>
@@ -2937,7 +2481,7 @@ function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
       </div>;})}
     </div>
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
-      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title}: ${doneN} of ${level.steps.length} steps done`}
+      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${doneN} of ${level.steps.length} steps done`}
     </div>}
   </LessonFrame>;
 }
@@ -3132,7 +2676,7 @@ function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
       </div>}
     </div>
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
-      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title}: ${doneN} of ${level.steps.length} steps done`}
+      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${doneN} of ${level.steps.length} steps done`}
     </div>}
   </LessonFrame>;
 }
@@ -3204,6 +2748,290 @@ function SoundsScreen({onBack}){
   </div>;
 }
 
+// ─── STEP PLAYERS ─────────────────────────────────────────────────────────
+// Pattern lessons, Mixes, Chats and Stories (Stage 2 on). One screen per question; a miss comes back once.
+const KIND_NAMES={p:"Pattern",x:"Mix",c:"Chat",t:"Story"};
+const STEP_NOTES={p:"One new idea · about 4 minutes",x:"Nothing new · about 4 minutes",c:"A conversation · about 3 minutes",t:"Listen · about 2 minutes"};
+const heading={fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2};
+const chatScene=item=>getMoment(item.scene);
+
+function StepIntro({kind,item,ctx,onStart}){
+  return <LessonFrame ctx={ctx} stage={item.scene?<Stage moment={chatScene(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
+    footer={<button onClick={onStart} style={bigBtn("primary")}>Start</button>}>
+    <div style={heading}>{item.title}</div>
+    <div style={{fontSize:17,color:C.sub}}>{item.intro||item.sub}</div>
+    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{STEP_NOTES[kind]}</div>
+  </LessonFrame>;
+}
+// The pattern itself: what it does, and what it does it to.
+function IdeaStep({item,ctx,onNext}){
+  const settled=useSettled();
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+    <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.35}}>{item.idea}</div>
+    <div style={{margin:"auto",display:"flex",flexDirection:"column",gap:8,width:"100%"}}>
+      {item.pairs.map(([a,b])=><div key={b} lang="hu" style={{display:"flex",alignItems:"center",gap:10,fontSize:item.pairs.length>3?22:28,fontWeight:800,color:C.text}}>
+        <span style={{flex:1,textAlign:"right"}}>{a}</span><span aria-hidden style={{color:C.sub}}>→</span><span style={{flex:1}}><span style={{background:C.mustard,borderRadius:8,padding:"2px 8px"}}>{b}</span></span>
+      </div>)}
+    </div>
+  </LessonFrame>;
+}
+function NoteStep({item,ctx,onNext}){
+  const settled=useSettled();
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+    <div style={{margin:"auto 0",fontSize:22,fontWeight:700,color:C.text,lineHeight:1.4}}>{item.note}</div>
+  </LessonFrame>;
+}
+function PhraseBlock({p}){
+  return <div style={{display:"flex",alignItems:"center",gap:12}}>
+    <PlayBtn label={`Play ${p.hu}`} onClick={()=>playPhrase(p)}/>
+    <div style={{minWidth:0}}>
+      <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.15}}>{p.hu}</div>
+      <div style={{fontSize:16,color:C.sub}}>{p.pr}</div>
+      <div style={{fontSize:18,color:C.text}}>{p.en}</div>
+    </div>
+  </div>;
+}
+function SentenceMeet({p,ctx,onNext}){
+  const settled=useSettled();
+  useAutoPlay(ctx.auto,()=>playPhrase(p));
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+    <div style={{margin:"auto 0"}}><PhraseBlock p={p}/></div>
+    <div style={{fontSize:20,fontWeight:700,color:C.text,paddingBottom:6}}>Say it out loud.</div>
+  </LessonFrame>;
+}
+function SentenceHear({p,step,ctx,res,answer,next}){
+  const [silent,setSilent]=useState(false), [sel,setSel]=useState(null);
+  const hear=()=>playPhrase(p,{onFail:()=>setSilent(true)});
+  useAutoPlay(ctx.auto,hear);
+  const check=()=>{answer(sel===p.en,sel);hear();};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="What does this mean?">
+      <PlayBtn size={76} label="Play the sentence" onClick={hear}/>
+      {silent&&ctx.huVoiceAvail===false&&!res&&<div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text}}>{p.hu}</div>}
+    </Ask>
+    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {step.options.map(en=><button key={en} aria-pressed={sel===en} disabled={!!res} onClick={()=>setSel(en)} style={{...answerStyle(res,en,p.en,sel),textAlign:"left",fontSize:18}}>{en}</button>)}
+    </div>
+    <Result res={res} note={p.en}>{p.hu}</Result>
+  </LessonFrame>;
+}
+function SentenceGap({p,step,ctx,res,answer,next}){
+  const [sel,setSel]=useState(null);
+  const i=p.hu.indexOf(step.answer), at=[p.hu.slice(0,i),p.hu.slice(i+step.answer.length)];   // either side of the gap
+  const check=()=>{answer(sel===step.answer,sel);playPhrase(p);};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q={p.en}>
+      <div lang="hu" aria-label={`${at[0]} blank ${at[1]}`} style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.4}}>
+        {at[0]}<span style={{display:"inline-block",minWidth:80,borderBottom:`3px solid ${C.text}`,textAlign:"center"}}>{res?step.answer:sel||"\u00a0"}</span>{at[1]}
+      </div>
+    </Ask>
+    <div style={{display:"flex",gap:8}}>
+      {step.options.map(o=><button key={o} lang="hu" aria-pressed={sel===o} disabled={!!res} onClick={()=>setSel(o)} style={{...answerStyle(res,o,step.answer,sel),flex:1,fontSize:20}}>{o}</button>)}
+    </div>
+    <Result res={res} note={p.pr}>{p.hu}</Result>
+  </LessonFrame>;
+}
+// Say it aloud, look, and mark yourself.
+function SentenceSay({p,ctx,onAnswer,children}){
+  const [shown,setShown]=useState(false);
+  const settled=useSettled(), at=useRef(0);
+  const reveal=settled(()=>{at.current=Date.now();setShown(true);playPhrase(p);});
+  const mark=ok=>{if(Date.now()-at.current>=400)onAnswer(ok);};
+  return <LessonFrame ctx={ctx} footer={!shown
+    ?<button onClick={reveal} style={bigBtn("primary")}>Show me</button>
+    :<div style={{display:"flex",gap:10}}>
+      <button onClick={()=>mark(false)} style={{...bigBtn("card"),flex:1}}>Nearly</button>
+      <button onClick={()=>mark(true)} style={{...bigBtn("teal"),flex:1}}>Got it</button>
+    </div>}>
+    <div style={{fontSize:15,color:C.sub}}>Say it out loud, then check.</div>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.25}}>{p.en}</div>
+    {shown&&<div style={{margin:"auto 0"}}><PhraseBlock p={p}/></div>}
+    {children}
+  </LessonFrame>;
+}
+function StepFinish({kind,item,stats,ctx,onDone,onNext,children}){
+  const settled=useSettled();
+  const level=levelOf(kind,item.id), step=nextStep(stats), n=level?levelDone(stats,level):0;
+  return <LessonFrame ctx={ctx} footer={<div style={{display:"flex",flexDirection:"column",gap:10}}>
+      {step&&<button onClick={settled(()=>onNext(step))} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>}
+      <button onClick={settled(onDone)} style={bigBtn(step?"card":"primary")}>Done</button>
+    </div>}>
+    <div style={heading}>{`${KIND_NAMES[kind]} finished`}</div>
+    {children}
+    {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
+      {n===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${n} of ${level.steps.length} steps done`}
+    </div>}
+  </LessonFrame>;
+}
+function PhraseList({list,head}){
+  return <>
+    <div style={{fontSize:15,color:C.sub}}>{head}</div>
+    {list.map(p=><button key={p.id} onClick={()=>playPhrase(p)} style={{...rowBtn,minHeight:56}}>
+      <span style={{flex:1,minWidth:0}}>
+        <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{p.hu}</span>
+        <span style={{display:"block",fontSize:14,color:C.sub}}>{p.en}</span>
+      </span><SpeakerIcon/>
+    </button>)}
+  </>;
+}
+// Pattern lessons and Mixes.
+function PatternPlayer({kind,item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
+  const [queue,setQueue]=useState(null);
+  const [pos,setPos]=useState(0);
+  const [res,setRes]=useState(null);
+  const missed=useRef(new Set());
+  useEffect(()=>()=>stopAudio(),[]);
+  const step=queue?.[pos], p=step?.s?getSentence(step.s):null;
+  const total=queue?queue.filter(x=>!x.again).length:1;
+  const report=()=>onReport([`${KIND_NAMES[kind]}: ${item.title} (${item.id})`,`Step: ${step?.type||(queue?"Finished":"Introduction")}`,...(p?[`On screen: ${p.id}, "${p.hu}" (${p.en})`]:[])]);
+  const ctx={onExit,onReport:report,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false,
+    filled:queue?Math.min(6,Math.round(6*queue.slice(0,pos).filter(x=>!x.again).length/total)):0};
+  if(!queue)return <StepIntro kind={kind} item={item} ctx={ctx} onStart={()=>setQueue(kind==="p"?buildPattern(item):buildMix(item))}/>;
+  const practised=[...new Set(queue.filter(x=>x.s).map(x=>x.s))].map(getSentence);
+  if(!step)return <StepFinish kind={kind} item={item} stats={statsApi.stats} ctx={{...ctx,filled:6}} onDone={onDone} onNext={onNext}>
+    <PhraseList head="Try one at home today." list={practised.filter(x=>!missed.current.has(x.id)).concat(practised.filter(x=>missed.current.has(x.id))).slice(0,3)}/>
+  </StepFinish>;
+  // Adds the step to the end the first time it is missed. Returns whether it will come back.
+  const miss=()=>{missed.current.add(p.id);if(step.again)return false;setQueue(q=>[...q,{...step,again:true}]);return true;};
+  const answer=(ok,chosen)=>{if(!res)setRes({ok,chosen,again:!ok&&miss()});};
+  const go=last=>{
+    if(last){
+      const bad=x=>missed.current.has(x.id);
+      statsApi.finishStep(kind,item.id,{well:practised.filter(x=>!bad(x)),badly:practised.filter(bad),forms:item.forms||[]});
+    }
+    setRes(null);setPos(pos+1);
+  };
+  const next=()=>go(pos+1>=queue.length);
+  const q={p,step,ctx,res,answer,next};
+  if(step.type==="idea")return <IdeaStep key={pos} item={item} ctx={ctx} onNext={next}/>;
+  if(step.type==="note")return <NoteStep key={pos} item={item} ctx={ctx} onNext={next}/>;
+  if(step.type==="meet")return <SentenceMeet key={pos} p={p} ctx={ctx} onNext={next}/>;
+  if(step.type==="hear")return <SentenceHear key={pos} {...q}/>;
+  if(step.type==="gap")return <SentenceGap key={pos} {...q}/>;
+  if(step.type==="make")return <WordPhrase key={pos} phrase={p} {...q}/>;
+  return <SentenceSay key={pos} p={p} ctx={ctx} onAnswer={ok=>{const again=!ok&&miss();go(!again&&pos+1>=queue.length);}}/>;
+}
+
+// ── Chat: they speak, you choose what you mean, then you build it. Your reply decides what comes next.
+function ChatTurn({chat,turn,ctx,onSaid,onNext}){
+  const child=chat.lines.find(l=>l.id===turn.says), scene=chatScene(chat);
+  const [reply,setReply]=useState(null);
+  const [tiles,setTiles]=useState([]);
+  const [placed,setPlaced]=useState([]);
+  const [res,setRes]=useState(null);
+  const settled=useSettled();
+  const hear=()=>playLine(chat,child);
+  useAutoPlay(ctx.auto,hear);
+  const p=reply&&getSentence(reply.s), n=p?plainTokens(p.hu).length:0;
+  const choose=r=>{setReply(r);setTiles(replyTiles(chat,r.s));setPlaced([]);};
+  const check=()=>{const ok=saysIt(p,placed.map(j=>tiles[j]));setRes({ok});onSaid(p,ok);playPhrase(p);};
+  return <LessonFrame ctx={ctx} at={`${turn.says}, "${child.hu}"${p?` / ${p.id}, "${p.hu}"`:""}`}
+    stage={<Stage moment={scene} frame={res?reply.frame:turn.frame}/>}
+    footer={reply?<CheckFooter ready={placed.length===n} res={res} onCheck={check} onNext={()=>onNext(reply)}/>:null}>
+    {res
+      ?<>
+        <Talk child={child.hu} parent={p.hu} labels={false}/>
+        <Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite. It goes like this."}/>
+        <div aria-live="polite" style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{reply.note}</div>
+      </>
+      :<>
+        <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
+          <PlayBtn size={44} label={`Play ${child.hu}`} onClick={hear}/>
+          <div><div lang="hu" style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>{child.hu}</div>
+          <div style={{fontSize:14,color:C.sub}}>{child.en}</div></div>
+        </div>
+        {!reply?<>
+          <div style={{fontSize:18,fontWeight:800,color:C.text}}>What do you want to say?</div>
+          {turn.replies.map(r=><button key={r.s} onClick={settled(()=>choose(r))} style={{...bigBtn("card"),textAlign:"left"}}>{getSentence(r.s).en}</button>)}
+        </>:<>
+          <button onClick={()=>setReply(null)} style={{alignSelf:"center",minHeight:44,border:"none",background:"none",fontFamily:"inherit",fontSize:18,fontWeight:800,color:C.text,cursor:"pointer"}}>{p.en} <span style={{fontSize:14,fontWeight:700,color:C.teal,textDecoration:"underline"}}>Change</span></button>
+          <TileAnswer tiles={tiles} n={n} placed={placed} done={false}
+            onTap={i=>{if(placed.length<n)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
+        </>}
+      </>}
+  </LessonFrame>;
+}
+function ChatPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
+  const [at,setAt]=useState(null);           // turn index; null = introduction, "tonight", "done"
+  const [pick,setPick]=useState(null);
+  const said=useRef({well:[],badly:[]});
+  const count=useRef(0);
+  useEffect(()=>()=>stopAudio(),[]);
+  const report=where=>onReport([`Chat: ${item.title} (${item.id})`,`Step: ${at===null?"Introduction":typeof at==="number"?`turn ${at+1}`:at}`,...(where?[`On screen: ${where}`]:[])]);
+  const ctx={onExit,onReport:report,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false,filled:typeof at==="number"?Math.min(5,count.current):at===null?0:6};
+  if(at===null)return <StepIntro kind="c" item={item} ctx={ctx} onStart={()=>setAt(0)}/>;
+  if(typeof at==="number")return <ChatTurn key={at} chat={item} turn={item.turns[at]} ctx={ctx}
+    onSaid={(p,ok)=>{said.current[ok?"well":"badly"].push(p);}}
+    onNext={r=>{count.current++;setAt(r.end?"tonight":r.next);}}/>;
+  if(at==="tonight")return <LessonFrame ctx={ctx}
+    footer={<button disabled={!pick} onClick={()=>{statsApi.finishStep("c",item.id,{...said.current,tonight:pick});setAt("done");}} style={bigBtn("primary",!pick)}>That's my line</button>}>
+    <div style={heading}>Pick one to say next time</div>
+    <div style={{fontSize:17,color:C.sub}}>At the table, for real.</div>
+    {item.tonight.map(getSentence).map(p=><button key={p.id} aria-pressed={pick===p.id} onClick={()=>{setPick(p.id);playPhrase(p);}} style={{...bigBtn(pick===p.id?"mustard":"card"),textAlign:"left"}}>
+      <span lang="hu" style={{display:"block",fontSize:19}}>{p.hu}</span><span style={{display:"block",fontSize:14,fontWeight:400}}>{p.en}</span>
+    </button>)}
+  </LessonFrame>;
+  return <StepFinish kind="c" item={item} stats={statsApi.stats} ctx={ctx} onDone={onDone} onNext={onNext}>
+    <div style={{fontSize:17,color:C.text}}>Go back another day and answer differently. The conversation changes.</div>
+  </StepFinish>;
+}
+
+// ── Story: listen to it all, answer three questions, then read it back.
+function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
+  const [phase,setPhase]=useState("intro");  // intro, listen, ask, read, done
+  const [i,setI]=useState(0);
+  const [sel,setSel]=useState(null);
+  const [res,setRes]=useState(null);
+  const [asks]=useState(()=>item.ask.map(a=>({...a,options:shuffle([a.right,...a.wrong])})));
+  const scene=chatScene(item), line=item.lines[i];
+  useEffect(()=>()=>stopAudio(),[]);
+  const say=k=>{setI(k);playLine(item,item.lines[k],{onEnd:()=>{if(k+1<item.lines.length)setTimeout(()=>{if(playing.current)say(k+1);},700);else{playing.current=false;setOver(true);}}});};
+  const playing=useRef(false);
+  const [over,setOver]=useState(false);
+  const [round,setRound]=useState(0);
+  const listen=()=>{setI(0);setOver(false);setPhase("listen");setRound(n=>n+1);};
+  // Starts once the listening screen is up: leaving the screen before it stops all sound.
+  useEffect(()=>{if(!round)return;playing.current=true;say(0);return()=>{playing.current=false;};},[round]);
+  const stop=()=>{playing.current=false;stopAudio();};
+  const report=()=>{stop();setOver(true);onReport([`Story: ${item.title} (${item.id})`,`Step: ${phase}`,...(phase==="listen"?[`Line: ${line.id}, "${line.hu}"`]:phase==="ask"?[`Question: ${asks[i]?.q}`]:[])]);};
+  const ctx={onExit,onReport:report,huVoiceAvail,auto:true,filled:{intro:0,listen:2,ask:3+Math.min(i,2),read:6,done:6}[phase]};
+  if(phase==="intro")return <StepIntro kind="t" item={item} ctx={ctx} onStart={listen}/>;
+  if(phase==="listen")return <LessonFrame key="listen" ctx={ctx} stage={<Stage moment={scene} frame={line.frame}/>}
+    footer={<div style={{display:"flex",gap:10}}>
+      <button onClick={listen} style={{...bigBtn("card"),flex:1}}>Start again</button>
+      <button disabled={!over} onClick={()=>{stop();setI(0);setPhase("ask");}} style={{...bigBtn("primary",!over),flex:1}}>Questions</button>
+    </div>}>
+    <div aria-live="polite" style={{margin:"auto 0",textAlign:"center"}}>
+      <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||"You"}</div>
+      <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.2}}>{line.hu}</div>
+    </div>
+  </LessonFrame>;
+  if(phase==="ask"){
+    const a=asks[i];
+    const next=()=>{setSel(null);setRes(null);if(i+1<asks.length)setI(i+1);else{setI(0);setPhase("read");}};
+    return <LessonFrame key={`ask-${i}`} ctx={ctx} footer={<CheckFooter key={i} ready={!!sel} res={res} onCheck={()=>setRes({ok:sel===a.right,chosen:sel})} onNext={next}/>}>
+      <Ask q={a.q}/>
+      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+        {a.options.map(o=><button key={o} aria-pressed={sel===o} disabled={!!res} onClick={()=>setSel(o)} style={{...answerStyle(res,o,a.right,sel),textAlign:"left",fontSize:18}}>{o}</button>)}
+      </div>
+      <Result res={res} note={a.right}/>
+    </LessonFrame>;
+  }
+  if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();statsApi.finishStep("t",item.id);setPhase("done");}} style={bigBtn("primary")}>Next</button>}>
+    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Tap a line to hear it again. Say it with them.</div>
+    {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0}}>
+      <span style={{flex:1,minWidth:0}}>
+        <span style={{display:"block",fontSize:13,color:C.sub}}>{l.name||"You"}</span>
+        <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{l.hu}</span>
+        <span style={{display:"block",fontSize:14,color:C.sub}}>{l.en}</span>
+      </span><SpeakerIcon/>
+    </button>)}
+  </LessonFrame>;
+  return <StepFinish key="done" kind="t" item={item} stats={statsApi.stats} ctx={ctx} onDone={onDone} onNext={onNext}>
+    <div style={{fontSize:17,color:C.text}}>You followed a whole story in Hungarian.</div>
+  </StepFinish>;
+}
+
 // ─── PATH SCREENS: home, your Hungarian, scene finished, practice ──────────────────────
 
 const visuallyHidden={position:"absolute",width:1,height:1,overflow:"hidden",clip:"rect(0 0 0 0)",whiteSpace:"nowrap"};
@@ -3225,13 +3053,20 @@ function suggestPlayed(stats,now=new Date()){
   });
 }
 
+// The words that stand for a step in its picture. A Mix shows the words its gaps are about.
+function stepWords({kind,item}){
+  if(kind==="w")return item.words.map(getWord);
+  if(kind==="p")return item.forms.map(getWord);
+  return[...new Set(item.gaps.map(g=>g[1]))].map(hu=>({id:hu,hu}));
+}
 // The big card's picture: a scene's first picture, or up to three word pictures, or three words on mustard.
 function NextPic({step}){
   if(step.kind==="m")return <ScenePicture moment={step.item} style={{height:200}}/>;
   if(step.kind==="s")return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
     {step.item.sounds.slice(0,3).map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{x.letter}</span>)}
   </div>;
-  const words=step.item.words.map(getWord), pics=words.filter(w=>w.pic).slice(0,3);
+  if(step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={{height:200}}/>;
+  const words=stepWords(step), pics=words.filter(w=>w.pic).slice(0,3);
   if(pics.length)return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
     {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:176,height:176}:{width:96,height:96}}/>)}
   </div>;
@@ -3245,7 +3080,8 @@ function PathThumb({step}){
   const box={width:48,height:48,flexShrink:0,borderRadius:10,overflow:"hidden",boxSizing:"border-box"};
   if(step.kind==="m")return <ScenePicture moment={step.item} style={box}/>;
   if(step.kind==="s")return <span lang="hu" style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,fontWeight:900}}>{step.item.sounds[0].letter}</span>;
-  const words=step.item.words.map(getWord), pic=words.find(w=>w.pic);
+  if(step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={box}/>;
+  const words=stepWords(step), pic=words.find(w=>w.pic);
   if(pic)return <WordPic word={pic} style={box}/>;
   const short=words.map(w=>w.hu.split(" ")[0]), text=short.find(t=>t.length>2&&t.length<6)||short.find(t=>t.length===6)||short[0];
   return <span lang="hu" style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:text.length>5?11:14,fontWeight:800}}>{text}</span>;
@@ -3263,6 +3099,8 @@ function PathStep({step,stats,isNext,first,last,onOpen}){
     detail=<><span>{plural(ws.length,"word")}</span>{done&&blocks(ws.map(id=>boxLevel(stats.words[id])),"Words")}</>;
   } else if(step.kind==="s"){
     detail=<span>{plural(step.item.sounds.length,"sound")}</span>;
+  } else if(step.kind!=="m"){
+    detail=<span>{KIND_NAMES[step.kind]}</span>;
   } else {
     const m=step.item, played=(stats.moments[m.id]?.runs||0)>0, levels=lineLevels(stats,m);
     const total=sceneEndings(m).length, found=foundEndings(stats,m).length;
@@ -3289,7 +3127,8 @@ function PathStep({step,stats,isNext,first,last,onOpen}){
   </button>;
 }
 
-function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSettings}){
+const REVIEW_FIRST=8;   // a full round is due: Home offers it above the next step, which stays open to start
+function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSettings,onPractise}){
   const {stats,answerTonight}=statsApi;
   const now=new Date();
   const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
@@ -3300,6 +3139,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
   const good=suggestPlayed(stats,now);
   const when=hour<12?"this morning":hour<18?"this afternoon":"this evening";
   const daysWeek=weekDays(stats).filter(Boolean).length, due=getDuePractice(stats).length;
+  const reviewFirst=due>=REVIEW_FIRST;
   // Only the level you are on starts open, so the path never looks like 21 things to do.
   const [open,setOpen]=useState(()=>({[(next?.level||LEVELS[0]).id]:true}));
   const startBtn={width:"100%",minHeight:48,marginTop:14,padding:13,borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer",fontFamily:"inherit"};
@@ -3325,6 +3165,12 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
         </div>
       </div>}
 
+      {reviewFirst&&<div style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:16}}>
+        <div style={{fontSize:18,fontWeight:800,color:C.text}}>First, a few old friends</div>
+        <div style={{fontSize:14,color:C.sub,margin:"2px 0 12px"}}>{due} to say again · about 2 minutes</div>
+        <button onClick={onPractise} style={bigBtn("teal")}>Practise</button>
+      </div>}
+
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
         {next?<>
           <NextPic step={next}/>
@@ -3334,7 +3180,8 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
             <div style={{fontSize:14,color:C.sub,marginTop:2}}>{next.kind==="w"
               ?`${plural(next.item.words.length,"word")} · about 3 minutes`
               :next.kind==="s"?`${plural(next.item.sounds.length,"sound")} · about 3 minutes`
-              :`${plural(sayLines(next.item).length,"line")} · about 4 minutes`}</div>
+              :next.kind==="m"?`${plural(sayLines(next.item).length,"line")} · about 4 minutes`
+              :`${KIND_NAMES[next.kind]} · ${STEP_NOTES[next.kind]}`}</div>
             <button onClick={()=>onOpenStep(next)} style={startBtn}>Start</button>
           </div>
         </>:<div style={{padding:16}}>
@@ -3363,7 +3210,13 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
       <h2 style={{fontSize:18,fontWeight:800,color:C.text,margin:"24px 0 10px"}}>Your path</h2>
       <div style={{display:"flex",flexDirection:"column",gap:10}}>
         {LEVELS.map((level,i)=>{const n=levelDone(stats,level), all=n===level.steps.length, on=!!open[level.id];
-          return <section key={level.id} style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,overflow:"hidden"}}>
+          const si=STAGES.findIndex(st=>st.levels[0]===level), stage=STAGES[si];
+          return <Fragment key={level.id}>
+          {stage&&<div style={{marginTop:si?14:0}}>
+            <h3 style={{fontSize:16,fontWeight:800,color:C.text,margin:0}}>{`Stage ${si+1}: ${stage.title}`}</h3>
+            <div style={{fontSize:14,color:C.sub}}>{stage.can}</div>
+          </div>}
+          <section style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,overflow:"hidden"}}>
             <button aria-expanded={on} onClick={()=>setOpen({...open,[level.id]:!on})}
               style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:64,padding:"10px 12px",border:"none",background:"none",textAlign:"left",fontFamily:"inherit",color:C.text,cursor:"pointer"}}>
               <span aria-hidden style={{width:40,height:40,borderRadius:12,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,background:all?C.teal:C.mustard,color:all?C.white:C.text}}>{all?"✓":i+1}</span>
@@ -3378,7 +3231,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
               {level.steps.map((x,k)=>{const step=getStep(x);return <PathStep key={x.join(":")} step={step} stats={stats} first={k===0} last={k===level.steps.length-1}
                 isNext={!!next&&next.kind===step.kind&&next.id===step.id} onOpen={onOpenStep}/>;})}
             </div>}
-          </section>;})}
+          </section></Fragment>;})}
       </div>
 
       <div style={{textAlign:"center",marginTop:24}}>
@@ -3543,12 +3396,33 @@ function PracticeWord({word,ctx,answeredAt,onAnswer}){
       </div>}
   </LessonFrame>;
 }
+// A due sentence. After "Nearly", the due words in it are offered, so only the ones that slipped come back tomorrow.
+function PracticeSentence({item,ctx,onAnswer}){
+  const [ask,setAsk]=useState(false);
+  const [slips,setSlips]=useState([]);
+  const settled=useSettled(), p=item.sentence, own=p.hu.replace(/[!?.,]/g,"").split(" ");
+  // One button per due word, as it is spelt here. The plain word behind a form shares its button.
+  const chips=[];
+  for(const x of wordSpots(p)){
+    const ids=[x.id,getWord(x.id).form].filter(id=>item.words.includes(id));
+    if(ids.length)chips.push({hu:x.at.map(i=>own[i]).join(" "),ids});
+  }
+  if(!ask)return <SentenceSay p={p} ctx={ctx} onAnswer={ok=>{if(ok)onAnswer([]);else if(chips.length<2)onAnswer(item.words);else setAsk(true);}}/>;
+  const toggle=c=>setSlips(slips.includes(c)?slips.filter(x=>x!==c):[...slips,c]);
+  return <LessonFrame ctx={ctx} footer={<button disabled={!slips.length} onClick={settled(()=>onAnswer(slips.flatMap(k=>chips[k].ids)))} style={bigBtn("primary",!slips.length)}>Next</button>}>
+    <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text}}>{p.hu}</div>
+    <div style={{fontSize:20,fontWeight:700,color:C.text}}>Which part got away?</div>
+    <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+      {chips.map((c,k)=><button key={k} lang="hu" aria-pressed={slips.includes(k)} onClick={()=>toggle(k)} style={{...tileStyle(false),...(slips.includes(k)?{background:C.mustard}:{})}}>{c.hu}</button>)}
+    </div>
+  </LessonFrame>;
+}
 function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit,onReport}){
   const [idx,setIdx]=useState(0);
   const answeredAt=useRef(0);   // when the last answer was given, so a second tap does not reveal the next one
   useEffect(()=>()=>stopAudio(),[]);
   const item=items[idx];
-  const report=()=>onReport(["Practice from Your Hungarian",...(item?[item.kind==="line"?`Line: ${lineAt(item.moment,item.line)}`:`Word: ${item.word.id}, "${item.word.hu}" (${item.word.en})`]:[])]);
+  const report=()=>onReport(["Practice from Your Hungarian",...(item?[item.kind==="line"?`Line: ${lineAt(item.moment,item.line)}`:item.kind==="sentence"?`Sentence: ${item.sentence.id}, "${item.sentence.hu}" (${item.sentence.en})`:`Word: ${item.word.id}, "${item.word.hu}" (${item.word.en})`]:[])]);
   const ctx={onExit,onReport:report,filled:Math.round(idx/Math.max(items.length,1)*6),huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
   const advance=()=>{
     if(idx+1<items.length){setIdx(idx+1);return;}
@@ -3560,7 +3434,8 @@ function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit,onReport}){
     <div style={{fontSize:20,fontWeight:700,color:C.text}}>Nothing due today.</div>
   </LessonFrame>;
   if(item.kind==="line")return <SayCheck key={idx} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx} answeredAt={answeredAt}
-    onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);advance();}}/>;
+    onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);if(g)statsApi.markSentence(item.line);advance();}}/>;
+  if(item.kind==="sentence")return <PracticeSentence key={idx} item={item} ctx={ctx} onAnswer={slips=>{answeredAt.current=Date.now();statsApi.markSentence(item.sentence,slips);advance();}}/>;
   return <PracticeWord key={idx} word={item.word} ctx={ctx} answeredAt={answeredAt}
     onAnswer={g=>{answeredAt.current=Date.now();statsApi.markWord(item.word.id,g);advance();}}/>;
 }
@@ -3790,6 +3665,8 @@ export default function App(){
   const [warmup,setWarmup]=useState([]);
   const [wordLessonId,setWordLessonId]=useState(null);
   const [soundLessonId,setSoundLessonId]=useState(null);
+  const [step,setStep]=useState(null);   // the pattern, mix, chat or story on screen
+  const [practiceFrom,setPracticeFrom]=useState("progress");   // where Practice goes back to
   const [practice,setPractice]=useState([]);   // captured on tap, like the warm-up
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
   const [reportPlace,setReportPlace]=useState(null);   // what was on screen when Report was tapped; null = closed
@@ -3814,9 +3691,11 @@ export default function App(){
   function openStep(step){
     if(step.kind==="m"){startMoment(step.item);return;}
     if(step.kind==="s"){setSoundLessonId(step.id);setRunId(r=>r+1);setScreen("sound");return;}
-    setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");
+    if(step.kind==="w"){setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");return;}
+    setStep(step);setRunId(r=>r+1);setScreen("step");
   }
-  function startPractice(){setPractice(getDuePractice(statsApi.stats));setScreen("practise");}
+  function startPractice(from){setPractice(getDuePractice(statsApi.stats));setPracticeFrom(from);setScreen("practise");}
+  const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer}[step.kind];
   function reportLesson(){
     setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);
   }
@@ -3824,13 +3703,14 @@ export default function App(){
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
-    {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
+    {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("home")}/>}
     {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
     {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
     {screen==="sound"&&getSoundLesson(soundLessonId)&&<SoundLessonPlayer key={runId} lesson={getSoundLesson(soundLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="step"&&step&&<StepPlayer key={runId} kind={step.kind} item={step.item} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
-    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={startPractice} onOpenSounds={()=>setScreen("soundlist")}/>}
-    {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen("progress")} onExit={()=>setScreen("progress")} onReport={setReportPlace}/>}
+    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
+    {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen(practiceFrom)} onExit={()=>setScreen(practiceFrom)} onReport={setReportPlace}/>}
     {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onReport={()=>setReportPlace(["Opened from Settings"])}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToHome}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}

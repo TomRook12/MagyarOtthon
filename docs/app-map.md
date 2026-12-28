@@ -30,8 +30,9 @@ Grep the exact banner text to jump to any region of App.jsx.
 
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
-| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice), `MOMENTS[]` (eight scenes), `SOUND_WORDS`, `SOUND_LESSONS`, then `// ── Path: words first` (`WORDS[]`, `WORD_LESSONS[]`, `LEVELS[]`) |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()`, `reportLinks()` (`// ── Reports:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `getDuePractice()`, `buildWordLesson()`) |
+| `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice). The Path's data is not here: it is in `src/content/` (see below) |
+| `src/content/` (not `App.jsx`)           | The Path, joined by `index.mjs`. `stage-1.mjs`: `MOMENTS[]`, `WORDS[]`, `WORD_LESSONS[]`, `SOUND_WORDS[]`, `SOUND_LESSONS[]`, `LEVELS[]`. `stage-2.mjs`: `SENTENCES[]`, `PATTERNS[]`, `MIXES[]`, `CHATS[]`, `STORIES[]`, `THREADS[]`. `index.mjs` also exports `STAGES[]`. See C2–C4 |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()`, `reportLinks()` (`// ── Reports:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `buildWordLesson()`), Stage 2 review helpers (`// ── Review by sentence:` block: `getSentence()`, `BANK`, `wordSpots()`, `wordsIn()`, `canUse()`, `getBank()`, `creditWords()`, `getDuePractice()`), and Stage 2 builders (`// ── Pattern lessons and Mixes:` block: `buildPattern()`, `buildMix()`, `saysIt()`, `replyTiles()`) |
 | `// ─── STATS HOOK`                            | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments` with `endings` and `complete`, `lines`, `words`, `wordLessons`, `days`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
@@ -43,9 +44,10 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── MOMENT PLAYER`                         | `playLine()`, `useAutoPlay()` (a step's clip on arrival, after a gap), `Stage`, `LessonFrame` (stops the sound when its step is left), one component per step, `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `fillSize()` (picture size that fills the free space), `playWord()`, `playPhrase()`; and the `// ── Asking:` block shared by all questions answered with Check: `CheckFooter`, `Ask`, `AskWord`, `Result`, `HuAnswer`, `answerStyle()` |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
-| `// ─── SOUND LESSON PLAYER` | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
-| `// ─── PATH SCREENS`                    | `HomeScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` |
-| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz` |
+| `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
+| `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer` (Stage 2 steps, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
+| `// ─── PATH SCREENS`                    | `HomeScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
+| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
 
 ---
 
@@ -134,8 +136,8 @@ Only `"bath-time"` has lesson content in v1. All others appear as locked placeho
 
 ## C2. MOMENTS Schema
 
-`MOMENTS[]` sits in `// ─── LESSON DATA`, above `// ─── STYLES`, so `validate-curriculum.mjs`
-can import it. It is the "Say it tonight" data. Word lessons stay in `LESSONS[]`.
+`MOMENTS[]` sits in `src/content/stage-1.mjs` (joined by `src/content/index.mjs`), so `validate-curriculum.mjs`
+can import it. It is the "Say it tonight" data. Word practice lessons stay in `LESSONS[]` in `App.jsx`.
 
 ```js
 { id:"bath-in", title:"Getting into the bath", intro:"…",
@@ -187,7 +189,7 @@ spot is never inside another spot in the same picture.
 |---|---|
 | `getMoment(id)`, `getLine(moment, id)`, `sayLines(moment)` | Lookup. `sayLines` returns the parent lines |
 | `lineKey(moment, line)` | `"<moment>.<line>"`, the key in `stats.lines` |
-| `scheduleLine(prev, gotIt, today)` | Five boxes: 1, 3, 7, 16, 35 days. See ADR 0009 |
+| `scheduleLine(prev, gotIt, today)` | Seven boxes (`BOX_DAYS`): 1, 3, 7, 16, 35, 90, 180 days. Got it climbs a box when due; Nearly returns it tomorrow. See ADR 0009 |
 | `getDueLines(stats, today, max=2)` | Lines due today, soonest first. Used by the warm-up |
 | `getPendingTonight(stats, now)` | The Tonight question waiting for an answer, after 60 minutes |
 | `suggestMoment(stats, now)` | Home's suggestion. The hour of `now` narrows the scenes; on weekends `weekdaysOnly` scenes drop out. Of those, the one whose lines were said at home least recently wins, never-said first (ties keep `MOMENTS` order). Always one result. Saved progress has no said-date, so "least recently" compares each scene's `moments[id].last` run date |
@@ -202,11 +204,13 @@ spot is never inside another spot in the same picture.
 
 ## C3. Path: SOUND_WORDS, SOUND_LESSONS, WORDS, WORD_LESSONS, LEVELS
 
-`// ── Path: words first` in `// ─── LESSON DATA`. Home is the Path: five Levels, each a list of Steps. A Step is
-a Sound lesson, a Word lesson or a Scene. Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
+`src/content/stage-1.mjs` (Stage 1, "First words") and `src/content/stage-2.mjs` (Stage 2, "Asking and answering"), joined by
+`src/content/index.mjs`. Home is the Path: Levels, each a list of Steps. A Step is a Sound lesson, a Word lesson, a Scene, or a
+Stage 2 Pattern, Mix, Chat or Story (section C4). Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
 
 ```js
 // WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a crop of that picture.
+// WORDS may also carry `also`, `unless`, `only`, `form` and `audio` (its clip folder; default words). See C4.
 { id:"kacsa", hu:"kacsa", pr:"KO-cho", en:"duck", pic:["bath-in","curious","duck"] },
 
 // WORD_LESSONS[]: 4 to 7 words, then a few phrases. Each word is taught in exactly one lesson.
@@ -215,7 +219,8 @@ a Sound lesson, a Word lesson or a Scene. Nothing is locked; the Path only sets 
   phrases:[ /* from another lesson */ { id:"p-here-where-1", hu:"Itt a kacsa!", pr:"itt o KO-cho", en:"Here's the duck!", clip:["bath","duck"] } ] },
 
 // SOUND_LESSONS[]: five lessons. Each has `sounds` (`letter`, `tip`, `word`, `wrong`, optional `vs`) and an optional `pair` of two word ids (WORDS or SOUND_WORDS).
-// LEVELS[]: five levels, 26 steps. A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id].
+// LEVELS[]: five levels in Stage 1, 26 steps. A step is ["s", sound lesson id], ["w", word lesson id] or ["m", moment id].
+// Stage 2 adds ["p", pattern], ["x", mix], ["c", chat] and ["t", story] steps (C4).
 { id:"first", title:"First words", sub:"Start here if it's all new", steps:[["w","first-things"], …] },
 ```
 
@@ -232,7 +237,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 | Helper | Does |
 |---|---|
 | `LEVEL_NAMES` | `["New","Learning","Sticking","Known"]`, the four learning levels |
-| `boxLevel(rec)` | Schedule box to learning level: 0 → New (0), 1–2 → Learning (1), 3–4 → Sticking (2), 5 → Known (3) |
+| `boxLevel(rec)` | Schedule box to learning level: 0 → New (0), 1–2 → Learning (1), 3–4 → Sticking (2), 5 and up → Known (3) |
 | `getWord(id)`, `getWordLesson(id)` | Lookup |
 | `sceneEndings(m)`, `foundEndings(stats, m)` | A scene's Endings (Twist replies with `end`, id `"<child line>.<reply line>"`) and those found |
 | `lineLevels(stats, m)` | Learning level of each parent line of a scene |
@@ -240,9 +245,97 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 | `stampComplete(stats, today)` | Sets `moments[id].complete` the first time a scene completes. Never removed |
 | `addDay(stats, today)`, `weekDays(stats, today)` | Records a practised day; Monday to Sunday flags for the week strip |
 | `getStep([kind, id])`, `stepDone`, `levelDone`, `levelOf`, `nextStep` | A step is done after one run. `nextStep` is the first undone step on the path |
-| `getDuePractice(stats, today, max=8)` | Due lines and due words, oldest first. Used by Practice |
+| `getDuePractice(stats, today, max=8)` | Due lines and due words, oldest first, each as `kind` `"line"`, `"sentence"` or `"word"`. Due words are gathered into sentences (C4). Used by Practice |
 | `closestToComplete(stats)` | The played, unfinished scene with least left to do |
 | `buildWordLesson(lesson, known=false)` | Steps: meet and hear in pairs, then pick each word, then phrase tiles. Options come from this lesson, then earlier words. `known` skips meeting |
+
+---
+
+## C4. Stages, sentences and the Stage 2 step kinds
+
+`src/content/stage-2.mjs` holds Stage 2, "Asking and answering". `src/content/index.mjs` joins it to Stage 1 and exports `STAGES` (one `{ id, title, can, levels }` per Stage), the lists below and `THREADS`. Each step is one of these kinds, listed as `[kind, id]` in `LEVELS[].steps`:
+
+| Kind | List | Step |
+|---|---|---|
+| `s` | `SOUND_LESSONS` | Sound lesson |
+| `w` | `WORD_LESSONS` | Word lesson |
+| `m` | `MOMENTS` | Scene |
+| `p` | `PATTERNS` | Pattern: one new idea, about 4 minutes |
+| `x` | `MIXES` | Mix: nothing new, about 4 minutes |
+| `c` | `CHATS` | Chat: the other person speaks, you answer |
+| `t` | `STORIES` | Story: listen first, then answer |
+
+In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one by its short name; a missing one is kept as `{ missing: true }` so the validator reports it.
+
+```js
+// SENTENCES[]: act is "tell" (a command), "ask", or "say" (an answer or a statement).
+{ id:"s2-more-q", act:"ask", hu:"Kérsz még?", pr:"kérs még", en:"Do you want some more?",
+  accept:["…"], clip:["dinner","more"], review:true, audio:"s2" }
+// accept: other word orders that are just as right. clip: reuse [folder, line]. review: met only in Practice.
+
+// WORDS[], optional fields: form, also, unless, only, audio (in stage-1.mjs: `a` has also, `vagy` has unless)
+// form: the plain word this is another form of (sajtot: sajt). Crediting one credits both.
+// also: other spellings of the same word. unless / only: a pattern id. `unless` stops a word counting where that
+// pattern is found; `only` makes it count only there (vagy: "or", not "you are").
+
+// PATTERNS[]: one new idea, on known words
+{ id:"do-you-want", title, sub, topic, forms:["kersz"], find:/…/i, idea:"…", pairs:[["kérek","kérsz"]],
+  meet:S(…), hear:S(…), gaps:[[sentenceId, "missing word", ["wrong", …]]], make:S(…) }
+// forms: word ids the pattern brings in. find: spots the pattern in any sentence (T1, THREADS).
+// meet: heard first. hear: the listening step (default: the first two of meet). gaps: choose the missing word.
+// make: built from tiles, and said aloud.
+
+// MIXES[]: known words and patterns in new company
+{ id, title, sub, topic, note:"…", use:S(…), gaps:[…] }
+// note (optional): a short explanation, shown first. use: sentences heard, built or said.
+
+// CHATS[]: the other person speaks; the learner picks each reply
+{ id, audio:"s2", title, sub, topic, scene:"<moment id>", intro, lines:[{ id, who:"child", hu, pr, en }],
+  turns:[{ says:"<line id>", frame, replies:[{ s:"s2-…", frame, next:<turn index> | end:true, note }] }],
+  tonight:["s2-…"] }
+// scene: the Scene whose pictures are shown. next: the turn that follows. end: finishes the chat.
+// tonight: sentences offered to say at home.
+
+// STORIES[]: listen first, then questions
+{ id, audio:"s2", title, sub, topic, scene, lines:[{ id, who:"parent" | "child", name?, frame, hu, pr, en }],
+  ask:[{ q, right, wrong:[…] }] }
+
+// THREADS[]: one idea and its route through the Stage
+{ id, hu, en, find:/…/i, at:[[kind, id], …], next:{ stage, hu } }   // `done: true` may replace `next`
+// at: the steps that use it, in path order. next: what the following Stage does with it.
+```
+
+**Rules** (`// ── Stages` block of `validate-curriculum.mjs`, T1–T10):
+
+- **T1** nothing cold: every word and pattern was introduced in an earlier step, or is this step's new thing
+- **T2** one new thing: up to 7 words, or one pattern on known words
+- **T3** a new item comes back within 3 steps, within 10, and in 8 steps by the end of the next Stage
+- **T4** those are 3 different sentences and 2 topics at least
+- **T5** no five steps in a row that all bring something new
+- **T6** sentences grow by half a word at most from one Level to the next
+- **T7** a third of what the learner says is answers or statements
+- **T8** every thread is used where it says, in path order, and names its next Stage or is done
+- **T9** every pattern, mix, chat and story question can be answered, and every chat ends
+- **T10** review of 500 known items takes 15 minutes a day at most, and always runs out
+
+**Helpers** (`// ── Review by sentence:` and `// ── Pattern lessons and Mixes:` in `// ─── UTILITIES`, all deterministic except the builders, which shuffle):
+
+| Helper | Does |
+|---|---|
+| `getSentence(id)` | Looks up a sentence in `SENTENCES`, or `null` |
+| `BANK` | Every sentence usable in review: `SENTENCES` and the word-lesson phrases, once each by Hungarian text |
+| `wordSpots(p)` | Where each word sits in a sentence: `[{ id, at: [token indexes] }]`. Matches `hu` and `also`; a word with `unless` is skipped where that pattern is found, and one with `only` is skipped where it is not |
+| `wordsIn(p)` | Ids of the words a sentence practises, plus the base word of each form (`sajtot` also gives `sajt`) |
+| `canUse(stats, p)` | True when every word of the sentence is one the learner has started (`stats.words`) |
+| `getBank(id)` | True when `id` is in `BANK` |
+| `creditWords(words, ids, slipped, today)` | Returns a new `words`: each started word in `ids` is scheduled with `scheduleLine`. A word in `slipped` goes back to tomorrow. Words not yet started are left alone |
+| `getDuePractice(stats, today, max=8)` | Due lines, and due words oldest first, cut to `max`. Each due word goes into one usable `BANK` sentence, so due words share sentences: unseen sentences first, then the one holding most other due words, then the one seen longest ago. A sentence is used once. A word with none is asked alone (`kind: "word"`) |
+| `buildPattern(item)` | Steps: `idea`, a `meet` for each meet sentence, then shuffled `hear`, `gap`, `make` (3 of `make`) and `say` (2 of `make`) steps, joined by `joinSteps` so one sentence is not asked twice in a row |
+| `buildMix(item)` | An optional `note` step, then `hear` for each `use` sentence without a gap, `gap` for each gap, `make` for up to 4 `use` sentences longer than two words, and `say` for 2, joined as above |
+| `saysIt(p, said)` | True when the words said, joined by spaces, equal the sentence's own words or one of its `accept` entries |
+| `replyTiles(chat, id)` | Tiles for a chat reply: the reply's own words plus one word from another reply that does not belong, shuffled |
+
+Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap`, `make`, `say`).
 
 ---
 
@@ -257,7 +350,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
   lessonScores: { /* as before */ },
   phraseScores: { /* as before, keyed by phrase.hu */ },
 
-  moments: {                  // keyed by moment id; `last` also orders Home's suggestion
+  moments: {                  // keyed by moment id; `last` also orders Home's suggestion. Chats (c steps) are saved here too, for their Tonight line
     "bath-in": { runs: 1, last: "2026-12-26", tonight: { line: "duck", at: 1798300000000, said: null },
                  endings: ["where.duck"], complete: "2026-12-26" },
     // endings: Twist Endings reached. complete: date every line is Known and every Ending found (never removed)
@@ -271,8 +364,11 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
   words: {                    // keyed by word id; same box and due fields as lines
     "kacsa": { box: 2, due: "2026-12-28" },
   },
-  wordLessons: {              // keyed by word lesson id
+  wordLessons: {              // keyed by word lesson id, and by the id of each p, x and t step
     "first-things": { runs: 1, last: "2026-12-26" },
+  },
+  sentences: {                // keyed by sentence id, for sentences in BANK only; the date last used
+    "s2-milk-here": "2026-12-26",
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
 
@@ -284,7 +380,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 
 `loadStats()` merges the stored object over `defaultStats()`, and merges `settings` over
 `DEFAULT_SETTINGS` key-by-key. New keys such as `moments` and `lines` therefore need **no
-`STORAGE_KEY` bump**. Existing v3 data is kept. `words`, `wordLessons` and `days` were added this way (ADR 0010).
+`STORAGE_KEY` bump**. Existing v3 data is kept. `words`, `wordLessons`, `days` and `sentences` were added this way (ADR 0010).
 
 ---
 
@@ -317,6 +413,8 @@ const {
   recordEnding,        // (id: string, endingId: string) => void — saves an Ending when the Twist reaches it; completes the scene if it was the last
   markWord,            // (id: string, gotIt: boolean) => void — schedules a word in the same boxes as a line
   finishWordLesson,    // (id: string) => void — counts a run of a word lesson, and the day
+  markSentence,        // (p: sentence, slipped?: string[]) => void — a sentence said in Practice credits its due words; `slipped` ids go back to tomorrow
+  finishStep,          // (kind, id, { well?, badly?, forms?, tonight? }) => void — ends a p, x, c or t step. `forms` (word ids) are scheduled; `well` sentences credit their words, `badly` ones credit none; `tonight` (chats) sets the Tonight line
   finishPractice,      // () => void — records the day as practised
 } = useStats();
 ```

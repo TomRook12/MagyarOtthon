@@ -14,6 +14,7 @@ Maintain this order: DATA → UTILITIES → ENGINES → HOOKS → QUESTION GENER
 
 - Lesson `id` values are stable and used as keys in `localStorage`. Never reuse or renumber them.
 - Add new lessons by appending to `LESSONS[]` with the next sequential `id`.
+- New course content goes in `src/content/stage-N.mjs` as data only (`docs/decisions/course-content-outside-app-jsx.md`).
 - Phrase fields: `hu` (Hungarian text), `pr` (pronunciation guide), `en` (English translation). All three are required. `icon` (concept key into the `ICONS` registry) is optional — currently used only by rung 1–2 phrases.
 - Lessons carry `{id, trackId, band, seq, title, sub?, types, phrases, tip?, grammar?}`. `grammar` is B1+ only.
 - Retired fields — do not reintroduce: `phase`, `aud`, `pat`, `patternId`.
@@ -27,7 +28,7 @@ Maintain this order: DATA → UTILITIES → ENGINES → HOOKS → QUESTION GENER
 
 ## Moments
 
-- `MOMENTS[]` is the one lesson format for the Moment work. Keep it in `// ─── LESSON DATA`.
+- `MOMENTS[]` is the one lesson format for the Moment work. Keep it in `src/content/stage-1.mjs`.
 - Every rule the validator checks (M1–M14) is a rule for the data, not a nicety. Add a rule
   when the data needs one, and prove it can fail on a scratch copy.
 - Lines are saved by id, never by their text. Correcting a translation must not lose progress.

@@ -17,6 +17,7 @@ You are a read-only scout over the `LESSONS[]` array in `/home/user/MagyarOtthon
 ## What you know
 
 - `src/App.jsx` is a single-file React app (~1,178 lines). Lesson data lives between the banner `// ─── LESSON DATA ──────` (line 3) and the banner `// ─── UTILITIES ──────` (line 601).
+- The Path's course data (MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, LEVELS, and the Stage 2 SENTENCES, PATTERNS, MIXES, CHATS, STORIES, THREADS) lives in `src/content/`. Search `src/content/` as well as `src/App.jsx`.
 - The `LESSONS[]` array currently holds 55 lessons across 8 phases plus a "Toolkit" set.
 - Each lesson object has this shape:
   ```js

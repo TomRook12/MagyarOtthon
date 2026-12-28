@@ -4,7 +4,7 @@ description: |
   Draws and fixes the illustrated scene pictures (public/art/) from the shared people and props in art/, so every scene has the same style and nobody is missing legs or fingers.
 
   TRIGGER this skill when:
-  - A new scene, frame or picture is needed for MOMENTS[] in src/App.jsx
+  - A new scene, frame or picture is needed for MOMENTS[] in src/content/stage-1.mjs
   - Something looks wrong in a picture: missing legs, odd hands or fingers, an arm bent wrongly, a thing in the wrong place
   - A file in art/ is changed, or someone asks for a new prop, pose, outfit or mood
 
@@ -45,7 +45,7 @@ repo; it must never appear in `package.json` (ADR 0008). It needs Chromium: if n
 4. **Draw with `cast.ts` and `props.ts` only.** A new thing goes into `props.ts` with an anchor and a comment, and
    gets a cell in `propSheet.ts`. Never draw a thing, a face or a hand in a scene file.
 5. **Run the command, then open every full-size frame** and go through the checks below. Phone size hides mistakes.
-6. **Export.** Add the frames, `alt` text and tap `spots` to `MOMENTS[]`. If a picture changed, check its spots and
+6. **Export.** Add the frames, `alt` text and tap `spots` to `MOMENTS[]` in `src/content/stage-1.mjs`. If a picture changed, check its spots and
    `alt` still fit. Run `npm run validate:curriculum` and `npm run build`, and look at the scene in the app at 375 px wide.
 7. If shipped pictures change, show the person the `<scene>-compare.png` files.
 

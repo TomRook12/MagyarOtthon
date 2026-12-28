@@ -6,13 +6,34 @@
 ---
 
 ## Path
-The learning order on Home: five Levels and twenty-six Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010.
+The learning order on Home: two Stages, six Levels and thirty-five Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010 and ADR 0012.
 
 ## Level
 A group of Steps on the Path, such as "First words" or "Your things". A Level is not a Band. A Band is a CEFR stage inside one Track of Word practice, and Bands gate lessons. A Level only orders the Path and locks nothing. Do not confuse a Level with the four learning levels below.
 
+## Stage
+A group of Levels with an "I can" goal, such as "Asking and answering". A Stage is not a Band: it says what the learner can do and locks nothing.
+
 ## Step
-One item on the Path: a Sound lesson, a Word lesson or a Scene. A Step is done once it has been run once.
+One item on the Path: a Sound lesson, a Word lesson, a Scene, a Pattern, a Mix, a Chat or a Story. A Step is done once it has been run once.
+
+## Thread
+One idea and its route from first meeting to free use, such as `még` (more, still, yet). Each Thread moves through Stages.
+
+## Pattern
+One new pattern on known words: a Step that adds a sentence shape, not new words.
+
+## Mix
+A Step with nothing new: known words and patterns in new sentences.
+
+## Chat
+A short talk with a child. They speak, the learner chooses what to say in English, then builds it in Hungarian. That reply decides what comes next. A Chat ends with a Tonight line.
+
+## Story
+The learner listens, answers three questions, then reads back.
+
+## Sentence
+What the learner says from Stage 2 on. At review, every word in it is credited.
 
 ## Word lesson
 A short lesson of 4 to 7 words and a few phrases, run before the Scene that uses them. Each word is taught in one Word lesson only. A Word lesson is not a Lesson: a Lesson is a Word practice quiz. Its words are not Items either; an Item is a phrase tracked by Word practice.
@@ -27,7 +48,7 @@ A reply in a Scene's Twist that ends the exchange. A Scene has one or more. Each
 A Scene is Complete when every one of its parent lines is at Known and every Ending is found. The date is kept, so a line that is later forgotten does not undo it.
 
 ## Learning level
-How well a word or a parent line is known: New, Learning, Sticking or Known. These are the schedule boxes of ADR 0009 under four names. Learning is boxes 1 and 2, Sticking is boxes 3 and 4, and Known is box 5. Complete needs every line at Known.
+How well a word or a parent line is known: New, Learning, Sticking or Known. These are the schedule boxes of ADR 0009 under four names. Learning is boxes 1 and 2, Sticking is boxes 3 and 4, and Known is box 5 or higher. Complete needs every line at Known.
 
 ---
 
@@ -133,14 +154,18 @@ The main experience is the Path on Home: Word lessons and Scenes, in five Levels
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch / back navigation. The next Step as a large card with Start; a played Scene for this time of day; the five Levels as lists of Steps; links to Progress, Word practice and Settings |
+| Home | App launch / back navigation. The next Step as a large card with Start; a played Scene for this time of day; the Levels as lists of Steps; links to Progress, Word practice and Settings. Review is offered first when 8 or more items are due |
 | Sound lesson | Start, or a tap on a sound Step. Steps: meet the sound, fill its letter by ear, read a word's guide, tell two words apart, then finished |
 | Sounds | Progress, its sounds link. Every sound, to look up again |
 | Word lesson | Start, or a tap on a word-lesson Step. Steps: meet and hear, pick, phrases, then finished |
 | Moment player | Start, or a tap on a Scene Step. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
 | Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Play again, or the next Step |
+| Pattern | Start, or a tap on a Pattern Step. One new pattern, on known words |
+| Mix | Start, or a tap on a Mix Step. Known words and patterns in new sentences |
+| Chat | Start, or a tap on a Chat Step. The learner speaks; the reply decides what comes next; ends with Tonight |
+| Story | Start, or a tap on a Story Step. Listen, answer three questions, read back |
 | Progress | Home link. Words and lines by learning level, and Scenes played. Leads to Practice when items are due |
-| Practice | From Progress. Due lines and words, oldest first |
+| Practice | From Progress. Due words, asked in sentences, oldest first |
 | Word practice | The "Word practice" link on Home |
 | → Track Detail | Tapping a Track in Word practice |
 | → Lesson flow | Tapping a Lesson card (unlocked) |

@@ -1,6 +1,6 @@
 # Spec: The path to B2
 
-> **Status:** Draft
+> **Status:** In Progress (part A approved 2026-12-28; parts B and C are not)
 > **Branch:** `claude/great-knuth-u643u5`
 
 ## Goal
@@ -154,15 +154,20 @@ To show the size of the steps. Hungarian is a draft until `hungarian-teacher` an
 | 1 | Words: On the table | `alma`, `tej`, `sajt`, `kenyér` | `Itt a tej!` `Hol a sajt?` `Jó a kenyér!` |
 | 2 | Pattern: Do you want…? | `kérsz` beside `kérek` | `Kérsz még?` · `Igen, kérek még!` · `Nem kérek!` |
 | 3 | Mix: `még` or `meg`? | nothing | `Kóstold meg!` · `Egyél még!` · `Kérsz még?` |
-| 4 | Pattern: the thing you want | -t: `sajtot`, `tejet`, `levest`, `almát` | `Kérek sajtot!` · `Kérsz tejet?` |
-| 5 | Mix: Some more | nothing | `Kérsz még levest?` · `Igen, kérek még almát!` |
+| 4 | Pattern: The thing you want | -t: `sajtot`, `tejet`, `levest`, `almát`, `macit`, `cicát` | `Kérek sajtot!` · `Kérsz tejet?` |
+| 5 | Mix: Some more | nothing | `Kérsz még levest?` · `Kérek még almát!` |
 | 6 | Chat: Breakfast | nothing | The child: `Kérek még tejet!` You offer, they refuse, you offer something else |
-| 7 | Pattern: This or that | `vagy` (or) | `Sajtot kérsz vagy almát?` · `Tejet kérsz vagy levest?` |
+| 7 | Pattern: This or that | `vagy` (or) | `Sajtot vagy almát?` · `Kérsz tejet vagy levest?` |
 | 8 | Story: The cat's breakfast | nothing | A short story from known words. The cat gets the cheese |
-| 9 | Look around: bath and bed again | nothing | `Hol a tej?` · `Itt vagy!` · `Macit kérsz vagy cicát?` |
+| 9 | Mix: Bedtime again | nothing | `Hol a tej?` · `Kérsz macit vagy cicát?` |
 
 Nine steps, five of them with nothing new. `kenyér` waits before taking its -t, because it changes shape
 (`kenyeret`); so does `víz` (`vizet`). Irregular ones come later as their own small step.
+
+**Changed while building:** step 7 keeps the ordinary word order, so `vagy` is the only new thing in it. The cat's
+reply uses no `és`, which has not been taught. A pattern is recognised in a phrase by its spelling (a `find` rule), not
+by a hand-written label, so a phrase cannot be added with its label forgotten. Two rules were added: T9 (every question
+can be answered and every chat ends) and T10 (review stays under 15 minutes a day).
 
 ### 7. What has to change underneath
 

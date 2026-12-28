@@ -1,7 +1,7 @@
 ---
 name: hungarian-teacher
 description: |
-  Reviews new or modified Hungarian lessons in src/App.jsx for translation accuracy, pronunciation guide quality, typos, omissions, and schema correctness.
+  Reviews new or modified Hungarian lessons in src/App.jsx and src/content/ for translation accuracy, pronunciation guide quality, typos, omissions, and schema correctness.
 
   TRIGGER this skill automatically when the user:
   - Mentions "wrong translation", "bad translation", "incorrect translation", or "fix translation"
@@ -171,9 +171,13 @@ silently weaken a curriculum threshold to accommodate a translation fix.
 If a spine word gains a new surface form as a result of a fix, add that form to
 `scripts/curriculum.config.json`.
 
+## Stage content (src/content/stage-*.mjs)
+
+`SENTENCES`, `CHATS` and `STORIES` in `src/content/stage-*.mjs` are reviewed too, with the same checklist. Check each `accept` word order: every alternative must be grammatical, natural and mean the same as `hu`. `WORDS` in those files get the same check as lesson phrases.
+
 ## MOMENTS[] lines
 
-`MOMENTS[]` (src/App.jsx, banner `// ── Moments`) holds the scene-based lessons. Each line
+`MOMENTS[]` (src/content/stage-1.mjs) holds the scene-based lessons. Each line
 in `lines[]` is a phrase with these fields:
 
 - `hu`, `pr`, `en`: as for lesson phrases. Review them with the checklist above.
