@@ -1,5 +1,8 @@
 # Job log: the path to B2, part A
 
+> History only. From 2026-12-28 jobs from every repo go in one shared log, the private **Agent job log** page, used
+> through the `agent-job-log` skill. These jobs have been copied there.
+
 Rule: cheapest model and lowest reasoning that does the job (Haiku before Sonnet before Opus, low before medium before
 high), in parallel where jobs don't share files. If fewer than 85% of a kind of job pass, raise reasoning first, then
 the model. "Pass" means used with at most small edits by the coordinator.
