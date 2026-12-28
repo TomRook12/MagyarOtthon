@@ -1,10 +1,10 @@
 ---
 name: hungarian-voice
 description: |
-  Generates and checks the Hungarian audio clips for MOMENTS[] lines in src/App.jsx using open-source Piper voices, choosing takes with an offline Whisper recogniser.
+  Generates and checks the Hungarian audio clips for MOMENTS[] lines in src/content/ using open-source Piper voices, choosing takes with an offline Whisper recogniser.
 
   TRIGGER this skill when:
-  - A line is added to MOMENTS[] in src/App.jsx, or a line's `hu` text is changed
+  - A line is added to MOMENTS[] in src/content/stage-1.mjs (or a Stage's WORDS, SENTENCES, CHATS or STORIES), or a line's `hu` text is changed
   - Someone asks for audio, a voice, a recording, a spoken clip, or "say it out loud" for a moment or lesson
   - A moment's `audio` folder needs regenerating, or its clips fail the checks below
 
@@ -14,7 +14,7 @@ description: |
 # Hungarian voice clips
 
 Turns each `hu` line in `MOMENTS[]` into `public/audio/<moment.audio>/<line.id>.mp3`, plus a
-`CREDITS.txt` in the same folder. The script reads the lines from `src/App.jsx`; the Hungarian
+`CREDITS.txt` in the same folder. The script reads the lines from `src/content/`; the Hungarian
 text is never copied into the script.
 
 Files:
@@ -117,10 +117,24 @@ Prints, per clip: duration, size, integrated loudness, true peak, median pitch, 
 the shipped MP3. It exits non-zero if a clip is outside 0.5-3 s, under 1 KB, silent, or above -1 dBTP.
 Compare each transcript with the line's `hu`; a mismatch is a clip to fix or listen to.
 
+## Stages
+
+`--stage s2` makes the clips for one Stage's folder, `public/audio/s2/`: its `WORDS`, its `SENTENCES` without a `clip`, and the lines of its `CHATS` and `STORIES`. Lone words (no space in `hu`) are included only when `--part` is not used.
+
+`--part K/N` (such as `1/3`) runs part K of N at the same time as the other parts. Each part takes every Nth sentence from position K, so the parts do not overlap. Lone words are skipped with `--part` and must be made by `cut_words.py`. Each part writes its own manifest (`manifest.KofN.json`), and only part 1 writes `CREDITS.txt`.
+
+```bash
+for k in 1 2 3; do
+  ~/.venvs/hungarian-voice/bin/python3 .claude/skills/hungarian-voice/generate.py --stage s2 --part $k/3 \
+    --voice-dir ~/voices/anna/vits-piper-hu_HU-anna-medium --child-voice-dir ~/voices/berta/vits-piper-hu_HU-berta-medium \
+    --recogniser ~/recognisers/whisper-turbo/sherpa-onnx-whisper-turbo --threads 1 &
+done; wait
+```
+
 ## Words
 
 `--words` makes the beginner word clips in `public/audio/words/<id>.mp3`. It reads `WORDS` and
-`WORD_LESSONS` from `src/App.jsx` and makes one clip for every `WORDS` entry and every
+`WORD_LESSONS` from `src/content/` and makes one clip for every `WORDS` entry and every
 `WORD_LESSONS` phrase that has no `clip` field (phrases with `clip` reuse a moment's audio). Phrase
 ids such as `p-dinner-words-2` name the file. Voice, settings, take selection, verification and
 `CREDITS.txt` are the same as for moments; `--words` cannot be combined with `--moment`.

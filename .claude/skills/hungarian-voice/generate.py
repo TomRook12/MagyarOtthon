@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate Hungarian audio clips for MOMENTS[] lines in src/App.jsx.
+"""Generate Hungarian audio clips for MOMENTS[] lines in src/content/.
 
-Reads the lines from App.jsx (never duplicated here), synthesises each `hu` string with an
+Reads the lines from src/content/ (never duplicated here), synthesises each `hu` string with an
 open Piper voice, optionally picks the take that an offline Whisper recogniser transcribes
 exactly, trims silence, loudness-normalises and writes mono MP3 clips to
 public/audio/<moment.audio>/<line.id>.mp3, plus a CREDITS.txt per moment folder.
@@ -9,9 +9,10 @@ public/audio/<moment.audio>/<line.id>.mp3, plus a CREDITS.txt per moment folder.
   python3 .claude/skills/hungarian-voice/generate.py --voice-dir DIR --child-voice-dir DIR --recogniser DIR
   python3 .claude/skills/hungarian-voice/generate.py --moment bath-in --voice-dir DIR   # one take, unchecked
   python3 .claude/skills/hungarian-voice/generate.py --check --recogniser DIR          # checks + transcripts
+  python3 .claude/skills/hungarian-voice/generate.py --stage s2 --voice-dir DIR --child-voice-dir DIR --recogniser DIR
   python3 .claude/skills/hungarian-voice/generate.py --words --voice-dir DIR --recogniser DIR  # word clips
 
---words reads WORDS and WORD_LESSONS from App.jsx and writes public/audio/words/<id>.mp3 for every
+--words reads WORDS and WORD_LESSONS from src/content/ and writes public/audio/words/<id>.mp3 for every
 WORDS entry and every WORD_LESSONS phrase without a `clip` field (phrase ids such as p-dinner-words-2).
 
 Requires: python3 with piper-tts, numpy and (for --recogniser) sherpa-onnx; ffmpeg and ffprobe
@@ -37,7 +38,7 @@ except ImportError:  # older piper-tts releases
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]                     # .claude/skills/hungarian-voice -> repo root
-APP = ROOT / "src" / "App.jsx"
+CONTENT = ROOT / "src" / "content" / "index.mjs"
 DEFAULT_OUT = ROOT / "public" / "audio"
 MANIFEST = HERE / "manifest.json"          # beside the script, never inside public/
 
@@ -64,18 +65,12 @@ MIN_DUR_S = 0.5             # --check: shortest clip for moment folders
 WORDS_MIN_DUR_S = 0.25      # --check: very short words (a, én, jó) can be under 0.5 s
 WORDS_DIR_NAME = "words"    # public/audio/words/ for --words
 
-# Reads MOMENTS from App.jsx the way scripts/validate-curriculum.mjs does: everything above the
-# STYLES banner is JSX-free, so it can be evaluated with React hooks stubbed out.
+# The course content is plain ES modules under src/content/, so node can import it as it is.
 NODE_READER = r"""
-import fs from "fs";
-const src = fs.readFileSync(process.argv[1], "utf8");
-const logic = src.split("// ─── STYLES")[0].replace(/^import .*$/gm, "");
-const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
-             "const localStorage={getItem:()=>null,setItem:()=>{}};";
-const mod = await import("data:text/javascript;base64," +
-  Buffer.from(stub + logic + "\nexport {MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS};").toString("base64"));
-process.stdout.write(JSON.stringify({MOMENTS: mod.MOMENTS, WORDS: mod.WORDS, WORD_LESSONS: mod.WORD_LESSONS,
-  SOUND_WORDS: mod.SOUND_WORDS}));
+import { pathToFileURL } from "url";
+const m = await import(pathToFileURL(process.argv[1]).href);
+process.stdout.write(JSON.stringify({MOMENTS: m.MOMENTS, WORDS: m.WORDS, WORD_LESSONS: m.WORD_LESSONS,
+  SOUND_WORDS: m.SOUND_WORDS, SENTENCES: m.SENTENCES, CHATS: m.CHATS, STORIES: m.STORIES}));
 """
 
 
@@ -84,7 +79,7 @@ def log(msg):
 
 
 def load_app():
-    out = subprocess.run(["node", "--input-type=module", "-e", NODE_READER, "--", str(APP)],
+    out = subprocess.run(["node", "--input-type=module", "-e", NODE_READER, "--", str(CONTENT)],
                          check=True, capture_output=True, text=True, cwd=ROOT)
     return json.loads(out.stdout)
 
@@ -96,14 +91,29 @@ def load_moments():
 def word_lines(app):
     """Pseudo-moment lines for --words: every WORDS entry, then every phrase without a `clip`,
     then every SOUND_WORDS entry (flagged `sound`: they get extra takes when the first ones fail)."""
-    lines = [{"id": w["id"], "hu": w["hu"]} for w in app["WORDS"]]
+    lines = [{"id": w["id"], "hu": w["hu"]} for w in app["WORDS"] if "audio" not in w]
     for lesson in app["WORD_LESSONS"]:
-        lines += [{"id": p["id"], "hu": p["hu"]} for p in lesson["phrases"] if "clip" not in p]
+        lines += [{"id": p["id"], "hu": p["hu"]} for p in lesson["phrases"]
+                  if "clip" not in p and "audio" not in p]
     lines += [{"id": s["id"], "hu": s["hu"], "sound": True} for s in app.get("SOUND_WORDS", [])]
     ids = [l["id"] for l in lines]
     dupes = sorted({i for i in ids if ids.count(i) > 1})
     if dupes:
-        sys.exit(f"duplicate word clip ids in App.jsx: {dupes}")
+        sys.exit(f"duplicate word clip ids in src/content/: {dupes}")
+    return lines
+
+
+def stage_lines(app, folder):
+    """Every clip in a Stage's folder: its words, its sentences, and the lines of its chats and stories."""
+    lines = [{"id": w["id"], "hu": w["hu"]} for w in app["WORDS"] if w.get("audio") == folder]
+    lines += [{"id": p["id"], "hu": p["hu"]} for p in app["SENTENCES"] if p.get("audio") == folder and "clip" not in p]
+    for item in app["CHATS"] + app["STORIES"]:
+        if item["audio"] == folder:
+            lines += [{"id": x["id"], "hu": x["hu"], "who": x["who"]} for x in item["lines"]]
+    ids = [x["id"] for x in lines]
+    dupes = sorted({i for i in ids if ids.count(i) > 1})
+    if dupes:
+        sys.exit(f"duplicate clip ids in {folder}: {dupes}")
     return lines
 
 
@@ -342,7 +352,14 @@ def write_credits(folder, voices, respelt_ids):
 
 
 def generate(args):
-    if args.words:
+    if args.stage:
+        targets = [{"id": args.stage, "audio": args.stage, "credit": "Words, sentences and parent lines",
+                    "lines": stage_lines(load_app(), args.stage)}]
+        if args.part:   # "2/3": every third line, starting from the second
+            k, n = map(int, args.part.split("/"))
+            sentences = [x for x in targets[0]["lines"] if " " in x["hu"]]   # lone words are cut_words.py's job
+            targets[0]["lines"] = sentences[k - 1::n]
+    elif args.words:
         # Same pipeline as a moment: one pseudo-moment whose folder is public/audio/words.
         targets = [{"id": WORDS_DIR_NAME, "audio": WORDS_DIR_NAME, "credit": "Word and phrase clips",
                     "lines": word_lines(load_app())}]
@@ -362,6 +379,7 @@ def generate(args):
     if recogniser is None:
         log("note: no --recogniser; each clip is a single take and is NOT checked against its text")
 
+    MANIFEST = HERE / f"manifest.{args.part.replace('/', 'of')}.json" if args.part else globals()["MANIFEST"]   # one per part
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     made = skipped = not_verified = 0
     takes_on = recogniser is not None
@@ -419,7 +437,8 @@ def generate(args):
             desc = {"parent": f"length_scale {PARENT_LENGTH_SCALE}, no pitch change",
                     "child": f"length_scale {CHILD_LENGTH_SCALE}, samples played at {CHILD_PITCH_UP}x rate"}
             respelt_ids = [l["id"] for l in m["lines"] if manifest.get(f"{m['id']}.{l['id']}", {}).get("respelt")]
-            write_credits(folder, [(labels[k], v, desc[k]) for k, v in used.items()], respelt_ids)
+            if not args.part or args.part.startswith("1/"):
+              write_credits(folder, [(labels[k], v, desc[k]) for k, v in used.items()], respelt_ids)
     MANIFEST.write_text(json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     log(f"done: {made} written, {skipped} unchanged, {not_verified} not transcription-verified")
 
@@ -493,6 +512,8 @@ def main():
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="output root (default public/audio)")
     ap.add_argument("--threads", type=int, default=2, help="recogniser threads (default 2)")
     ap.add_argument("--check", action="store_true", help="only run checks on existing clips")
+    ap.add_argument("--stage", help="a Stage's clip folder, such as s2: words, sentences, chats and stories")
+    ap.add_argument("--part", help="with --stage: do part K of N at the same time as the others, such as 1/3. Skips lone words")
     ap.add_argument("--words", action="store_true",
                     help="make public/audio/words/ from WORDS and phrases without a clip (not with --moment)")
     args = ap.parse_args()

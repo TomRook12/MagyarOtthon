@@ -6,7 +6,7 @@ out at the longest pause, and keeps the first take that Whisper hears correctly 
 
   python3 .claude/skills/hungarian-voice/cut_words.py VOICE_DIR RECOGNISER_DIR id [id ...]
 
-It overwrites public/audio/words/<id>.mp3 only when a take passes. A word can fail because Whisper spells it
+It overwrites the word's clip (public/audio/words/, or its Stage's folder) only when a take passes. A word can fail because Whisper spells it
 its own way (cica -> cicca, öltözz fel -> öltöz fel): read what it heard before deciding.
 """
 import sys
@@ -35,11 +35,14 @@ def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     voice, asr = g.Voice(sys.argv[1], g.PARENT_LENGTH_SCALE), g.Recogniser(sys.argv[2], 2)
-    lines = {l["id"]: l["hu"] for l in g.word_lines(g.load_app())}
+    app = g.load_app()
+    folder = {w["id"]: w.get("audio", g.WORDS_DIR_NAME) for w in app["WORDS"]}
+    lines = {l["id"]: l["hu"] for l in g.word_lines(app)}
+    lines.update({w["id"]: w["hu"] for w in app["WORDS"]})
     intro = np.concatenate([g.ffmpeg_resample(voice.take("Ismételd utánam ezt a szót:", 1)[0], g.OUT_SR, 16000),
                             np.zeros(3200, np.float32)])
-    tmp = g.DEFAULT_OUT / g.WORDS_DIR_NAME / ".try.mp3"
     for i in sys.argv[3:]:
+        tmp = g.DEFAULT_OUT / folder.get(i, g.WORDS_DIR_NAME) / ".try.mp3"
         heard, done = [], False
         for scale in (1.3, 1.45):
             voice.length_scale = scale
@@ -63,7 +66,7 @@ def main():
                         tmp.replace(tmp.with_name(f"{i}.mp3"))
                         done = True
         print("OK  " if done else "FAIL", i, lines[i], "" if done else heard, flush=True)
-    tmp.unlink(missing_ok=True)
+        tmp.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
