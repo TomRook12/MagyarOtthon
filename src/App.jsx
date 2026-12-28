@@ -2404,6 +2404,12 @@ function WordPic({word,style}){
     <img src={`${B}art/${m.art}/${frame}.webp`} alt="" draggable={false} style={{position:"absolute",width:`${W/side*100}%`,maxWidth:"none",left:`${-x/side*100}%`,top:`${-y/side*100}%`}}/>
   </div>;
 }
+// The widest that n square pictures, 8px apart, can be and still all fit their box: the best of every number
+// of columns. The box needs containerType "size". The extra 1px stops rounding from wrapping a row early.
+function fillSize(n){
+  const side=(unit,k)=>`(100${unit} - ${8*(k-1)+1}px) / ${k}`;
+  return `max(${Array.from({length:n},(_,i)=>`min(${side("cqw",i+1)}, ${side("cqh",Math.ceil(n/(i+1)))})`).join(", ")})`;
+}
 // Buttons share one place on screen, so a double tap would land on the next screen's button.
 // Wraps a handler so that it ignores taps in the first 400 ms after its screen appears.
 function useSettled(){
@@ -2831,8 +2837,8 @@ function WordIntro({lesson,ctx,onStart}){
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{lesson.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{lesson.sub}</div>
     <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.words.length} words · about 3 minutes`}</div>
-    {pics.length>0&&<div style={{display:"flex",gap:8,marginTop:6}}>
-      {pics.map(w=><WordPic key={w.id} word={w} style={{width:64,height:64}}/>)}
+    {pics.length>0&&<div style={{flex:"1 0 150px",containerType:"size",display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",alignContent:"center"}}>
+      {pics.map(w=><WordPic key={w.id} word={w} style={{width:fillSize(pics.length),flexShrink:0}}/>)}
     </div>}
   </LessonFrame>;
 }
