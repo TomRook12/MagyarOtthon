@@ -2363,6 +2363,20 @@ function playLine(moment,line,{onEnd,onFail}={}){
   a.src=`${B}audio/${moment.audio}/${line.id}.mp3`;
   a.play()?.catch(fallback);
 }
+// Plays a step's clip when its screen appears, after a short gap so it can't run into the last screen's clip.
+// Any other sound or a stop during the gap cancels it. The first clip has no gap: a phone may only allow
+// that one straight after a tap.
+const STEP_GAP_MS=600;
+function useAutoPlay(on,play){
+  useEffect(()=>{
+    if(!on)return;
+    if(!sharedAudio){play();return;}
+    stopAudio();
+    const run=audioRun;
+    const t=setTimeout(()=>{if(run===audioRun)play();},STEP_GAP_MS);
+    return()=>clearTimeout(t);
+  },[]);
+}
 const spotBox=s=>({left:`${s.x*100}%`,top:`${s.y*100}%`,width:`${s.w*100}%`,height:`${s.h*100}%`});
 const iconBtn={width:44,height:44,minWidth:44,border:"none",background:"none",color:C.text,fontSize:22,cursor:"pointer",flexShrink:0,padding:0,fontFamily:"inherit"};
 const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"10px 16px",borderRadius:14,fontSize:17,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer",opacity:disabled?0.45:1,
@@ -2429,6 +2443,7 @@ function Stage({moment,frame,targets=[],onSpot}){
 // Every step sits in this frame: progress row, stage, controls, and the main button at the bottom.
 // `at` says what is on screen beyond the step, for a report: usually the line's key.
 function LessonFrame({ctx,at,stage,footer,children}){
+  useEffect(()=>()=>stopAudio(),[]);   // each step has its own frame, so leaving a step ends its sound
   return <div style={{height:"100dvh",background:C.bg,display:"flex",justifyContent:"center"}}>
     <div style={{width:"100%",maxWidth:480,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden"}}>
       <div style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",flexShrink:0}}>
@@ -2448,6 +2463,55 @@ function Verdict({ok,text}){
   return <div aria-live="polite" style={{display:"flex",gap:8,alignItems:"center",fontSize:17,fontWeight:800,color:ok?C.green:C.red}}>
     <span aria-hidden style={{fontSize:20}}>{ok?"✓":"✗"}</span><span>{text}</span>
   </div>;
+}
+// ── Asking: used by every question that is answered with Check (word lessons, sound lessons, scenes).
+// Tapping an answer only selects it, and plays it where it is Hungarian. Check marks it; Next takes Check's place.
+function CheckFooter({ready,res,onCheck,onNext}){
+  const at=useRef(0);   // when Check was tapped, so a double tap does not skip the result
+  return res
+    ?<button onClick={()=>{if(Date.now()-at.current>=400)onNext();}} style={bigBtn("primary")}>Next</button>
+    :<button disabled={!ready} onClick={()=>{at.current=Date.now();onCheck();}} style={bigBtn("teal",!ready)}>Check</button>;
+}
+// The question first, then what it asks about, centred. The auto margin, with Result's, centres the whole question.
+function Ask({q,children}){
+  return <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:8,textAlign:"center",marginTop:"auto",marginBottom:10}}>
+    <div style={{fontSize:24,fontWeight:700,color:C.text,lineHeight:1.2}}>{q}</div>
+    {children}
+  </div>;
+}
+// The thing asked about. Longer words are set smaller, so they stay on one or two lines.
+function AskWord({text,lang}){
+  return <div lang={lang} style={{fontSize:text.length<=8?46:text.length<=14?36:28,fontWeight:900,color:C.text,lineHeight:1.1}}>{text}</div>;
+}
+// Right or wrong, under the answers. `reserve` keeps its height before Check, so nothing moves.
+function Result({res,text,note,reserve=true,children}){
+  return <div aria-live="polite" style={{marginTop:"auto",minHeight:reserve?88:0,flexShrink:0,paddingBottom:4,display:"flex",flexDirection:"column",alignItems:"center",textAlign:"center"}}>
+    {res&&<>
+      <Verdict ok={res.ok} text={text||(res.ok?"Ügyes vagy!":"Not quite.")}/>
+      {children&&<div lang="hu" style={{fontSize:24,fontWeight:800,color:C.text,lineHeight:1.2}}>{children}</div>}
+      <div style={{fontSize:15,color:C.sub}}>{note}{note&&res.again&&" · "}{res.again&&"You'll see it again"}</div>
+    </>}
+  </div>;
+}
+// On an answer that plays when tapped.
+function SpeakerIcon(){
+  return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}>
+    <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>
+  </svg>;
+}
+function answerStyle(res,id,rightId,sel){
+  const right=!!res&&id===rightId, wrong=!!res&&!right&&sel===id;
+  return {...bigBtn(right?"teal":!res&&sel===id?"mustard":"card"),border:`2.5px solid ${wrong?C.red:C.border}`,minHeight:56,cursor:res?"default":"pointer"};
+}
+// One Hungarian answer: tapping it selects it and plays it. `en` is a second line.
+function HuAnswer({id,hu,en,res,sel,rightId,onTap,minHeight=56}){
+  return <button disabled={!!res} aria-pressed={sel===id} onClick={onTap} style={{...answerStyle(res,id,rightId,sel),minHeight,display:"flex",alignItems:"center",gap:10,textAlign:"left"}}>
+    <span style={{flex:1,minWidth:0}}>
+      <span lang="hu" style={{display:"block",fontSize:20,lineHeight:1.2}}>{hu}</span>
+      {en&&<span style={{display:"block",fontSize:15,fontWeight:400}}>{en}</span>}
+    </span>
+    {!res&&<SpeakerIcon/>}
+  </button>;
 }
 const lineAt=(moment,line)=>`${lineKey(moment,line)}, "${line.hu}" (${line.en})`;
 function LineBlock({line}){
@@ -2533,7 +2597,7 @@ function SceneStep({moment,ctx,onNext}){
 // ── Meet: hear it, learn what it means, say it.
 function MeetStep({moment,line,ctx,onNext}){
   const [en,setEn]=useState(false);
-  useEffect(()=>{if(ctx.auto)playLine(moment,line);},[]);
+  useAutoPlay(ctx.auto,()=>playLine(moment,line));
   return <LessonFrame ctx={ctx} at={lineAt(moment,line)}
     stage={<Stage moment={moment} frame={line.frame} targets={line.targets}/>}
     footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>I said it</button>}>
@@ -2555,35 +2619,32 @@ function MeetStep({moment,line,ctx,onNext}){
 function Question({moment,q,ctx,res,judge,onNext}){
   const line=getLine(moment,q.line);
   const [placed,setPlaced]=useState([]);          // make: indices into q.tiles, in order
+  const [sel,setSel]=useState(null);              // which: the line selected, not yet checked
   const [revealed,setRevealed]=useState(false);   // find: Hungarian shown on request
   const [silent,setSilent]=useState(false);       // find: the clip would not play
   const hear=()=>playLine(moment,line,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(q.type==="find"&&ctx.auto)hear();},[]);
+  useAutoPlay(q.type==="find"&&ctx.auto,hear);
   const frame=res&&res.ok&&q.after?q.after:(q.frame||line.frame);
   const answered=!!res;
 
   const tapSpot=name=>{if(answered)return;judge(checkAnswer(moment,q,name),name);playLine(moment,line);};
-  const tapTile=i=>{
-    if(answered)return;
-    const next=[...placed,i];
-    setPlaced(next);
-    if(next.length===lineTokens(line.hu).length){
-      const said=next.map(j=>q.tiles[j]);
-      judge(checkAnswer(moment,q,said),said);
-      playLine(moment,line);
-    }
-  };
+  const full=placed.length===lineTokens(line.hu).length;
+  const tapTile=i=>{if(!answered&&!full)setPlaced([...placed,i]);};
   const untap=k=>{if(!answered)setPlaced(placed.filter((_,x)=>x!==k));};
-  const pick=id=>{if(answered)return;judge(checkAnswer(moment,q,id),id);playLine(moment,line);};
+  const check=()=>{
+    const a=q.type==="make"?placed.map(j=>q.tiles[j]):sel;
+    judge(checkAnswer(moment,q,a),a);
+    playLine(moment,line);
+  };
 
-  let controls=null, verdict=null, chosen=null;
-  if(answered&&q.type==="which")chosen=getLine(moment,res.answer);
-  if(answered){
-    if(res.ok)verdict=<Verdict ok text="Ügyes vagy!"/>;
-    else if(q.type==="find")verdict=<Verdict ok={false} text={`Not quite. That's ${moment.spots[res.answer].en}.`}/>;
-    else if(q.type==="which")verdict=<Verdict ok={false} text={`Not quite. "${chosen.hu}" means "${chosen.en}".`}/>;
-    else verdict=<Verdict ok={false} text="Not quite. This is the line:"/>;
+  let controls=null, verdict=null;
+  if(answered&&!res.ok){
+    const chosen=q.type==="which"?getLine(moment,res.answer):null;
+    verdict=q.type==="find"?`Not quite. That's ${moment.spots[res.answer].en}.`
+      :chosen?`Not quite. "${chosen.hu}" means "${chosen.en}".`
+      :"Not quite. This is the line:";
   }
+  const cue=<div style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.25,textAlign:"center"}}>{line.cue}</div>;
 
   if(q.type==="find"){
     const showWords=revealed||(silent&&ctx.huVoiceAvail===false)||answered;
@@ -2597,45 +2658,48 @@ function Question({moment,q,ctx,res,judge,onNext}){
         :<button onClick={()=>setRevealed(true)} style={{...bigBtn("card"),width:"auto",alignSelf:"flex-start",border:"none",background:"none",textDecoration:"underline",minHeight:44}}>Show me the words</button>}
     </>;
   }
-  if(q.type==="make"){
-    const n=lineTokens(line.hu).length;
-    controls=<>
-      <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap",minHeight:48}}>
-        {Array.from({length:n},(_,k)=>{
-          const j=placed[k];
-          return j!==undefined
-            ?<button key={k} lang="hu" aria-label={`Remove ${q.tiles[j]}`} onClick={()=>untap(k)} style={tileStyle(answered)}>{q.tiles[j]}</button>
-            :<div key={k} aria-hidden style={{minWidth:72,minHeight:48,boxSizing:"border-box",border:`2px dashed ${C.sub}`,borderRadius:12}}/>;
-        })}
-      </div>
-      {answered?<LineBlock line={line}/>:<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        {q.tiles.map((t,i)=>placed.includes(i)
-          // A used tile keeps its slot (hidden, so it neither shows nor takes taps); the others never move.
-          ?<button key={i} aria-hidden tabIndex={-1} disabled style={{...tileStyle(true),visibility:"hidden"}}>{t}</button>
-          :<button key={i} lang="hu" onClick={()=>tapTile(i)} style={tileStyle(false)}>{t}</button>)}
-      </div>}
-    </>;
-  }
-  if(q.type==="which"){
-    controls=<>
-      <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
-      {answered?<LineBlock line={line}/>:q.options.map(id=>{const o=getLine(moment,id);return <div key={id} style={{display:"flex",gap:8,alignItems:"center"}}>
-        <button lang="hu" onClick={()=>pick(id)} style={{...bigBtn("card"),flex:1,textAlign:"left",fontSize:18}}>{o.hu}</button>
-        <PlayBtn size={44} label={`Play ${o.hu}`} onClick={()=>playLine(moment,o)}/>
-      </div>;})}
-    </>;
-  }
+  if(q.type==="make")controls=<>
+    {cue}
+    <TileAnswer tiles={q.tiles} n={lineTokens(line.hu).length} placed={placed} done={answered} onTap={tapTile} onUntap={untap}/>
+  </>;
+  if(q.type==="which")controls=<>
+    {cue}
+    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {/* Once checked, only the right line and the one chosen stay, to leave room for the result. */}
+      {q.options.filter(id=>!answered||id===line.id||id===sel).map(id=>{const o=getLine(moment,id);
+        return <HuAnswer key={id} id={id} hu={o.hu} res={res} sel={sel} rightId={line.id} minHeight={50} onTap={()=>{setSel(id);playLine(moment,o);}}/>;})}
+    </div>
+  </>;
 
   return <LessonFrame ctx={ctx} at={`${lineAt(moment,line)}, "${q.type}" question${answered?res.ok?", answered right":", answered wrong":""}`}
     stage={<Stage moment={moment} frame={frame} targets={answered?line.targets:[]} onSpot={q.type==="find"&&!answered?tapSpot:null}/>}
-    footer={answered?<button onClick={onNext} style={bigBtn("primary")}>Next</button>:null}>
+    footer={q.type==="find"
+      ?answered?<button onClick={onNext} style={bigBtn("primary")}>Next</button>:null
+      :<CheckFooter ready={q.type==="make"?full:!!sel} res={res} onCheck={check} onNext={onNext}/>}>
     {controls}
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {verdict}
-      {answered&&!res.ok&&res.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+    {q.type==="find"
+      ?<Result res={res} text={verdict} reserve={false}/>
+      :<Result res={res} text={verdict} note={line.en} reserve={false}>{q.type==="make"?line.hu:null}</Result>}
   </LessonFrame>;
+}
+// Gaps to fill and the tiles to fill them with. A used tile keeps its place, hidden, so the others never move.
+function TileAnswer({tiles,n,placed,done,onTap,onUntap}){
+  const row={display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center"};
+  return <>
+    <div style={{...row,minHeight:48}}>
+      {Array.from({length:n},(_,k)=>{
+        const j=placed[k];
+        return j!==undefined
+          ?<button key={k} lang="hu" aria-label={`Remove ${tiles[j]}`} disabled={done} onClick={()=>onUntap(k)} style={tileStyle(done)}>{tiles[j]}</button>
+          :<div key={k} aria-hidden style={{minWidth:72,minHeight:48,boxSizing:"border-box",border:`2px dashed ${C.sub}`,borderRadius:12}}/>;
+      })}
+    </div>
+    {!done&&<div style={row}>
+      {tiles.map((t,i)=>placed.includes(i)
+        ?<button key={i} aria-hidden tabIndex={-1} disabled style={{...tileStyle(true),visibility:"hidden"}}>{t}</button>
+        :<button key={i} lang="hu" onClick={()=>onTap(i)} style={tileStyle(false)}>{t}</button>)}
+    </div>}
+  </>;
 }
 function tileStyle(disabled){
   return {minWidth:72,minHeight:48,padding:"8px 14px",boxSizing:"border-box",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer"};
@@ -2670,7 +2734,7 @@ function TwistExchange({moment,ex,ctx,go,onEnding}){
   const child=getLine(moment,ex.says);
   const [chosen,setChosen]=useState(null);
   const [used,setUsed]=useState([]);
-  useEffect(()=>{if(ctx.auto)playLine(moment,child);},[]);
+  useAutoPlay(ctx.auto,()=>playLine(moment,child));
   const left=ex.replies.filter(r=>!used.includes(r.line));
   const pick=r=>{setChosen(r);if(r.end)onEnding(`${ex.says}.${r.line}`);playLine(moment,getLine(moment,r.line));};
   let footer=null;
@@ -2702,7 +2766,7 @@ function TwistStep({moment,ctx,go,onEnding}){
 function TonightStep({moment,ctx,statsApi,onDone}){
   const [pick,setPick]=useState(null);
   const praise=getLine(moment,"praise");
-  useEffect(()=>{if(ctx.auto)playLine(moment,praise);},[]);
+  useAutoPlay(ctx.auto,()=>playLine(moment,praise));
   return <LessonFrame ctx={ctx}
     stage={<Stage moment={moment} frame={lastFrame(moment)}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
@@ -2757,16 +2821,6 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
 
 // ─── WORD LESSON PLAYER ───────────────────────────────────────────────────
 // ── Word lesson: meet, hear, pick, build phrases, then finish. Misses come back once.
-function wordOpt(res,id,rightId){
-  const right=!!res&&id===rightId, wrong=!!res&&!right&&res.chosen===id;
-  return {...bigBtn(right?"teal":"card"),minHeight:56,cursor:res?"default":"pointer",...(wrong?{border:`2.5px solid ${C.red}`}:{})};
-}
-function WordReveal({word}){
-  return <div>
-    <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{word.hu}</div>
-    <div style={{fontSize:16,color:C.sub}}>{word.en}</div>
-  </div>;
-}
 function WordIntro({lesson,ctx,onStart}){
   const pics=lesson.words.map(getWord).filter(w=>w.pic);
   return <LessonFrame ctx={ctx}
@@ -2784,7 +2838,7 @@ function WordIntro({lesson,ctx,onStart}){
 }
 function WordMeet({word,ctx,onNext}){
   const settled=useSettled();
-  useEffect(()=>{if(ctx.auto)playWord(word);},[]);
+  useAutoPlay(ctx.auto,()=>playWord(word));
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     {word.pic&&<WordPic word={word} style={{width:200,height:200,alignSelf:"center",flexShrink:0}}/>}
     <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -2799,88 +2853,59 @@ function WordMeet({word,ctx,onNext}){
   </LessonFrame>;
 }
 function WordHear({word,options,ctx,res,answer,next}){
-  const [silent,setSilent]=useState(false);
+  const [silent,setSilent]=useState(false), [sel,setSel]=useState(null);
   const hear=()=>playWord(word,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(ctx.auto)hear();},[]);
+  useAutoPlay(ctx.auto,hear);
   const opts=options.map(getWord), pics=opts.every(w=>w.pic);
-  const pick=id=>{if(!res)answer(id===word.id,id,word.id);};
-  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <PlayBtn label={`Play ${word.hu}`} onClick={hear}/>
-      <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>What does it mean?</div>
-    </div>
-    {silent&&ctx.huVoiceAvail===false&&!res&&<div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text}}>{word.hu}</div>}
+  const check=()=>{answer(sel===word.id,sel,word.id);hear();};
+  // The answers stay silent: hearing their Hungarian would give the right one away.
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="What does this mean?">
+      <PlayBtn size={76} label={`Play ${word.hu}`} onClick={hear}/>
+      {silent&&ctx.huVoiceAvail===false&&!res&&<div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text}}>{word.hu}</div>}
+    </Ask>
     {pics
       ?<div style={{display:"flex",gap:8}}>
-        {opts.map(w=><button key={w.id} aria-label={w.en} disabled={!!res} onClick={()=>pick(w.id)}
-          style={{...wordOpt(res,w.id,word.id),flex:1,minWidth:0,padding:4,alignItems:"center",justifyContent:"center",display:"flex"}}>
-          <WordPic word={w} style={{width:100,height:100}}/>
+        {opts.map(w=><button key={w.id} aria-label={w.en} aria-pressed={sel===w.id} disabled={!!res} onClick={()=>setSel(w.id)}
+          style={{...answerStyle(res,w.id,word.id,sel),flex:1,minWidth:0,padding:4,alignItems:"center",justifyContent:"center",display:"flex"}}>
+          <WordPic word={w} style={{width:"100%"}}/>
         </button>)}
       </div>
       :<div style={{display:"flex",flexDirection:"column",gap:8}}>
-        {opts.map(w=><button key={w.id} disabled={!!res} onClick={()=>pick(w.id)} style={{...wordOpt(res,w.id,word.id),textAlign:"left",fontSize:18}}>{w.en}</button>)}
+        {opts.map(w=><button key={w.id} aria-pressed={sel===w.id} disabled={!!res} onClick={()=>setSel(w.id)} style={{...answerStyle(res,w.id,word.id,sel),textAlign:"left",fontSize:18}}>{w.en}</button>)}
       </div>}
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/><WordReveal word={word}/></>}
-      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+    <Result res={res} note={word.en}>{word.hu}</Result>
   </LessonFrame>;
 }
 function WordPick({word,options,ctx,res,answer,next}){
-  const pick=id=>{if(res)return;answer(id===word.id,id,word.id);playWord(word);};
-  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    {word.pic&&<WordPic word={word} style={{width:120,height:120,alignSelf:"center",flexShrink:0}}/>}
-    <div style={{fontSize:24,fontWeight:800,color:C.text,lineHeight:1.2}}>{word.en}</div>
-    <div style={{fontSize:18,fontWeight:700,color:C.text}}>How do you say it?</div>
+  const [sel,setSel]=useState(null);
+  const check=()=>{answer(sel===word.id,sel,word.id);playWord(word);};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="How do you say:">
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:14}}>
+        {word.pic&&<WordPic word={word} style={{width:84,height:84,flexShrink:0}}/>}
+        <AskWord text={word.en}/>
+      </div>
+    </Ask>
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
-      {options.map(getWord).map(w=><button key={w.id} lang="hu" disabled={!!res} onClick={()=>pick(w.id)} style={{...wordOpt(res,w.id,word.id),textAlign:"left",fontSize:20}}>{w.hu}</button>)}
+      {options.map(getWord).map(w=><HuAnswer key={w.id} id={w.id} hu={w.hu} res={res} sel={sel} rightId={word.id} onTap={()=>{setSel(w.id);playWord(w);}}/>)}
     </div>
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {res&&<Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/>}
-      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+    <Result res={res} note={word.pr}>{word.hu}</Result>
   </LessonFrame>;
 }
 function WordPhrase({phrase,step,ctx,res,answer,next}){
   const [placed,setPlaced]=useState([]);   // indices into step.tiles, in order
-  const want=plainTokens(phrase.hu), n=want.length;
-  const tap=i=>{
-    if(res)return;
-    const nx=[...placed,i];
-    setPlaced(nx);
-    if(nx.length===n){
-      const said=nx.map(j=>step.tiles[j]);
-      answer(JSON.stringify(said)===JSON.stringify(want),said);
-      playPhrase(phrase);
-    }
+  const want=plainTokens(phrase.hu), full=placed.length===want.length;
+  const check=()=>{
+    const said=placed.map(j=>step.tiles[j]);
+    answer(JSON.stringify(said)===JSON.stringify(want),said);
+    playPhrase(phrase);
   };
-  const untap=k=>{if(!res)setPlaced(placed.filter((_,x)=>x!==k));};
-  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.25}}>{phrase.en}</div>
-    <div style={{fontSize:15,color:C.sub}}>Tap the words in order.</div>
-    <div style={{display:"flex",gap:8,flexWrap:"wrap",minHeight:48}}>
-      {Array.from({length:n},(_,k)=>{
-        const j=placed[k];
-        return j!==undefined
-          ?<button key={k} lang="hu" aria-label={`Remove ${step.tiles[j]}`} disabled={!!res} onClick={()=>untap(k)} style={tileStyle(!!res)}>{step.tiles[j]}</button>
-          :<div key={k} aria-hidden style={{minWidth:72,minHeight:48,boxSizing:"border-box",border:`2px dashed ${C.sub}`,borderRadius:12}}/>;
-      })}
-    </div>
-    {res
-      ?<div>
-        <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}>{phrase.hu}</div>
-        {phrase.pr&&<div style={{fontSize:16,color:C.sub}}>{phrase.pr}</div>}
-      </div>
-      :<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        {step.tiles.map((t,i)=>placed.includes(i)
-          // A used tile keeps its place, hidden, so the others never move.
-          ?<button key={i} aria-hidden tabIndex={-1} disabled style={{...tileStyle(true),visibility:"hidden"}}>{t}</button>
-          :<button key={i} lang="hu" onClick={()=>tap(i)} style={tileStyle(false)}>{t}</button>)}
-      </div>}
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {res&&<Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/>}
-      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={full} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="How do you say:"><AskWord text={phrase.en}/></Ask>
+    <TileAnswer tiles={step.tiles} n={want.length} placed={placed} done={!!res}
+      onTap={i=>{if(!full)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
+    <Result res={res} note={phrase.pr}>{phrase.hu}</Result>
   </LessonFrame>;
 }
 function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
@@ -2973,16 +2998,16 @@ function HuWord({word,sound,blank=false}){
     ?<span role="img" aria-label="missing letter" style={{display:"inline-block",width:"0.7em",borderBottom:`3px solid ${C.text}`}}>&nbsp;</span>
     :<span style={{color:C.red,fontWeight:900,textDecoration:"underline",textDecorationThickness:3,textUnderlineOffset:4}}>{cut[1]}</span>}{cut[2]}</>;
 }
-// After an answer: the whole word with its guide.
-function WordGuide({word,sound}){
-  return <div>
-    <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.15}}><HuWord word={word} sound={sound}/></div>
-    <div lang="hu" style={{fontSize:16,color:C.sub}}>{word.pr}</div>
-  </div>;
-}
 // Shown under the play button when there is no sound to go by.
 function CantHear({onClick}){
   return <button onClick={onClick} style={{background:"none",border:"none",color:C.teal,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"inherit",minHeight:44,padding:"0 6px"}}>Can't hear it?</button>;
+}
+// The play button with "Can't hear it?" or the word's guide under it. It keeps its height, so the answers never move.
+function HearIt({label,onPlay,guide,pr,res,onAsk}){
+  return <div style={{display:"flex",flexDirection:"column",alignItems:"center"}}>
+    <PlayBtn size={76} label={label} onClick={onPlay}/>
+    <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{pr}</span>:!res&&<CantHear onClick={onAsk}/>}</div>
+  </div>;
 }
 function SoundIntro({lesson,ctx,onStart}){
   return <LessonFrame ctx={ctx}
@@ -3002,7 +3027,7 @@ function SoundMeet({sound,ctx,onNext}){
   const settled=useSettled();
   const w=getSoundWord(sound.word);
   const play=()=>playWord(w);
-  useEffect(()=>{if(ctx.auto)play();},[]);
+  useAutoPlay(ctx.auto,play);
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
     <div lang="hu" style={{fontSize:sound.letter.length>3?40:72,fontWeight:900,color:C.text,lineHeight:1}}>{sound.letter}</div>
     {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{`Under each word, we write this sound as ${sound.guide}`}</div>}
@@ -3020,84 +3045,57 @@ function SoundMeet({sound,ctx,onNext}){
 }
 // Fill in the missing letter by ear. Without sound, the guide shows instead, so it can still be answered.
 function SoundSpell({sound,options,ctx,res,answer,next}){
-  const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false);
+  const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false), [sel,setSel]=useState(null);
   const w=getSoundWord(sound.word);
   const hear=()=>playWord(w,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(ctx.auto)hear();},[]);
-  const guide=!ctx.auto||silent||asked;
-  const pick=opt=>{if(!res)answer(opt===sound.letter,opt,sound.id);};
-  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>What's missing?</div>
-    <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0,width:96}}>
-        <PlayBtn label={`Play ${w.hu}`} onClick={hear}/>
-        {/* Keeps its height, so the answers never move. */}
-        <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{w.pr}</span>:!res&&<CantHear onClick={()=>setAsked(true)}/>}</div>
-      </div>
-      <div style={{minWidth:0}}>
-        <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}><HuWord word={w} sound={sound} blank={!res}/></div>
-        <div style={{fontSize:17,color:C.text}}>{w.en}</div>
-      </div>
-    </div>
+  useAutoPlay(ctx.auto,hear);
+  const check=()=>{answer(sel===sound.letter,sel,sound.id);hear();};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="What's missing?">
+      <HearIt label={`Play ${w.hu}`} onPlay={hear} guide={!ctx.auto||silent||asked} pr={w.pr} res={res} onAsk={()=>setAsked(true)}/>
+      <div lang="hu" style={{fontSize:36,fontWeight:900,color:C.text,lineHeight:1.15}}><HuWord word={w} sound={sound} blank={!res}/></div>
+      <div style={{fontSize:17,color:C.text}}>{w.en}</div>
+    </Ask>
     <div style={{display:"flex",gap:8}}>
-      {options.map(opt=><button key={opt} lang="hu" disabled={!!res} onClick={()=>pick(opt)}
-        style={{...wordOpt(res,opt,sound.letter),flex:1,minWidth:0,padding:"4px 6px",fontSize:24,fontWeight:800}}>{opt}</button>)}
+      {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)}
+        style={{...answerStyle(res,opt,sound.letter,sel),flex:1,minWidth:0,padding:"4px 6px",fontSize:24,fontWeight:800}}>{opt}</button>)}
     </div>
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":`Not quite. It's ${sound.letter}.`}/><WordGuide word={w} sound={sound}/></>}
-      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+    <Result res={res} text={res&&!res.ok?`Not quite. It's ${sound.letter}.`:null} note={w.pr}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
-// Read the word and pick its guide. Nothing plays before the answer; the clip plays after it.
+// Read the word and pick its guide. Nothing plays before Check: two of the guides are not real words.
 function SoundRead({sound,options,ctx,res,answer,next}){
+  const [sel,setSel]=useState(null);
   const w=getSoundWord(sound.word);
-  const pick=opt=>{if(res)return;answer(opt===w.pr,opt,sound.id);playWord(w);};
-  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>How is it said?</div>
-    <div>
-      <div lang="hu" style={{fontSize:34,fontWeight:800,color:C.text,lineHeight:1.15}}>{w.hu}</div>
+  const check=()=>{answer(sel===w.pr,sel,sound.id);playWord(w);};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="How do you say this word?">
+      <AskWord text={w.hu} lang="hu"/>
       <div style={{fontSize:17,color:C.text}}>{w.en}</div>
-    </div>
+    </Ask>
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
-      {options.map(opt=><button key={opt} lang="hu" disabled={!!res} onClick={()=>pick(opt)} style={{...wordOpt(res,opt,w.pr),textAlign:"left",fontSize:20}}>{opt}</button>)}
+      {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)} style={{...answerStyle(res,opt,w.pr,sel),textAlign:"left",fontSize:20}}>{opt}</button>)}
     </div>
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/><WordGuide word={w} sound={sound}/></>}
-      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+    <Result res={res} note={w.pr}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
 // Hear one word of a pair and say which it was. `word` is a SOUND_WORDS id; `options` the pair's ids.
 function SoundPair({word,options,ctx,res,answer,next}){
-  const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false);
+  const [silent,setSilent]=useState(false), [asked,setAsked]=useState(false), [sel,setSel]=useState(null);
   const [order]=useState(()=>shuffle(options));   // a new order each time the step is shown
   const target=getSoundWord(word);
   const hear=()=>playWord(target,{onFail:()=>setSilent(true)});
-  useEffect(()=>{if(ctx.auto)hear();},[]);
-  const guide=!ctx.auto||silent||asked;
-  const pick=id=>{if(res)return;answer(id===word,id,word);playWord(target);};
-  return <LessonFrame ctx={ctx} footer={res?<button onClick={next} style={bigBtn("primary")}>Next</button>:null}>
-    <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>Which one do you hear?</div>
-    <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flexShrink:0,width:96}}>
-        <PlayBtn label="Play" onClick={hear}/>
-        {/* Keeps its height, so the answers never move. */}
-        <div style={{minHeight:44,display:"flex",alignItems:"center"}}>{guide?<span lang="hu" style={{fontSize:15,color:C.sub}}>{target.pr}</span>:!res&&<CantHear onClick={()=>setAsked(true)}/>}</div>
-      </div>
-      <div style={{fontSize:17,color:C.text,lineHeight:1.3}}>Tap the word you hear.</div>
-    </div>
+  useAutoPlay(ctx.auto,hear);
+  const check=()=>{answer(sel===word,sel,word);hear();};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q="Which one do you hear?">
+      <HearIt label="Play" onPlay={hear} guide={!ctx.auto||silent||asked} pr={target.pr} res={res} onAsk={()=>setAsked(true)}/>
+    </Ask>
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
-      {order.map(id=>{const o=getSoundWord(id);return <button key={id} disabled={!!res} onClick={()=>pick(id)}
-        style={{...wordOpt(res,id,word),textAlign:"left",display:"flex",flexDirection:"column",gap:2}}>
-        <span lang="hu" style={{fontSize:22,fontWeight:800}}>{o.hu}</span>
-        <span style={{fontSize:15,fontWeight:400,color:"inherit"}}>{o.en}</span>
-      </button>;})}
+      {order.map(id=>{const o=getSoundWord(id);return <HuAnswer key={id} id={id} hu={o.hu} en={o.en} res={res} sel={sel} rightId={word}
+        onTap={()=>{setSel(id);playWord(o,{onFail:()=>setSilent(true)});}}/>;})}
     </div>
-    <div style={{marginTop:"auto",paddingBottom:6,display:"flex",flexDirection:"column",gap:6}}>
-      {res&&<><Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite."}/><WordGuide word={target}/></>}
-      {res?.again&&<div aria-live="polite" style={{fontSize:15,color:C.sub}}>You'll see it again.</div>}
-    </div>
+    <Result res={res} note={target.pr}>{target.hu}</Result>
   </LessonFrame>;
 }
 function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){

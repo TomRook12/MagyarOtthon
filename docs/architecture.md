@@ -77,6 +77,8 @@ Reaching a Twist Ending saves it straight away (`recordEnding`), so closing the 
 `WordLessonPlayer` runs one `WORD_LESSONS[]` entry, built by `buildWordLesson()`. Each pair of words is met and heard,
 then every word is picked from three options, then the phrases are built from tiles. A word missed once comes back
 once. `WordFinish` writes the result: each word's schedule (`markWord`) and one run of the lesson (`finishWordLesson`).
+Tapping an answer only selects it, and plays it when it is Hungarian; **Check** marks it, then **Next** takes its place. The
+sound lessons and the scene questions `which` and `make` work the same way; `find` is answered by one tap in the picture.
 A word that has a picture shows a crop of a Scene picture (`WordPic`). Audio goes
 through `playWord()` and `playPhrase()`, which reuse a Scene clip where a phrase names one.
 
