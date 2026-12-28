@@ -42,6 +42,10 @@ def main():
     for p in app["SENTENCES"]:                       # a parent sentence that failed its check can be remade the same way
         if p.get("audio") and "clip" not in p:
             lines[p["id"]], folder[p["id"]] = p["hu"], p["audio"]
+    for item in app["CHATS"] + app["STORIES"]:
+        for l in item["lines"]:
+            if l["who"] == "parent":
+                lines[l["id"]], folder[l["id"]] = l["hu"], item["audio"]
     intro = np.concatenate([g.ffmpeg_resample(voice.take("Ismételd utánam ezt a szót:", 1)[0], g.OUT_SR, 16000),
                             np.zeros(3200, np.float32)])
     for i in sys.argv[3:]:
