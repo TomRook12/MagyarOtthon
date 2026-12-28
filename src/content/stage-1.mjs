@@ -75,7 +75,7 @@ export const MOMENTS=[
     },
     lines:[
       {id:"come",who:"parent",hu:"Gyere, öltözz fel!",pr:"DYE-re, ÖL-tözz fel",en:"Come on, get dressed!",cue:"Morning. They're still in pyjamas and not moving.",frame:"refuse",targets:["clothes"],decoy:"zokni"},
-      {id:"where",who:"parent",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",cue:"One sock has gone missing. Ask where it is.",frame:"search",targets:["bed"],decoy:"nadrágod"},
+      {id:"where",who:"parent",hu:"Hol a zoknid?",pr:"hol o ZOK-nid",en:"Where's your sock?",cue:"One sock has gone missing. Ask where it is.",frame:"search",targets:["bed"],decoy:"nadrágod"},
       {id:"found",who:"parent",hu:"Itt a zokni!",pr:"itt o ZOK-ni",en:"Here's the sock!",cue:"You've spotted the missing one. Tell them.",frame:"cat",targets:["cat"],decoy:"hol"},
       {id:"trousers",who:"parent",hu:"Vedd fel a nadrágod!",pr:"vedd fel o NOD-rá-god",en:"Put your trousers on!",cue:"They're holding them, not wearing them. Tell them what to do.",frame:"dressed",targets:["trousers"],decoy:"zokni"},
       {id:"wont",who:"child",hu:"Nem akarok öltözni!",pr:"nem O-ko-rok ÖL-töz-ni",en:"I don't want to get dressed!"},
@@ -410,6 +410,7 @@ export const WORDS=[
   {id:"taskad",hu:"táskád",pr:"TÁSH-kád",en:"your bag",pic:["out-door", "refuse", "bag"]},
   {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "found", "pencil"]},
   {id:"nadragod",hu:"nadrágod",pr:"NOD-rá-god",en:"your trousers",pic:["dress-up", "dressed", "trousers"]},
+  {id:"zoknid",hu:"zoknid",pr:"ZOK-nid",en:"your sock"},
   {id:"oltozz",hu:"öltözz fel",pr:"ÖL-tözz fel",en:"get dressed"},
   {id:"vedd",hu:"vedd fel",pr:"vedd fel",en:"put on"},
   {id:"akarok",hu:"nem akarok",pr:"nem O-ko-rok",en:"I don't want to"},
@@ -444,7 +445,7 @@ export const WORD_LESSONS=[
   { id:"here-where", title:"Here and where", sub:"Small words that do a lot", words:["a", "itt", "hol", "ugyes"],
     phrases:[
       {id:"p-here-where-1",hu:"Itt a kacsa!",pr:"itt o KO-cho",en:"Here's the duck!",clip:["bath", "duck"]},
-      {id:"p-here-where-2",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?",clip:["dress", "where"]},
+      {id:"p-here-where-2",hu:"Hol a zokni?",pr:"hol o ZOK-ni",en:"Where's the sock?"},
       {id:"p-here-where-3",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",clip:["park", "ball"]},
       {id:"p-here-where-4",hu:"Hol a maci?",pr:"hol o MO-tsi",en:"Where's the teddy?",clip:["bed", "where"]},
     ] },
@@ -468,7 +469,7 @@ export const WORD_LESSONS=[
       {id:"p-bath-words-1",hu:"Meleg a víz!",pr:"ME-leg o víz",en:"The water's warm!"},
       {id:"p-bath-words-2",hu:"Gyere a kádba!",pr:"DYE-re o KÁD-bo",en:"Come into the bath!",clip:["bath", "come"]},
     ] },
-  { id:"your-things", title:"Your things", sub:"On a thing, -d at the end means it's yours", words:["cipod", "kabatod", "taskad", "ceruzad", "nadragod"],
+  { id:"your-things", title:"Your things", sub:"On a thing, -d at the end means it's yours", words:["cipod", "kabatod", "taskad", "ceruzad", "nadragod", "zoknid"],
     phrases:[
       {id:"p-your-things-1",hu:"Hol a cipőd?",pr:"hol o TSI-pőd",en:"Where are your shoes?"},
       {id:"p-your-things-2",hu:"Itt a kabátod!",pr:"itt o KO-bá-tod",en:"Here's your coat!",clip:["door", "coat"]},

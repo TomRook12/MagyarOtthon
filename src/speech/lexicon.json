@@ -232,7 +232,7 @@
  {
   "scene": "dress-up",
   "id": "where",
-  "hu": "Hol a zokni?",
+  "hu": "Hol a zoknid?",
   "words": [
    {
     "text": "Hol",
@@ -253,14 +253,15 @@
     ]
    },
    {
-    "text": "zokni",
+    "text": "zoknid",
     "variants": [
      [
       "z",
       "o",
       "k",
       "n",
-      "i"
+      "i",
+      "d"
      ]
     ]
    }
