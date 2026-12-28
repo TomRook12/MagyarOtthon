@@ -210,7 +210,7 @@ Only part A is for approval now. Stop after it and use it at home for a week.
 
 ## Open questions
 
-- Who can be the fluent speaker? Nobody has checked the present Hungarian yet, and this multiplies it by 25. *Tom, before part B*
+- ~~Who can be the fluent speaker?~~ Tom's partner (2026-12-28). They check the Hungarian before part B, not before the trial.
 - Is one parent the learner, or both? If both, the partner chats in Stage 7 can be done together. *Tom, before Stage 5*
 - How old are the children? It decides when the child in the scenes grows up. *Tom, before Stage 3*
 

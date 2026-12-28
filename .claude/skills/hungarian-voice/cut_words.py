@@ -15,7 +15,7 @@ import generate as g
 
 LEADS = ("Igen, ", "A szó az, hogy: ", "Ez az a szó: ")
 NOISE = ((.5, .6), (.667, .8), (.3, .3))
-MAX_S = 1.3          # longer means part of the lead-in is still there
+MAX_S = 1.3          # for a word, plus .45 s for each further word; longer means part of the lead-in is still there
 
 
 def after_pause(a, sr=g.OUT_SR):
@@ -39,6 +39,9 @@ def main():
     folder = {w["id"]: w.get("audio", g.WORDS_DIR_NAME) for w in app["WORDS"]}
     lines = {l["id"]: l["hu"] for l in g.word_lines(app)}
     lines.update({w["id"]: w["hu"] for w in app["WORDS"]})
+    for p in app["SENTENCES"]:                       # a parent sentence that failed its check can be remade the same way
+        if p.get("audio") and "clip" not in p:
+            lines[p["id"]], folder[p["id"]] = p["hu"], p["audio"]
     intro = np.concatenate([g.ffmpeg_resample(voice.take("Ismételd utánam ezt a szót:", 1)[0], g.OUT_SR, 16000),
                             np.zeros(3200, np.float32)])
     for i in sys.argv[3:]:
@@ -52,12 +55,12 @@ def main():
                         continue
                     cfg = g.SynthesisConfig(length_scale=scale, noise_scale=ns, noise_w_scale=nw)
                     a = np.concatenate([c.audio_float_array for c in voice.piper.synthesize(
-                        lead + lines[i].rstrip("!?.") + ".", syn_config=cfg)]).astype(np.float32)
+                        lead + lines[i].rstrip("!.") + ("" if lines[i].endswith("?") else "."), syn_config=cfg)]).astype(np.float32)
                     cut = after_pause(a)
                     if cut is None:
                         continue
                     cut = g.trim(cut, g.OUT_SR)
-                    if len(cut) > MAX_S * g.OUT_SR:
+                    if len(cut) > (MAX_S + .45 * lines[i].count(" ")) * g.OUT_SR:
                         continue
                     g.encode(cut, tmp)
                     text = asr.text(np.concatenate([intro, g.pcm16k(tmp)]), 16000)

@@ -2989,17 +2989,20 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   const playing=useRef(false);
   const [over,setOver]=useState(false);
   const [round,setRound]=useState(0);
-  const listen=()=>{setI(0);setOver(false);setPhase("listen");setRound(n=>n+1);};
+  const listen=()=>{setI(0);setOver(false);setHeld(false);setPhase("listen");setRound(n=>n+1);};
   // Starts once the listening screen is up: leaving the screen before it stops all sound.
   useEffect(()=>{if(!round)return;playing.current=true;say(0);return()=>{playing.current=false;};},[round]);
   const stop=()=>{playing.current=false;stopAudio();};
-  const report=()=>{stop();setOver(true);onReport([`Story: ${item.title} (${item.id})`,`Step: ${phase}`,...(phase==="listen"?[`Line: ${line.id}, "${line.hu}"`]:phase==="ask"?[`Question: ${asks[i]?.q}`]:[])]);};
+  const [held,setHeld]=useState(false);   // stopped part way by Report
+  const carryOn=()=>{setHeld(false);playing.current=true;say(i);};
+  const report=()=>{if(playing.current)setHeld(true);stop();onReport([`Story: ${item.title} (${item.id})`,`Step: ${phase}`,...(phase==="listen"?[`Line: ${line.id}, "${line.hu}"`]:phase==="ask"?[`Question: ${asks[i]?.q}`]:[])]);};
   const ctx={onExit,onReport:report,huVoiceAvail,auto:true,filled:{intro:0,listen:2,ask:3+Math.min(i,2),read:6,done:6}[phase]};
   if(phase==="intro")return <StepIntro kind="t" item={item} ctx={ctx} onStart={listen}/>;
   if(phase==="listen")return <LessonFrame key="listen" ctx={ctx} stage={<Stage moment={scene} frame={line.frame}/>}
     footer={<div style={{display:"flex",gap:10}}>
       <button onClick={listen} style={{...bigBtn("card"),flex:1}}>Start again</button>
-      <button disabled={!over} onClick={()=>{stop();setI(0);setPhase("ask");}} style={{...bigBtn("primary",!over),flex:1}}>Questions</button>
+      {held?<button onClick={carryOn} style={{...bigBtn("primary"),flex:1}}>Carry on</button>
+        :<button disabled={!over} onClick={()=>{stop();setI(0);setPhase("ask");}} style={{...bigBtn("primary",!over),flex:1}}>Questions</button>}
     </div>}>
     <div aria-live="polite" style={{margin:"auto 0",textAlign:"center"}}>
       <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||"You"}</div>
@@ -3018,12 +3021,11 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
     </LessonFrame>;
   }
   if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();statsApi.finishStep("t",item.id);setPhase("done");}} style={bigBtn("primary")}>Next</button>}>
-    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Tap a line to hear it again. Say it with them.</div>
-    {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0}}>
+    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Tap a line, then say it too.</div>
+    {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
       <span style={{flex:1,minWidth:0}}>
-        <span style={{display:"block",fontSize:13,color:C.sub}}>{l.name||"You"}</span>
-        <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{l.hu}</span>
-        <span style={{display:"block",fontSize:14,color:C.sub}}>{l.en}</span>
+        <span lang="hu" style={{display:"block",fontSize:17,fontWeight:800,lineHeight:1.2}}>{l.hu}</span>
+        <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||"You"}: {l.en}</span>
       </span><SpeakerIcon/>
     </button>)}
   </LessonFrame>;
