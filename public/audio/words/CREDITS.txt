@@ -3,6 +3,7 @@ Hungarian voice clips — credits and licence
 Generated with Piper (VITS) voices run through piper-tts.
 Clips are trimmed, loudness-normalised and re-encoded from the model output.
 Takes were chosen by transcription with Whisper turbo (int8 ONNX export, run via sherpa-onnx).
+Clip not confirmed by the recogniser, needs a listen: zoknid (length_scale 1.45).
 
 Role: Word and phrase clips
 Voice: hu_HU-anna-medium

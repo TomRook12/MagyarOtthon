@@ -49,7 +49,7 @@ AI reviewer. No fluent speaker has read it yet.
 | You say | Guide | English |
 |---|---|---|
 | Gyere, öltözz fel! | DYE-re, ÖL-tözz fel | Come on, get dressed! |
-| Hol a zokni? | hol o ZOK-ni | Where's the sock? |
+| Hol a zoknid? | hol o ZOK-nid | Where's your sock? |
 | Itt a zokni! | itt o ZOK-ni | Here's the sock! |
 | Vedd fel a nadrágod! | vedd fel o NOD-rá-god | Put your trousers on! |
 
