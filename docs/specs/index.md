@@ -1,6 +1,6 @@
 # Spec Index
 
-_Updated: 2026-12-27_
+_Updated: 2026-12-28_
 
 ## Current architecture (Track → Band → Lesson)
 
@@ -27,6 +27,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [report-a-problem](report-a-problem.md) | Done | 7/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Tom to try both links on his phone |
 | [check-answers](check-answers.md) | In Progress | 6/6 | Hear and change an answer before tapping Check; bigger, centred questions | Built; Tom to merge and try it |
 | [scene-art-pool](scene-art-pool.md) | Done | 7/7 | One shared pool of scene props, a guard against missing legs, and a skill for drawing new scenes in the same style | Tom to look at the new pictures on his phone |
+| [path-to-b2](path-to-b2.md) | Draft | 0/8 (part A) | Eight Stages from today's Path to B2 speaking, with threads that build each idea up gradually. Based on the [CEFR assessment](../curriculum/cefr-assessment.md) | Tom to approve part A |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
