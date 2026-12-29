@@ -2353,7 +2353,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
     stage={<Stage moment={moment} frame={lastFrame(moment)}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>{BUTTON.myLine}</button>}>
     <Talk parent={praise.hu} labels={false}/>
-    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say tonight</div>
+    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say today</div>
     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
       {sayLines(moment).map(l=><button key={l.id} lang="hu" aria-pressed={pick===l.id}
         onClick={()=>{setPick(l.id);playLine(moment,l);}}
@@ -2763,7 +2763,7 @@ function SoundLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext,on
   if(step.type==="read")return <SoundRead key={pos} sound={sound} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
   return <SoundPair key={pos} word={step.word} options={step.options} ctx={ctx} res={res} answer={answer} next={next}/>;
 }
-// Every sound, to look up again. Opened from Your Hungarian.
+// Every sound, to look up again. Opened from Progress.
 function SoundsScreen({onBack}){
   const sounds=SOUND_LESSONS.flatMap(l=>l.sounds);
   return <div>
@@ -3096,7 +3096,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   </StepFinish>;
 }
 
-// ─── PATH SCREENS: home, your Hungarian, scene finished, practice ──────────────────────
+// ─── PATH SCREENS: tabs (home, lessons), progress, scene finished, practice ──────────────────────
 
 const DAY_NAMES=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 function plural(n,one,many=one+"s"){return `${n} ${n===1?one:many}`;}
@@ -3190,8 +3190,43 @@ function PathStep({step,stats,isNext,first,last,onOpen}){
   </button>;
 }
 
-const REVIEW_FIRST=8;   // a full round is due: Home offers it above the next step, which stays open to start
-function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSettings,onPractise}){
+// ── The tabs: Home (the four cards) and Lessons (the Path). The third is a placeholder.
+function CogIcon({size=26}){
+  const pt=(r,deg)=>{const a=deg*Math.PI/180;return `${(12+r*Math.cos(a)).toFixed(2)} ${(12+r*Math.sin(a)).toFixed(2)}`;};
+  const teeth=Array.from({length:8},(_,i)=>i*45).flatMap(a=>[pt(8,a-14),pt(11,a-9),pt(11,a+9),pt(8,a+14)]);
+  return <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" style={{display:"block"}}>
+    <path fill={C.silver} fillRule="evenodd" d={`M${teeth.join("L")}ZM15.5 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 1 0 7 0Z`}/>
+  </svg>;
+}
+function TabTop({title,sub,lang,onOpenSettings}){
+  return <div style={{padding:"18px 16px 14px",display:"flex",alignItems:"center",gap:10}}>
+    <div style={{flex:1}}>
+      <h1 lang={lang} style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{title}</h1>
+      <div style={{fontSize:14,color:C.sub,marginTop:2}}>{sub}</div>
+    </div>
+    <button onClick={onOpenSettings} title="Settings" aria-label="Settings"
+      style={{background:"none",border:"none",cursor:"pointer",padding:0,width:44,height:44,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}><CogIcon/></button>
+  </div>;
+}
+// `soon` tabs are greyed out and cannot be opened yet.
+const TABS=[
+  {id:"home",label:"Home",icon:<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>},
+  {id:"lessons",label:"Lessons",icon:<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>},
+  {id:"secret",label:"Titok",lang:"hu",soon:true,icon:<path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.2.7-1.7 1.3-1.7 2.7M12 18.6v.1"/>},
+];
+function TabBar({tab,onTab}){
+  return <nav aria-label="Main" style={{position:"fixed",bottom:0,left:"50%",transform:"translateX(-50%)",width:"100%",maxWidth:480,display:"flex",background:C.card,borderTop:`1px solid ${C.line}`,paddingBottom:"env(safe-area-inset-bottom)",zIndex:10}}>
+    {TABS.map(t=>{const on=t.id===tab;return <button key={t.id} disabled={t.soon} aria-current={on?"page":undefined} onClick={()=>onTab(t.id)}
+      style={{flex:1,height:TAB_BAR,padding:0,border:"none",background:"none",color:on?C.red:t.soon?C.silver:C.sub,opacity:t.soon?0.6:1,cursor:t.soon?"default":"pointer",fontFamily:"inherit",fontSize:13,fontWeight:on?800:700,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2}}>
+      <svg aria-hidden width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{t.icon}</svg>
+      <span lang={t.lang}>{t.label}</span>
+    </button>;})}
+  </nav>;
+}
+const TAB_BAR=60;
+const tabBody={padding:`4px 16px calc(${TAB_BAR+24}px + env(safe-area-inset-bottom))`};
+
+function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractise}){
   const {stats,answerTonight}=statsApi;
   const now=new Date();
   const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
@@ -3200,23 +3235,16 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
   const greet=hour<10?["Jó reggelt!","Good morning"]:hour<18?["Jó napot!","Good afternoon"]:["Jó estét!","Good evening"];
   const next=nextStep(stats);
   const good=suggestPlayed(stats,now);
+  // suggestPlayed falls back to any played scene, so only claim the time of day when it does suit.
+  const goodNow=!!good&&(good.hours||[]).some(([a,b])=>hour>=a&&hour<b);
   const when=hour<12?"this morning":hour<18?"this afternoon":"this evening";
   const daysWeek=weekDays(stats).filter(Boolean).length, due=getDuePractice(stats).length;
-  const reviewFirst=due>=REVIEW_FIRST;
-  // Only the level you are on starts open, so the path never looks like 21 things to do.
-  const [open,setOpen]=useState(()=>({[(next?.level||LEVELS[0]).id]:true}));
+  const cardName={fontSize:18,fontWeight:800,color:C.text};
   const startBtn={width:"100%",minHeight:48,marginTop:14,padding:13,borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer",fontFamily:"inherit"};
 
   return <div>
-    <div style={{padding:"18px 16px 14px",display:"flex",alignItems:"center",gap:10}}>
-      <div style={{flex:1}}>
-        <div lang="hu" style={{fontSize:28,fontWeight:900,color:C.text,letterSpacing:-0.5}}>{greet[0]}</div>
-        <div style={{fontSize:14,color:C.sub,marginTop:2}}>{greet[1]}</div>
-      </div>
-      <button onClick={onOpenSettings} title="Settings" aria-label="Settings"
-        style={{background:"none",border:"none",color:C.sub,fontSize:22,cursor:"pointer",padding:"4px 6px",minWidth:44,minHeight:44,flexShrink:0}}>⚙️</button>
-    </div>
-    <div style={{padding:"4px 16px 80px"}}>
+    <TabTop title={greet[0]} sub={greet[1]} lang="hu" onOpenSettings={onOpenSettings}/>
+    <div style={tabBody}>
       {pending&&answered!==pending.moment.id&&<div style={{background:C.mustard,borderRadius:16,padding:"16px",marginBottom:16}}>
         <div style={{fontSize:14,color:C.text}}>Last time you picked</div>
         <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
@@ -3228,13 +3256,14 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
         </div>
       </div>}
 
-      {reviewFirst&&<div style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:16}}>
-        <div style={{fontSize:18,fontWeight:800,color:C.text}}>First, a few old friends</div>
-        <div style={{fontSize:14,color:C.sub,margin:"2px 0 12px"}}>{due} to say again · {about(2)}</div>
-        <button onClick={onPractise} style={bigBtn("teal")}>Practise</button>
-      </div>}
+      <div style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:16}}>
+        <h2 style={cardName}>Daily practice</h2>
+        <div style={{fontSize:14,color:C.sub,marginTop:2}}>{due>0?`${due} to say again · ${about(2)}`:"Nothing due today. Words you learn come back here."}</div>
+        {due>0&&<button onClick={onPractise} style={{...bigBtn("teal"),marginTop:12}}>Practise</button>}
+      </div>
 
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
+        <h2 style={{...cardName,padding:next?"14px 16px 12px":"16px 16px 0"}}>Next lesson</h2>
         {next?<>
           <NextPic step={next}/>
           <div style={{padding:16}}>
@@ -3256,21 +3285,32 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
       {good&&!(next?.kind==="m"&&next.id===good.id)&&<button onClick={()=>onOpenStep(getStep(["m",good.id]))} style={{...rowBtn,marginTop:12}}>
         <span aria-hidden style={{display:"flex",flexShrink:0}}><ScenePicture moment={good} style={{width:48,height:48,borderRadius:10}}/></span>
         <span style={{flex:1,minWidth:0}}>
-          <span style={{display:"block",fontSize:13,color:C.sub}}>Good for {when}</span>
-          <span style={{display:"block",fontSize:16,fontWeight:800}}>{good.title}</span>
+          <span style={{display:"block",...cardName}}>Practice lesson</span>
+          <span style={{display:"block",fontSize:14,color:C.sub}}>{good.title}{goodNow&&` · good for ${when}`}</span>
         </span>
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
       </button>}
 
       <button onClick={onOpenProgress} style={{...rowBtn,marginTop:12,padding:"8px 12px"}}>
         <span style={{flex:1,minWidth:0}}>
-          <span style={{display:"block",fontSize:16,fontWeight:800}}>Your Hungarian</span>
+          <span style={{display:"block",...cardName}}>Progress</span>
           <span style={{display:"block",fontSize:14,color:C.sub}}>{[stats.days.length>0&&`${plural(daysWeek,"day")} this week`,due>0&&`${due} due today`].filter(Boolean).join(" · ")||"See what you've learned"}</span>
         </span>
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
       </button>
 
-      <h2 style={{fontSize:18,fontWeight:800,color:C.text,margin:"24px 0 10px"}}>Your path</h2>
+    </div>
+  </div>;
+}
+
+function LessonsScreen({statsApi,onOpenStep,onOpenPractice,onOpenSettings}){
+  const {stats}=statsApi;
+  const next=nextStep(stats);
+  // Only the level you are on starts open, so the path never looks like 21 things to do.
+  const [open,setOpen]=useState(()=>({[(next?.level||LEVELS[0]).id]:true}));
+  return <div>
+    <TabTop title="Lessons" sub="Your path" onOpenSettings={onOpenSettings}/>
+    <div style={tabBody}>
       <div style={{display:"flex",flexDirection:"column",gap:10}}>
         {LEVELS.map((level,i)=>{const n=levelDone(stats,level), all=n===level.steps.length, on=!!open[level.id];
           const si=STAGES.findIndex(st=>st.levels[0]===level), stage=STAGES[si];
@@ -3305,7 +3345,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
   </div>;
 }
 
-// ── Your Hungarian: what is learned, this week, endings, and what to practise.
+// ── Progress: what is learned, this week, endings, and what to practise.
 function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
   const {stats}=statsApi;
   const lines=MOMENTS.flatMap(m=>sayLines(m).map(l=>({m,l})));
@@ -3325,7 +3365,7 @@ function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
   const head={fontSize:15,fontWeight:800,color:C.text,margin:"0 0 10px"};
 
   return <div>
-    <Header title="Your Hungarian" onBack={onBack}/>
+    <Header title="Progress" onBack={onBack}/>
     <div style={{padding:"14px 16px 80px"}}>
       {due.length>0&&<button onClick={onPractise} style={{...bigBtn("primary"),marginBottom:12}}>{`Practise ${plural(due.length,"item")} due today`}</button>}
       <button onClick={onOpenSounds} style={{...rowBtn,marginBottom:12,padding:"8px 12px"}}>
@@ -3489,7 +3529,7 @@ function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit,onReport}){
   const answeredAt=useRef(0);   // when the last answer was given, so a second tap does not reveal the next one
   useEffect(()=>()=>stopAudio(),[]);
   const item=items[idx];
-  const report=()=>onReport(["Practice from Your Hungarian",...(item?[item.kind==="line"?`Line: ${lineAt(item.moment,item.line)}`:item.kind==="sentence"?`Sentence: ${item.sentence.id}, "${item.sentence.hu}" (${item.sentence.en})`:`Word: ${item.word.id}, "${item.word.hu}" (${item.word.en})`]:[])]);
+  const report=()=>onReport(["Practice",...(item?[item.kind==="line"?`Line: ${lineAt(item.moment,item.line)}`:item.kind==="sentence"?`Sentence: ${item.sentence.id}, "${item.sentence.hu}" (${item.sentence.en})`:`Word: ${item.word.id}, "${item.word.hu}" (${item.word.en})`]:[])]);
   const ctx={onExit,onReport:report,filled:Math.round(idx/Math.max(items.length,1)*6),huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false};
   const advance=()=>{
     if(idx+1<items.length){setIdx(idx+1);return;}
@@ -3721,7 +3761,8 @@ function ReportSheet({place,statsApi,onClose}){
 
 // ─── APP ──────────────────────────────────────────────────────────────────
 export default function App(){
-  const [screen,setScreen]=useState("home");
+  const [screen,setScreen]=useState("tab");
+  const [tab,setTab]=useState("home");   // the tab on show, and where lessons and Settings go back to
   const [trackId,setTrackId]=useState(null);
   const [lessonId,setLessonId]=useState(null);
   // Remedial state is deliberately ephemeral — never persisted, so a reload
@@ -3764,7 +3805,8 @@ export default function App(){
   function startRemedial(missed){setRemedialPhrases(missed);setRunId(r=>r+1);}
   function startBandReview(l){setReviewBand({trackId:l.trackId,band:l.band});setScreen("bandreview");}
   function backToTrack(){setRemedialPhrases(null);setReviewBand(null);setScreen("track");}
-  function backToHome(){setScreen("home");window.scrollTo(0,0);}
+  function backToTab(){setScreen("tab");window.scrollTo(0,0);}
+  function openTab(id){setTab(id);window.scrollTo(0,0);}
   function startMoment(m){setMomentId(m.id);setWarmup(getDueLines(statsApi.stats));setRunId(r=>r+1);setScreen("moment");}
   function openStep(step){
     if(step.kind==="m"){startMoment(step.item);return;}
@@ -3781,16 +3823,18 @@ export default function App(){
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
-    {screen==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("home")}/>}
-    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToHome} onExit={backToHome} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
-    {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
-    {screen==="sound"&&getSoundLesson(soundLessonId)&&<SoundLessonPlayer key={runId} lesson={getSoundLesson(soundLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
-    {screen==="step"&&step&&<StepPlayer key={runId} kind={step.kind} item={step.item} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToHome} onExit={backToHome} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="tab"&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")}/>}
+    {screen==="tab"&&tab==="lessons"&&<LessonsScreen statsApi={statsApi} onOpenStep={openStep} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
+    {screen==="tab"&&<TabBar tab={tab} onTab={openTab}/>}
+    {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToTab} onExit={backToTab} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTab} onExit={backToTab} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="sound"&&getSoundLesson(soundLessonId)&&<SoundLessonPlayer key={runId} lesson={getSoundLesson(soundLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTab} onExit={backToTab} onNext={openStep} onReport={setReportPlace}/>}
+    {screen==="step"&&step&&<StepPlayer key={runId} kind={step.kind} item={step.item} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTab} onExit={backToTab} onNext={openStep} onReport={setReportPlace}/>}
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
-    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToHome} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
+    {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToTab} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
     {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen(practiceFrom)} onExit={()=>setScreen(practiceFrom)} onReport={setReportPlace}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToHome} onReport={()=>setReportPlace(["Opened from Settings"])}/>}
-    {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToHome}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])}/>}
+    {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToTab}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}
       onReport={()=>setReportPlace([`Band Review: ${reviewBand.trackId}, ${reviewBand.band}`,...(quizPlace.current?[quizPlace.current]:[])])}/>}
     {screen==="quiz"&&lesson&&quizTrack&&(needsGrammarCard

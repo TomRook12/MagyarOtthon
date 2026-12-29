@@ -6,7 +6,7 @@
 ---
 
 ## Path
-The learning order on Home: three Stages, seventeen Levels and 155 Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010 and ADR 0012.
+The learning order, shown on the Lessons tab: three Stages, seventeen Levels and 155 Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010 and ADR 0012.
 
 ## Level
 A group of Steps on the Path, such as "First words" or "Your things". A Level is not a Band. A Band is a CEFR stage inside one Track of Word practice, and Bands gate lessons. A Level only orders the Path and locks nothing. Do not confuse a Level with the four learning levels below.
@@ -134,7 +134,7 @@ A named area of a Frame, as fractions of the picture (`{x, y, w, h}`, each 0 to 
 The child's reply in step 5 of a Moment, and the parent's choices after it. Each choice either ends the exchange, moves to a later exchange (`next`), or hides itself and asks again.
 
 ## Tonight
-The last step of a Moment: the parent chooses one Line to use that evening. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said. Then the Scene finished screen opens.
+The last step of a Moment: the parent chooses one Line to use that day. The screen says "today", because some Scenes happen in the morning. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said. Then the Scene finished screen opens.
 
 ## Speaking coach
 A trial in "Your turn" of a Moment. The parent records a Line, hears the clip and then the recording, and may get one Hint. It runs on the phone, saves nothing and never changes the schedule. See ADR 0011.
@@ -147,17 +147,18 @@ The scene card on Home that suits the time of day. It shows only a Scene already
 
 
 ## Word practice
-The older quiz lessons (the 30 Bath Time lessons). They stay reachable from Home during the one-week trial. The terms below (Lesson, Question, Remedial, Band Review and the rest) describe Word practice.
+The older quiz lessons (the 30 Bath Time lessons). They stay reachable from the Lessons tab during the one-week trial. The terms below (Lesson, Question, Remedial, Band Review and the rest) describe Word practice.
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the Path on Home: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, time tracking, story/listen modes, flashcard browse, phrase browse, or time-of-day routing of Word practice. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
+The main experience is the Path, on the Lessons tab: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, time tracking, story/listen modes, flashcard browse, phrase browse, or time-of-day routing of Word practice. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
 
 ## Screen Inventory
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch / back navigation. The next Step as a large card with Start; a played Scene for this time of day; the Levels as lists of Steps; links to Progress, Word practice and Settings. Review is offered first when 8 or more items are due |
+| Home | App launch, or the first tab. Four cards: Daily practice, Next lesson (the next Step), Practice lesson (a played Scene for this time of day) and Progress |
+| Lessons | The second tab. The Path: the Levels as lists of Steps, and a link to Word practice |
 | Sound lesson | Start, or a tap on a sound Step. Steps: meet the sound, fill its letter by ear, read a word's guide, tell two words apart, then finished |
 | Sounds | Progress, its sounds link. Every sound, to look up again |
 | Word lesson | Start, or a tap on a word-lesson Step. Steps: meet and hear, pick, phrases, then finished |
@@ -168,8 +169,8 @@ The main experience is the Path on Home: Word lessons and Scenes, in five Levels
 | Chat | Start, or a tap on a Chat Step. The learner speaks; the reply decides what comes next; ends with Tonight |
 | Story | Start, or a tap on a Story Step. Listen, answer three questions, read back |
 | Progress | Home link. Words and lines by learning level, and Scenes played. Leads to Practice when items are due |
-| Practice | From Progress. Due words, asked in sentences, oldest first |
-| Word practice | The "Word practice" link on Home |
+| Practice | Daily practice on Home, or Progress. Due words, asked in sentences, oldest first |
+| Word practice | The "Old word practice" link on Lessons |
 | → Track Detail | Tapping a Track in Word practice |
 | → Lesson flow | Tapping a Lesson card (unlocked) |
 | → Grammar Card | Shown at lesson start if `lesson.grammar` exists (B1+) |
@@ -177,7 +178,7 @@ The main experience is the Path on Home: Word lessons and Scenes, in five Levels
 | → Results Screen | After final question answered |
 | → Remedial Quiz | "Try the Remedial" from Results (failed lesson) |
 | Band Review | After passing final Lesson of a Band (advisory, skippable) |
-| Settings | Home ⚙️. Audio auto-play toggle, and a temporary mic test |
+| Settings | The cog on any tab. Audio auto-play toggle, and a temporary mic test |
 | Report | The Report button in any lesson, or the card in Settings. Opens over the current screen; links to a pre-filled Claude Code session or GitHub issue |
 
 No phrase-browse or flashcard mode. The Word practice lesson flow is quiz-only. The Moment player is designed not to be quiz-only: each step changes the picture or is answered in it.
