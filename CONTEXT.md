@@ -131,7 +131,7 @@ A named area of a Frame, as fractions of the picture (`{x, y, w, h}`, each 0 to 
 The child's reply in step 5 of a Moment, and the parent's choices after it. Each choice either ends the exchange, moves to a later exchange (`next`), or hides itself and asks again.
 
 ## Tonight
-The last step of a Moment: the parent chooses one Line to use that evening. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said. Then the Scene finished screen opens.
+The last step of a Moment: the parent chooses one Line to use that day. The screen says "today", because some Scenes happen in the morning. The next visit asks whether it was said. "Not yet" restarts the wait. "I said it" counts the Line as said. Then the Scene finished screen opens.
 
 ## Speaking coach
 A trial in "Your turn" of a Moment. The parent records a Line, hears the clip and then the recording, and may get one Hint. It runs on the phone, saves nothing and never changes the schedule. See ADR 0011.
