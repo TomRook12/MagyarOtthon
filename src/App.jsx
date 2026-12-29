@@ -3117,7 +3117,8 @@ function suggestPlayed(stats,now=new Date()){
 // The words that stand for a step in its picture. A Mix shows the words its gaps are about.
 function stepWords({kind,item}){
   if(kind==="w")return item.words.map(getWord);
-  if(kind==="p")return item.forms.map(getWord);
+  if(kind==="p"&&item.forms.length)return item.forms.map(getWord);
+  if(kind==="p")return item.pairs.map(([,hu])=>({id:hu,hu}));
   return[...new Set(item.gaps.map(g=>g[1]))].map(hu=>({id:hu,hu}));
 }
 // The big card's picture: a scene's first picture, or up to three word pictures, or three words on mustard.
@@ -3126,7 +3127,7 @@ function NextPic({step}){
   if(step.kind==="s")return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
     {step.item.sounds.slice(0,3).map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{x.letter}</span>)}
   </div>;
-  if(step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={{height:200}}/>;
+  if(step.item.picture||step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={{height:200}}/>;
   const words=stepWords(step), pics=words.filter(w=>w.pic).slice(0,3);
   if(pics.length)return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
     {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:176,height:176}:{width:96,height:96}}/>)}
@@ -3141,7 +3142,7 @@ function PathThumb({step}){
   const box={width:48,height:48,flexShrink:0,borderRadius:10,overflow:"hidden",boxSizing:"border-box"};
   if(step.kind==="m")return <ScenePicture moment={step.item} style={box}/>;
   if(step.kind==="s")return <span lang="hu" style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,fontWeight:900}}>{step.item.sounds[0].letter}</span>;
-  if(step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={box}/>;
+  if(step.item.picture||step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={box}/>;
   const words=stepWords(step), pic=words.find(w=>w.pic);
   if(pic)return <WordPic word={pic} style={box}/>;
   const short=words.map(w=>w.hu.split(" ")[0]), text=short.find(t=>t.length>2&&t.length<6)||short.find(t=>t.length===6)||short[0];

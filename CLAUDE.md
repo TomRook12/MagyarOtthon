@@ -19,7 +19,8 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | Path | Purpose |
 |------|---------|
 | `src/App.jsx` | Screens, logic and old Word practice data (single file by design) |
-| `src/content/` | The Path's lessons, one data-only file per Stage (`stage-1.mjs`, `stage-2.mjs`), joined by `index.mjs` |
+| `src/content/` | The Path's lessons, data only, joined by `index.mjs`. `stage-1.mjs` and `stage-2.mjs` are written by hand; `built/` is made from the drafts by `node scripts/build-lessons.mjs`, never by hand |
+| `src/shared/` | Parts every screen shares: colours, wording, people, endings |
 | `docs/curriculum/course-map/` | Every word and pattern of the eight Stages, and where it is taught. `node scripts/course-map.mjs` checks it |
 | `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/check-lessons.mjs` checks them. Use the `lesson-builder` skill |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |

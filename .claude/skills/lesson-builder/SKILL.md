@@ -19,10 +19,10 @@ A Level goes through four stages, and each has its own gate. Do only the ones yo
 |---|---|---|
 | 1. Map | Words and patterns, placed | `node scripts/course-map.mjs` passes, and Tom agrees to any change |
 | 2. Draft | `docs/curriculum/lessons/N.N.md` | `node scripts/check-lessons.mjs` passes |
-| 3. Review | Corrected draft | `hungarian-teacher`, then a **person** who speaks Hungarian. Then Tom approves |
-| 4. Build | Data in `src/content/`, clips | `npm run build` passes, and the Level is played on a phone-sized screen |
+| 3. Review | Corrected draft, recorded in `reviews.json` | `hungarian-teacher`. No speaker is available, so this is the only review. Then Tom approves |
+| 4. Build | `src/content/built/stage-N.mjs`, by script; clips; new pictures | `npm run build` passes, and the Level is played on a phone-sized screen |
 
-**Never build a draft that Tom has not approved. Never say a person has read the Hungarian unless Tom says so.**
+**Never build a draft that Tom has not approved. Say "checked by AI", never "checked by a speaker".**
 Merging to `main` publishes the app: ask each time.
 
 ## 1. Start from the map
@@ -45,19 +45,21 @@ One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but i
 
 ```
 # 3.4 Where are you going?
-> Draft. No fluent speaker has read it yet.
 
 ## p into | Into, onto | outside
+- sub: Two endings for going somewhere            one short line under the title. Every step has one
 - note: one plain sentence about what the ending does
 - form: vizet < víz = water (with -t)          a shape that must be taught by name, because the word changes
 - built: boltba < bolt + into                  a known word with an ending already taught
 - say: Megyek a boltba! = I'm going to the shop!
+- also: a boltba megyek                         another word order that is just as good, small letters, no marks
+- gap: már / még                                only for a small word: the word to leave out, then the wrong choices
 - heard: Hova mész? = Where are you going?     said by the other person, in chats and stories
 
 ## c on-the-bus | On the bus | outside          each heard line, then exactly two replies the learner can choose from
 - heard: Messze van még? = Is it still far?
 - say: Nem, közel van! = No, it's near!
-- say: Igen, nagyon messze! = Yes, very far!
+- say: Igen, nagyon messze! = Yes, very far! @window # She sighs, very loudly.      @ picture frame, # what happens next
 
 ## t the-lost-ball | The ball that went home | outside
 - heard: ...
@@ -66,6 +68,9 @@ One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but i
 
 Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look back. Lines: `tell`, `ask`, `say`, `heard`.
 Word lists are **not** repeated in the draft. They come from the map. The last part of a heading is the topic: use the Level's own, or one from an earlier Level.
+
+Two words spelt the same: write `#2` after the second one, as in the map (`Az#2 a fiú`, `built: félek < fél#2 + i-do-you-do`). The app never shows it.
+A chat or story names its picture with `- scene: <art folder>`. Look at `art/sheet.webp` for the ones there are.
 
 `form` is only for a shape that can't be worked out: `volt < van`, `vizet < víz`. If a taught ending explains it, it is `built`, and a word lesson
 can't use an ending before its pattern step. In a pattern step, show the ending on words the learner already knows well. At most 6 new shapes a step, both kinds together.
@@ -99,19 +104,23 @@ A sub-agent that only drafts must say in its report that the review is still to 
 
 ## 4. Build an approved Level
 
-First look for `src/shared/`. **If it is there**, follow `docs/specs/course-architecture.md`: a Level is data only, so you should not need to touch `App.jsx` or `src/shared/`.
-If you do, stop and say what is missing.
+A Level is data only, so you should not need to touch `App.jsx` or `src/shared/`. If you do, stop and say what is missing.
 
-**If it is not there yet**, tell Tom that the shared parts are meant to come first. If he wants the Level anyway:
+```bash
+node scripts/build-lessons.mjs            # writes src/content/built/stage-N.mjs. Refuses an unreviewed Level
+node scripts/build-lessons.mjs --draft    # the same without the review, to try a Level out. The validator still fails
+node scripts/build-lessons.mjs --gaps     # every missing-word question. Read them: only one answer may be right
+npm run validate:curriculum -- --verbose  # every rule, about 15 seconds
+```
 
-1. Read `docs/app-map.md`, section C4, for the fields. Copy the shape of the nearest step in `src/content/stage-2.mjs`.
-2. Add words, sentences, lessons and the Level to the Stage's file. Never renumber or reuse an id. `STORAGE_KEY` stays as it is.
-3. Add what the draft leaves out: `pr` guides (`hungarian-teacher` has the rules), `accept` for other right word orders, wrong choices, chat turns and notes, story questions.
-4. Reuse pictures. Look at `art/sheet.webp` and the existing scenes. A new picture needs Tom's agreement, then `scene-art`.
-5. Make clips with `hungarian-voice` in the background, and report any it could not verify.
-6. Run `npm run build` (it runs the curriculum rules), `node scripts/course-map.mjs` and `node scripts/check-lessons.mjs`.
-7. Play the whole Level at 390 x 760 with right answers and at 375 x 620 with wrong ones. Look at the screens. Nothing should scroll, and missed questions should come back.
-8. Update the spec's tasks with `spec-tracker`, and `docs/app-map.md` if a field changed.
+1. **Never edit a file in `built/`.** Change the draft, review it, build again. The validator fails if they differ.
+2. The script works out ids, pronunciation guides (`scripts/pronounce.mjs`), wrong choices, chat turns and the words with endings (`SHAPES`).
+   A new Stage also needs adding to `STAGE_PARTS` in `src/content/index.mjs`.
+3. A new ending needs a line in `src/shared/endings.mjs`, or "What does the ending do?" never asks about it.
+4. A new picture needs Tom's agreement, then `scene-art`, then an entry in `src/shared/pictures.mjs`.
+5. Make clips with `hungarian-voice` (`--stage sN --new`) in the background, and report any it could not verify.
+6. Run `npm run build`, then play every new step in a phone-sized browser (375 x 620) to the end. The rules can't see a blank screen.
+7. Update the spec's tasks with `spec-tracker`, and `docs/app-map.md` if a field changed.
 
 ## Several agents at once
 
