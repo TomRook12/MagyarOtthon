@@ -42,10 +42,27 @@ CONTENT = ROOT / "src" / "content" / "index.mjs"
 DEFAULT_OUT = ROOT / "public" / "audio"
 MANIFEST = HERE / "manifest.json"          # beside the script, never inside public/
 
+# Who speaks and which voice says each line, and the speech settings, come from src/shared/people.mjs: the
+# same file the app reads for the names and sides on screen. Read through node, as the content is.
+PEOPLE_FILE = ROOT / "src" / "shared" / "people.mjs"
+PEOPLE_READER = r"""
+import { pathToFileURL } from "url";
+const m = await import(pathToFileURL(process.argv[1]).href);
+process.stdout.write(JSON.stringify({PEOPLE: m.PEOPLE, VOICES: m.VOICES}));
+"""
+
+
+def load_people():
+    out = subprocess.run(["node", "--input-type=module", "-e", PEOPLE_READER, "--", str(PEOPLE_FILE)],
+                         check=True, capture_output=True, text=True, cwd=ROOT)
+    return json.loads(out.stdout)
+
+
+PEOPLE_DATA = load_people()
 OUT_SR = 22050
-PARENT_LENGTH_SCALE = 1.3   # >1 is slower; slower speech for a beginner
-CHILD_LENGTH_SCALE = 2.25   # longer raw speech, so the sped-up child clip stays about 1 s or more
-CHILD_PITCH_UP = 1.25       # child: samples declared at 1.25x rate (higher and faster), then resampled
+PARENT_LENGTH_SCALE = PEOPLE_DATA["VOICES"]["parent"]["lengthScale"]   # >1 is slower; slower speech for a beginner
+CHILD_LENGTH_SCALE = PEOPLE_DATA["VOICES"]["child"]["lengthScale"]     # longer raw speech, so the sped-up child clip stays about 1 s or more
+CHILD_PITCH_UP = PEOPLE_DATA["VOICES"]["child"]["pitchUp"]             # child: samples declared at 1.25x rate (higher and faster), then resampled
 PAD_SHORT_S = 0.5           # clips shorter than this are padded with silence for loudnorm, then cut
 START_PAD_S = 0.08          # silence kept before speech
 END_PAD_S = 0.15            # silence kept after speech
@@ -389,7 +406,7 @@ def generate(args):
         for line in m["lines"]:
             if "hu" not in line:
                 continue
-            is_child = line.get("who") == "child" and child is not None
+            is_child = PEOPLE_DATA["PEOPLE"].get(line.get("who"), {}).get("voice") == "child" and child is not None
             voice = child if is_child else parent
             used.setdefault("child" if is_child else "parent", voice)
             key = f"{m['id']}.{line['id']}"

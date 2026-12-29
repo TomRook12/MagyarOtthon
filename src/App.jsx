@@ -1,5 +1,8 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
+import { PEOPLE } from "./shared/people.mjs";
+import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
+import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
 
 // ─── LESSON DATA ──────────────────────────────────────────────────────────
 const BANDS=["A1","A2","B1","B2","C1"];
@@ -625,7 +628,6 @@ function requeueMissed(moment,rest,q){
 }
 
 // ── Path and progress. Pure, so the validator can run them. ──
-const LEVEL_NAMES=["New","Learning","Sticking","Known"];
 function boxLevel(rec){const b=rec?.box||0;return b===0?0:b<3?1:b<5?2:3;}
 function getWord(id){return WORDS.find(w=>w.id===id)||null;}
 function getSoundWord(id){return getWord(id)||SOUND_WORDS.find(w=>w.id===id)||null;}
@@ -1104,9 +1106,6 @@ function generateQuestions(lesson,weakItems,huVoiceAvail,count=15,distractorPool
 }
 
 // ─── STYLES ────────────────────────────────────────────────────────────────
-// Sampled from the bath-time artwork (docs/specs/say-it-tonight-bath.md). Everything used for text
-// meets 4.5:1 on `bg` and `card`; `mustard` and `line` are for fills and rules, never for text.
-const C={bg:"#F6E8C6",card:"#FFF9EA",border:"#2B2724",line:"#DCCDA6",text:"#2B2724",sub:"#6B5A45",dim:"#6B5A45",white:"#FFFFFF",green:"#3B6B33",red:"#B8361D",amber:"#8A5208",teal:"#244E4A",mustard:"#E9AE34"};
 
 // ─── ICONS ────────────────────────────────────────────────────────────────
 // Inline SVG so the whole set ships in the JS bundle — there is no service worker, and
@@ -1447,7 +1446,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       <input value={typed} onChange={e=>setTyped(e.target.value)} disabled={ans!==null} placeholder="Type here..."
         style={{width:"100%",padding:"13px 15px",borderRadius:12,border:`2px solid ${ans===null?C.border:ans==="correct"?C.green:C.red}`,background:C.card,color:C.text,fontSize:16,fontWeight:600,outline:"none",boxSizing:"border-box"}}
         onKeyDown={e=>{if(e.key==="Enter"&&!ans&&typed.trim())typeCheck();}}/>
-      {!ans&&typed.trim()&&<button onClick={typeCheck} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:8}}>Check</button>}
+      {!ans&&typed.trim()&&<button onClick={typeCheck} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:8}}>{BUTTON.check}</button>}
       {ans!==null&&<div style={{textAlign:"center",marginTop:10,fontSize:13,fontWeight:600,color:ans==="correct"?C.green:C.red}}><span lang="hu">{ans==="correct"?`✓ ${q.answer}`:`✗ ${q.answer}`}</span>{q.pr&&` — ${q.pr}`}</div>}
     </div>}
 
@@ -1485,7 +1484,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       {ans===null&&placed.length===q.tiles.length&&<button onClick={()=>{
         const correct=JSON.stringify(placed.map(i=>q.tiles[i]))===JSON.stringify(q.correctTiles);
         advance(correct);setAns(correct?"sb_correct":"sb_wrong");speakHu(q.phrase.hu,lesson.band);
-      }} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer"}}>Check</button>}
+      }} style={{width:"100%",padding:"12px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer"}}>{BUTTON.check}</button>}
       {ans!==null&&<div style={{textAlign:"center",fontSize:13,fontWeight:600,color:ans==="sb_correct"?C.green:C.red,marginBottom:6}}>{ans==="sb_correct"?"✓ Correct!":<span lang="hu">{"✗ "+q.correctTiles.join(" ")}</span>}</div>}
     </div>}
 
@@ -1921,18 +1920,11 @@ function useAutoPlay(on,play){
     return()=>clearTimeout(t);
   },[]);
 }
-const spotBox=s=>({left:`${s.x*100}%`,top:`${s.y*100}%`,width:`${s.w*100}%`,height:`${s.h*100}%`});
-const iconBtn={width:44,height:44,minWidth:44,border:"none",background:"none",color:C.text,fontSize:22,cursor:"pointer",flexShrink:0,padding:0,fontFamily:"inherit"};
-const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"10px 16px",borderRadius:14,fontSize:17,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer",opacity:disabled?0.45:1,
-  border:kind==="card"?`2.5px solid ${C.border}`:"2.5px solid transparent",
-  background:{primary:C.red,teal:C.teal,card:C.card,mustard:C.mustard}[kind],
-  color:kind==="primary"||kind==="teal"?C.white:C.text});
 
 function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
 // ── Words and levels: shared by the word lessons, Home and the progress page.
-const LEVEL_COLOURS=[C.line,C.mustard,C.amber,C.teal];
 function LevelBar({level}){
   return <span role="img" aria-label={LEVEL_NAMES[level]} style={{display:"inline-flex",gap:3,width:60,flexShrink:0}}>
     {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line,border:`1px solid ${C.sub}`,boxSizing:"border-box"}}/>)}
@@ -1967,15 +1959,15 @@ function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p
 // Its room is always reserved (TALK_H), so the controls below never move when a line appears.
 const TALK_H=90, TALK_BARE=70;   // with labels / without (the tail needs 8px above the card)
 function Talk({child,parent,labels=true}){
-  const card=(left,text)=><div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:left?"flex-start":"flex-end",gap:10,paddingTop:labels?0:8}}>
-    {labels&&<div style={{fontSize:13,fontWeight:700,color:C.sub}}>{left?"Your child":"You"}</div>}
+  const card=(who,text)=>{const left=who.side==="left";return <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:left?"flex-start":"flex-end",gap:10,paddingTop:labels?0:8}}>
+    {labels&&<div style={{fontSize:13,fontWeight:700,color:C.sub}}>{who.name}</div>}
     {text&&<div lang="hu" style={{position:"relative",maxWidth:"100%",boxSizing:"border-box",background:C.card,border:`2.5px solid ${C.border}`,borderRadius:14,padding:"6px 10px",fontSize:18,fontWeight:700,color:C.text,lineHeight:1.25}}>
       {text}
       <span aria-hidden style={{position:"absolute",top:-8,[left?"left":"right"]:16,width:12,height:12,background:C.card,borderLeft:`2.5px solid ${C.border}`,borderTop:`2.5px solid ${C.border}`,transform:"rotate(45deg)"}}/>
     </div>}
-  </div>;
+  </div>;}
   return <div aria-live="polite" style={{display:"flex",gap:10,alignItems:"flex-start",height:labels?TALK_H:TALK_BARE,flexShrink:0}}>
-    {card(true,child)}{card(false,parent)}
+    {card(PEOPLE.child,child)}{card(PEOPLE.parent,parent)}
   </div>;
 }
 function Stage({moment,frame,targets=[],onSpot}){
@@ -2019,8 +2011,8 @@ function Verdict({ok,text}){
 function CheckFooter({ready,res,onCheck,onNext}){
   const at=useRef(0);   // when Check was tapped, so a double tap does not skip the result
   return res
-    ?<button onClick={()=>{if(Date.now()-at.current>=400)onNext();}} style={bigBtn("primary")}>Next</button>
-    :<button disabled={!ready} onClick={()=>{at.current=Date.now();onCheck();}} style={bigBtn("teal",!ready)}>Check</button>;
+    ?<button onClick={()=>{if(Date.now()-at.current>=400)onNext();}} style={bigBtn("primary")}>{BUTTON.next}</button>
+    :<button disabled={!ready} onClick={()=>{at.current=Date.now();onCheck();}} style={bigBtn("teal",!ready)}>{BUTTON.check}</button>;
 }
 // The question first, then what it asks about, centred. The auto margin, with Result's, centres the whole question.
 function Ask({q,children}){
@@ -2037,7 +2029,7 @@ function AskWord({text,lang}){
 function Result({res,text,note,reserve=true,children}){
   return <div aria-live="polite" style={{marginTop:"auto",minHeight:reserve?88:0,flexShrink:0,paddingBottom:4,display:"flex",flexDirection:"column",alignItems:"center",textAlign:"center"}}>
     {res&&<>
-      <Verdict ok={res.ok} text={text||(res.ok?"Ügyes vagy!":"Not quite.")}/>
+      <Verdict ok={res.ok} text={text||(res.ok?PRAISE:NOT_QUITE)}/>
       {children&&<div lang="hu" style={{fontSize:24,fontWeight:800,color:C.text,lineHeight:1.2}}>{children}</div>}
       <div style={{fontSize:15,color:C.sub}}>{note}{note&&res.again&&" · "}{res.again&&"You'll see it again"}</div>
     </>}
@@ -2048,10 +2040,6 @@ function SpeakerIcon(){
   return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}>
     <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>
   </svg>;
-}
-function answerStyle(res,id,rightId,sel){
-  const right=!!res&&id===rightId, wrong=!!res&&!right&&sel===id;
-  return {...bigBtn(right?"teal":!res&&sel===id?"mustard":"card"),border:`2.5px solid ${wrong?C.red:C.border}`,minHeight:56,cursor:res?"default":"pointer"};
 }
 // One Hungarian answer: tapping it selects it and plays it. `en` is a second line.
 function HuAnswer({id,hu,en,res,sel,rightId,onTap,minHeight=56}){
@@ -2072,7 +2060,7 @@ function LineBlock({line}){
 }
 
 // ── Warm-up and Your turn: say it, reveal it, mark it. Your turn (`coach`) can also record the parent.
-function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel="Show me",coach=false}){
+function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=BUTTON.showMe,coach=false}){
   const cv=useCoach(moment,line,coach);
   // A second tap on "Got it" lands on the next line's "Show me" button: ignore it for 400 ms.
   const reveal=()=>{if(Date.now()-answeredAt.current<400)return;cv.showMe();};
@@ -2081,20 +2069,20 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=
   // These appear where "tap to stop" was: a second tap there must not mark the line.
   const mark=ok=>{if(Date.now()-cv.endedAt()<500)return;onAnswer(ok);};
   const nearlyGot=<div style={row}>
-    <button onClick={()=>mark(false)} style={{...bigBtn("card"),flex:1}}>Nearly</button>
-    <button onClick={()=>mark(true)} style={{...bigBtn("teal"),flex:1}}>Got it</button>
+    <button onClick={()=>mark(false)} style={{...bigBtn("card"),flex:1}}>{BUTTON.nearly}</button>
+    <button onClick={()=>mark(true)} style={{...bigBtn("teal"),flex:1}}>{BUTTON.gotIt}</button>
   </div>;
   let footer;
   // The phone may leave its microphone question unanswered: the way on stays open.
   if(cv.phase==="opening")footer=<div style={col}>
     <button disabled style={bigBtn("primary",true)}>Opening the microphone…</button>
-    {cv.revealed?nearlyGot:<button onClick={reveal} style={bigBtn("card")}>Show me</button>}
+    {cv.revealed?nearlyGot:<button onClick={reveal} style={bigBtn("card")}>{BUTTON.showMe}</button>}
   </div>;
   else if(cv.phase==="recording")footer=<button onClick={cv.stop} style={bigBtn("primary")}>Recording… tap to stop</button>;
   else if(!cv.revealed)footer=cv.on
     ?<div style={col}>
       <button onClick={cv.start} style={bigBtn("primary")}>Record yourself</button>
-      <button onClick={reveal} style={bigBtn("card")}>Show me</button>
+      <button onClick={reveal} style={bigBtn("card")}>{BUTTON.showMe}</button>
     </div>
     :<button onClick={reveal} style={bigBtn("primary")}>{buttonLabel}</button>;
   else if(cv.took)footer=<div style={col}>
@@ -2150,7 +2138,7 @@ function MeetStep({moment,line,ctx,onNext}){
   useAutoPlay(ctx.auto,()=>playLine(moment,line));
   return <LessonFrame ctx={ctx} at={lineAt(moment,line)}
     stage={<Stage moment={moment} frame={line.frame} targets={line.targets}/>}
-    footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>I said it</button>}>
+    footer={<button disabled={!en} onClick={onNext} style={bigBtn("primary",!en)}>{BUTTON.iSaidIt}</button>}>
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label={`Play ${line.hu}`} onClick={()=>playLine(moment,line)}/>
       <div>
@@ -2190,9 +2178,9 @@ function Question({moment,q,ctx,res,judge,onNext}){
   let controls=null, verdict=null;
   if(answered&&!res.ok){
     const chosen=q.type==="which"?getLine(moment,res.answer):null;
-    verdict=q.type==="find"?`Not quite. That's ${moment.spots[res.answer].en}.`
-      :chosen?`Not quite. "${chosen.hu}" means "${chosen.en}".`
-      :"Not quite. This is the line:";
+    verdict=q.type==="find"?`${NOT_QUITE} That's ${moment.spots[res.answer].en}.`
+      :chosen?`${NOT_QUITE} "${chosen.hu}" means "${chosen.en}".`
+      :`${NOT_QUITE} This is the line:`;
   }
   const cue=<div style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.25,textAlign:"center"}}>{line.cue}</div>;
 
@@ -2224,7 +2212,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
   return <LessonFrame ctx={ctx} at={`${lineAt(moment,line)}, "${q.type}" question${answered?res.ok?", answered right":", answered wrong":""}`}
     stage={<Stage moment={moment} frame={frame} targets={answered?line.targets:[]} onSpot={q.type==="find"&&!answered?tapSpot:null}/>}
     footer={q.type==="find"
-      ?answered?<button onClick={onNext} style={bigBtn("primary")}>Next</button>:null
+      ?answered?<button onClick={onNext} style={bigBtn("primary")}>{BUTTON.next}</button>:null
       :<CheckFooter ready={q.type==="make"?full:!!sel} res={res} onCheck={check} onNext={onNext}/>}>
     {controls}
     {q.type==="find"
@@ -2251,9 +2239,6 @@ function TileAnswer({tiles,n,placed,done,onTap,onUntap}){
     </div>}
   </>;
 }
-function tileStyle(disabled){
-  return {minWidth:72,minHeight:48,padding:"8px 14px",boxSizing:"border-box",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer"};
-}
 function BuildStep({moment,ctx,onDone}){
   const [queue,setQueue]=useState(()=>buildQueue(moment));
   const [res,setRes]=useState(null);
@@ -2276,7 +2261,7 @@ function BuildStep({moment,ctx,onDone}){
 function TwistIntro({moment,ctx,onNext}){
   return <LessonFrame ctx={ctx}
     stage={<Stage moment={moment} frame={firstFrame(moment)}/>}
-    footer={<button onClick={onNext} style={bigBtn("primary")}>Continue</button>}>
+    footer={<button onClick={onNext} style={bigBtn("primary")}>{BUTTON.continue}</button>}>
     <div style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.3}}>{moment.twistIntro}</div>
   </LessonFrame>;
 }
@@ -2289,8 +2274,8 @@ function TwistExchange({moment,ex,ctx,go,onEnding}){
   const pick=r=>{setChosen(r);if(r.end)onEnding(`${ex.says}.${r.line}`);playLine(moment,getLine(moment,r.line));};
   let footer=null;
   if(chosen){
-    if(chosen.end)footer=<button onClick={()=>go("tonight")} style={bigBtn("primary")}>Continue</button>;
-    else if(typeof chosen.next==="number")footer=<button onClick={()=>go(chosen.next)} style={bigBtn("primary")}>Continue</button>;
+    if(chosen.end)footer=<button onClick={()=>go("tonight")} style={bigBtn("primary")}>{BUTTON.continue}</button>;
+    else if(typeof chosen.next==="number")footer=<button onClick={()=>go(chosen.next)} style={bigBtn("primary")}>{BUTTON.continue}</button>;
     else footer=<button onClick={()=>{setUsed([...used,chosen.line]);setChosen(null);}} style={bigBtn("card")}>Try something else</button>;
   }
   return <LessonFrame ctx={ctx} at={lineAt(moment,chosen?getLine(moment,chosen.line):child)}
@@ -2319,7 +2304,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
   useAutoPlay(ctx.auto,()=>playLine(moment,praise));
   return <LessonFrame ctx={ctx}
     stage={<Stage moment={moment} frame={lastFrame(moment)}/>}
-    footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
+    footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>{BUTTON.myLine}</button>}>
     <Talk parent={praise.hu} labels={false}/>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say tonight</div>
     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
@@ -2375,12 +2360,12 @@ function WordIntro({lesson,ctx,onStart}){
   const pics=lesson.words.map(getWord).filter(w=>w.pic);
   return <LessonFrame ctx={ctx}
     footer={<div style={{display:"flex",flexDirection:"column",gap:10}}>
-      <button onClick={()=>onStart(false)} style={bigBtn("primary")}>Start</button>
+      <button onClick={()=>onStart(false)} style={bigBtn("primary")}>{BUTTON.start}</button>
       <button onClick={()=>onStart(true)} style={bigBtn("card")}>I know these</button>
     </div>}>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{lesson.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{lesson.sub}</div>
-    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.words.length} words · about 3 minutes`}</div>
+    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.words.length} words · ${about(3)}`}</div>
     {pics.length>0&&<div style={{flex:"1 0 150px",containerType:"size",display:"flex",flexWrap:"wrap",gap:8,justifyContent:"center",alignContent:"center"}}>
       {pics.map(w=><WordPic key={w.id} word={w} style={{width:fillSize(pics.length),flexShrink:0}}/>)}
     </div>}
@@ -2389,7 +2374,7 @@ function WordIntro({lesson,ctx,onStart}){
 function WordMeet({word,ctx,onNext}){
   const settled=useSettled();
   useAutoPlay(ctx.auto,()=>playWord(word));
-  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     {word.pic&&<WordPic word={word} style={{width:200,height:200,alignSelf:"center",flexShrink:0}}/>}
     <div style={{display:"flex",alignItems:"center",gap:12}}>
       <PlayBtn label={`Play ${word.hu}`} onClick={()=>playWord(word)}/>
@@ -2467,21 +2452,21 @@ function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
     footer={step
       ?<div style={{display:"flex",flexDirection:"column",gap:10}}>
         <button onClick={settled(()=>onNext(step))} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>
-        <button onClick={settled(onDone)} style={bigBtn("card")}>Done</button>
+        <button onClick={settled(onDone)} style={bigBtn("card")}>{BUTTON.done}</button>
       </div>
-      :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}>
-    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>Lesson finished</div>
+      :<button onClick={settled(onDone)} style={bigBtn("primary")}>{BUTTON.done}</button>}>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{LESSON_FINISHED}</div>
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
       {lesson.words.map(id=>{const w=getWord(id);return <div key={id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
         <div style={{flex:1,minWidth:0}}>
           <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text}}>{w.hu}</div>
-          <div style={{fontSize:15,color:C.sub}}>{w.en} · {LEVEL_NAMES[boxLevel(stats.words[id])]}{missed[id]&&<b style={{color:C.text}}> · needs another go</b>}</div>
+          <div style={{fontSize:15,color:C.sub}}>{w.en} · {LEVEL_NAMES[boxLevel(stats.words[id])]}{missed[id]&&<b style={{color:C.text}}> · {NEEDS_ANOTHER_GO}</b>}</div>
         </div>
         <LevelBar level={boxLevel(stats.words[id])}/>
       </div>;})}
     </div>
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
-      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${doneN} of ${level.steps.length} steps done`}
+      {levelLine(level,doneN)}
     </div>}
   </LessonFrame>;
 }
@@ -2562,12 +2547,12 @@ function HearIt({label,onPlay,guide,pr,res,onAsk}){
 function SoundIntro({lesson,ctx,onStart}){
   return <LessonFrame ctx={ctx}
     footer={<div style={{display:"flex",flexDirection:"column",gap:10}}>
-      <button onClick={()=>onStart(false)} style={bigBtn("primary")}>Start</button>
+      <button onClick={()=>onStart(false)} style={bigBtn("primary")}>{BUTTON.start}</button>
       <button onClick={()=>onStart(true)} style={bigBtn("card")}>I know these</button>
     </div>}>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{lesson.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{lesson.sub}</div>
-    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.sounds.length} sounds · about 3 minutes`}</div>
+    <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{`${lesson.sounds.length} sounds · ${about(3)}`}</div>
     <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:6}}>
       {lesson.sounds.map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:12,padding:"8px 12px",fontSize:22,fontWeight:800}}>{x.letter}</span>)}
     </div>
@@ -2578,7 +2563,7 @@ function SoundMeet({sound,ctx,onNext}){
   const w=getSoundWord(sound.word);
   const play=()=>playWord(w);
   useAutoPlay(ctx.auto,play);
-  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div lang="hu" style={{fontSize:sound.letter.length>3?40:72,fontWeight:900,color:C.text,lineHeight:1}}>{sound.letter}</div>
     {sound.guide&&<div style={{fontSize:20,fontWeight:700,color:C.text}}>{`Under each word, we write this sound as ${sound.guide}`}</div>}
     <div style={{fontSize:17,color:C.text,lineHeight:1.35}}>{sound.tip}</div>
@@ -2610,7 +2595,7 @@ function SoundSpell({sound,options,ctx,res,answer,next}){
       {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)}
         style={{...answerStyle(res,opt,sound.letter,sel),flex:1,minWidth:0,padding:"4px 6px",fontSize:24,fontWeight:800}}>{opt}</button>)}
     </div>
-    <Result res={res} text={res&&!res.ok?`Not quite. It's ${sound.letter}.`:null} note={w.pr}><HuWord word={w} sound={sound}/></Result>
+    <Result res={res} text={res&&!res.ok?`${NOT_QUITE} It's ${sound.letter}.`:null} note={w.pr}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
 // Read the word and pick its guide. Nothing plays before Check: two of the guides are not real words.
@@ -2658,25 +2643,25 @@ function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
     footer={step
       ?<div style={{display:"flex",flexDirection:"column",gap:10}}>
         <button onClick={settled(()=>onNext(step))} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>
-        <button onClick={settled(onDone)} style={bigBtn("card")}>Done</button>
+        <button onClick={settled(onDone)} style={bigBtn("card")}>{BUTTON.done}</button>
       </div>
-      :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}>
-    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>Lesson finished</div>
+      :<button onClick={settled(onDone)} style={bigBtn("primary")}>{BUTTON.done}</button>}>
+    <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{LESSON_FINISHED}</div>
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
       {lesson.sounds.map(x=>{const w=getSoundWord(x.word);return <div key={x.id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
         <div lang="hu" style={{fontSize:20,fontWeight:900,color:C.text,width:72,flexShrink:0}}>{x.letter}</div>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&x.guide!==x.letter&&`Say it: ${x.guide}`,missed[x.id]&&"needs another go"].filter(Boolean).join(" · ")}</div>
+          <div style={{fontSize:15,color:C.sub}}>{[x.guide&&x.guide!==x.letter&&`Say it: ${x.guide}`,missed[x.id]&&NEEDS_ANOTHER_GO].filter(Boolean).join(" · ")}</div>
           <div style={{fontSize:15,color:C.text}}><span lang="hu" style={{fontWeight:800}}>{w.hu}</span> · {w.en}</div>
         </div>
       </div>;})}
       {pairMissed&&<div style={{fontSize:15,color:C.text,marginTop:4}}>
         <span lang="hu" style={{fontWeight:800}}>{lesson.pair.map(id=>getSoundWord(id).hu).join(" / ")}</span>
-        <b> · needs another go</b>
+        <b> · {NEEDS_ANOTHER_GO}</b>
       </div>}
     </div>
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
-      {doneN===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${doneN} of ${level.steps.length} steps done`}
+      {levelLine(level,doneN)}
     </div>}
   </LessonFrame>;
 }
@@ -2750,14 +2735,11 @@ function SoundsScreen({onBack}){
 
 // ─── STEP PLAYERS ─────────────────────────────────────────────────────────
 // Pattern lessons, Mixes, Chats and Stories (Stage 2 on). One screen per question; a miss comes back once.
-const KIND_NAMES={p:"Pattern",x:"Mix",c:"Chat",t:"Story"};
-const STEP_NOTES={p:"One new idea · about 4 minutes",x:"Nothing new · about 4 minutes",c:"A conversation · about 3 minutes",t:"Listen · about 2 minutes"};
-const heading={fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2};
 const chatScene=item=>getMoment(item.scene);
 
 function StepIntro({kind,item,ctx,onStart}){
   return <LessonFrame ctx={ctx} stage={item.scene?<Stage moment={chatScene(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
-    footer={<button onClick={onStart} style={bigBtn("primary")}>Start</button>}>
+    footer={<button onClick={onStart} style={bigBtn("primary")}>{BUTTON.start}</button>}>
     <div style={heading}>{item.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{item.intro||item.sub}</div>
     <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{STEP_NOTES[kind]}</div>
@@ -2766,7 +2748,7 @@ function StepIntro({kind,item,ctx,onStart}){
 // The pattern itself: what it does, and what it does it to.
 function IdeaStep({item,ctx,onNext}){
   const settled=useSettled();
-  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.35}}>{item.idea}</div>
     <div style={{margin:"auto",display:"flex",flexDirection:"column",gap:8,width:"100%"}}>
       {item.pairs.map(([a,b])=><div key={b} lang="hu" style={{display:"flex",alignItems:"center",gap:10,fontSize:item.pairs.length>3?22:28,fontWeight:800,color:C.text}}>
@@ -2777,7 +2759,7 @@ function IdeaStep({item,ctx,onNext}){
 }
 function NoteStep({item,ctx,onNext}){
   const settled=useSettled();
-  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{margin:"auto 0",fontSize:22,fontWeight:700,color:C.text,lineHeight:1.4}}>{item.note}</div>
   </LessonFrame>;
 }
@@ -2794,7 +2776,7 @@ function PhraseBlock({p}){
 function SentenceMeet({p,ctx,onNext}){
   const settled=useSettled();
   useAutoPlay(ctx.auto,()=>playPhrase(p));
-  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{margin:"auto 0"}}><PhraseBlock p={p}/></div>
     <div style={{fontSize:20,fontWeight:700,color:C.text,paddingBottom:6}}>Say it out loud.</div>
   </LessonFrame>;
@@ -2838,10 +2820,10 @@ function SentenceSay({p,ctx,onAnswer,children}){
   const reveal=settled(()=>{at.current=Date.now();setShown(true);playPhrase(p);});
   const mark=ok=>{if(Date.now()-at.current>=400)onAnswer(ok);};
   return <LessonFrame ctx={ctx} footer={!shown
-    ?<button onClick={reveal} style={bigBtn("primary")}>Show me</button>
+    ?<button onClick={reveal} style={bigBtn("primary")}>{BUTTON.showMe}</button>
     :<div style={{display:"flex",gap:10}}>
-      <button onClick={()=>mark(false)} style={{...bigBtn("card"),flex:1}}>Nearly</button>
-      <button onClick={()=>mark(true)} style={{...bigBtn("teal"),flex:1}}>Got it</button>
+      <button onClick={()=>mark(false)} style={{...bigBtn("card"),flex:1}}>{BUTTON.nearly}</button>
+      <button onClick={()=>mark(true)} style={{...bigBtn("teal"),flex:1}}>{BUTTON.gotIt}</button>
     </div>}>
     <div style={{fontSize:15,color:C.sub}}>Say it out loud, then check.</div>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.25}}>{p.en}</div>
@@ -2854,12 +2836,12 @@ function StepFinish({kind,item,stats,ctx,onDone,onNext,children}){
   const level=levelOf(kind,item.id), step=nextStep(stats), n=level?levelDone(stats,level):0;
   return <LessonFrame ctx={ctx} footer={<div style={{display:"flex",flexDirection:"column",gap:10}}>
       {step&&<button onClick={settled(()=>onNext(step))} style={bigBtn("primary")}>{`Next: ${step.title}`}</button>}
-      <button onClick={settled(onDone)} style={bigBtn(step?"card":"primary")}>Done</button>
+      <button onClick={settled(onDone)} style={bigBtn(step?"card":"primary")}>{BUTTON.done}</button>
     </div>}>
     <div style={heading}>{`${KIND_NAMES[kind]} finished`}</div>
     {children}
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
-      {n===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${n} of ${level.steps.length} steps done`}
+      {levelLine(level,n)}
     </div>}
   </LessonFrame>;
 }
@@ -2931,7 +2913,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
     {res
       ?<>
         <Talk child={child.hu} parent={p.hu} labels={false}/>
-        <Verdict ok={res.ok} text={res.ok?"Ügyes vagy!":"Not quite. It goes like this."}/>
+        <Verdict ok={res.ok} text={res.ok?PRAISE:`${NOT_QUITE} It goes like this.`}/>
         <div aria-live="polite" style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{reply.note}</div>
       </>
       :<>
@@ -2964,7 +2946,7 @@ function ChatPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
     onSaid={(p,ok)=>{said.current[ok?"well":"badly"].push(p);}}
     onNext={r=>{count.current++;setAt(r.end?"tonight":r.next);}}/>;
   if(at==="tonight")return <LessonFrame ctx={ctx}
-    footer={<button disabled={!pick} onClick={()=>{statsApi.finishStep("c",item.id,{...said.current,tonight:pick});setAt("done");}} style={bigBtn("primary",!pick)}>That's my line</button>}>
+    footer={<button disabled={!pick} onClick={()=>{statsApi.finishStep("c",item.id,{...said.current,tonight:pick});setAt("done");}} style={bigBtn("primary",!pick)}>{BUTTON.myLine}</button>}>
     <div style={heading}>Pick one to say next time</div>
     <div style={{fontSize:17,color:C.sub}}>At the table, for real.</div>
     {item.tonight.map(getSentence).map(p=><button key={p.id} aria-pressed={pick===p.id} onClick={()=>{setPick(p.id);playPhrase(p);}} style={{...bigBtn(pick===p.id?"mustard":"card"),textAlign:"left"}}>
@@ -3005,7 +2987,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
         :<button disabled={!over} onClick={()=>{stop();setI(0);setPhase("ask");}} style={{...bigBtn("primary",!over),flex:1}}>Questions</button>}
     </div>}>
     <div aria-live="polite" style={{margin:"auto 0",textAlign:"center"}}>
-      <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||"You"}</div>
+      <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||PEOPLE.parent.name}</div>
       <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.2}}>{line.hu}</div>
     </div>
   </LessonFrame>;
@@ -3020,12 +3002,12 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
       <Result res={res} note={a.right}/>
     </LessonFrame>;
   }
-  if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();statsApi.finishStep("t",item.id);setPhase("done");}} style={bigBtn("primary")}>Next</button>}>
+  if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();statsApi.finishStep("t",item.id);setPhase("done");}} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Tap a line, then say it too.</div>
     {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
       <span style={{flex:1,minWidth:0}}>
         <span lang="hu" style={{display:"block",fontSize:17,fontWeight:800,lineHeight:1.2}}>{l.hu}</span>
-        <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||"You"}: {l.en}</span>
+        <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||PEOPLE.parent.name}: {l.en}</span>
       </span><SpeakerIcon/>
     </button>)}
   </LessonFrame>;
@@ -3036,8 +3018,6 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
 
 // ─── PATH SCREENS: home, your Hungarian, scene finished, practice ──────────────────────
 
-const visuallyHidden={position:"absolute",width:1,height:1,overflow:"hidden",clip:"rect(0 0 0 0)",whiteSpace:"nowrap"};
-const rowBtn={display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:60,padding:"8px 12px",boxSizing:"border-box",background:C.card,border:`2px solid ${C.border}`,borderRadius:14,textAlign:"left",fontFamily:"inherit",color:C.text,cursor:"pointer"};
 const DAY_NAMES=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 function plural(n,one,many=one+"s"){return `${n} ${n===1?one:many}`;}
 
@@ -3123,9 +3103,9 @@ function PathStep({step,stats,isNext,first,last,onOpen}){
     </span>
     {done&&<>
       <span aria-hidden style={{width:28,height:28,borderRadius:"50%",background:C.teal,color:C.white,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:800,flexShrink:0}}>✓</span>
-      <span style={visuallyHidden}>Done</span>
+      <span style={visuallyHidden}>{BUTTON.done}</span>
     </>}
-    {!done&&isNext&&<span style={{background:C.red,color:C.white,borderRadius:8,padding:"4px 10px",fontSize:13,fontWeight:800,flexShrink:0}}>Next</span>}
+    {!done&&isNext&&<span style={{background:C.red,color:C.white,borderRadius:8,padding:"4px 10px",fontSize:13,fontWeight:800,flexShrink:0}}>{BUTTON.next}</span>}
   </button>;
 }
 
@@ -3161,7 +3141,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
         <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
         <div style={{display:"flex",gap:8,marginTop:12}}>
           <button onClick={()=>{answerTonight(pending.moment.id,true);setAnswered(pending.moment.id);}}
-            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:"none",background:C.teal,color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>I said it</button>
+            style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:"none",background:C.teal,color:C.white,fontSize:15,fontWeight:800,cursor:"pointer"}}>{BUTTON.iSaidIt}</button>
           <button onClick={()=>{answerTonight(pending.moment.id,false);setAnswered(pending.moment.id);}}
             style={{flex:1,minHeight:44,padding:"10px",borderRadius:12,border:`2px solid ${C.border}`,background:C.card,color:C.text,fontSize:15,fontWeight:800,cursor:"pointer"}}>Not yet</button>
         </div>
@@ -3169,7 +3149,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
 
       {reviewFirst&&<div style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:16}}>
         <div style={{fontSize:18,fontWeight:800,color:C.text}}>First, a few old friends</div>
-        <div style={{fontSize:14,color:C.sub,margin:"2px 0 12px"}}>{due} to say again · about 2 minutes</div>
+        <div style={{fontSize:14,color:C.sub,margin:"2px 0 12px"}}>{due} to say again · {about(2)}</div>
         <button onClick={onPractise} style={bigBtn("teal")}>Practise</button>
       </div>}
 
@@ -3180,15 +3160,15 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenPractice,onOpenSet
             <div style={{fontSize:14,color:C.sub}}>Level {LEVELS.indexOf(next.level)+1} · {next.level.title}</div>
             <div style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{next.title}</div>
             <div style={{fontSize:14,color:C.sub,marginTop:2}}>{next.kind==="w"
-              ?`${plural(next.item.words.length,"word")} · about 3 minutes`
-              :next.kind==="s"?`${plural(next.item.sounds.length,"sound")} · about 3 minutes`
-              :next.kind==="m"?`${plural(sayLines(next.item).length,"line")} · about 4 minutes`
+              ?`${plural(next.item.words.length,"word")} · ${about(3)}`
+              :next.kind==="s"?`${plural(next.item.sounds.length,"sound")} · ${about(3)}`
+              :next.kind==="m"?`${plural(sayLines(next.item).length,"line")} · ${about(4)}`
               :`${KIND_NAMES[next.kind]} · ${STEP_NOTES[next.kind]}`}</div>
-            <button onClick={()=>onOpenStep(next)} style={startBtn}>Start</button>
+            <button onClick={()=>onOpenStep(next)} style={startBtn}>{BUTTON.start}</button>
           </div>
         </>:<div style={{padding:16}}>
           <div style={{fontSize:20,fontWeight:800,color:C.text}}>You've been through the whole path</div>
-          <button onClick={()=>onOpenStep(getStep(["m",suggestMoment(stats,now).id]))} style={startBtn}>Start</button>
+          <button onClick={()=>onOpenStep(getStep(["m",suggestMoment(stats,now).id]))} style={startBtn}>{BUTTON.start}</button>
         </div>}
       </div>
 
@@ -3335,7 +3315,7 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
   const lvl=levelOf("m",moment.id);
   // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Play again.
   const row=[
-    next&&<button key="done" onClick={settled(onDone)} style={{...bigBtn("card"),flex:1}}>Done</button>,
+    next&&<button key="done" onClick={settled(onDone)} style={{...bigBtn("card"),flex:1}}>{BUTTON.done}</button>,
     found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Play again</button>,
   ].filter(Boolean);
 
@@ -3343,7 +3323,7 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
     footer={<div style={{display:"flex",flexDirection:"column",gap:8}}>
       {next
         ?<button onClick={settled(()=>onNext(next))} style={bigBtn("primary")}>{`Next: ${next.title}`}</button>
-        :<button onClick={settled(onDone)} style={bigBtn("primary")}>Done</button>}
+        :<button onClick={settled(onDone)} style={bigBtn("primary")}>{BUTTON.done}</button>}
       {row.length>0&&<div style={{display:"flex",gap:10}}>{row}</div>}
     </div>}>
     {/* The picture sits beside the text, so all four lines fit on a small phone. */}
@@ -3381,10 +3361,10 @@ function PracticeWord({word,ctx,answeredAt,onAnswer}){
   return <LessonFrame ctx={ctx}
     stage={word.pic?<div style={{display:"flex",justifyContent:"center"}}><WordPic word={word} style={{width:200,height:200}}/></div>:null}
     footer={!shown
-      ?<button onClick={reveal} style={bigBtn("primary")}>Show me</button>
+      ?<button onClick={reveal} style={bigBtn("primary")}>{BUTTON.showMe}</button>
       :<div style={{display:"flex",gap:10}}>
-        <button onClick={()=>onAnswer(false)} style={{...bigBtn("card"),flex:1}}>Nearly</button>
-        <button onClick={()=>onAnswer(true)} style={{...bigBtn("teal"),flex:1}}>Got it</button>
+        <button onClick={()=>onAnswer(false)} style={{...bigBtn("card"),flex:1}}>{BUTTON.nearly}</button>
+        <button onClick={()=>onAnswer(true)} style={{...bigBtn("teal"),flex:1}}>{BUTTON.gotIt}</button>
       </div>}>
     <div style={{fontSize:24,fontWeight:800,color:C.text}}>{word.en}</div>
     {!shown
@@ -3411,7 +3391,7 @@ function PracticeSentence({item,ctx,onAnswer}){
   }
   if(!ask)return <SentenceSay p={p} ctx={ctx} onAnswer={ok=>{if(ok)onAnswer([]);else if(chips.length<2)onAnswer(item.words);else setAsk(true);}}/>;
   const toggle=c=>setSlips(slips.includes(c)?slips.filter(x=>x!==c):[...slips,c]);
-  return <LessonFrame ctx={ctx} footer={<button disabled={!slips.length} onClick={settled(()=>onAnswer(slips.flatMap(k=>chips[k].ids)))} style={bigBtn("primary",!slips.length)}>Next</button>}>
+  return <LessonFrame ctx={ctx} footer={<button disabled={!slips.length} onClick={settled(()=>onAnswer(slips.flatMap(k=>chips[k].ids)))} style={bigBtn("primary",!slips.length)}>{BUTTON.next}</button>}>
     <div lang="hu" style={{fontSize:26,fontWeight:800,color:C.text}}>{p.hu}</div>
     <div style={{fontSize:20,fontWeight:700,color:C.text}}>Which part got away?</div>
     <div style={{display:"flex",flexWrap:"wrap",gap:8}}>

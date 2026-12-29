@@ -22,14 +22,17 @@ const verbose = args.includes("--verbose");
 // LESSONS and the question engine both live in App.jsx above the STYLES banner,
 // which is JSX-free. We import the real generateQuestions rather than modelling what
 // it does — R10 below depends on exercising the actual code path. The Path's content is in
-// src/content/, so the copy is written to a temporary file that imports it from there.
+// src/content/, and the shared lesson parts (src/shared/*.mjs) that App.jsx imports above the
+// banner are plain modules too. The copy is written to a temporary file that imports them from there.
 const LOGIC = ["LESSONS", "generateQuestions", "QUESTION_TYPES", "getLine", "sayLines", "buildQueue", "requeueMissed", "suggestMoment",
   "buildWordLesson", "plainTokens", "sceneEndings", "getSoundWord", "buildSoundLesson", "cutWord",
   "buildPattern", "buildMix", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
 async function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8");
   const url = pathToFileURL(path.join(ROOT, "src/content/index.mjs")).href;
-  const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react";$/m, "").replace('"./content/index.mjs"', JSON.stringify(url));
+  // Every relative import above the banner (content and shared parts) is pointed at its real file.
+  const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react";$/m, "")
+    .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "src", rel)).href)}`);
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "magyar-validate-"));
