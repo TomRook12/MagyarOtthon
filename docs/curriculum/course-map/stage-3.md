@@ -50,7 +50,7 @@ Can: say where I'm going and where I've been
 - p to-and-from-people | To and from people | Megyünk a nagymamához.=We're going to grandma's.
 - w coming-going | Coming and going | elindul=set off; megérkezik=arrive; elmegy=go away; visszajön=come back; marad=stay; sétál=walk; vissza=back
 - chat: On the bus. "Are we there yet?"
-- story: The ball that went home by itself
+- story: The ball that found its own way home
 
 ## 3.5 can-i-help | Can I help? | kitchen
 Can: say what I want to do, can do and have to do
@@ -58,10 +58,11 @@ Can: say what I want to do, can do and have to do
 - p want-to | I want to | Segíteni akarok.=I want to help.
 - w baking | Baking | cukor=sugar; só=salt; liszt=flour; torta=cake; tál=bowl; kever=stir, mix
 - p can-do | I can | Tudok úszni.=I can swim.
+- extra: tud (tudok)=know, can
 - w on-and-off | On and off | kinyit=open; bekapcsol=switch on; kikapcsol=switch off; tévé=television; mese=story, cartoon; zene=music; ajtó=door
-- p have-to | It has to be done | El kell mosogatni.=The washing-up has to be done.
+- p have-to | It has to be done | Mosogatni kell.=The washing-up has to be done.
 - extra: muszáj=must
-- w little-helpers | Little helpers | tud=know, can; csak=only; sem=neither, not either; persze=of course; egyedül=alone, by myself; könnyű=easy; nehéz=hard, heavy
+- w little-helpers | Little helpers | csak=only; sem=neither, not either; persze=of course; egyedül=alone, by myself; könnyű=easy; nehéz=hard, heavy
 - chat: Baking with a very small helper
 - story: Who put salt in the cake?
 
@@ -71,12 +72,13 @@ Can: plan the week and give a reason
 - p later-majd | We'll do it later | Majd holnap játszunk.=We'll play tomorrow.
 - extra: majd=later, then
 - w before-after | Before and after | utána=afterwards; előbb=first, sooner; később=later on; fél=half; perc=minute; hétvége=weekend
-- p half-past | Half past | Fél nyolckor kelünk fel.=We get up at half past seven.
+- p half-past | Half past | Fél nyolckor felkelek.=I get up at half past seven.
 - w weather | Weather | idő=time, weather; eső=rain; esik=fall, rain; hó=snow; szél=wind; esernyő=umbrella; ablak=window
 - p because | Because | Nem megyünk, mert esik.=We're not going, because it's raining.
 - extra: mert=because
 - w maybe | Reasons and maybes | talán=maybe; biztos=sure; de=but; ha=if, when; akkor=then, in that case; lesz=will be
 - p going-to | I'm going to | Holnap úszni fogok.=I'm going to swim tomorrow.
+- extra: fog#2 (fogok)=will, be going to
 - chat: Can we go to the park? It's raining
 - story: Seven days, seven socks
 

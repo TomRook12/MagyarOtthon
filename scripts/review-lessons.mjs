@@ -1,7 +1,7 @@
 // The review gate for new Hungarian. The hungarian-teacher skill runs this; the app can't be built from a Level that has not passed.
 //   node scripts/review-lessons.mjs                    which Levels need a review
 //   node scripts/review-lessons.mjs spell 3.1          the spellchecker, over the lines (needs hunspell and hunspell-hu)
-//   node scripts/review-lessons.mjs plant 3.1 DIR      a copy with six wrong lines, and the answers beside it, to test a reviewer with
+//   node scripts/review-lessons.mjs plant 3.1 DIR      a copy with up to six wrong lines, and the answers beside it, to test a reader with
 //   node scripts/review-lessons.mjs pass 3.1 "teacher: 0 left; endings: 5 of 6 found, 0 left"     records the review
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -23,20 +23,26 @@ function spell(n) {
   return steps.flatMap(s => s.lines).flatMap(l => split(l.hu).filter(w => wrong.has(w)).map(w => `${l.at}: "${w}" is not a Hungarian word, in "${l.hu}"`));
 }
 
-// Wrong endings are what reviewers miss, so that is what is planted: real-looking words, each wrong in its sentence.
-const SLIPS = [[/([a-zé]+)tam\b/i, "$1tem"], [/([a-zé]+)ttem\b/i, "$1ttam"], [/ban\b/, "ben"], [/ben\b/, "ban"], [/ba\b/, "ban"], [/be\b/, "ben"], [/ot\b/, "ok"], [/et\b/, "ek"], [/át\b/, "a"], [/ek\b/, "ok"], [/om\b/, "em"], [/em\b/, "am"], [/sz\b/, "k"], [/ál\b/, "él"], [/on\b/, "en"], [/él\b/, "ál"], [/od\b/, "om"]];
+// Wrong endings are what reviewers miss, and spelling finds the ones that aren't words. So each planted mistake is a real word that is wrong in its line.
+const SLIPS = [["ban", "ba"], ["ben", "be"], ["ba", "ban"], ["be", "ben"], ["on", "ot"], ["en", "et"], ["át", "a"], ["ét", "e"], ["ot", ""], ["et", ""], ["t", ""], ["tam", "tál"], ["tem", "tél"], ["tál", "tam"], ["tél", "tem"],
+  ["ott", "tam"], ["ok", "sz"], ["ek", "sz"], ["om", "ok"], ["em", "ek"], ["sz", "k"], ["d", "m"], ["m", "d"], ["om", "od"], ["em", "ed"], ["ból", "ban"], ["ből", "ben"], ["hoz", "ban"], ["hez", "ben"], ["nak", "k"], ["nek", "k"], ["ni", ""], ["k", ""], ["", "t"], ["", "k"]];
 function plant(n, dir) {
-  const lines = fs.readFileSync(lessonFile(n), "utf8").split("\n"), at = lines.map((l, i) => /^- (tell|ask|say|heard)/.test(l) ? i : -1).filter(i => i >= 0), key = [];
-  for (let k = 0, used = new Set(); k < 200 && key.length < 6; k++) {
-    const i = at[Math.floor((k * 0.61803 % 1) * at.length)], cut = lines[i].indexOf(" = "), [hu, rest] = [lines[i].slice(0, cut), lines[i].slice(cut)];
-    const slip = SLIPS.map(([a, b], j) => [j, hu.replace(a, b)]).find(([j, x]) => x !== hu && !used.has(j));
-    if (!slip || key.some(x => x.line === i + 1)) continue;
-    used.add(slip[0]); key.push({ line: i + 1, was: hu, now: slip[1] }); lines[i] = slip[1] + rest;
+  const lines = fs.readFileSync(lessonFile(n), "utf8").split("\n"), options = [];
+  lines.forEach((l, i) => {
+    const m = l.match(/^(- (?:tell|ask|say|heard)[^:]*: )(.+?)( = .+)$/);
+    if (m) for (const w of split(m[2])) for (const [k, [a, b]] of SLIPS.entries())
+      if (w.length > 3 && w.endsWith(a)) options.push({ line: i + 1, k, was: m[2], word: w, bad: w.slice(0, w.length - a.length) + b, head: m[1], rest: m[3] });
+  });
+  const wrong = new Set(hunspell(options.map(o => o.bad))), good = options.filter(o => !wrong.has(o.bad)), key = [];
+  for (let k = 0; k < 400 && key.length < 6; k++) {
+    const o = good[Math.floor((k * 0.61803 % 1) * good.length)];
+    if (!o || key.some(x => x.line === o.line || x.k === o.k || x.word === o.word)) continue;
+    key.push({ ...o, now: o.was.replace(o.word, o.bad) }); lines[o.line - 1] = o.head + key.at(-1).now + o.rest;
   }
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, `${n}.md`), lines.join("\n"));
-  fs.writeFileSync(path.join(dir, `${n}.answers.json`), JSON.stringify(key, null, 1));
-  console.log(`${key.length} mistakes planted in ${path.join(dir, `${n}.md`)}`);
+  fs.writeFileSync(path.join(dir, `${n}.answers.json`), JSON.stringify(key.map(({ line, was, now }) => ({ line, was, now })), null, 1));
+  console.log(`${key.length} mistakes planted in ${path.join(dir, `${n}.md`)}. The answers are beside it: keep them from the reader.`);
 }
 
 if (cmd === "spell") {
