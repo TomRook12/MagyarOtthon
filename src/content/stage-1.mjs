@@ -156,7 +156,7 @@ export const MOMENTS=[
       {type:"which",line:"where",frame:"slump",after:"look"},
       {type:"find",line:"found",frame:"found"},
       {type:"make",line:"cat",frame:"found",after:"cat"},
-      {type:"which",line:"found",frame:"cat",after:"done"},
+      {type:"which",line:"found",frame:"look",after:"found"},
     ],
     twistIntro:"Next evening. Homework again.",
     twist:[
