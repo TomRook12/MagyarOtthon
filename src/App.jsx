@@ -1,6 +1,7 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
 import { PEOPLE } from "./shared/people.mjs";
+import { PICTURES } from "./shared/pictures.mjs";
 import { endingOf } from "./shared/endings.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
 import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, STAGE_DONE, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
@@ -2785,10 +2786,10 @@ function SoundsScreen({onBack}){
 
 // ─── STEP PLAYERS ─────────────────────────────────────────────────────────
 // Pattern lessons, Mixes, Chats and Stories (Stage 2 on). One screen per question; a miss comes back once.
-const chatScene=item=>getMoment(item.picture||item.scene);
+const chatPicture=item=>({id:item.picture,...PICTURES[item.picture]});   // a scene's picture, or one drawn for a chat
 
 function StepIntro({kind,item,ctx,onStart}){
-  return <LessonFrame ctx={ctx} stage={item.picture||item.scene?<Stage moment={chatScene(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
+  return <LessonFrame ctx={ctx} stage={item.picture?<Stage moment={chatPicture(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
     footer={<button onClick={onStart} style={bigBtn("primary")}>{BUTTON.start}</button>}>
     <div style={heading}>{item.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{item.intro||item.sub}</div>
@@ -2975,7 +2976,7 @@ function PatternPlayer({kind,item,statsApi,huVoiceAvail,onDone,onExit,onNext,onR
 
 // ── Chat: they speak, you choose what you mean, then you build it. Your reply decides what comes next.
 function ChatTurn({chat,turn,ctx,onSaid,onNext}){
-  const child=chat.lines.find(l=>l.id===turn.says), scene=chatScene(chat);
+  const child=chat.lines.find(l=>l.id===turn.says), scene=chatPicture(chat);
   const [reply,setReply]=useState(null);
   const [tiles,setTiles]=useState([]);
   const [placed,setPlaced]=useState([]);
@@ -3044,7 +3045,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   const [sel,setSel]=useState(null);
   const [res,setRes]=useState(null);
   const [asks]=useState(()=>item.ask.map(a=>({...a,options:shuffle([a.right,...a.wrong])})));
-  const scene=chatScene(item), line=item.lines[i];
+  const scene=chatPicture(item), line=item.lines[i];
   useEffect(()=>()=>stopAudio(),[]);
   const say=k=>{setI(k);playLine(item,item.lines[k],{onEnd:()=>{if(k+1<item.lines.length)setTimeout(()=>{if(playing.current)say(k+1);},700);else{playing.current=false;setOver(true);}}});};
   const playing=useRef(false);
@@ -3127,7 +3128,7 @@ function NextPic({step}){
   if(step.kind==="s")return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
     {step.item.sounds.slice(0,3).map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{x.letter}</span>)}
   </div>;
-  if(step.item.picture||step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={{height:200}}/>;
+  if(step.item.picture)return <ScenePicture moment={chatPicture(step.item)} style={{height:200}}/>;
   const words=stepWords(step), pics=words.filter(w=>w.pic).slice(0,3);
   if(pics.length)return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
     {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:176,height:176}:{width:96,height:96}}/>)}
@@ -3142,7 +3143,7 @@ function PathThumb({step}){
   const box={width:48,height:48,flexShrink:0,borderRadius:10,overflow:"hidden",boxSizing:"border-box"};
   if(step.kind==="m")return <ScenePicture moment={step.item} style={box}/>;
   if(step.kind==="s")return <span lang="hu" style={{...box,background:C.mustard,color:C.text,display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,fontWeight:900}}>{step.item.sounds[0].letter}</span>;
-  if(step.item.picture||step.item.scene)return <ScenePicture moment={chatScene(step.item)} style={box}/>;
+  if(step.item.picture)return <ScenePicture moment={chatPicture(step.item)} style={box}/>;
   const words=stepWords(step), pic=words.find(w=>w.pic);
   if(pic)return <WordPic word={pic} style={box}/>;
   const short=words.map(w=>w.hu.split(" ")[0]), text=short.find(t=>t.length>2&&t.length<6)||short.find(t=>t.length===6)||short[0];
