@@ -1,6 +1,6 @@
 # Spec: Bottom tabs
 
-> **Status:** Draft
+> **Status:** Done
 > **Branch:** `claude/magical-fermi-bskgow`
 
 ## Goal
@@ -16,23 +16,23 @@ Path starts a long way down.
 ## Requirements
 
 ### Must have
-- [ ] A tab bar fixed to the bottom with three tabs: **Home**, **Lessons** and a secret third tab
-- [ ] **Home** holds the greeting and the cards, in today's order, each with its name on it:
+- [x] A tab bar fixed to the bottom with three tabs: **Home**, **Lessons** and a secret third tab
+- [x] **Home** holds the greeting and the cards, in today's order, each with its name on it:
 
 | Card | Today | Shows |
 |------|-------|-------|
 | Daily practice | "First, a few old friends" | Words and lines due for review, with Practise |
 | Next lesson | No name | The next unfinished Step, with Start |
-| Play again (name to confirm) | "Good for this morning" | A Scene already played that suits the time of day |
+| Practice lesson | "Good for this morning" | A Scene already played that suits the time of day |
 | Progress | "Your Hungarian" | Days this week and items due; opens the progress page |
 
-- [ ] Daily practice is always on Home. Today it is hidden until 8 items are due. With nothing due it says so and has no button
-- [ ] The progress page is also titled Progress
-- [ ] The "Last time you picked… I said it / Not yet" question stays at the top of Home when there is one to answer
-- [ ] **Lessons** is the Path exactly as it is today, with the "Old word practice" link at the end
-- [ ] The third tab says only that it is a secret, until its content is decided
-- [ ] The settings cog is at the top right of all three tabs: a flat, one-colour silver shape with no shadow, gradient or emoji
-- [ ] Settings, Progress and lessons go back to the tab they were opened from
+- [x] Daily practice is always on Home. Today it is hidden until 8 items are due. With nothing due it says so and has no button
+- [x] The progress page is also titled Progress
+- [x] The "Last time you picked… I said it / Not yet" question stays at the top of Home when there is one to answer
+- [x] **Lessons** is the Path exactly as it is today, with the "Old word practice" link at the end
+- [x] The third tab is greyed out and cannot be opened, until its content is built
+- [x] The settings cog is at the top right of every tab that opens: a flat, one-colour silver shape with no shadow, gradient or emoji
+- [x] Settings, Progress and lessons go back to the tab they were opened from
 
 ### Out of scope
 - What the secret tab finally does (its own spec)
@@ -49,22 +49,30 @@ Path starts a long way down.
 
 ## Implementation tasks
 
-- [ ] `CogIcon`, `C.silver`, `TabTop` and `TabBar`
-- [ ] Split `HomeScreen` and name the four cards
-- [ ] Secret tab
-- [ ] Return to the tab a screen was opened from
-- [ ] Check in a phone-sized browser: new user, part-way user, and everything done
-- [ ] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md` (the Path moves from Home to Lessons)
+- [x] `CogIcon`, `C.silver`, `TabTop` and `TabBar`
+- [x] Split `HomeScreen` and name the four cards
+- [x] Greyed-out secret tab
+- [x] Return to the tab a screen was opened from
+- [x] Check in a phone-sized browser: new user, part-way user, and everything done
+- [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md` (the Path moves from Home to Lessons)
 
 ## Open questions
 
-- Name of the third card. It is not the previous lesson. Proposed: "Play again" — *Tom*
-- What the secret tab is for. Proposed until decided: a "?" tab labelled "Titok" (Hungarian for "secret") — *Tom*
+None left. Tom named the third card "Practice lesson" and asked for a greyed-out placeholder (2026-12-29).
+
+## Idea for the secret tab
+
+Tom's idea, to be specced on its own. A quick translator for the moment you need a phrase with the children. Every
+phrase you look up is saved, and comes back in Daily practice. It is how Tom has learnt many phrases already, by
+looking one up and saying it seconds later.
+
+To settle in that spec: translation needs a connection and an outside service, while the app is offline with no server
+and no accounts. Also what audio a saved phrase gets, and how a wrong translation is caught before it is practised.
 
 ## Acceptance criteria
 
-- [ ] All three tabs are reachable with one tap, and the cog opens Settings from each
-- [ ] Home shows no Path, and Lessons shows none of the cards
-- [ ] Closing a lesson started from Lessons returns to Lessons, and from Home returns to Home
-- [ ] The tab bar never covers the last item on a page
-- [ ] Saved progress is unchanged, and `npm run build` passes
+- [x] Home and Lessons are one tap away, and the cog opens Settings from each
+- [x] Home shows no Path, and Lessons shows none of the cards
+- [x] Closing a lesson started from Lessons returns to Lessons, and from Home returns to Home
+- [x] The tab bar never covers the last item on a page
+- [x] Saved progress is unchanged, and `npm run build` passes
