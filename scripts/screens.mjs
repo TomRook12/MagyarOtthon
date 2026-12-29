@@ -256,7 +256,10 @@ async function saveScreens(out, only) {
   const all = VIEWPORTS.flatMap(vp => jobs(steps, vp).filter(j => !only || only.test(j.name)));
   const { chromium } = loadPlaywright();
   const server = await startPreview();
-  const browser = await chromium.launch();
+  // Software rendering. On the GPU path, the anti-aliased edges of small round controls (the play button on practice
+  // step 09) varied by 1-2 pixels between runs of the same code. This removes most of that, not all: an occasional
+  // 1-2 pixel difference (at most 5 of 255 in one channel) still appears on one or two screens, also on unchanged code.
+  const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-gpu-compositing"] });
   const errors = [];
   try {
     let next = 0;
