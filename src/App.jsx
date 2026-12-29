@@ -2927,7 +2927,7 @@ function StepFinish({kind,item,stats,ctx,onDone,onNext,children}){
 function PhraseList({list,head}){
   return <>
     <div style={{fontSize:15,color:C.sub}}>{head}</div>
-    {list.map(p=><button key={p.id} onClick={()=>playPhrase(p)} style={{...rowBtn,minHeight:56}}>
+    {list.map(p=><button key={p.id} onClick={()=>playPhrase(p)} style={{...rowBtn,minHeight:56,flexShrink:0}}>
       <span style={{flex:1,minWidth:0}}>
         <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{p.hu}</span>
         <span style={{display:"block",fontSize:14,color:C.sub}}>{p.en}</span>
