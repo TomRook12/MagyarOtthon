@@ -20,6 +20,8 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 |------|---------|
 | `src/App.jsx` | Screens, logic and old Word practice data (single file by design) |
 | `src/content/` | The Path's lessons, one data-only file per Stage (`stage-1.mjs`, `stage-2.mjs`), joined by `index.mjs` |
+| `docs/curriculum/course-map/` | Every word and pattern of the eight Stages, and where it is taught. `node scripts/course-map.mjs` checks it |
+| `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/check-lessons.mjs` checks them. Use the `lesson-builder` skill |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
 | `public/manifest.json` | PWA manifest |
 | `art/` | Source of the pictures and icon: shared people (`cast.ts`), shared props (`props.ts`), one file per scene. Use the `scene-art` skill to draw |

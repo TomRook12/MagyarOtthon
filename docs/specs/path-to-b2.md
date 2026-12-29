@@ -93,25 +93,27 @@ Stage revisits the bath, dinner and bedtime, so early ideas are met again in ric
 
 | Stage | Steps | Words known by the end | Hours in the app, running total |
 |---|---|---|---|
-| 1 | 26 | 60 | 6 |
-| 2 | 50 | 200 | 20 |
-| 3 | 70 | 420 | 45 |
-| 4 | 80 | 700 | 70 |
-| 5 | 100 | 1,050 | 110 |
-| 6 | 110 | 1,450 | 160 |
-| 7 | 120 | 1,900 | 225 |
-| 8 | 140 | 2,400 | 300 |
+| 1 | 26 | 54 | 6 |
+| 2 | 50 | 124 | 20 |
+| 3 | 78 | 319 | 48 |
+| 4 | 88 | 557 | 75 |
+| 5 | 110 | 857 | 119 |
+| 6 | 122 | 1,205 | 174 |
+| 7 | 132 | 1,575 | 245 |
+| 8 | 153 | 1,986 | 328 |
 
-These are planning figures, not promises. They assume 3 to 4 new words a step on average, steps that grow from about 4
-minutes to 8, and three times as long on repeats and review as on first runs. At 15 minutes a day, 300 hours is a little
-over **three years**.
+Updated 2026-12-29 from the [course map](../curriculum/course-map/stage-3.md), which places every word. It counts dictionary words, not their forms.
 
-**300 hours in the app is not enough for B2 by itself.** Published estimates are 500 to 600 hours for an average
+These are planning figures, not promises. They assume about 2 to 3 new words a step on average, steps that grow from about 4
+minutes to 8, and three times as long on repeats and review as on first runs. At 15 minutes a day, 328 hours is about
+**three and a half years**.
+
+**That is not enough for B2 by itself.** Published estimates are 500 to 600 hours for an average
 language, and Hungarian takes English speakers longer. The rest has to be Hungarian spoken at home, which is what the
 app is for. So "Tonight" stays at the centre and grows with the learner: one line in Stage 1, a two-minute chat in
 Stage 5, an evening's conversation in Stage 8.
 
-2,400 words is a target for words the learner can *say* about family life. They will need to understand more.
+2,000 words is a target for words the learner can *say* about family life. They will need to understand more.
 
 ### 4. What a step can be
 
@@ -176,7 +178,7 @@ can be answered and every chat ends) and T10 (review stays under 15 minutes a da
 | **Review can't keep up** | The longest gap is 35 days and Practice takes 8 at a time. One round a day keeps up with about 280 items, which Stage 2 would pass | Add gaps of 90 and 180 days. Review whole sentences and credit every word in them |
 | **Every item reviewed the same way** | The same line returns | Bring a word back in a sentence the learner hasn't seen, from words they know |
 | **Home only offers the next new step** | Practice is reached from Progress | When enough is due, Home offers review first |
-| **Downloads** | The whole app is fetched again on every update. Fine at 8 MB | Fetch audio by Stage and keep unchanged files. 696 steps could need 50 MB or more |
+| **Downloads** | The whole app is fetched again on every update. Fine at 8 MB | Fetch audio by Stage and keep unchanged files. 759 steps could need 50 MB or more |
 | **One file** | `App.jsx` is 3,866 lines, past the 3,000 at which decision 002 says to look again | Move course content to `src/content/`, one file per Stage. Screens and logic stay in `App.jsx`. Needs a decision record |
 | **Speaking hints** | Every line needs a hand-made entry (ADR 0011) | Keep hints for Stages 1 and 2. Later, record and compare only |
 
@@ -206,7 +208,7 @@ Only part A is for approval now. Stop after it and use it at home for a week.
 
 **B. Rest of Stage 2**, in its own spec, changed by what the trial shows. Downloads by Stage come here.
 
-**C. Stages 3 to 8**, one spec each, written when the Stage before is in use.
+**C. Stages 3 to 8.** Words and patterns are placed in the [course map](../curriculum/course-map/stage-3.md), and shared parts in [course-architecture](course-architecture.md).
 
 ## Open questions
 
