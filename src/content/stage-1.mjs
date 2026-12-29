@@ -144,7 +144,7 @@ export const MOMENTS=[
     lines:[
       {id:"sit",who:"parent",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",cue:"They're draped over the wrong end of the table. Get them to their chair.",frame:"slump",targets:["chair"],decoy:"ceruzád"},
       {id:"where",who:"parent",hu:"Hol a ceruzád?",pr:"hol o TSE-ru-zád",en:"Where's your pencil?",cue:"They say they've no pencil. Ask where it is.",frame:"look",targets:["book"],decoy:"macska"},
-      {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
+      {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"give",targets:["pencil"],decoy:"ide"},
       {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
       {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rott VO-dyok",en:"I'm tired!"},
       {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!"},
@@ -154,7 +154,7 @@ export const MOMENTS=[
     build:[
       {type:"make",line:"sit",frame:"slump"},
       {type:"which",line:"where",frame:"slump",after:"look"},
-      {type:"find",line:"found",frame:"found"},
+      {type:"find",line:"found",frame:"give"},
       {type:"make",line:"cat",frame:"found",after:"cat"},
       {type:"which",line:"found",frame:"cat",after:"done"},
     ],
@@ -304,7 +304,7 @@ export const WORDS=[
   {id:"cipod",hu:"cipőd",pr:"TSI-pőd",en:"your shoes",pic:["out-door", "refuse", "shoes"]},
   {id:"kabatod",hu:"kabátod",pr:"KO-bá-tod",en:"your coat",pic:["out-door", "refuse", "coat"]},
   {id:"taskad",hu:"táskád",pr:"TÁSH-kád",en:"your bag",pic:["out-door", "refuse", "bag"]},
-  {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "found", "pencil"]},
+  {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "give", "pencil"]},
   {id:"nadragod",hu:"nadrágod",pr:"NOD-rá-god",en:"your trousers",pic:["dress-up", "dressed", "trousers"]},
   {id:"zoknid",hu:"zoknid",pr:"ZOK-nid",en:"your sock"},
   {id:"oltozz",hu:"öltözz fel",pr:"ÖL-tözz fel",en:"get dressed"},
@@ -384,7 +384,7 @@ export const WORD_LESSONS=[
   { id:"homework-words", title:"Homework words", sub:"Sitting down is half of it", words:["ulj", "szep", "nincs", "ceruzam"],
     phrases:[
       {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",clip:["homework", "sit"]},
-      {id:"p-homework-words-2",hu:"De szép maci!",pr:"de sép MO-tsi",en:"What a lovely teddy!"},
+      {id:"p-homework-words-3",hu:"Hol a ceruzám?",pr:"hol o TSE-ru-zám",en:"Where's my pencil?"},
     ] },
   { id:"i-and-you", title:"I and you", sub:"The ending says who it is", words:["en", "vagy", "vagyok", "latom", "most"],
     phrases:[
