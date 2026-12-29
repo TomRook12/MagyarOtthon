@@ -24,9 +24,7 @@ This would be the first part of the app that needs a connection and an outside s
 **Look it up**
 - [ ] The third tab opens, named Translate, with the text box at the top and the cog as on the other tabs
 - [ ] Type English, tap Translate, and see the Hungarian in large type, with its pronunciation guide and a play button
-- [ ] The Hungarian is what a parent says to a child: informal, short and spoken
-- [ ] Under it, "This says: …" gives the meaning back in English, to catch a wrong translation on the spot
-- [ ] When the English has two common meanings, a second choice is offered with a note, such as "to one child" or "to both"
+- [ ] Under it, "This says: …" is the Hungarian translated back to English, to help catch a wrong translation on the spot
 - [ ] A phrase the course or the saved list already has is found first, with no connection. The course's own recording is used
 
 **Keep it**
@@ -46,6 +44,7 @@ This would be the first part of the app that needs a connection and an outside s
 ### Nice to have
 - [ ] "Said it" on a saved phrase, counted with the lines said at home
 - [ ] Hungarian to English, for something the children said
+- [ ] A note when the Hungarian looks formal, since the service cannot be told who is being spoken to
 - [ ] Copy the whole list, as a backup and as a source of ideas for new lessons
 
 ### Out of scope
@@ -72,48 +71,49 @@ This would be the first part of the app that needs a connection and an outside s
 └──────────────────────────────┘
 ```
 
-### Which service
+### Which service: Google Cloud Translation
 
-The app is a public static site, so a key can never be built into it: anyone could copy it. (The old feedback form had
-this fault; see [report-a-problem](report-a-problem.md).)
+Google is what Tom already uses and learns from. The app calls the Basic edition straight from the phone, with a key Tom
+sets up once. It needs a Google Cloud account with billing turned on.
 
-| Option | For | Against |
-|---|---|---|
-| **A. Claude, with Tom's own key saved on his phone** (recommended) | Can be told it is a parent talking to a child, gives the meaning back, and offers choices. No server | Tom sets up a paid key once. The key sits on the phone |
-| B. Google Cloud Translation, with Tom's own key | First 500,000 characters a month are free | One plain translation: no say over informal or formal, and no notes. Needs a Google Cloud account with billing |
-| C. A small server of ours that holds the key | No key on the phone | The app gains a server to run, and strangers could spend the money unless it has a login |
-| D. Chrome's built-in translator | Free, on the phone | Hungarian is listed, but phone support is recent and unclear, and there is none documented for iPhone |
-| E. No service: a link to Google Translate, then paste back | Free, nothing to set up | Too slow for the moment this is for |
+- **Cost:** the first 500,000 characters a month are free. Each lookup is sent twice, there and back, so a
+  30-character phrase uses about 60. That is thousands of lookups a month.
+- **Capped:** Google lets the daily limit be lowered. At 15,000 characters a day, a full month stays inside the free amount.
+- **What it gives up:** Google returns one plain translation. It cannot be told "to a child", so some phrases may come back
+  formal. Correct is there for those.
 
-DeepL is ruled out without a server, because it blocks calls from web pages.
+Checked on 2026-12-29: Google's service allows calls from pages on `tomrook.co.uk`. A real translation has not been tried,
+because that needs the key.
 
-"Add one myself" gives most of option E in any case, so the tab is useful before a key is set up.
-
-**Cost of A, estimated and not measured.** At about 600 tokens in and 500 out, a lookup costs roughly 1 US cent on a
-large Claude model and well under a tenth of a cent on the smallest. Ten a day is about $4 a month, or about 10 cents.
-Task 1 decides which to use. This is billed separately from a Claude subscription.
+| Not chosen | Why |
+|---|---|
+| Claude or another AI model | Can be told who is speaking to whom, but costs money and is more than this needs. Worth another look if formal or odd phrases turn out to be common |
+| DeepL | Blocks calls from web pages, so it would need a server |
+| A server of ours | Another thing to run, only to hide a key that the cap already makes low risk |
+| Chrome's built-in translator | Phone support is recent and unclear |
 
 ### Keeping the key safe
 
-- Tom pastes it into Settings. It is saved on the phone only, apart from progress, and never appears in a report or a copied list.
-- `tomrook.co.uk` hosts other projects too, and any page there could read it. So: a key used for nothing else, with prepaid
-  credit and automatic top-up off. The most that can be lost is that credit.
-- Only the typed text is sent. The provider may keep it for a time, so the tab says not to type the children's names.
+- Tom pastes it into Settings. It is saved on the phone only, apart from progress, and never appears in a report or a copied
+  list. It is not in the code, because the repo and the site are public.
+- In Google's console the key is limited to the Translation service and to `tomrook.co.uk`, and the daily cap is set.
+- Only the typed text is sent to Google.
 
 ### In the app
 
 - Everything stays in `App.jsx`: a `TranslateScreen`, and a `phrase` kind in `getDuePractice` and `PracticeSession`.
 - `translate(text)` is the only place that talks to the service, so it can be swapped. It uses `fetch`, so there is no new
   dependency. It gives up after 10 seconds and keeps the text as waiting.
-- The reply has a fixed shape: `hu`, `back`, and optional `note` and `other`. Anything else is treated as a failure and is not practised.
-- `stats.phrases` is new: `{id: {en, hu, back, note, at, box, due}}`. It merges over the defaults, so `STORAGE_KEY` does not change.
+- An empty or failed reply is never saved as a finished phrase. If only the translation back fails, the phrase is saved without it.
+- `stats.phrases` is new: `{id: {en, hu, back, at, box, due}}`. It merges over the defaults, so `STORAGE_KEY` does not change.
 - The pronunciation guide is worked out by rule from the spelling (`prOf`), not asked for. Hungarian spelling is regular
   enough, it works offline, and it can be checked against the course's own guides.
-- Sound is the phone's Hungarian voice (`speakHu`). If the phone has none, the button is hidden and the tab says how to add one.
+- Sound is the phone's Hungarian voice (`speakHu`). Chrome uses the voices on the phone. If there is no Hungarian
+  one, the button is hidden and the tab says how to add it.
 
 ## Implementation tasks
 
-- [ ] 1. Try 30 real phrases on a large and a small model. A fluent speaker marks them. Pick the cheapest that is good enough
+- [ ] 1. Steps for Tom to make the key, limit it and set the daily cap
 - [ ] 2. `prOf`, checked against every guide in the course
 - [ ] 3. `stats.phrases`, the list, Add, Correct and Remove
 - [ ] 4. Saved phrases in Daily practice and Progress
@@ -122,15 +122,11 @@ Task 1 decides which to use. This is billed separately from a Claude subscriptio
 - [ ] 7. Check in a phone-sized browser, with a fake service for each kind of failure
 - [ ] 8. An ADR: the app may call an outside service, for this tab only. Update `CLAUDE.md`, `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
 
-Tasks 2 to 5 need no service or key, so they can go live first.
+Tasks 2 to 5 need no key, so they can go live first.
 
 ## Open questions
 
-- Which service: A, as recommended? — *Tom*
-- Do phrases go into practice automatically, as written here, or only after a tap on "Practise this"? Automatic is quicker, and
-  "This says" is the safeguard. — *Tom*
-- Who marks the 30 phrases in task 1? — *Tom*
-- Tom's phone: does it have a Hungarian voice? — *Tom*
+None left. Tom chose a plain translation service and automatic practice, with no separate check of translations (2026-12-29).
 
 ## Acceptance criteria
 
@@ -138,6 +134,6 @@ Tasks 2 to 5 need no service or key, so they can go live first.
 - [ ] A phrase looked up today is in tomorrow's Daily practice, and moves along the schedule when marked
 - [ ] With 20 saved phrases due, a round still has at least 5 course items when that many are due
 - [ ] In aeroplane mode, the list, playback, Add, course matches and practice all work, and a lookup is kept as waiting
-- [ ] A failed or odd reply is never saved as a finished phrase
+- [ ] A failed or empty reply is never saved as a finished phrase
 - [ ] The built files, a report and a copied list never contain the key
 - [ ] Saved progress from before this change is kept
