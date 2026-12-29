@@ -46,7 +46,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
 | `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer` (Stage 2 steps, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
-| `// ─── PATH SCREENS`                    | `HomeScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
+| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
 
 ---
@@ -205,7 +205,7 @@ spot is never inside another spot in the same picture.
 ## C3. Path: SOUND_WORDS, SOUND_LESSONS, WORDS, WORD_LESSONS, LEVELS
 
 `src/content/stage-1.mjs` (Stage 1, "First words") and `src/content/stage-2.mjs` (Stage 2, "Asking and answering"), joined by
-`src/content/index.mjs`. Home is the Path: Levels, each a list of Steps. A Step is a Sound lesson, a Word lesson, a Scene, or a
+`src/content/index.mjs`. The Lessons tab is the Path: Levels, each a list of Steps. A Step is a Sound lesson, a Word lesson, a Scene, or a
 Stage 2 Pattern, Mix, Chat or Story (section C4). Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
 
 ```js
@@ -442,6 +442,7 @@ const C = {
   amber:  "#8A5208",  // warning / highlight text
   teal:   "#244E4A",  // buttons, with white text
   mustard:"#E9AE34",  // play and highlight — a fill, never a text colour
+  silver: "#82868B",  // the settings cog, and tabs that are not open yet
 };
 ```
 

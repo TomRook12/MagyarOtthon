@@ -22,6 +22,7 @@ with thousands of items. The plan is in [the spec](../specs/path-to-b2.md).
 - **Longer gaps.** Boxes are now 1, 3, 7, 16, 35, 90 and 180 days. "Known" still starts at box 5, so nothing shown to
   the learner changes.
 - **Home offers review.** When 8 or more items are due, Home offers review above the next step. Nothing is locked.
+  (Changed 2026-12-29 by [bottom-tabs](../specs/bottom-tabs.md): Home always shows Daily practice, whatever is due.)
 - **Saved data.** `sentences` is added as `{id: date}`. `STORAGE_KEY` stays `magyar-otthon-stats-v3`, and the new keys
   merge over the defaults.
 

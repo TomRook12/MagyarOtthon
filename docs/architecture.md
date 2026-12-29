@@ -82,21 +82,30 @@ sound lessons and the scene questions `which` and `make` work the same way; `fin
 A word that has a picture shows a crop of a Scene picture (`WordPic`). Audio goes
 through `playWord()` and `playPhrase()`, which reuse a Scene clip where a phrase names one.
 
-## Home
+## Tabs
 
-Home is the Path (ADR 0010), not a grid. `HomeScreen` shows:
+`TabBar` sits at the bottom of the tabs only; lessons, practice, Progress and Settings hide it. `App` keeps the open
+`tab` in state (not saved), and those screens go back to it. `TABS` lists them: Home, Lessons, and a greyed-out third
+that cannot be opened yet. `TabTop` gives each tab its title and the settings cog.
 
-- A card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
+`HomeScreen` shows:
+
+- Daily practice: what is due (`getDuePractice`), with Practise. Always shown, even with nothing due.
+- Next lesson: a card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
   locked: any Step can be opened from its row.
-- A row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`
+- Practice lesson: a row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`
   fit now (on weekends `weekdaysOnly` scenes drop out), least recently said at home first. Not shown when it is the
   next Step.
 - A "Last time you picked" prompt when a Tonight line is waiting for an answer (`getPendingTonight`).
-- The five Levels, each a list of Steps. Only the Level you are on starts open. `PathStep` shows a word lesson's known
-  words, or a Scene's Endings, its lines' learning levels and a Complete mark.
-- Links to Progress, Word practice and Settings.
+- Progress: a link to `ProgressScreen`.
 
-When every Step has been run, the card reads "You've been through the whole path" and offers `suggestMoment`.
+`LessonsScreen` is the Path (ADR 0010), not a grid. It shows:
+
+- The Levels, each a list of Steps. Only the Level you are on starts open. `PathStep` shows a word lesson's known
+  words, or a Scene's Endings, its lines' learning levels and a Complete mark.
+- A link to Word practice.
+
+When every Step has been run, the Next lesson card reads "You've been through the whole path" and offers `suggestMoment`.
 
 `ProgressScreen` counts words and lines by learning level and leads to Practice, which runs what is due
 (`getDuePractice`, in `PracticeSession`). `ScenePicture` and `NextPic` draw the pictures. If a file is missing, a
