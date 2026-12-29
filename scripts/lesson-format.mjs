@@ -11,6 +11,9 @@ export const lessonFile = no => path.join(DIR, `${no}.md`);
 export const drafted = () => fs.readdirSync(DIR).filter(f => /^\d+\.\d+\.md$/.test(f)).map(f => f.slice(0, -3)).sort((a, b) => a.split(".")[0] - b.split(".")[0] || a.split(".")[1] - b.split(".")[1]);
 export const tok = t => t.toLowerCase().replace(/[!?.,„”"–:;]/g, " ").split(/\s+/).filter(Boolean);
 
+// "Az#2 a fiú" uses the second word spelt "az" (that), as the map marks it. Gives { place in the line: "2" }.
+const senses = hu => Object.fromEntries(hu.split(/\s+/).flatMap((t, i) => { const m = t.match(/#(\d)/); return m ? [[i, m[1]]] : []; }));
+
 // "Itt a tej! = Here's the milk! @done # Half of it goes down in one go."  @ is the picture's frame, # a remark shown after the reply.
 export function readLesson(no, bad = () => {}) {
   const steps = [];
@@ -18,14 +21,15 @@ export function readLesson(no, bad = () => {}) {
     const at = `${no}.md:${i + 1}`, step = steps.at(-1);
     if (!line.trim() || line.startsWith("# ") || line.startsWith("> ")) return;
     const head = line.match(/^## ([wpxmctb]) ([a-z0-9-]+) \| (.+?) \| (\S+)$/);
-    if (head) return void steps.push({ kind: head[1], id: head[2], title: head[3], topic: head[4], lines: [], forms: [], built: [], questions: [], pairs: [], at });
+    if (head) return void steps.push({ kind: head[1], id: head[2], title: head[3], topic: head[4], lines: [], forms: [], built: [], questions: [], pairs: [], gaps: [], at });
     if (!step) return bad(at, "a line before the first step");
     let m;
-    if ((m = line.match(/^- (tell|ask|say|heard)(?: \[([^\]]+)\])?: (.+?) = (.+?)(?: @([a-z]+))?(?: # (.+))?$/))) step.lines.push({ act: m[1], who: m[2], hu: m[3], en: m[4], frame: m[5], note: m[6], also: [], at });
+    if ((m = line.match(/^- (tell|ask|say|heard)(?: \[([^\]]+)\])?: (.+?) = (.+?)(?: @([a-z]+))?(?: # (.+))?$/))) step.lines.push({ act: m[1], who: m[2], hu: m[3].replace(/#\d/g, ""), sense: senses(m[3]), en: m[4], frame: m[5], note: m[6], also: [], at });
     else if ((m = line.match(/^- also: (.+)$/))) step.lines.length ? step.lines.at(-1).also.push(m[1]) : bad(at, "`also` needs a line above it");
-    else if ((m = line.match(/^- form: (\S+) < (\S+) = (.+)$/))) step.forms.push({ hu: m[1], of: m[2], en: m[3], at });
-    else if ((m = line.match(/^- built: (\S+) < (\S+) \+ (\S+)$/))) step.built.push({ hu: m[1], of: m[2], by: m[3], at });
+    else if ((m = line.match(/^- form: (\S+) < ([^\s#]+)(?:#(\d))? = (.+)$/))) step.forms.push({ hu: m[1], of: m[2], twin: m[3], en: m[4], at });
+    else if ((m = line.match(/^- built: (\S+) < ([^\s#]+)(?:#(\d))? \+ (\S+)$/))) step.built.push({ hu: m[1], of: m[2], twin: m[3], by: m[4], at });
     else if ((m = line.match(/^- question: (.+?) = (.+)$/))) step.questions.push({ q: m[1], answers: m[2].split(" / ") });
+    else if ((m = line.match(/^- gap: (\S+) \/ (.+)$/))) step.gaps.push([m[1], m[2].split(" / ")]);   // the small word to leave out, and wrong choices
     else if ((m = line.match(/^- pair: (.+?) > (.+)$/))) step.pairs.push([m[1], m[2]]);
     else if ((m = line.match(/^- (note|intro|sub|scene|place): (.+)$/))) step[m[1]] = m[2];
     else bad(at, `can't read "${line}"`);

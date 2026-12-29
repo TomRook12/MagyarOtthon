@@ -5,7 +5,7 @@ Status: planned. Goal: say what happened today and what's next.
 Can: say what I did today, and ask the same back
 - w school-day | The school day | tanár=teacher; barát=friend; óvoda=nursery; osztály=class; ebéd=lunch; kedvenc=favourite; nap=day, sun
 - p past-i | I did it | Ma sokat játszottam.=I played a lot today.
-- extra: sok (sokat)=many, a lot
+- extra: sok (sokat=a lot)=many, a lot
 - w things-we-did | Things we did | ír=write; énekel=sing; fut=run; úszik=swim; tanul=learn, study; táncol=dance; ugrik=jump
 - p past-you | Did you…? | Mit csináltál ma?=What did you do today?
 - w how-it-was | How it was | milyen=what is it like; vicces=funny; unalmas=boring; rossz=bad; új=new; szuper=great
@@ -31,7 +31,7 @@ Can: check what's done and what isn't
 Can: choose one thing out of several, and lay the table
 - w for-breakfast | For breakfast | tojás=egg; vaj=butter; méz=honey; lekvár=jam; sonka=ham; reggeli=breakfast; kávé=coffee
 - p a-or-the | One, or the one | Kérem a sajtot.=I'd like the cheese.
-- w which-one | Which one? | az=that; másik=other; melyik=which; ilyen=like this; olyan=like that; mind=all of them; mindegy=it doesn't matter
+- w which-one | Which one? | az#2=that; másik=other; melyik=which; ilyen=like this; olyan=like that; mind=all of them; mindegy=it doesn't matter
 - p this-that-t | This one or that one? | Ezt kéred vagy azt?=Do you want this one or that one?
 - w lay-the-table | Lay the table | pohár=glass; tányér=plate; kanál=spoon; villa=fork; kés=knife; bögre=mug
 - w bring-and-take | Bring and take | hoz=bring; visz=take (somewhere); tesz=put; vesz=buy, take; vág=cut; önt=pour; elfogy=run out
@@ -58,7 +58,7 @@ Can: say what I want to do, can do and have to do
 - p want-to | I want to | Segíteni akarok.=I want to help.
 - w baking | Baking | cukor=sugar; só=salt; liszt=flour; torta=cake; tál=bowl; kever=stir, mix
 - p can-do | I can | Tudok úszni.=I can swim.
-- extra: tud (tudok)=know, can
+- extra: tud (tudok=I can)=know, can
 - w on-and-off | On and off | kinyit=open; bekapcsol=switch on; kikapcsol=switch off; tévé=television; mese=story, cartoon; zene=music; ajtó=door
 - p have-to | It has to be done | Mosogatni kell.=The washing-up has to be done.
 - extra: muszáj=must
@@ -78,7 +78,7 @@ Can: plan the week and give a reason
 - extra: mert=because
 - w maybe | Reasons and maybes | talán=maybe; biztos=sure; de=but; ha=if, when; akkor=then, in that case; lesz=will be
 - p going-to | I'm going to | Holnap úszni fogok.=I'm going to swim tomorrow.
-- extra: fog#2 (fogok)=will, be going to
+- extra: fog#2 (fogok=I'm going to)=will, be going to
 - chat: Can we go to the park? It's raining
 - story: Seven days, seven socks
 

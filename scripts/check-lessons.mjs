@@ -17,6 +17,8 @@ const problems = [], bad = (level, where, text) => problems.push({ level, line: 
 const map = readMap(), known = new Map(), taught = new Set(), said = new Map(), all = [];   // known: spelling -> its map word
 const learn = (hu, key) => tok(hu).forEach(t => { if (!known.has(t)) known.set(t, new Set()); known.get(t).add(key); });
 const learnWord = w => { learn(w.hu, w.key); w.form.split(",").forEach(f => learn(f, w.key)); };
+// The words a spelling stands for. Two words spelt the same are told apart by the mark in the line (fél, fél#2).
+const meant = (t, twin) => { const all = [...known.get(t) || []]; if (twin) return all.filter(k => k.endsWith(`#${twin}`)); return all.length > 1 ? all.filter(k => !k.includes("#")) : all; };
 // Built Levels: the app's own words, with their taught forms (kérsz, tejet).
 const { WORDS } = await import("../src/content/index.mjs"), keys = map.flatMap(wordsOf);
 const keyOf = w => { const base = w.form ? WORDS.find(x => x.id === w.form) : null; if (base) return keyOf(base); const t = tok(w.hu); return keys.find(k => [k.hu, ...k.form.split(",")].some(f => tok(f).some(x => t.includes(x))))?.key; };
@@ -37,10 +39,10 @@ for (const level of map) {
     s.words.forEach(learnWord);
     if (s.kind === "p") taught.add(s.id);
     if (!"wp".includes(s.kind) && s.forms.length) bad(no, s.at, "a step with nothing new can't teach a form");
-    for (const f of s.forms) { if (!known.has(f.of.toLowerCase())) bad(no, f.at, `"${f.of}" is not known yet`); else known.get(f.of.toLowerCase()).forEach(k => learn(f.hu, k)); }
+    for (const f of s.forms) { if (!known.has(f.of.toLowerCase())) bad(no, f.at, `"${f.of}" is not known yet`); else meant(f.of.toLowerCase(), f.twin).forEach(k => learn(f.hu, k)); }
     for (const b of s.built) {
       if (!known.has(b.of.toLowerCase())) bad(no, b.at, `"${b.of}" is not known yet`);
-      else known.get(b.of.toLowerCase()).forEach(k => learn(b.hu, k));
+      else meant(b.of.toLowerCase(), b.twin).forEach(k => learn(b.hu, k));
       if (!taught.has(b.by)) bad(no, b.at, `the ending "${b.by}" is not taught yet`);
     }
     if (s.built.length > maxBuilt(level.stage)) bad(no, s.at, `${s.built.length} new word-and-ending forms, ${maxBuilt(level.stage)} at most`);
@@ -63,7 +65,9 @@ for (const level of map) {
     for (const l of lines) {
       const cold = tok(l.hu).filter(t => !known.has(t));
       if (cold.length) bad(no, l.at, `T1 not taught yet: ${cold.join(", ")} in "${l.hu}"`);
-      tok(l.hu).forEach(t => known.get(t)?.forEach(k => s.uses.add(k)));
+      tok(l.hu).forEach((t, i) => meant(t, l.sense[i]).forEach(k => s.uses.add(k)));
+      // The article az only stands in front of a vowel. Anywhere else it is "that", and the app has to be told.
+      tok(l.hu).forEach((t, i, a) => { if (t === "az" && !l.sense[i] && (!/^[aáeéiíoóöőuúüű]/.test(a[i + 1] || "") || /^az?$/.test(a[i + 1]))) bad(no, l.at, `"az" means "that" in "${l.hu}": write az#2`); });
     }
     for (const w of s.words) if (!s.uses.has(w.key)) bad(no, s.at, `"${w.hu}" is new here but no line uses it`);
     for (const f of [...s.forms, ...s.built]) if (!lines.some(l => tok(l.hu).includes(f.hu.toLowerCase()))) bad(no, f.at, `"${f.hu}" is declared but no line uses it`);

@@ -15,11 +15,12 @@ const problems = [];
 const bad = (where, text) => problems.push(`${where}: ${text}`);
 
 // "kenyér (kenyeret)=bread": the word, the form it is first taught in, the English. "#2" marks a second word spelt the same.
+// "rajzol (rajzolok=I draw)=draw" also gives the English of that first form.
 function readWords(text, at) {
   return text.split(";").map(s => s.trim()).filter(Boolean).map(s => {
     const m = s.match(/^([^=(]+?)(?:\s*\(([^)]*)\))?=(.+)$/);
     if (!m) { bad(at, `can't read "${s}"`); return null; }
-    return { key: m[1].trim(), hu: m[1].trim().replace(/#\d$/, ""), form: m[2] || "", en: m[3].trim() };
+    return { key: m[1].trim(), hu: m[1].trim().replace(/#\d$/, ""), form: (m[2] || "").replace(/=[^,)]*/g, ""), formEn: (m[2] || "").split(",").map(f => f.split("=")[1]?.trim() || ""), en: m[3].trim() };
   }).filter(Boolean);
 }
 
