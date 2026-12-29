@@ -2321,7 +2321,7 @@ function TonightStep({moment,ctx,statsApi,onDone}){
     stage={<Stage moment={moment} frame={lastFrame(moment)}/>}
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishMoment(moment.id,pick);onDone();}} style={bigBtn("primary",!pick)}>That's my line</button>}>
     <Talk parent={praise.hu} labels={false}/>
-    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say tonight</div>
+    <div style={{fontSize:20,fontWeight:800,color:C.text}}>Pick one to say today</div>
     <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
       {sayLines(moment).map(l=><button key={l.id} lang="hu" aria-pressed={pick===l.id}
         onClick={()=>{setPick(l.id);playLine(moment,l);}}
