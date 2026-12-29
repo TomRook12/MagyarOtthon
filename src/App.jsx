@@ -1,5 +1,6 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
+import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
 
 // ─── LESSON DATA ──────────────────────────────────────────────────────────
 const BANDS=["A1","A2","B1","B2","C1"];
@@ -1104,9 +1105,6 @@ function generateQuestions(lesson,weakItems,huVoiceAvail,count=15,distractorPool
 }
 
 // ─── STYLES ────────────────────────────────────────────────────────────────
-// Sampled from the bath-time artwork (docs/specs/say-it-tonight-bath.md). Everything used for text
-// meets 4.5:1 on `bg` and `card`; `mustard` and `line` are for fills and rules, never for text.
-const C={bg:"#F6E8C6",card:"#FFF9EA",border:"#2B2724",line:"#DCCDA6",text:"#2B2724",sub:"#6B5A45",dim:"#6B5A45",white:"#FFFFFF",green:"#3B6B33",red:"#B8361D",amber:"#8A5208",teal:"#244E4A",mustard:"#E9AE34"};
 
 // ─── ICONS ────────────────────────────────────────────────────────────────
 // Inline SVG so the whole set ships in the JS bundle — there is no service worker, and
@@ -1921,18 +1919,11 @@ function useAutoPlay(on,play){
     return()=>clearTimeout(t);
   },[]);
 }
-const spotBox=s=>({left:`${s.x*100}%`,top:`${s.y*100}%`,width:`${s.w*100}%`,height:`${s.h*100}%`});
-const iconBtn={width:44,height:44,minWidth:44,border:"none",background:"none",color:C.text,fontSize:22,cursor:"pointer",flexShrink:0,padding:0,fontFamily:"inherit"};
-const bigBtn=(kind="card",disabled=false)=>({width:"100%",minHeight:52,padding:"10px 16px",borderRadius:14,fontSize:17,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer",opacity:disabled?0.45:1,
-  border:kind==="card"?`2.5px solid ${C.border}`:"2.5px solid transparent",
-  background:{primary:C.red,teal:C.teal,card:C.card,mustard:C.mustard}[kind],
-  color:kind==="primary"||kind==="teal"?C.white:C.text});
 
 function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
 // ── Words and levels: shared by the word lessons, Home and the progress page.
-const LEVEL_COLOURS=[C.line,C.mustard,C.amber,C.teal];
 function LevelBar({level}){
   return <span role="img" aria-label={LEVEL_NAMES[level]} style={{display:"inline-flex",gap:3,width:60,flexShrink:0}}>
     {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line,border:`1px solid ${C.sub}`,boxSizing:"border-box"}}/>)}
@@ -2048,10 +2039,6 @@ function SpeakerIcon(){
   return <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}>
     <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>
   </svg>;
-}
-function answerStyle(res,id,rightId,sel){
-  const right=!!res&&id===rightId, wrong=!!res&&!right&&sel===id;
-  return {...bigBtn(right?"teal":!res&&sel===id?"mustard":"card"),border:`2.5px solid ${wrong?C.red:C.border}`,minHeight:56,cursor:res?"default":"pointer"};
 }
 // One Hungarian answer: tapping it selects it and plays it. `en` is a second line.
 function HuAnswer({id,hu,en,res,sel,rightId,onTap,minHeight=56}){
@@ -2250,9 +2237,6 @@ function TileAnswer({tiles,n,placed,done,onTap,onUntap}){
         :<button key={i} lang="hu" onClick={()=>onTap(i)} style={tileStyle(false)}>{t}</button>)}
     </div>}
   </>;
-}
-function tileStyle(disabled){
-  return {minWidth:72,minHeight:48,padding:"8px 14px",boxSizing:"border-box",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontWeight:700,fontFamily:"inherit",cursor:disabled?"default":"pointer"};
 }
 function BuildStep({moment,ctx,onDone}){
   const [queue,setQueue]=useState(()=>buildQueue(moment));
@@ -2752,7 +2736,6 @@ function SoundsScreen({onBack}){
 // Pattern lessons, Mixes, Chats and Stories (Stage 2 on). One screen per question; a miss comes back once.
 const KIND_NAMES={p:"Pattern",x:"Mix",c:"Chat",t:"Story"};
 const STEP_NOTES={p:"One new idea · about 4 minutes",x:"Nothing new · about 4 minutes",c:"A conversation · about 3 minutes",t:"Listen · about 2 minutes"};
-const heading={fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2};
 const chatScene=item=>getMoment(item.scene);
 
 function StepIntro({kind,item,ctx,onStart}){
@@ -3036,8 +3019,6 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
 
 // ─── PATH SCREENS: home, your Hungarian, scene finished, practice ──────────────────────
 
-const visuallyHidden={position:"absolute",width:1,height:1,overflow:"hidden",clip:"rect(0 0 0 0)",whiteSpace:"nowrap"};
-const rowBtn={display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:60,padding:"8px 12px",boxSizing:"border-box",background:C.card,border:`2px solid ${C.border}`,borderRadius:14,textAlign:"left",fontFamily:"inherit",color:C.text,cursor:"pointer"};
 const DAY_NAMES=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 function plural(n,one,many=one+"s"){return `${n} ${n===1?one:many}`;}
 
