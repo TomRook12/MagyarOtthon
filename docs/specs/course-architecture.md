@@ -29,13 +29,13 @@ people and props are drawn from `art/cast.ts` and `art/props.ts`. What is not:
 ## Requirements
 
 ### Must have
-- [ ] Every word and pattern of all eight Stages placed before more lessons are built
+- [x] Every word and pattern of all eight Stages placed before more lessons are built
 - [ ] One home for each shared part, as in "Change it once" below
 - [ ] A new Level is data only: no change to screens or logic
 - [ ] A new question type is one file and one line in a list, and every kind of step can then use it
 - [x] Recognising a known word with an ending is practised as a skill of its own
-- [ ] The 35 live steps look and behave the same after the move, and saved progress loads
-- [ ] No new dependency. `STORAGE_KEY` and all ids unchanged
+- [x] The 35 live steps look and behave the same after the move, and saved progress loads
+- [x] No new dependency. `STORAGE_KEY` and all ids unchanged
 
 ### Out of scope
 - Changing the look of the app
@@ -179,7 +179,7 @@ agents can each take a Level. It hands Hungarian to `hungarian-teacher`, clips t
 - [ ] `recipes` and the one player: patterns and mixes first, then words and sounds, chats and stories, scenes last
 - [x] One clip for each line and voice in Stages built from drafts: the file is named after the words
 - [ ] Validator reads recipes and pictures. Rules T1 to T10 kept
-- [ ] `docs/architecture.md`, `docs/app-map.md`, `docs/conventions.md`, `CONTEXT.md`
+- [x] `docs/architecture.md`, `docs/app-map.md`, `docs/conventions.md`, `CONTEXT.md`
 
 **C. New**
 - [x] "Find the word" and "What does the ending do?"
@@ -201,5 +201,5 @@ Then lessons, Level by Level, starting with 2.2.
 - [ ] A Level is added without touching `src/App.jsx` or `src/shared/`
 - [ ] A new question type is added with one file and one line
 - [ ] Changing one colour, one praise word and one recipe each takes one edit, and shows in every kind of step
-- [ ] The 35 live steps match their before pictures, and saved progress loads
-- [ ] Works offline, and at 375 x 620
+- [x] The 35 live steps match their before pictures, and saved progress loads
+- [x] Works offline, and at 375 x 620

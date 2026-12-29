@@ -37,15 +37,15 @@ I played the nine steps in a browser on 2026-12-29: once with right answers at 3
 
 ### Must have
 - [x] 41 steps in four Levels, as in the lesson files below
-- [ ] Every new idea the plan lists for Stage 2: `mi`/`ki`/`mikor`/`hány`/`miért`, numbers and time, more I/you verbs, `van`/`nincs` for having, my/your as a pattern, in/on, plurals, `ne`
+- [x] Every new idea the plan lists for Stage 2: `mi`/`ki`/`mikor`/`hány`/`miért`, numbers and time, more I/you verbs, `van`/`nincs` for having, my/your as a pattern, in/on, plurals, `ne`
 - [x] Rules T1 to T10 pass, and none is loosened
-- [ ] Look back at the end of the Stage: advice only, never a gate
+- [x] Look back at the end of the Stage: advice only, never a gate
 - [x] Audio downloaded by Stage, with unchanged files kept after an update
-- [ ] Saved progress kept. `STORAGE_KEY` stays `magyar-otthon-stats-v3`, and no id is renumbered or reused
+- [x] Saved progress kept. `STORAGE_KEY` stays `magyar-otthon-stats-v3`, and no id is renumbered or reused
 - [x] ~~A fluent speaker has read each piece's lines~~ None is available (Tom, 2026-12-29). The `hungarian-teacher` review, recorded per Level, takes that place
 
 ### Nice to have
-- [ ] Pictures for the new things (`könyv`, `autó`, `kulcs`…), from the props already in `art/`
+- [x] Pictures for the new things (`könyv`, `autó`, `kulcs`…), from the props already in `art/`
 
 ### Out of scope
 - New scenes. Chats and Stories reuse the pictures of the eight that exist
@@ -165,18 +165,18 @@ This changes [ADR 0008](../adr/0008-image-files-with-service-worker.md), so it n
 **Piece 1: Level 7 (steps 10 to 19)**
 - [ ] Built forms, T3 and T4 for patterns, and proof that each new check fails on broken data
 - [ ] The Chat closing line, the `vagy` rule, and `anya` and `kutya` moved
-- [ ] Steps 10 to 19: content, `hungarian-teacher` review with planted mistakes, clips, checks
-- [ ] Update `docs/app-map.md` and `CONTEXT.md`
+- [x] Steps 10 to 19: content, `hungarian-teacher` review with planted mistakes, clips, checks
+- [x] Update `docs/app-map.md` and `CONTEXT.md`
 
 **Piece 2: Levels 8 and 9 (steps 20 to 40)**
 - [x] A picture word for patterns without forms
-- [ ] Steps 20 to 40, as above
+- [x] Steps 20 to 40, as above
 
 **Piece 3: Level 10 (steps 41 to 50)**
 - [x] ADR and build for downloads by Stage
 - [x] Look back
-- [ ] Steps 41 to 50, as above
-- [ ] Update `docs/architecture.md`, `docs/app-map.md`, `CONTEXT.md` and the step counts in `path-to-b2.md`
+- [x] Steps 41 to 50, as above
+- [x] Update `docs/architecture.md`, `docs/app-map.md`, `CONTEXT.md` and the step counts in `path-to-b2.md`
 
 Each piece goes live only when Tom says so, since pushing to `main` publishes the app.
 
@@ -195,7 +195,7 @@ Each piece goes live only when Tom says so, since pushing to `main` publishes th
 - [ ] `npm run build` passes with no rule loosened, and fails when a test line uses an untaught word, an untaught pattern, or a built form whose pattern has not been met
 - [ ] Every new step done with right and with wrong answers at 375 x 620 and 390 x 760, including leaving half-way and Report half-way
 - [ ] Every Chat reply can be reached, and every Chat ends
-- [ ] Saved progress from the live version loads with nothing lost
-- [ ] Stage 2 works offline once its sound is downloaded, and changing one clip makes the phone fetch one clip
+- [x] Saved progress from the live version loads with nothing lost
+- [x] Stage 2 works offline once its sound is downloaded, and changing one clip makes the phone fetch one clip
 - [x] Every line has passed the `hungarian-teacher` review. No speaker is available
 - [ ] After Look back, that speaker chats with the learner for ten minutes and compares it with the A1 descriptors
