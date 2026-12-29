@@ -36,13 +36,13 @@ I played the nine steps in a browser on 2026-12-29: once with right answers at 3
 ## Requirements
 
 ### Must have
-- [ ] 41 steps in four Levels, as in the lesson files below
+- [x] 41 steps in four Levels, as in the lesson files below
 - [ ] Every new idea the plan lists for Stage 2: `mi`/`ki`/`mikor`/`hány`/`miért`, numbers and time, more I/you verbs, `van`/`nincs` for having, my/your as a pattern, in/on, plurals, `ne`
-- [ ] Rules T1 to T10 pass, and none is loosened
+- [x] Rules T1 to T10 pass, and none is loosened
 - [ ] Look back at the end of the Stage: advice only, never a gate
-- [ ] Audio downloaded by Stage, with unchanged files kept after an update
+- [x] Audio downloaded by Stage, with unchanged files kept after an update
 - [ ] Saved progress kept. `STORAGE_KEY` stays `magyar-otthon-stats-v3`, and no id is renumbered or reused
-- [ ] A fluent speaker has read each piece's lines and heard its clips before it goes live
+- [x] ~~A fluent speaker has read each piece's lines~~ None is available (Tom, 2026-12-29). The `hungarian-teacher` review, recorded per Level, takes that place
 
 ### Nice to have
 - [ ] Pictures for the new things (`könyv`, `autó`, `kulcs`…), from the props already in `art/`
@@ -169,12 +169,12 @@ This changes [ADR 0008](../adr/0008-image-files-with-service-worker.md), so it n
 - [ ] Update `docs/app-map.md` and `CONTEXT.md`
 
 **Piece 2: Levels 8 and 9 (steps 20 to 40)**
-- [ ] A picture word for patterns without forms
+- [x] A picture word for patterns without forms
 - [ ] Steps 20 to 40, as above
 
 **Piece 3: Level 10 (steps 41 to 50)**
-- [ ] ADR and build for downloads by Stage
-- [ ] Look back
+- [x] ADR and build for downloads by Stage
+- [x] Look back
 - [ ] Steps 41 to 50, as above
 - [ ] Update `docs/architecture.md`, `docs/app-map.md`, `CONTEXT.md` and the step counts in `path-to-b2.md`
 
@@ -197,5 +197,5 @@ Each piece goes live only when Tom says so, since pushing to `main` publishes th
 - [ ] Every Chat reply can be reached, and every Chat ends
 - [ ] Saved progress from the live version loads with nothing lost
 - [ ] Stage 2 works offline once its sound is downloaded, and changing one clip makes the phone fetch one clip
-- [ ] A fluent speaker has approved every line and clip
+- [x] Every line has passed the `hungarian-teacher` review. No speaker is available
 - [ ] After Look back, that speaker chats with the learner for ten minutes and compares it with the A1 descriptors

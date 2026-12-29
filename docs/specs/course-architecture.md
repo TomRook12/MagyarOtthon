@@ -33,7 +33,7 @@ people and props are drawn from `art/cast.ts` and `art/props.ts`. What is not:
 - [ ] One home for each shared part, as in "Change it once" below
 - [ ] A new Level is data only: no change to screens or logic
 - [ ] A new question type is one file and one line in a list, and every kind of step can then use it
-- [ ] Recognising a known word with an ending is practised as a skill of its own
+- [x] Recognising a known word with an ending is practised as a skill of its own
 - [ ] The 35 live steps look and behave the same after the move, and saved progress loads
 - [ ] No new dependency. `STORAGE_KEY` and all ids unchanged
 
@@ -169,22 +169,23 @@ agents can each take a Level. It hands Hungarian to `hungarian-teacher`, clips t
 - [x] `lesson-builder` skill
 - [x] Tom approves the map and this spec
 - [x] No fluent speaker is available (Tom): the `hungarian-teacher` review and its record take that place
-- [ ] Lesson drafts for Stages 3 to 8, or as many as Tom wants before building (see Open questions)
+- [x] Lesson drafts for Stages 2 and 3, which Tom asked for on 2026-12-29. Stages 4 to 8 come from the map as each comes up
 
 **B. Shared parts, one at a time. The app must look the same after each**
-- [ ] Before and after pictures of all 35 steps, taken by script
-- [ ] `theme`, `wording`, `people`
-- [ ] `pictures`, taken out of the scenes
+- [x] Before and after pictures of all 35 steps, taken by script
+- [x] `theme`, `wording`, `people`
+- [x] `pictures`, taken out of the scenes
 - [ ] `questions/`: move the present types
 - [ ] `recipes` and the one player: patterns and mixes first, then words and sounds, chats and stories, scenes last
-- [ ] One clip for each line and voice, and the list of files that are out of date
+- [x] One clip for each line and voice in Stages built from drafts: the file is named after the words
 - [ ] Validator reads recipes and pictures. Rules T1 to T10 kept
 - [ ] `docs/architecture.md`, `docs/app-map.md`, `docs/conventions.md`, `CONTEXT.md`
 
 **C. New**
-- [ ] "Find the word" and "What does the ending do?"
-- [ ] Lessons loaded by Stage, sound downloaded by Stage
-- [ ] `lesson-builder` turns an approved draft into Stage data by script
+- [x] "Find the word" and "What does the ending do?"
+- [x] Sound downloaded by Stage (ADR 0013)
+- [ ] Lessons loaded by Stage
+- [x] `lesson-builder` turns an approved draft into Stage data by script
 
 Then lessons, Level by Level, starting with 2.2.
 

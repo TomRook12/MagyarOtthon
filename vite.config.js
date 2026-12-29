@@ -14,17 +14,44 @@ function buildSha() {
 }
 
 // Runs inside the browser as dist/sw.js. Written as a function so it can be read here and
-// emitted as text; CACHE_PREFIX, VERSION, FILES and INDEX are injected above it by the plugin.
+// emitted as text; CACHE_PREFIX, VERSION, FILES, LATER and INDEX_PATH are injected above it by the plugin.
+// FILES is the app itself, [path, hash] each, kept from the first visit. LATER is the sound of Stage 2 onwards, by folder:
+// it is fetched when the app asks for that Stage (ADR 0013).
 function serviceWorkerMain() {
   const CACHE = CACHE_PREFIX + VERSION
   const SCOPE = self.registration.scope
   const INDEX = new URL(INDEX_PATH, SCOPE).href
-  const precacheUrls = FILES.map((f) => new URL(f, SCOPE).href)
+  const urlOf = (f) => new URL(f, SCOPE).href
+  const later = new Set(Object.values(LATER).flat().map(([f]) => urlOf(f)))
+
+  // Copies a file from an older version's cache if its content has not changed. True if it did.
+  async function keepOld(cache, old, [file, hash]) {
+    for (const o of old) {
+      const res = await o.match(urlOf(file))
+      if (!res) continue
+      const sum = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer())
+      const hex = [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, '0')).join('')
+      if (!hex.startsWith(hash)) continue
+      await cache.put(urlOf(file), res)
+      return true
+    }
+    return false
+  }
+  // Runs `job` over the list, a few at a time.
+  async function few(list, n, job) {
+    const queue = [...list]
+    await Promise.all(Array.from({ length: n }, async () => { while (queue.length) await job(queue.shift()) }))
+  }
 
   self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
       const cache = await caches.open(CACHE)
-      await Promise.all(precacheUrls.map((url) => cache.add(new Request(url, { cache: 'reload' }))))
+      const names = (await caches.keys()).filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE)
+      const old = await Promise.all(names.map((k) => caches.open(k)))
+      await few(FILES, 12, async (f) => {
+        if (!(await keepOld(cache, old, f))) await cache.add(new Request(urlOf(f[0]), { cache: 'reload' }))
+      })
+      if (old.length) await few(Object.values(LATER).flat(), 12, (f) => keepOld(cache, old, f))
       // First install only. An update waits until every tab running the old version is closed.
       if (!self.registration.active) self.skipWaiting()
     })())
@@ -37,6 +64,18 @@ function serviceWorkerMain() {
         .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE)
         .map((k) => caches.delete(k)))
       await self.clients.claim()
+    })())
+  })
+
+  // The app names the Stages whose sound it wants (['s2']). Missing clips are fetched, four at a time.
+  // One that fails is left for the next time the app asks.
+  self.addEventListener('message', (event) => {
+    const want = (event.data && event.data.sound) || []
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE)
+      await few(want.flatMap((s) => LATER[s] || []), 4, async ([f]) => {
+        if (!(await cache.match(urlOf(f)))) await cache.add(new Request(urlOf(f), { cache: 'reload' })).catch(() => {})
+      })
     })())
   })
 
@@ -77,7 +116,14 @@ function serviceWorkerMain() {
       const range = req.headers.get('range')
       return range ? sliceRange(hit, range) : hit
     }
-    return fetch(req)
+    if (!later.has(req.url)) return fetch(req)
+    // A clip that has not been downloaded yet: fetch the whole file, keep it, and answer from it.
+    const res = await fetch(req.url)
+    if (res.status !== 200) return res
+    const cache = await caches.open(CACHE)
+    await cache.put(req.url, res.clone()).catch(() => {})
+    const range = req.headers.get('range')
+    return range ? sliceRange(res, range) : res
   }
 
   async function navigate(req) {
@@ -117,21 +163,23 @@ function serviceWorkerPlugin() {
         .map((abs) => ({ abs, rel: relative(root, abs).split(sep).join(posix.sep) }))
         .filter((f) => !isExcluded(f.rel))
         .sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0))
-      const hash = createHash('sha256')
+      const hash = createHash('sha256'), core = [], later = {}
       for (const f of files) {
-        hash.update(f.rel + '\0')
-        hash.update(readFileSync(f.abs))
-        hash.update('\0')
+        const sum = createHash('sha256').update(readFileSync(f.abs)).digest('hex')
+        hash.update(`${f.rel}\0${sum}\0`)
+        const stage = /^audio\/(s\d+)\//.exec(f.rel)
+        ;(stage ? (later[stage[1]] ||= []) : core).push([f.rel, sum.slice(0, 16)])
       }
       const version = hash.digest('hex').slice(0, 12)
       const config = [
         `const CACHE_PREFIX = 'magyar-otthon-';`,
         `const VERSION = ${JSON.stringify(version)};`,
-        `const FILES = ${JSON.stringify(files.map((f) => f.rel))};`,
+        `const FILES = ${JSON.stringify(core)};`,
+        `const LATER = ${JSON.stringify(later)};`,
         `const INDEX_PATH = 'index.html';`,
       ].join('\n')
       writeFileSync(join(root, 'sw.js'), `${config}\n(${serviceWorkerMain.toString()})();\n`)
-      console.log(`[sw] ${files.length} files, version ${version}, base ${base}`)
+      console.log(`[sw] ${core.length} files, then ${Object.entries(later).map(([k, v]) => `${v.length} for ${k}`).join(', ') || 'none'}, version ${version}, base ${base}`)
     },
   }
 }

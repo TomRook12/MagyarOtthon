@@ -3741,6 +3741,16 @@ export default function App(){
   const quizPlace=useRef(null);   // the question on screen, kept up to date by QuizEngine
   const statsApi=useStats();
   const huVoiceAvail=useHuVoiceAvailable();
+  // Keeps the sound of this Stage and the next on the phone (ADR 0013). Asked again whenever the phone comes back online.
+  const next=nextStep(statsApi.stats), stageAt=next?STAGES.findIndex(x=>x.levels.includes(next.level)):STAGES.length-1;
+  useEffect(()=>{
+    if(!("serviceWorker" in navigator))return;
+    const sound=[stageAt,stageAt+1].filter(i=>i>0&&i<STAGES.length).map(i=>`s${i+1}`);
+    const ask=()=>navigator.serviceWorker.ready.then(r=>r.active?.postMessage({sound})).catch(()=>{});
+    ask();
+    window.addEventListener("online",ask);
+    return()=>window.removeEventListener("online",ask);
+  },[stageAt]);
 
   const lesson=lessonId?LESSONS.find(l=>l.id===lessonId):null;
   const activeTrack=trackId?TRACKS.find(t=>t.id===trackId):null;
