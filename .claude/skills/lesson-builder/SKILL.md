@@ -1,0 +1,131 @@
+---
+name: lesson-builder
+description: |
+  Writes and builds Levels of the Path (word lessons, patterns, mixes, chats, stories) from the course map, so any agent can add lessons that fit the whole course from first words to B2.
+
+  TRIGGER this skill when:
+  - Someone asks for a new lesson, step, Level or Stage, or says "build Level 3.2", "write the next lessons", "carry on with the course"
+  - A word or pattern should be added, moved or removed anywhere in the course
+  - A draft in docs/curriculum/lessons/ needs changing, checking or turning into app data
+
+  Do NOT use for: translation review (hungarian-teacher), clips (hungarian-voice), pictures (scene-art), or the old Word practice LESSONS[] in src/App.jsx.
+---
+
+# Lesson builder
+
+A Level goes through four stages, and each has its own gate. Do only the ones you were asked for.
+
+| Stage | You make | Gate |
+|---|---|---|
+| 1. Map | Words and patterns, placed | `node scripts/course-map.mjs` passes, and Tom agrees to any change |
+| 2. Draft | `docs/curriculum/lessons/N.N.md` | `node scripts/check-lessons.mjs` passes |
+| 3. Review | Corrected draft, recorded in `reviews.json` | `hungarian-teacher`. No speaker is available, so this is the only review. Then Tom approves |
+| 4. Build | `src/content/built/stage-N.mjs`, by script; clips; new pictures | `npm run build` passes, and the Level is played on a phone-sized screen |
+
+**Never build a draft that Tom has not approved. Say "checked by AI", never "checked by a speaker".**
+Merging to `main` publishes the app: ask each time.
+
+## 1. Start from the map
+
+```bash
+node scripts/course-map.mjs level 3.2     # what to teach, and what must come back
+node scripts/course-map.mjs known 3.2     # every word you may use
+node scripts/check-lessons.mjs owed 3.1   # words from earlier Levels that still need more appearances
+node scripts/course-map.mjs find kert     # where a word lives
+```
+
+- The map decides the words and patterns. **Don't choose your own.** If one doesn't work, change the map first, say why, and re-run both checks.
+- A word has one home. To move it, cut it from one line and paste it in another. `#2` marks a second word spelt the same (`fél` half, `fél#2` be afraid).
+- Brackets hold the form a word is first taught in, when that isn't the dictionary form: `csinál (csinálsz)=do, make`.
+- A step has at most seven new words, or one pattern with at most three small words of its own. Never both.
+
+## 2. Write the draft
+
+One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but its chat and story are older and simpler than what is asked for here:
+
+```
+# 3.4 Where are you going?
+
+## p into | Into, onto | outside
+- sub: Two endings for going somewhere            one short line under the title. Every step has one
+- note: one plain sentence about what the ending does
+- form: vizet < víz = water (with -t)          a shape that must be taught by name, because the word changes
+- built: boltba < bolt + into                  a known word with an ending already taught
+- say: Megyek a boltba! = I'm going to the shop!
+- also: a boltba megyek                         another word order that is just as good, small letters, no marks
+- gap: már / még                                only for a small word: the word to leave out, then the wrong choices
+- heard: Hova mész? = Where are you going?     said by the other person, in chats and stories
+
+## c on-the-bus | On the bus | outside          each heard line, then exactly two replies the learner can choose from
+- heard: Messze van még? = Is it still far?
+- say: Nem, közel van! = No, it's near!
+- say: Igen, nagyon messze! = Yes, very far! @window # She sighs, very loudly.      @ picture frame, # what happens next
+
+## t the-lost-ball | The ball that went home | outside
+- heard: ...
+- question: Where was the ball? = At home / In the park / On the bus     the right answer first, in English
+```
+
+Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look back. Lines: `tell`, `ask`, `say`, `heard`.
+Word lists are **not** repeated in the draft. They come from the map. The last part of a heading is the topic: use the Level's own, or one from an earlier Level.
+
+Two words spelt the same: write `#2` after the second one, as in the map (`Az#2 a fiú`, `built: félek < fél#2 + i-do-you-do`). The app never shows it.
+A chat or story names its picture with `- scene: <art folder>`. Look at `art/sheet.webp` for the ones there are.
+
+`form` is only for a shape that can't be worked out: `volt < van`, `vizet < víz`. If a taught ending explains it, it is `built`, and a word lesson
+can't use an ending before its pattern step. In a pattern step, show the ending on words the learner already knows well. At most 6 new shapes a step, both kinds together.
+
+A Level is about 11 or 12 steps. Take the words and patterns in the map's order, and place a chat, a story and two mixes between them.
+Never leave more than four new steps in a row. A chat or story works best once the words and patterns it needs are in.
+
+What makes a good Level:
+
+- **Someone would say it at home.** Each line should be useful this week to a parent, child or partner. If you can't picture who says it, drop it.
+- **Write scenes, not samples.** Before each step decide who is talking, where, and what they want. `Milyen volt az új tanár, vicces?` belongs to a moment. `Az osztály nagy!` ("The class is big!") only shows a word, so
+  leave it out. Same for bare one-word lines, and for the same sentence with one word swapped.
+- **Six or so lines a step**, all different. More is not better.
+- **Bring words back on purpose.** Each new word must return within 3 steps, again within steps 4 to 10, and in 8 steps in all. Use the `owed` list.
+- **Practise endings.** Put old words in new endings: at most 3 new `built` forms a step in Stage 2, and 6 later.
+- **Answer as well as instruct.** At least a third of the lines are `say`.
+- **Grow slowly.** The average line grows by half a word at most from one Level to the next.
+- **Chats have choices.** 5 to 7 turns. Both replies must make sense, and the next heard line must fit either. Something small and funny should go wrong.
+- **Stories are 7 to 12 heard lines** that tell one little story: someone wants something, it goes wrong, and it turns out near the end.
+
+**Passing the check is not the goal.** It can't tell a good line from a dull one: the first draft made with this skill passed, and was thrown away. When it passes, read the Level through as a tired parent would, and rewrite every line you wouldn't say.
+Then check each ending: vowel harmony, `-om` or `-ok`, and in the past `-tam` or `-ottam`.
+
+When a check fails, change the lines. **Never loosen a rule or a check to pass.**
+
+## 3. Review
+
+Always run the `hungarian-teacher` skill on a finished draft, and again after changing a line. It checks spelling, reads every line, tests a second reader
+with planted mistakes, and records the review in `docs/curriculum/lessons/reviews.json`. Without that record the Level can't be built.
+A sub-agent that only drafts must say in its report that the review is still to do. Tom is not fluent: give him the doubts, not the whole Level to check.
+
+## 4. Build an approved Level
+
+A Level is data only, so you should not need to touch `App.jsx` or `src/shared/`. If you do, stop and say what is missing.
+
+```bash
+node scripts/build-lessons.mjs            # writes src/content/built/stage-N.mjs. Refuses an unreviewed Level
+node scripts/build-lessons.mjs --draft    # the same without the review, to try a Level out. The validator still fails
+node scripts/build-lessons.mjs --gaps     # every missing-word question. Read them: only one answer may be right
+npm run validate:curriculum -- --verbose  # every rule, about 15 seconds
+```
+
+1. **Never edit a file in `built/`.** Change the draft, review it, build again. The validator fails if they differ.
+2. The script works out ids, pronunciation guides (`scripts/pronounce.mjs`), wrong choices, chat turns and the words with endings (`SHAPES`).
+   A new Stage also needs adding to `STAGE_PARTS` in `src/content/index.mjs`.
+3. A new ending needs a line in `src/shared/endings.mjs`, or "What does the ending do?" never asks about it.
+4. A new picture needs Tom's agreement, then `scene-art`, then an entry in `src/shared/pictures.mjs`.
+5. Make clips with `hungarian-voice` (`--stage sN --new`) in the background, and report any it could not verify.
+6. Run `npm run build`, then play every new step in a phone-sized browser (375 x 620) to the end. The rules can't see a blank screen.
+7. Update the spec's tasks with `spec-tracker`, and `docs/app-map.md` if a field changed.
+
+## Several agents at once
+
+- One agent for each Level, and each writes only its own `N.N.md`. Nobody edits the map: they report changes they want, and the main session makes them.
+- Neighbouring Levels depend on each other for returning words, so draft a Stage in order, or run the check again when all are in and fix the gaps.
+- Only the main session edits `src/content/`, `src/shared/` and `App.jsx`, and only it commits.
+- Tell each agent: the Level number, to follow this skill's parts 1 and 2 only, and to report the check's last lines, any doubtful Hungarian, and what it did not do.
+- Follow Tom's `agent-job-log` skill for which model to use.

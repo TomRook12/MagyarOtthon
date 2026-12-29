@@ -19,7 +19,10 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | Path | Purpose |
 |------|---------|
 | `src/App.jsx` | Screens, logic and old Word practice data (single file by design) |
-| `src/content/` | The Path's lessons, one data-only file per Stage (`stage-1.mjs`, `stage-2.mjs`), joined by `index.mjs` |
+| `src/content/` | The Path's lessons, data only, joined by `index.mjs`. `stage-1.mjs` and `stage-2.mjs` are written by hand; `built/` is made from the drafts by `node scripts/build-lessons.mjs`, never by hand |
+| `src/shared/` | Parts every screen shares: colours, wording, people, endings |
+| `docs/curriculum/course-map/` | Every word and pattern of the eight Stages, and where it is taught. `node scripts/course-map.mjs` checks it |
+| `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/check-lessons.mjs` checks them. Use the `lesson-builder` skill |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
 | `public/manifest.json` | PWA manifest |
 | `art/` | Source of the pictures and icon: shared people (`cast.ts`), shared props (`props.ts`), one file per scene. Use the `scene-art` skill to draw |
@@ -39,7 +42,8 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 2. **Reference the spec** throughout implementation; check off tasks as they complete.
 3. **Don't split `App.jsx`** into multiple files without a decision record in `docs/decisions/`.
 4. **Don't add dependencies** without discussing trade-offs first; the app is intentionally zero-dependency beyond React and Vite.
-5. **Before reading `App.jsx`**, check `docs/app-map.md` for schemas, constants, and section banner names. To jump to a specific region, `Grep` the banner text listed there rather than reading the whole file.
+5. **After writing or changing any Hungarian**, run the `hungarian-teacher` skill. Nobody fluent checks this app, so the skill is the only review. `npm run validate:curriculum` fails while a drafted Level is unreviewed.
+6. **Before reading `App.jsx`**, check `docs/app-map.md` for schemas, constants, and section banner names. To jump to a specific region, `Grep` the banner text listed there rather than reading the whole file.
 
 ## Deploy
 

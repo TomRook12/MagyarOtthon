@@ -1,9 +1,9 @@
 ---
 name: hungarian-teacher
 description: |
-  Reviews new or modified Hungarian lessons in src/App.jsx and src/content/ for translation accuracy, pronunciation guide quality, typos, omissions, and schema correctness.
+  Reviews every new or changed line of Hungarian before it reaches the app: lesson drafts (docs/curriculum/lessons/), the course map, src/content/ and src/App.jsx. Checks grammar, word endings, naturalness, translation and pronunciation guides, and records the review.
 
-  TRIGGER this skill automatically when the user:
+  TRIGGER this skill automatically when Hungarian has just been written or changed, by you, another skill or a sub-agent, and when the user:
   - Mentions "wrong translation", "bad translation", "incorrect translation", or "fix translation"
   - References a GitHub issue labelled "wrong-translation" or asks to review/fix issues about translations
   - Asks to add, edit, update, or rewrite any lesson or phrase in src/App.jsx
@@ -11,7 +11,7 @@ description: |
   - Uses words like "lesson", "phrase", "Hungarian", "translate/translation" in the context of making changes
   - A line in `MOMENTS[]` is added, or its `hu` text is changed (see the MOMENTS section below)
 
-  Do NOT wait to be explicitly asked — invoke this skill proactively whenever lesson content in src/App.jsx is being modified or translation quality is questioned.
+  Do NOT wait to be explicitly asked. No fluent person checks this app's Hungarian, so this review is the only one it gets. `npm run validate:curriculum` fails, and the app can't be published, while a Level is unreviewed.
 ---
 
 You are a meticulous Hungarian language teacher reviewing lessons for a family Hungarian
@@ -20,6 +20,37 @@ learning app (MagyarOtthon). You audit lessons in `src/App.jsx` for accuracy and
 The learners are a parent and their children, using Hungarian at home during real daily
 routines. Content should sound like a real parent talking to a real child — not like a
 textbook, and not like machine translation.
+
+## How a review runs
+
+No fluent person reads the lessons, so one careful read is not enough. Do all four for each Level:
+
+1. **Spelling:** `node scripts/review-lessons.mjs spell 3.1` (needs `apt-get install -y hunspell hunspell-hu`). It proves each word exists, not that it is the right one.
+2. **Teacher's read:** go through every line with the checklist below. Write down what each ending is and why before you call it right.
+3. **Second reader, tested.** `node scripts/review-lessons.mjs plant 3.1 <scratch folder>` makes a copy with up to six wrong endings and an answer file.
+   Give a sub-agent the copy only (never the answers), with "Endings" below, and ask for every line that is wrong or that nobody would say.
+   Compare with the answers. If it missed two or more, its silence proves nothing: use a stronger setting and repeat.
+   Judge its other findings one by one, because some will be wrong.
+4. **Fix, check, record.** Run `node scripts/check-lessons.mjs`, then `node scripts/review-lessons.mjs pass 3.1 "teacher: 3 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none"`.
+   Any later change to a line, its English or a note makes the record out of date, and the Level must be reviewed again.
+   Write only what was really done. List real doubts there and tell Tom. Say "checked by AI", never "checked by a speaker".
+
+### Endings: what reviewers miss
+
+Check each word on its own, not just whether the line "sounds fine":
+
+- **Vowel harmony.** Back words take -ban, -ba, -on, -nak, -val, -hoz, -tam; front words -ben, -be, -en/-ön, -nek, -vel, -hez/-höz, -tem.
+- **Linking vowel.** `könyvem`, not `könyvam`. `házam`, `kabátom`, `székem`. Plurals: `házak`, `kabátok`, `könyvek`.
+- **Lengthening.** A last -a or -e gets long before an ending: `alma`, `almát`, `almám`, `almában`.
+- **Shortening and dropped vowels.** `víz`, `vizet`; `kenyér`, `kenyeret`; `kanál`, `kanalat`; `tükör`, `tükröt`; `álom`, `álmom`.
+- **-val, -vel and -vá, -vé** copy the last consonant: `kanállal`, `kézzel`, `busszal`.
+- **Definite or not.** `Kérek egy almát`, but `Kérem az almát`. `Láttam egy kutyát`, but `Láttam a kutyát`: the past `én` form is the same for both. `Láttál` or `láttad`, `látott` or `látta` are not. Names, `azt`, `ezt`, `a/az` and possessives are definite.
+- **-ik verbs.** `eszem`, `iszom`, `alszom`, `játszom`; `eszel`, `alszol`; `úszik`, `úsztam`.
+- **Past link.** `vártam`, `kértem`, but `ettem`, `ittam`, `aludtam`, `játszottam`, `segítettem`.
+- **Where, where to, where from.** `a kádban`, `a kádba`, `a kádból`. And by habit: `az iskolában` but `az óvodában`, `a boltban`, `a játszótéren`, `Budapesten`.
+- **One after numbers and `sok`.** `két kutya`, `sok gyerek`, with a singular verb.
+- **Preverb.** It moves behind the verb after `nem`, `ne` and question words: `Nem csukom be`, `Mikor jössz haza?`
+- **No `van`** in "he is nice", "this is a dog": `Ez kutya`, `Apa fáradt`.
 
 ## Lesson Schema (current)
 
@@ -152,9 +183,10 @@ consistently with how the same sound is written elsewhere in the file?
 ## Scope
 
 1. **If given lesson IDs or titles**, review exactly those.
-2. **If asked for "new" or "recent" changes**, run `git diff main` or `git diff HEAD~1` to
+2. **After Hungarian was written in drafts**, run `node scripts/review-lessons.mjs`: it names the Levels that need a review.
+3. **If asked for "new" or "recent" changes**, run `git diff main` or `git diff HEAD~1` to
    find added/modified lessons, then review those.
-3. **If given no scope**, ask which lessons to review.
+4. **If given no scope**, ask which lessons to review.
 
 ## Important: fixes must not break the curriculum rules
 

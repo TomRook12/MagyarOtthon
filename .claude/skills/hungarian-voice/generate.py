@@ -42,10 +42,27 @@ CONTENT = ROOT / "src" / "content" / "index.mjs"
 DEFAULT_OUT = ROOT / "public" / "audio"
 MANIFEST = HERE / "manifest.json"          # beside the script, never inside public/
 
+# Who speaks and which voice says each line, and the speech settings, come from src/shared/people.mjs: the
+# same file the app reads for the names and sides on screen. Read through node, as the content is.
+PEOPLE_FILE = ROOT / "src" / "shared" / "people.mjs"
+PEOPLE_READER = r"""
+import { pathToFileURL } from "url";
+const m = await import(pathToFileURL(process.argv[1]).href);
+process.stdout.write(JSON.stringify({PEOPLE: m.PEOPLE, VOICES: m.VOICES}));
+"""
+
+
+def load_people():
+    out = subprocess.run(["node", "--input-type=module", "-e", PEOPLE_READER, "--", str(PEOPLE_FILE)],
+                         check=True, capture_output=True, text=True, cwd=ROOT)
+    return json.loads(out.stdout)
+
+
+PEOPLE_DATA = load_people()
 OUT_SR = 22050
-PARENT_LENGTH_SCALE = 1.3   # >1 is slower; slower speech for a beginner
-CHILD_LENGTH_SCALE = 2.25   # longer raw speech, so the sped-up child clip stays about 1 s or more
-CHILD_PITCH_UP = 1.25       # child: samples declared at 1.25x rate (higher and faster), then resampled
+PARENT_LENGTH_SCALE = PEOPLE_DATA["VOICES"]["parent"]["lengthScale"]   # >1 is slower; slower speech for a beginner
+CHILD_LENGTH_SCALE = PEOPLE_DATA["VOICES"]["child"]["lengthScale"]     # longer raw speech, so the sped-up child clip stays about 1 s or more
+CHILD_PITCH_UP = PEOPLE_DATA["VOICES"]["child"]["pitchUp"]             # child: samples declared at 1.25x rate (higher and faster), then resampled
 PAD_SHORT_S = 0.5           # clips shorter than this are padded with silence for loudnorm, then cut
 START_PAD_S = 0.08          # silence kept before speech
 END_PAD_S = 0.15            # silence kept after speech
@@ -110,11 +127,12 @@ def stage_lines(app, folder):
     for item in app["CHATS"] + app["STORIES"]:
         if item["audio"] == folder:
             lines += [{"id": x["id"], "hu": x["hu"], "who": x["who"]} for x in item["lines"]]
-    ids = [x["id"] for x in lines]
-    dupes = sorted({i for i in ids if ids.count(i) > 1})
-    if dupes:
-        sys.exit(f"duplicate clip ids in {folder}: {dupes}")
-    return lines
+    # Built lines are named after what is said, so two stories may share a clip. The same id with other words is a mistake.
+    once = {}
+    for x in lines:
+        if once.setdefault(x["id"], x)["hu"] != x["hu"]:
+            sys.exit(f"clip id {x['id']} in {folder} names two different lines")
+    return list(once.values())
 
 
 def ffmpeg_resample(audio, sr_in, sr_out):
@@ -228,8 +246,13 @@ def synth_takes(voice, text, recogniser, grid=NOISE_GRID, count=None):
     out = []
     for k in range(count or (TAKES if recogniser else 1)):
         audio, noise = voice.take(text, k, grid)
-        out.append((audio, noise, recogniser.text(audio) if recogniser else None))
+        out.append((audio, noise, None))
     return out
+
+
+def transcripts(takes, recogniser):
+    """Fills in what the recogniser hears in every take."""
+    return [(a, n, recogniser.text(a) if t is None else t) for a, n, t in takes]
 
 
 def respell(text):
@@ -268,15 +291,14 @@ def choose_verified(takes, text, recogniser, path):
     durs = [len(a) / OUT_SR for a, _, _ in takes]
     median = float(np.median(durs))
     target = norm(text)
-    exact = sorted((i for i, (_, _, t) in enumerate(takes) if norm(t) == target),
-                   key=lambda i: abs(durs[i] - median))
-    for i in exact:
+    # Nearest to the median length first, listening to one take at a time: the first that passes is the one kept.
+    for i in sorted(range(len(takes)), key=lambda i: abs(durs[i] - median)):
         encode(takes[i][0], path)
         final = recogniser.text(pcm16k(path), sr=16000)
         if norm(final) == target:
             return takes[i][0], {"take": i, "transcript": final}, True
-        log(f"  {path.stem}: take {i} exact in memory but MP3 reads {final!r}; trying next")
-    return choose_take(takes, text, recogniser)
+        takes[i] = (takes[i][0], takes[i][1], final)
+    return choose_take(transcripts(takes, recogniser), text, recogniser)
 
 
 def pcm16k(path):
@@ -389,11 +411,14 @@ def generate(args):
         for line in m["lines"]:
             if "hu" not in line:
                 continue
-            is_child = line.get("who") == "child" and child is not None
+            is_child = PEOPLE_DATA["PEOPLE"].get(line.get("who"), {}).get("voice") == "child" and child is not None
             voice = child if is_child else parent
             used.setdefault("child" if is_child else "parent", voice)
             key = f"{m['id']}.{line['id']}"
             path = folder / f"{line['id']}.mp3"
+            if args.new and path.exists():
+                skipped += 1
+                continue
             h = settings_hash(line["hu"], voice, takes_on)
             entry = manifest.get(key) if isinstance(manifest.get(key), dict) else {}
             # Words folder: an existing clip with the same text is kept even if unverified. Synthesis is
@@ -420,11 +445,14 @@ def generate(args):
             else:
                 audio, info, ok = choose_take(takes, line["hu"], recogniser)
             info["respelt"] = respelt
-            encode(audio, path)
-            if takes_on:
+            if ok and takes_on:
+                info["shipped_transcript"] = info["transcript"]   # choose_verified listened to this very file
+            else:
+                encode(audio, path)
+            if takes_on and not ok:
                 # Read back the file that ships, in a fresh stream, and record what it says.
                 shipped = recogniser.text(pcm16k(path), sr=16000)
-                ok = ok and norm(shipped) == norm(line["hu"])
+                ok = norm(shipped) == norm(line["hu"])
                 info["shipped_transcript"] = shipped
             not_verified += 0 if (ok or not takes_on) else 1
             manifest[key] = {"hash": h, "verified": ok, "duration": round(len(audio) / OUT_SR, 3), **info}
@@ -513,6 +541,7 @@ def main():
     ap.add_argument("--threads", type=int, default=2, help="recogniser threads (default 2)")
     ap.add_argument("--check", action="store_true", help="only run checks on existing clips")
     ap.add_argument("--stage", help="a Stage's clip folder, such as s2: words, sentences, chats and stories")
+    ap.add_argument("--new", action="store_true", help="only make clips that have no file yet")
     ap.add_argument("--part", help="with --stage: do part K of N at the same time as the others, such as 1/3. Skips lone words")
     ap.add_argument("--words", action="store_true",
                     help="make public/audio/words/ from WORDS and phrases without a clip (not with --moment)")

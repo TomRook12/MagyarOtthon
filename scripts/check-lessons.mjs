@@ -1,0 +1,104 @@
+// Checks the lesson drafts in docs/curriculum/lessons/ against the course map and the rules in docs/specs/path-to-b2.md.
+//   node scripts/check-lessons.mjs          every draft
+//   node scripts/check-lessons.mjs 3.2      the same, but shows only what concerns that Level
+//   node scripts/check-lessons.mjs owed 3.2 the words that still have to come back after that Level
+import fs from "node:fs";
+import path from "node:path";
+import { readMap, wordsOf } from "./course-map.mjs";
+import { DIR, readLesson, tok, turnsOf } from "./lesson-format.mjs";
+
+const args = process.argv.slice(2), owed = args[0] === "owed", only = owed ? args[1] : args[0];
+const KINDS = { w: "Words", p: "Pattern", x: "Mix", m: "Scene", c: "Chat", t: "Story", b: "Look back" };
+const RETURNS = 8;                                  // T3: a new word is met again in this many later steps
+const maxBuilt = stage => stage === 2 ? 3 : 6;      // new word-plus-ending forms in one step
+const MAX_SHAPES = 6;                                // and in all, with the forms taught by name
+const problems = [], bad = (level, where, text) => problems.push({ level, line: `${where}: ${text}` });
+
+const map = readMap(), known = new Map(), taught = new Set(), said = new Map(), all = [];   // known: spelling -> its map word
+const learn = (hu, key) => tok(hu).forEach(t => { if (!known.has(t)) known.set(t, new Set()); known.get(t).add(key); });
+const learnWord = w => { learn(w.hu, w.key); w.form.split(",").forEach(f => learn(f, w.key)); };
+// The words a spelling stands for. Two words spelt the same are told apart by the mark in the line (fél, fél#2).
+const meant = (t, twin) => { const all = [...known.get(t) || []]; if (twin) return all.filter(k => k.endsWith(`#${twin}`)); return all.length > 1 ? all.filter(k => !k.includes("#")) : all; };
+// Levels written by hand: the app's own words, with their taught forms (kérsz, tejet).
+const WORDS = [...(await import("../src/content/stage-1.mjs")).WORDS, ...(await import("../src/content/stage-2.mjs")).WORDS], keys = map.flatMap(wordsOf);
+const keyOf = w => { const base = w.form ? WORDS.find(x => x.id === w.form) : null; if (base) return keyOf(base); const t = tok(w.hu); return keys.find(k => [k.hu, ...k.form.split(",")].some(f => tok(f).some(x => t.includes(x))))?.key; };
+WORDS.forEach(w => { const key = keyOf(w); if (key) learn(w.hu, key); });
+let last = null;
+for (const level of map) {
+  if (!fs.existsSync(path.join(DIR, `${level.no}.md`))) {   // no draft: a built Level, or one not written yet
+    level.steps.forEach(s => { s.words.forEach(learnWord); if (s.kind === "p") taught.add(s.id); });
+    if (all.length && level.stage > 2) break;
+    continue;
+  }
+  const steps = readLesson(level.no, (at, text) => bad(level.no, at, text)), no = level.no;
+  const plan = level.steps.map(s => `${s.kind} ${s.id}`).join(", "), have = steps.filter(s => "wp".includes(s.kind)).map(s => `${s.kind} ${s.id}`).join(", ");
+  if (plan !== have) bad(no, `${no}.md`, `the map wants ${plan}; the draft has ${have}`);
+  for (const s of steps) {
+    const planned = level.steps.find(x => x.id === s.id);
+    s.level = no; s.words = "wp".includes(s.kind) && planned ? planned.words : [];
+    s.words.forEach(learnWord);
+    if (s.kind === "p") taught.add(s.id);
+    if (!"wp".includes(s.kind) && s.forms.length) bad(no, s.at, "a step with nothing new can't teach a form");
+    for (const f of s.forms) { if (!known.has(f.of.toLowerCase())) bad(no, f.at, `"${f.of}" is not known yet`); else meant(f.of.toLowerCase(), f.twin).forEach(k => learn(f.hu, k)); }
+    for (const b of s.built) {
+      if (!known.has(b.of.toLowerCase())) bad(no, b.at, `"${b.of}" is not known yet`);
+      else meant(b.of.toLowerCase(), b.twin).forEach(k => learn(b.hu, k));
+      if (!taught.has(b.by)) bad(no, b.at, `the ending "${b.by}" is not taught yet`);
+    }
+    if (s.built.length > maxBuilt(level.stage)) bad(no, s.at, `${s.built.length} new word-and-ending forms, ${maxBuilt(level.stage)} at most`);
+    if (s.forms.length + s.built.length > MAX_SHAPES) bad(no, s.at, `${s.forms.length + s.built.length} new shapes of words, ${MAX_SHAPES} at most, forms and built together`);
+    if (s.kind === "c") {
+      const turns = turnsOf(s);
+      if (turns.length < 5 || turns.length > 7) bad(no, s.at, `a chat has 5 to 7 turns, each starting with a heard line; this has ${turns.length}`);
+      if (turns.some(t => t.replies.length !== 2)) bad(no, s.at, "every heard line in a chat needs two replies under it");
+      if (s.lines[0]?.act !== "heard") bad(no, s.at, "a chat starts with a heard line");
+    }
+    if (s.kind === "t") {
+      if (s.heard.length < 7 || s.heard.length > 12) bad(no, s.at, `a story has 7 to 12 heard lines, this has ${s.heard.length}`);
+      if (s.questions.length !== 3 || s.questions.some(q => q.answers.length !== 3)) bad(no, s.at, "a story needs 3 questions, each with a right answer and two wrong ones");
+    }
+    // vagy is "or" between two things and "you are" elsewhere. The app tells them apart by a word after it.
+    for (const l of s.lines) if (/[^\s,.!?] vagy [^\s]/i.test(l.hu) !== / or /i.test(l.en) && /vagy/i.test(l.hu)) bad(no, l.at, `"vagy" would be read the wrong way in "${l.hu}": put a comma or the end after "you are"`);
+    const lines = [...s.said, ...s.heard];
+    if (!lines.length) bad(no, s.at, "has no lines");
+    s.uses = new Set();
+    for (const l of lines) {
+      const cold = tok(l.hu).filter(t => !known.has(t));
+      if (cold.length) bad(no, l.at, `T1 not taught yet: ${cold.join(", ")} in "${l.hu}"`);
+      tok(l.hu).forEach((t, i) => meant(t, l.sense[i]).forEach(k => s.uses.add(k)));
+      // The article az only stands in front of a vowel. Anywhere else it is "that", and the app has to be told.
+      tok(l.hu).forEach((t, i, a) => { if (t === "az" && !l.sense[i] && (!/^[aáeéiíoóöőuúüű]/.test(a[i + 1] || "") || /^az?$/.test(a[i + 1]))) bad(no, l.at, `"az" means "that" in "${l.hu}": write az#2`); });
+    }
+    for (const w of s.words) if (!s.uses.has(w.key)) bad(no, s.at, `"${w.hu}" is new here but no line uses it`);
+    for (const f of [...s.forms, ...s.built]) if (!lines.some(l => tok(l.hu).includes(f.hu.toLowerCase()))) bad(no, f.at, `"${f.hu}" is declared but no line uses it`);
+    for (const l of s.said) { if (said.has(l.hu) && s.kind !== "c" && s.kind !== "b") bad(no, l.at, `"${l.hu}" was already said in ${said.get(l.hu)}`); said.set(l.hu, `${no} ${s.id}`); }
+    all.push(s);
+  }
+  if (level.stage > 2) { if (!steps.some(s => s.kind === "c") || !steps.some(s => s.kind === "t") || steps.filter(s => s.kind === "x").length < 2) bad(no, `${no}.md`, "a Level needs a chat, a story and two mixes"); }
+  // T6 and T7, over each different line once
+  const lines = [...new Map(steps.flatMap(s => s.said).map(l => [l.hu, l])).values()], mean = lines.reduce((a, l) => a + tok(l.hu).length, 0) / lines.length;
+  const says = lines.filter(l => l.act === "say").length / lines.length;
+  if (last && mean > last.mean + 0.5) bad(no, `${no}.md`, `T6 sentences grew from ${last.mean.toFixed(1)} to ${mean.toFixed(1)} words, half a word at most`);
+  if (last && mean < last.mean - 0.5) bad(no, `${no}.md`, `T6 sentences shrank from ${last.mean.toFixed(1)} to ${mean.toFixed(1)} words: too many bare lines`);
+  if (says < 1 / 3) bad(no, `${no}.md`, `T7 only ${Math.round(says * 100)}% answers or statements, a third at least`);
+  last = { mean };
+  if (!owed && (!only || only === no)) console.log(`${no} ${level.title}: ${steps.length} steps, ${wordsOf(level).length} new words, ${lines.length} lines, ${mean.toFixed(1)} words a line, ${Math.round(says * 100)}% answers or statements`);
+}
+// T3, as far as the drafts go. What can't be judged yet is owed by the next Level.
+const owes = [];
+all.forEach((s, i) => s.words.forEach(w => {
+  const at = all.map((x, k) => k > i && x.uses.has(w.key) ? k - i : 0).filter(Boolean), left = all.length - 1 - i;
+  if (left >= 3 && !at.some(a => a <= 3)) bad(s.level, s.at, `T3 "${w.hu}" does not come back within 3 steps`);
+  if (left >= 10 && !at.some(a => a > 3 && a <= 10)) bad(s.level, s.at, `T3 "${w.hu}" does not come back in steps 4 to 10`);
+  if (at.length < RETURNS) owes.push({ w, level: s.level, more: RETURNS - at.length });
+}));
+all.forEach((s, i) => { const five = all.slice(i, i + 5); if (five.length === 5 && five.every(x => "wp".includes(x.kind))) bad(s.level, s.at, "T5 five steps in a row bring something new"); });
+
+if (owed) {
+  const upTo = map.findIndex(l => l.no === only), rows = owes.filter(o => map.findIndex(l => l.no === o.level) <= upTo).sort((a, b) => b.more - a.more);
+  console.log(`${rows.length} words still need ${rows.reduce((a, r) => a + r.more, 0)} more steps between them:\n${rows.map(r => `${r.w.hu} (${r.level}) ${r.more}`).join(", ")}`);
+} else {
+  const show = problems.filter(p => !only || p.level === only);
+  if (show.length) { console.error(`\n${show.length} problems:\n${show.map(p => p.line).join("\n")}`); process.exit(1); }
+  console.log("\nLessons OK");
+}

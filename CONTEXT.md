@@ -6,13 +6,16 @@
 ---
 
 ## Path
-The learning order, shown on the Lessons tab: two Stages, six Levels and thirty-five Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010 and ADR 0012.
+The learning order, shown on the Lessons tab: three Stages, seventeen Levels and 155 Steps, starting with The sounds. Each Word lesson comes before the Scenes that use its words. Nothing is locked. Home suggests the next unfinished Step, and any Step can be opened. Defined by `LEVELS`. See ADR 0010 and ADR 0012.
 
 ## Level
 A group of Steps on the Path, such as "First words" or "Your things". A Level is not a Band. A Band is a CEFR stage inside one Track of Word practice, and Bands gate lessons. A Level only orders the Path and locks nothing. Do not confuse a Level with the four learning levels below.
 
 ## Stage
-A group of Levels with an "I can" goal, such as "Asking and answering". A Stage is not a Band: it says what the learner can do and locks nothing.
+A group of Levels with an "I can" goal, such as "Asking and answering". A Stage is not a Band: it says what the learner can do and locks nothing. Each Stage is a place to stop: its last Step says what the learner can now do.
+
+## Shape
+A known word wearing an ending that a pattern has taught, such as `boltba` (bolt, into). It is not a word of its own: it credits the plain word, and counts as known once the word is started and the pattern done. A word that changes too much to work out is a form instead, taught by name (`vizet`).
 
 ## Step
 One item on the Path: a Sound lesson, a Word lesson, a Scene, a Pattern, a Mix, a Chat or a Story. A Step is done once it has been run once.

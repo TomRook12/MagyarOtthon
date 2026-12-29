@@ -11,6 +11,8 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
+import { spawnSync } from "child_process";
+import { PICTURES } from "../src/shared/pictures.mjs";
 import { fileURLToPath, pathToFileURL } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,14 +24,17 @@ const verbose = args.includes("--verbose");
 // LESSONS and the question engine both live in App.jsx above the STYLES banner,
 // which is JSX-free. We import the real generateQuestions rather than modelling what
 // it does — R10 below depends on exercising the actual code path. The Path's content is in
-// src/content/, so the copy is written to a temporary file that imports it from there.
+// src/content/, and the shared lesson parts (src/shared/*.mjs) that App.jsx imports above the
+// banner are plain modules too. The copy is written to a temporary file that imports them from there.
 const LOGIC = ["LESSONS", "generateQuestions", "QUESTION_TYPES", "getLine", "sayLines", "buildQueue", "requeueMissed", "suggestMoment",
   "buildWordLesson", "plainTokens", "sceneEndings", "getSoundWord", "buildSoundLesson", "cutWord",
-  "buildPattern", "buildMix", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
+  "buildPattern", "buildMix", "endingSteps", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
 async function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8");
   const url = pathToFileURL(path.join(ROOT, "src/content/index.mjs")).href;
-  const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react";$/m, "").replace('"./content/index.mjs"', JSON.stringify(url));
+  // Every relative import above the banner (content and shared parts) is pointed at its real file.
+  const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react";$/m, "")
+    .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "src", rel)).href)}`);
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "magyar-validate-"));
@@ -174,7 +179,7 @@ function validateTrack(trackId, lessons, spine) {
   }
 }
 
-const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings, SOUND_WORDS, SOUND_LESSONS, getSoundWord, buildSoundLesson, cutWord , SENTENCES, PATTERNS, MIXES, CHATS, STORIES, THREADS, STAGES, buildPattern, buildMix, replyTiles, saysIt, wordSpots, getDuePractice, scheduleLine, creditWords, wordsIn, addDays, BANK } = await loadApp();
+const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, SHAPES, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings, SOUND_WORDS, SOUND_LESSONS, getSoundWord, buildSoundLesson, cutWord , SENTENCES, PATTERNS, MIXES, CHATS, STORIES, THREADS, STAGES, buildPattern, buildMix, replyTiles, saysIt, wordSpots, getDuePractice, scheduleLine, creditWords, wordsIn, addDays, BANK } = await loadApp();
 const tracks = Object.keys(cfg.tracks).filter(t => !only || t === only);
 if (only && !tracks.length) { console.error(`No spine defined for track "${only}"`); process.exit(2); }
 
@@ -227,6 +232,7 @@ const PATH_RULES = {
   T9: "every pattern, mix, chat and story question can be answered, and every chat ends",
   T10: "review of 500 known items takes 15 minutes a day at most, and always runs out",
   P7: "sound words: ids unique and clear of WORDS ids and hu; every sound lesson and sound id unique and clear of word lesson ids; every sound has letter, tip, a word that resolves, 2 distinct wrong guides not equal to the real pr; vs has 2 distinct other letters and cutWord works; pair is two different words with different hu",
+  P9: "lessons made from drafts match drafts that were reviewed after their last change (scripts/build-lessons.mjs --check)",
   P8: "200 seeded runs of buildSoundLesson, both ways: every step's answer is among its distinct options; every sound gets a read step; non-known runs meet each sound before it is asked",
 };
 const MOMENT_RUNS = 1000;
@@ -470,7 +476,7 @@ function validateMomentHours(moments) {
 validateMoments(MOMENTS);
 validateMomentHours(MOMENTS);
 
-// ── Path (WORDS, WORD_LESSONS, LEVELS): the words-first track that leads into the scenes ──
+// ── Path (WORDS, SHAPES, WORD_LESSONS, LEVELS): the words-first track that leads into the scenes ──
 const PATH_RUNS = 200;
 const PATH_SEED = 20260826;
 function validatePath() {
@@ -485,7 +491,7 @@ function validatePath() {
   for (const w of WORDS) for (const k of ["hu", "pr", "en"])
     if (typeof w[k] !== "string" || !w[k].trim()) note(`word ${w.id}`, "P1", `word has no ${k}`);
   const taughtIn = new Map();
-  for (const l of WORD_LESSONS) for (const id of l.words) {
+  for (const l of WORD_LESSONS) for (const id of [...l.words, ...(l.forms || [])]) {
     if (!wordOf(id)) note(`word lesson ${l.id}`, "P1", `lesson word "${id}" is not in WORDS`);
     taughtIn.set(id, (taughtIn.get(id) || 0) + 1);
   }
@@ -549,15 +555,20 @@ function validatePath() {
 
   // P4 — walking the path in order, every word a scene or lesson uses was taught by then
   const taught = new Set();
+  // A known word with an ending counts once its word and the pattern for the ending have been taught.
+  const learned = new Set(), patterns = new Set();
+  const shaped = t => SHAPES.some(x => x.hu === t && (!x.word || learned.has(x.word)) && (!x.by || patterns.has(x.by)));
   for (const s of steps) {
     if (s.kind === "w") {
       const l = WORD_LESSONS.find(x => x.id === s.id);
       if (!l) continue;
-      for (const id of l.words) { const w = wordOf(id); if (w) plainTokens(w.hu).forEach(t => taught.add(t)); }
+      for (const id of [...l.words, ...(l.forms || [])]) learned.add(id);
+      for (const id of [...l.words, ...(l.forms || [])]) { const w = wordOf(id); if (w) plainTokens(w.hu).forEach(t => taught.add(t)); }
       for (const p of l.phrases)
         for (const t of plainTokens(p.hu))
-          if (!taught.has(t)) note(`word lesson ${l.id}`, "P4", `phrase "${p.hu}" uses "${t}", not taught in this lesson or earlier`);
+          if (!taught.has(t) && !shaped(t)) note(`word lesson ${l.id}`, "P4", `phrase "${p.hu}" uses "${t}", not taught in this lesson or earlier`);
     } else if (s.kind === "p") {
+      patterns.add(s.id); (PATTERNS.find(x => x.id === s.id)?.forms || []).forEach(id => learned.add(id));
       for (const id of PATTERNS.find(x => x.id === s.id)?.forms || []) { const w = wordOf(id); if (w) plainTokens(w.hu).forEach(t => taught.add(t)); }
     } else if (s.kind === "m") {
       const m = MOMENTS.find(x => x.id === s.id);
@@ -607,11 +618,11 @@ function validatePath() {
   if (!hasWords) console.log("  P6: public/audio/words does not exist — skipping word and phrase clip checks.");
   if (hasWords) for (const w of WORDS) {
     const f = `public/audio/${w.audio || "words"}/${w.id}.mp3`;
-    if (!exists(f)) note(`word ${w.id}`, "P6", `missing ${f}`);
+    if (exists(f) === !!w.noClip) note(`word ${w.id}`, "P6", w.noClip ? `${f} exists but is listed in no-clip.txt` : `missing ${f}`);
   }
   const need = (where, p, folder) => {
     const f = p.clip ? `public/audio/${p.clip[0]}/${p.clip[1]}.mp3` : `public/audio/${folder}/${p.id}.mp3`;
-    if (!exists(f)) note(where, "P6", `missing ${f}`);
+    if (exists(f) === !!p.noClip) note(where, "P6", p.noClip ? `${f} exists but is listed in no-clip.txt` : `missing ${f}`);
   };
   for (const p of SENTENCES) need(`sentence ${p.id}`, p, p.audio);
   for (const x of [...CHATS, ...STORIES]) for (const l of x.lines) need(`${x.id}.${l.id}`, l, x.audio);
@@ -654,7 +665,7 @@ function validateStages() {
     const x = s.item = listOf[s.kind].find(i => i.id === s.id);
     s.where = `step ${s.id}`; s.said = []; s.heard = []; s.words = []; s.pattern = null;
     if (!x) continue;                                                  // P3 reports it
-    if (s.kind === "w") { s.words = x.words; s.said = x.phrases; }
+    if (s.kind === "w") { s.words = [...x.words, ...(x.forms || [])]; s.said = x.phrases; }
     if (s.kind === "m") { s.said = sayLines(x); s.heard = x.lines.filter(l => l.who === "child"); }
     if (s.kind === "p") { s.words = x.forms; s.pattern = x; s.said = uniq([...x.meet, ...x.make, ...(x.hear || []), ...x.gaps.map(g => sentence(g[0]))].filter(Boolean)); }
     if (s.kind === "x") s.said = x.use;
@@ -670,19 +681,20 @@ function validateStages() {
   steps.forEach((s, i) => {
     const learn = () => s.words.map(wordOf).filter(Boolean).forEach(w => known.add(w.id));
     if (i < from) { learn(); return; }
-    if (s.words.length > 7) note(s.where, "T2", `${s.words.length} new words, 7 at most`);
+    const base = s.words.filter(id => !wordOf(id)?.form).length;
+    if (base > 7) note(s.where, "T2", `${base} new words, 7 at most`);
     if (s.pattern) {
       const fresh = s.words.map(wordOf).filter(w => w && !w.form);
-      // A pattern is either new forms of known words, or one little word of its own (vagy, or). Never both.
-      if (fresh.length > (fresh.length < s.words.length ? 0 : 1)) note(s.where, "T2", `a pattern on known words also brings ${fresh.map(w => w.hu).join(", ")}`);
+      // A pattern works on known words, and may bring up to three small words of its own (majd; is), as the course map allows.
+      if (fresh.length > 3) note(s.where, "T2", `a pattern also brings ${fresh.map(w => w.hu).join(", ")}, 3 small words at most`);
       for (const w of s.words.map(wordOf)) if (w?.form && !known.has(w.form)) note(s.where, "T2", `"${w.hu}" is a form of "${w.form}", which has not been taught`);
       met.add(s.pattern.id);
     }
     learn();
     for (const p of [...s.said, ...s.heard]) {
-      const covered = new Set(wordSpots(p).filter(x => known.has(x.id)).flatMap(x => x.at));
+      const covered = new Set(wordSpots(p).filter(x => (!x.id || known.has(x.id)) && (!x.by || met.has(x.by))).flatMap(x => x.at));
       plainTokens(p.hu).forEach((t, k) => { if (!covered.has(k)) note(s.where, "T1", `"${p.hu}" uses "${t}", which has not been introduced`); });
-      for (const pt of PATTERNS) if (!met.has(pt.id) && pt.find.test(p.hu)) note(s.where, "T1", `"${p.hu}" uses the pattern "${pt.id}", which has not been introduced`);
+      for (const pt of PATTERNS) if (!met.has(pt.id) && pt.find?.test(p.hu)) note(s.where, "T1", `"${p.hu}" uses the pattern "${pt.id}", which has not been introduced`);
     }
   });
   for (const p of SENTENCES.filter(x => x.review)) {
@@ -695,9 +707,16 @@ function validateStages() {
   let waiting = 0;
   steps.forEach((s, i) => {
     if (i < from) return;
-    for (const id of s.words) {
-      const uses = steps.flatMap((x, k) => k > i ? [...x.said, ...x.heard].filter(p => wordsIn(p).includes(id)).map(p => ({ k, hu: p.hu, topic: x.topic })) : []);
-      const left = steps.length - 1 - i, name = `"${wordOf(id)?.hu}"`;
+    // Items: each new word, counted in any of its forms, and each new ending, counted on any word.
+    const items = s.words.filter(id => !wordOf(id)?.form).map(id => ({ name: `"${wordOf(id)?.hu}"`, in: p => wordsIn(p).includes(id) }));
+    if (s.pattern) {
+      // `small`: the pattern is about a small word (már, kell), which is counted as a word.
+      const own = new Set(s.pattern.small ? [] : s.words.filter(id => wordOf(id)?.form));
+      if (own.size || SHAPES.some(x => x.by === s.id)) items.push({ name: `the ending of "${s.id}"`, in: p => wordSpots(p).some(x => x.by === s.id || own.has(x.id)) });
+    }
+    for (const item of items) {
+      const uses = steps.flatMap((x, k) => k > i ? [...x.said, ...x.heard].filter(item.in).map(p => ({ k, hu: p.hu, topic: x.topic })) : []);
+      const left = steps.length - 1 - i, name = item.name;
       if (left >= 3 && !uses.some(u => u.k <= i + 3)) note(s.where, "T3", `${name} does not come back within 3 steps`);
       if (left >= 10 && !uses.some(u => u.k > i + 3 && u.k <= i + 10)) note(s.where, "T3", `${name} does not come back again within 10 steps`);
       const end = lastOfNextStage(s);
@@ -761,6 +780,8 @@ function validateStages() {
           if (i && q[i - 1].s === s.s && s.type !== "meet" && q[i - 1].type !== "meet") once(x.id, `"${p.hu}" is asked twice in a row`);
           if (s.type === "hear" && (!s.options.includes(p.en) || new Set(s.options).size !== 3)) once(x.id, `hear options for "${p.hu}" are not 3 different ones with the answer`);
           if (s.type === "make") tilesOK(x.id, p, s.tiles);
+          if ((s.type === "inside" || s.type === "ending") && (!s.options.includes(s.answer) || new Set(s.options).size !== 3)) once(x.id, `"${s.type}" options for "${s.shape}" are not 3 different ones with the answer`);
+          if (s.type === "ending" && !(s.cut > 0 && s.cut < s.shape.length)) once(x.id, `no ending found in "${s.shape}"`);
         });
       }
     }
@@ -776,14 +797,14 @@ function validateStages() {
           else if (reach.has(i)) reach.add(r.next);
           for (let k = 0; k < 20; k++) tilesOK(c.id, p, replyTiles(c, r.s));
         }
-        for (const f of [t.frame, ...t.replies.map(r => r.frame)]) if (!MOMENTS.find(m => m.id === c.scene)?.frames.includes(f)) once(c.id, `frame "${f}" is not in scene "${c.scene}"`);
+        for (const f of [t.frame, ...t.replies.map(r => r.frame)]) if (!PICTURES[c.picture]?.frames.includes(f)) once(c.id, `frame "${f}" is not in picture "${c.picture}"`);
       });
       c.turns.forEach((_, i) => { if (!reach.has(i)) once(c.id, `turn ${i} can never be reached`); });
       if (![...ends].some(i => reach.has(i))) once(c.id, "never ends");
       for (const id of c.tonight) if (!sentence(id)) once(c.id, `tonight names "${id}", which does not exist`);
     }
     for (const t of STORIES) {
-      for (const l of t.lines) if (!MOMENTS.find(m => m.id === t.scene)?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in scene "${t.scene}"`);
+      for (const l of t.lines) if (!PICTURES[t.picture]?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in picture "${t.picture}"`);
       for (const a of t.ask) if (new Set([a.right, ...a.wrong]).size !== a.wrong.length + 1) once(t.id, `"${a.q}" repeats an answer`);
     }
   });
@@ -793,9 +814,9 @@ function validateStages() {
   const top = (() => { let rec, day = "2027-01-01", gap = 0; for (let i = 0; i < 12; i++) { rec = scheduleLine(rec, true, day); gap = (Date.parse(rec.due) - Date.parse(day)) / 864e5; day = rec.due; } return gap; })();
   const minutes = 500 / top * SECONDS_PER_ITEM / 60;
   if (minutes > REVIEW_MINUTES) note("review", "T10", `500 known items need ${minutes.toFixed(0)} minutes a day, ${REVIEW_MINUTES} at most`);
-  let words = Object.fromEntries(WORDS.map((w, i) => [w.id, { box: 1, due: addDays("2027-01-01", i % 3) }])), sentences = {}, rounds = 0, asked = 0, alone = 0;
+  let words = Object.fromEntries(WORDS.map((w, i) => [w.id, { box: 1, due: addDays("2027-01-01", i % 3) }])), sentences = {}, wordLessons = Object.fromEntries(PATTERNS.map(x => [x.id, { runs: 1 }])), rounds = 0, asked = 0, alone = 0;
   for (let d = 0; d < 14; d++) for (let day = addDays("2027-01-01", d), r = 0; ; r++) {
-    const due = getDuePractice({ lines: {}, words, sentences }, day);
+    const due = getDuePractice({ lines: {}, words, sentences, wordLessons }, day);
     if (!due.length) break;
     if (r > 40) { note("review", "T10", "practice never runs out of items on one day"); break; }
     rounds++;
@@ -813,6 +834,12 @@ function validateStages() {
 }
 validateStages();
 
+// Lessons made from drafts: every Level is reviewed, and the app holds exactly what was reviewed.
+{
+  const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/build-lessons.mjs"), "--check"], { encoding: "utf8" });
+  if (run.status) run.stderr.trim().split("\n").forEach(line => note("built lessons", "P9", line));
+}
+
 // ── Sounds (SOUND_WORDS, SOUND_LESSONS in App.jsx): the first level, before any word lesson ──
 const SOUND_RUNS = 200;
 const SOUND_SEED = 20260827;
@@ -826,8 +853,9 @@ function validateSounds() {
   for (const id of dupes(SOUND_WORDS.map(w => w.id))) note(`sound word ${id}`, "P7", `sound word id "${id}" is used more than once`);
   for (const w of SOUND_WORDS) {
     const where = `sound word ${w.id}`;
-    if (WORDS.some(x => x.id === w.id || x.hu === w.id)) note(where, "P7", `id "${w.id}" clashes with a WORDS id or hu`);
-    if (WORDS.some(x => x.hu === w.hu)) note(where, "P7", `hu "${w.hu}" clashes with a WORDS hu`);
+    if (WORDS.some(x => x.id === w.id)) note(where, "P7", `id "${w.id}" clashes with a WORDS id`);
+    // A Stage 1 word is met right after the sounds, so it can't be a sound word too. Later Stages may teach one properly.
+    if (WORDS.some(x => x.hu === w.hu && !x.audio)) note(where, "P7", `hu "${w.hu}" clashes with a WORDS hu`);
     for (const k of ["hu", "pr", "en"])
       if (typeof w[k] !== "string" || !w[k].trim()) note(where, "P7", `sound word has no ${k}`);
   }

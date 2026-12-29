@@ -267,6 +267,21 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 
 In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one by its short name; a missing one is kept as `{ missing: true }` so the validator reports it.
 
+`src/content/built/stage-N.mjs` holds the Levels made from drafts (2.2 to 3.7), in the same shapes. **Never edit it by hand**: change `docs/curriculum/lessons/N.N.md`, review it, and run
+`node scripts/build-lessons.mjs`. It differs from `stage-2.mjs` in this:
+
+| Field | Meaning |
+|---|---|
+| `SHAPES[]` `{ hu, word, by }` | A known word with a taught ending. `by`: the pattern that taught it, or empty for a plain form. An empty `word` is `meg` on its own, part of a verb |
+| `WORDS[].twin`, `sense:{ <token>:"2" }` on a sentence or line | Two words spelt the same (`az`, the; `az`, that). `sense` marks where the second one stands |
+| `WORD_LESSONS[].forms` | Forms of known words, met just before the phrases that use them |
+| `fresh` | Sentences where a word wears an ending for the first time: heard before they are asked for |
+| `PATTERNS[].small` | The pattern is about a small word (`már`), not an ending. No `find`: its shapes say where it is used |
+| `picture` | The picture a chat or story shows. Hand-written ones use `scene` |
+| `name` on a chat or story line | Who speaks, when it isn't the child or the parent |
+
+`src/shared/endings.mjs` says what each ending means. `endingSteps()` uses it with `SHAPES` for two question types, `inside` (Find the word) and `ending` (What does the ending do?), in Mixes and at the end of Practice.
+
 ```js
 // SENTENCES[]: act is "tell" (a command), "ask", or "say" (an answer or a statement).
 { id:"s2-more-q", act:"ask", hu:"Kérsz még?", pr:"kérs még", en:"Do you want some more?",

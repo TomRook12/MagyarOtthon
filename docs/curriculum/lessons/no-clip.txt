@@ -1,0 +1,2 @@
+# Clips that failed their check on every try, as <folder>/<clip id>. The app says these with the phone's own voice.
+# To try one again: delete its line, run scripts/build-lessons.mjs, then the hungarian-voice skill with --new.

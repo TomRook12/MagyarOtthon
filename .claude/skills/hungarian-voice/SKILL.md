@@ -75,8 +75,8 @@ replace the flags. Without `--recogniser` the script makes one take per line and
    different `noise_scale` / `noise_w` pair from a fixed grid of 12.
 2. Each take goes through the same pipeline as the shipped clip (speed, trim, resample) and is
    transcribed.
-3. Candidates whose transcript equals the line are sorted by closeness to the median duration. Each
-   candidate is encoded to MP3 and the **MP3 file** is transcribed. The first one that matches is kept.
+3. Takes are tried one at a time, closest to the median duration first. Each is encoded to MP3 and
+   the **MP3 file** is transcribed. The first one that matches the line is kept.
    The check is on the file that ships, because loudness normalisation and MP3 coding can change a
    transcript.
 4. **Respelling fallback.** Only if no take verifies for the original spelling: the line is
@@ -120,6 +120,10 @@ Compare each transcript with the line's `hu`; a mismatch is a clip to fix or lis
 ## Stages
 
 `--stage s2` makes the clips for one Stage's folder, `public/audio/s2/`: its `WORDS`, its `SENTENCES` without a `clip`, and the lines of its `CHATS` and `STORIES`. Lone words (no space in `hu`) are included only when `--part` is not used.
+
+`--new` makes only the clips that have no file yet. Use it for Stages built from drafts: their ids come from the Hungarian text, so a changed line gets a new name and
+an unchanged one is never remade. Two chats that say the same line share one clip. Without `--new`, a fresh machine has no manifest and would remake everything.
+A clip that fails every try, `cut_words.py` included, is deleted and listed in `docs/curriculum/lessons/no-clip.txt`; the app then uses the phone's own voice for it. Expect about 25 seconds a clip for each part. Delete clips no line uses any more; `npm run validate:curriculum` names missing ones.
 
 `--part K/N` (such as `1/3`) runs part K of N at the same time as the other parts. Each part takes every Nth sentence from position K, so the parts do not overlap. Lone words are skipped with `--part` and must be made by `cut_words.py`. Each part writes its own manifest (`manifest.KofN.json`), and only part 1 writes `CREDITS.txt`.
 
