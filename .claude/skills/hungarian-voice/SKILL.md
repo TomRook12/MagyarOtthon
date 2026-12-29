@@ -123,7 +123,7 @@ Compare each transcript with the line's `hu`; a mismatch is a clip to fix or lis
 
 `--new` makes only the clips that have no file yet. Use it for Stages built from drafts: their ids come from the Hungarian text, so a changed line gets a new name and
 an unchanged one is never remade. Two chats that say the same line share one clip. Without `--new`, a fresh machine has no manifest and would remake everything.
-Expect about 25 seconds a clip for each part. Delete clips no line uses any more; `npm run validate:curriculum` names missing ones.
+A clip that fails every try, `cut_words.py` included, is deleted and listed in `docs/curriculum/lessons/no-clip.txt`; the app then uses the phone's own voice for it. Expect about 25 seconds a clip for each part. Delete clips no line uses any more; `npm run validate:curriculum` names missing ones.
 
 `--part K/N` (such as `1/3`) runs part K of N at the same time as the other parts. Each part takes every Nth sentence from position K, so the parts do not overlap. Lone words are skipped with `--part` and must be made by `cut_words.py`. Each part writes its own manifest (`manifest.KofN.json`), and only part 1 writes `CREDITS.txt`.
 

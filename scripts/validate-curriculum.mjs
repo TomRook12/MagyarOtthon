@@ -618,11 +618,11 @@ function validatePath() {
   if (!hasWords) console.log("  P6: public/audio/words does not exist — skipping word and phrase clip checks.");
   if (hasWords) for (const w of WORDS) {
     const f = `public/audio/${w.audio || "words"}/${w.id}.mp3`;
-    if (!exists(f)) note(`word ${w.id}`, "P6", `missing ${f}`);
+    if (exists(f) === !!w.noClip) note(`word ${w.id}`, "P6", w.noClip ? `${f} exists but is listed in no-clip.txt` : `missing ${f}`);
   }
   const need = (where, p, folder) => {
     const f = p.clip ? `public/audio/${p.clip[0]}/${p.clip[1]}.mp3` : `public/audio/${folder}/${p.id}.mp3`;
-    if (!exists(f)) note(where, "P6", `missing ${f}`);
+    if (exists(f) === !!p.noClip) note(where, "P6", p.noClip ? `${f} exists but is listed in no-clip.txt` : `missing ${f}`);
   };
   for (const p of SENTENCES) need(`sentence ${p.id}`, p, p.audio);
   for (const x of [...CHATS, ...STORIES]) for (const l of x.lines) need(`${x.id}.${l.id}`, l, x.audio);

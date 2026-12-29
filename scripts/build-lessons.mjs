@@ -156,7 +156,10 @@ for (const no of drafted()) {
   out.LEVELS.push({ id: level.id, title: level.title, sub: cap(level.can), steps: path });
 }
 
-const lines = list => list.map(x => `  ${JSON.stringify(x)},`).join("\n");
+// Clips the voice can't say clearly. The app uses the phone's own Hungarian voice for them.
+const NO_CLIP = new Set(fs.readFileSync(path.join(ROOT, "docs/curriculum/lessons/no-clip.txt"), "utf8").split("\n").filter(l => l && !l.startsWith("#")).map(l => l.split(/\s/)[0]));
+const quiet = x => ({ ...x, ...(NO_CLIP.has(`${x.audio}/${x.id}`) ? { noClip: true } : {}), ...(x.lines ? { lines: x.lines.map(l => NO_CLIP.has(`${x.audio}/${l.id}`) ? { ...l, noClip: true } : l) } : {}) });
+const lines = list => list.map(x => `  ${JSON.stringify(quiet(x))},`).join("\n");
 function write(n) {
   const p = stages[n], text = fs.readFileSync(path.join(ROOT, `docs/curriculum/course-map/stage-${n}.md`), "utf8");
   const refs = (list, keys) => list.map(x => ({ ...x, ...Object.fromEntries(keys.map(k => [k, x[k]])) }));
