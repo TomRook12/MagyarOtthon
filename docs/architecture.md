@@ -30,7 +30,7 @@ Lesson data sits in `// ─── LESSON DATA` in `App.jsx`. The Path's data sit
 - `SOUND_WORDS[]` and `SOUND_LESSONS[]` (in `src/content/stage-1.mjs`, just before `LEVELS[]`): five short lessons on the Hungarian letters an English reader gets wrong, and the example words they use. Their runs are kept in `wordLessons`; sounds are not scheduled.
 - `WORDS[]`, `WORD_LESSONS[]` and `LEVELS[]` (in `src/content/stage-1.mjs`): the words, the short word lessons that teach
   them, and the Path that orders sound lessons, word lessons and Scenes into five Levels, starting with The sounds. A word lesson comes before every Scene that
-  uses its words. Shape in `docs/app-map.md` (section C3). Stage 2 (`src/content/stage-2.mjs`) adds sentences, patterns, mixes, chats and stories: section C4.
+  uses its words. Shape in `docs/app-map.md` (section C3). Levels 2.2 to 3.7 are built from drafts into `src/content/built/`. Parts shared by every screen are in `src/shared/`: `theme`, `wording`, `people`, `pictures`, `endings`. Stage 2 (`src/content/stage-2.mjs`) adds sentences, patterns, mixes, chats and stories: section C4.
 
 The lesson, Moment and path data are checked by `validate-curriculum.mjs`, which imports `src/content/index.mjs` and `App.jsx` up to the `// ─── STYLES`
 banner. Nothing below that banner may be needed at import time. New course content goes in `src/content/stage-N.mjs` as data only (`docs/decisions/course-content-outside-app-jsx.md`).
@@ -106,7 +106,7 @@ tinted box stays in its place, so the title still reads.
 
 - Pictures are `.webp` files in `public/art/<art>/`, one per frame. Audio is `.mp3` in
   `public/audio/<audio>/`, one per line. See ADR 0008.
-- `vite.config.js` writes `dist/sw.js` at build time. It caches every built file, so a lesson runs in
+- `vite.config.js` writes `dist/sw.js` at build time. It keeps the app, pictures and Stage 1 sound from the first visit, later sound Stage by Stage, and unchanged files across updates (ADR 0013), so a lesson runs in
   aeroplane mode after one online visit. The file list is read from `dist/` at build time, so new
   pictures and clips are cached with no list to edit. It is scoped to `/MagyarOtthon/` and deletes only its own
   caches, because other projects share the domain.
