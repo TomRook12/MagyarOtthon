@@ -779,14 +779,14 @@ function validateStages() {
           else if (reach.has(i)) reach.add(r.next);
           for (let k = 0; k < 20; k++) tilesOK(c.id, p, replyTiles(c, r.s));
         }
-        for (const f of [t.frame, ...t.replies.map(r => r.frame)]) if (!MOMENTS.find(m => m.id === c.scene)?.frames.includes(f)) once(c.id, `frame "${f}" is not in scene "${c.scene}"`);
+        for (const f of [t.frame, ...t.replies.map(r => r.frame)]) if (!MOMENTS.find(m => m.id === c.picture)?.frames.includes(f)) once(c.id, `frame "${f}" is not in picture "${c.picture}"`);
       });
       c.turns.forEach((_, i) => { if (!reach.has(i)) once(c.id, `turn ${i} can never be reached`); });
       if (![...ends].some(i => reach.has(i))) once(c.id, "never ends");
       for (const id of c.tonight) if (!sentence(id)) once(c.id, `tonight names "${id}", which does not exist`);
     }
     for (const t of STORIES) {
-      for (const l of t.lines) if (!MOMENTS.find(m => m.id === t.scene)?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in scene "${t.scene}"`);
+      for (const l of t.lines) if (!MOMENTS.find(m => m.id === t.picture)?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in picture "${t.picture}"`);
       for (const a of t.ask) if (new Set([a.right, ...a.wrong]).size !== a.wrong.length + 1) once(t.id, `"${a.q}" repeats an answer`);
     }
   });

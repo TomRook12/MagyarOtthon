@@ -138,7 +138,7 @@ export const MIXES=[
 // The other person speaks, you choose what you want to say, then build it. What you say decides what comes next.
 // `next` is an index into `turns`; `end` finishes. `tonight` are the lines offered to say at home.
 export const CHATS=[
-  { id:"breakfast", audio:"s2", title:"Breakfast", sub:"They ask. You answer.", topic:"table", scene:"homework", intro:"Morning. Someone's hungry, and in charge.",
+  { id:"breakfast", audio:"s2", title:"Breakfast", sub:"They ask. You answer.", topic:"table", picture:"homework", intro:"Morning. Someone's hungry, and in charge.",
     lines:[
       {id:"c-milk",who:"child",hu:"Kérek tejet!",pr:"KÉ-rek TE-yet",en:"I'd like some milk!"},
       {id:"c-found",who:"child",hu:"Itt a tej!",pr:"itt o tey",en:"Here's the milk!"},
@@ -162,7 +162,7 @@ export const CHATS=[
 
 // Listen first, answer after. Only known words.
 export const STORIES=[
-  { id:"cat-breakfast", audio:"s2", title:"The cat's breakfast", sub:"Listen, then see what you caught", topic:"cat", scene:"hide-seek",
+  { id:"cat-breakfast", audio:"s2", title:"The cat's breakfast", sub:"Listen, then see what you caught", topic:"cat", picture:"hide-seek",
     lines:[
       {id:"t-1",who:"parent",frame:"found",hu:"Itt a cica!",pr:"itt o TSI-tso",en:"Here's the cat!"},
       {id:"t-2",who:"parent",frame:"found",hu:"Kérsz tejet, cica?",pr:"kérs TE-yet, TSI-tso",en:"Do you want some milk, cat?"},
