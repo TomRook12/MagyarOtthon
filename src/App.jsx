@@ -1,8 +1,9 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
 import { PEOPLE } from "./shared/people.mjs";
+import { endingOf } from "./shared/endings.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
-import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
+import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, STAGE_DONE, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
 
 // ─── LESSON DATA ──────────────────────────────────────────────────────────
 const BANDS=["A1","A2","B1","B2","C1"];
@@ -729,6 +730,11 @@ function getDuePractice(stats,today=localDate(),max=8){
   }
   return[...lines,...out].sort((a,b)=>a.due.localeCompare(b.due)).slice(0,max);
 }
+// Practice ends with one question about an ending in the sentences just said. It is extra, so it is never marked.
+function withEnding(items){
+  const step=shuffle(endingSteps(items.filter(x=>x.kind==="sentence"&&x.sentence.id&&getBank(x.sentence.id)).map(x=>x.sentence)))[0];
+  return step?[...items,{kind:"ending",step}]:items;
+}
 // The played, unfinished scene with least left to do.
 function closestToComplete(stats){
   return MOMENTS.filter(m=>stats.moments[m.id]?.runs>0&&!stats.moments[m.id].complete)
@@ -776,12 +782,36 @@ function sentenceStep(type,id,item){
   }
   return{type,s:id};
 }
+// Questions made from the endings in some sentences, one of each kind at most. inside: which word do you know in
+// there? ending: what does the marked ending do? Wrong words look like the right one and were taught before it.
+function endingSteps(list){
+  const found=shuffle(list.flatMap(p=>wordSpots(p).filter(x=>x.id&&x.by&&x.at.length===1).map(x=>({p,by:x.by,id:x.id,hu:plainTokens(p.hu)[x.at[0]]}))));
+  const out=[], inside=found.find(x=>getWord(x.id).hu!==x.hu);
+  if(inside){
+    const{p,id,hu}=inside, word=getWord(id), own=wordSpots({hu}).map(x=>x.id);
+    const like=w=>{let n=0;while(n<w.hu.length&&w.hu[n]===hu[n])n++;return n*2-Math.abs(w.hu.length-word.hu.length);};
+    const wrong=WORDS.slice(0,WORDS.indexOf(word)).filter(w=>!w.form&&!w.hu.includes(" ")&&!own.includes(w.id)&&w.hu!==word.hu&&!hu.startsWith(w.hu))
+      .sort((a,b)=>like(b)-like(a)).slice(0,4);
+    if(wrong.length>1)out.push({type:"inside",s:p.id,shape:hu,word:id,answer:word.hu,options:shuffle([word.hu,...shuffle([...new Set(wrong.map(w=>w.hu))]).slice(0,2)])});
+  }
+  const ending=found.find(x=>x.p!==inside?.p&&endingOf(x.hu,x.by,getWord(x.id).hu));
+  if(ending){
+    const e=endingOf(ending.hu,ending.by,getWord(ending.id).hu);
+    out.push({type:"ending",s:ending.p.id,shape:ending.hu,cut:e.at,answer:e.says,options:shuffle([e.says,...shuffle(e.wrong).slice(0,2)])});
+  }
+  return out;
+}
 // Puts groups of steps one after another without the same sentence twice in a row where two groups meet.
 function joinSteps(groups){
   const out=[];
   for(const g of groups){
     const list=shuffle(g);
     if(out.length&&list.length>1&&list[0].s===out[out.length-1].s)list.push(list.shift());
+    // A group of one can't be turned round, so it goes a little earlier, where its sentence is not a neighbour.
+    if(list.length===1&&list[0].s===out[out.length-1]?.s){
+      const at=out.map((x,i)=>x.s!==list[0].s&&out[i-1]?.s!==list[0].s).lastIndexOf(true);
+      out.splice(Math.max(at,0),0,list[0]);continue;
+    }
     out.push(...list);
   }
   return out;
@@ -797,7 +827,7 @@ function buildMix(item){
   const gap=item.gaps.map(g=>g[0]), ask=(type,list)=>list.map(p=>sentenceStep(type,p.id,item));
   const longer=item.use.filter(p=>plainTokens(p.hu).length>2), say=shuffle(item.use).slice(0,2);
   return[...(item.note?[{type:"note"}]:[]),
-    ...joinSteps([ask("hear",item.use.filter(p=>!gap.includes(p.id)||item.fresh?.includes(p.id))),gap.map(id=>sentenceStep("gap",id,item)),ask("make",shuffle(longer).slice(0,4)),ask("say",say)])];
+    ...joinSteps([ask("hear",item.use.filter(p=>!gap.includes(p.id)||item.fresh?.includes(p.id))),gap.map(id=>sentenceStep("gap",id,item)),endingSteps(item.use),ask("make",shuffle(longer).slice(0,4)),ask("say",say)])];
 }
 // Is this what the sentence says, in its own order or another that is as good?
 function saysIt(p,said){const t=said.join(" ");return[plainTokens(p.hu).join(" "),...(p.accept||[])].includes(t);}
@@ -2475,6 +2505,7 @@ function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
       </div>
       :<button onClick={settled(onDone)} style={bigBtn("primary")}>{BUTTON.done}</button>}>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{LESSON_FINISHED}</div>
+    {level&&<StageDone stats={stats} level={level}/>}
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
       {lesson.words.map(id=>{const w=getWord(id);return <div key={id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
         <div style={{flex:1,minWidth:0}}>
@@ -2770,7 +2801,7 @@ function IdeaStep({item,ctx,onNext}){
   return <LessonFrame ctx={ctx} footer={<button onClick={settled(onNext)} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.35}}>{item.idea}</div>
     <div style={{margin:"auto",display:"flex",flexDirection:"column",gap:8,width:"100%"}}>
-      {item.pairs.map(([a,b])=><div key={b} lang="hu" style={{display:"flex",alignItems:"center",gap:10,fontSize:item.pairs.length>3?22:28,fontWeight:800,color:C.text}}>
+      {item.pairs.map(([a,b])=>!a?<div key={b} lang="hu" style={{textAlign:"center",fontSize:26,fontWeight:800,color:C.text}}>{b}</div>:<div key={b} lang="hu" style={{display:"flex",alignItems:"center",gap:10,fontSize:item.pairs.length>3?22:28,fontWeight:800,color:C.text}}>
         <span style={{flex:1,textAlign:"right"}}>{a}</span><span aria-hidden style={{color:C.sub}}>→</span><span style={{flex:1}}><span style={{background:C.mustard,borderRadius:8,padding:"2px 8px"}}>{b}</span></span>
       </div>)}
     </div>
@@ -2832,6 +2863,23 @@ function SentenceGap({p,step,ctx,res,answer,next}){
     <Result res={res} note={p.pr}>{p.hu}</Result>
   </LessonFrame>;
 }
+// A word with an ending: find the word you know in it, or say what the ending does. The sentence plays after the answer.
+function EndingQuestion({p,step,ctx,res,answer,next}){
+  const [sel,setSel]=useState(null);
+  const inside=step.type==="inside", word=inside&&getWord(step.word);
+  const check=()=>{answer(sel===step.answer,sel);playPhrase(p);};
+  return <LessonFrame ctx={ctx} footer={<CheckFooter ready={!!sel} res={res} onCheck={check} onNext={next}/>}>
+    <Ask q={inside?"Which word do you know in here?":"What does the ending do?"}>
+      <div lang="hu" style={{fontSize:34,fontWeight:800,color:C.text,lineHeight:1.3}}>
+        {inside?step.shape:<>{step.shape.slice(0,step.cut)}<span style={{background:C.mustard,borderRadius:8,padding:"0 4px"}}>{step.shape.slice(step.cut)}</span></>}
+      </div>
+    </Ask>
+    <div style={{display:"flex",flexDirection:"column",gap:8}}>
+      {step.options.map(o=><button key={o} lang={inside?"hu":undefined} aria-pressed={sel===o} disabled={!!res} onClick={()=>setSel(o)} style={{...answerStyle(res,o,step.answer,sel),textAlign:"left",fontSize:18}}>{o}</button>)}
+    </div>
+    <Result res={res} note={inside?`${word.hu}: ${word.en}`:p.en}>{p.hu}</Result>
+  </LessonFrame>;
+}
 // Say it aloud, look, and mark yourself.
 function SentenceSay({p,ctx,onAnswer,children}){
   const [shown,setShown]=useState(false);
@@ -2850,6 +2898,16 @@ function SentenceSay({p,ctx,onAnswer,children}){
     {children}
   </LessonFrame>;
 }
+// Shown under a finished step when it was the last one of its Stage: each Stage is a place to stop and be proud.
+function StageDone({stats,level}){
+  const i=STAGES.findIndex(x=>x.levels.includes(level)), stage=STAGES[i];
+  if(!stage||!stage.levels.every(l=>levelDone(stats,l)===l.steps.length))return null;
+  return <div style={{background:C.mustard,borderRadius:16,padding:"16px 18px",color:C.text}}>
+    <div style={{fontSize:22,fontWeight:800,lineHeight:1.2}}>{`Stage ${i+1} finished: ${stage.title}`}</div>
+    <div style={{fontSize:17,lineHeight:1.4,marginTop:6}}>{stage.can}</div>
+    <div style={{fontSize:15,lineHeight:1.4,marginTop:6}}>{STAGE_DONE}</div>
+  </div>;
+}
 function StepFinish({kind,item,stats,ctx,onDone,onNext,children}){
   const settled=useSettled();
   const level=levelOf(kind,item.id), step=nextStep(stats), n=level?levelDone(stats,level):0;
@@ -2858,6 +2916,7 @@ function StepFinish({kind,item,stats,ctx,onDone,onNext,children}){
       <button onClick={settled(onDone)} style={bigBtn(step?"card":"primary")}>{BUTTON.done}</button>
     </div>}>
     <div style={heading}>{`${KIND_NAMES[kind]} finished`}</div>
+    {level&&<StageDone stats={stats} level={level}/>}
     {children}
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
       {levelLine(level,n)}
@@ -2909,6 +2968,7 @@ function PatternPlayer({kind,item,statsApi,huVoiceAvail,onDone,onExit,onNext,onR
   if(step.type==="meet")return <SentenceMeet key={pos} p={p} ctx={ctx} onNext={next}/>;
   if(step.type==="hear")return <SentenceHear key={pos} {...q}/>;
   if(step.type==="gap")return <SentenceGap key={pos} {...q}/>;
+  if(step.type==="inside"||step.type==="ending")return <EndingQuestion key={pos} {...q}/>;
   if(step.type==="make")return <WordPhrase key={pos} phrase={p} {...q}/>;
   return <SentenceSay key={pos} p={p} ctx={ctx} onAnswer={ok=>{const again=!ok&&miss();go(!again&&pos+1>=queue.length);}}/>;
 }
@@ -3418,6 +3478,10 @@ function PracticeSentence({item,ctx,onAnswer}){
     </div>
   </LessonFrame>;
 }
+function PracticeEnding({step,ctx,onNext}){
+  const [res,setRes]=useState(null);
+  return <EndingQuestion p={getBank(step.s)} step={step} ctx={ctx} res={res} answer={(ok,chosen)=>setRes({ok,chosen})} next={onNext}/>;
+}
 function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit,onReport}){
   const [idx,setIdx]=useState(0);
   const answeredAt=useRef(0);   // when the last answer was given, so a second tap does not reveal the next one
@@ -3437,6 +3501,7 @@ function PracticeSession({items,statsApi,huVoiceAvail,onDone,onExit,onReport}){
   if(item.kind==="line")return <SayCheck key={idx} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx} answeredAt={answeredAt}
     onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);if(g)statsApi.markSentence(item.line);advance();}}/>;
   if(item.kind==="sentence")return <PracticeSentence key={idx} item={item} ctx={ctx} onAnswer={slips=>{answeredAt.current=Date.now();statsApi.markSentence(item.sentence,slips);advance();}}/>;
+  if(item.kind==="ending")return <PracticeEnding key={idx} step={item.step} ctx={ctx} onNext={()=>{answeredAt.current=Date.now();advance();}}/>;
   return <PracticeWord key={idx} word={item.word} ctx={ctx} answeredAt={answeredAt}
     onAnswer={g=>{answeredAt.current=Date.now();statsApi.markWord(item.word.id,g);advance();}}/>;
 }
@@ -3695,7 +3760,7 @@ export default function App(){
     if(step.kind==="w"){setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");return;}
     setStep(step);setRunId(r=>r+1);setScreen("step");
   }
-  function startPractice(from){setPractice(getDuePractice(statsApi.stats));setPracticeFrom(from);setScreen("practise");}
+  function startPractice(from){setPractice(withEnding(getDuePractice(statsApi.stats)));setPracticeFrom(from);setScreen("practise");}
   const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer}[step.kind];
   function reportLesson(){
     setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);

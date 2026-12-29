@@ -27,7 +27,7 @@ const verbose = args.includes("--verbose");
 // banner are plain modules too. The copy is written to a temporary file that imports them from there.
 const LOGIC = ["LESSONS", "generateQuestions", "QUESTION_TYPES", "getLine", "sayLines", "buildQueue", "requeueMissed", "suggestMoment",
   "buildWordLesson", "plainTokens", "sceneEndings", "getSoundWord", "buildSoundLesson", "cutWord",
-  "buildPattern", "buildMix", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
+  "buildPattern", "buildMix", "endingSteps", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
 async function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8");
   const url = pathToFileURL(path.join(ROOT, "src/content/index.mjs")).href;
@@ -779,6 +779,8 @@ function validateStages() {
           if (i && q[i - 1].s === s.s && s.type !== "meet" && q[i - 1].type !== "meet") once(x.id, `"${p.hu}" is asked twice in a row`);
           if (s.type === "hear" && (!s.options.includes(p.en) || new Set(s.options).size !== 3)) once(x.id, `hear options for "${p.hu}" are not 3 different ones with the answer`);
           if (s.type === "make") tilesOK(x.id, p, s.tiles);
+          if ((s.type === "inside" || s.type === "ending") && (!s.options.includes(s.answer) || new Set(s.options).size !== 3)) once(x.id, `"${s.type}" options for "${s.shape}" are not 3 different ones with the answer`);
+          if (s.type === "ending" && !(s.cut > 0 && s.cut < s.shape.length)) once(x.id, `no ending found in "${s.shape}"`);
         });
       }
     }

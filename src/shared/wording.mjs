@@ -5,6 +5,7 @@ export const PRAISE="Ügyes vagy!";
 export const NOT_QUITE="Not quite.";
 export const BUTTON={next:"Next",check:"Check",showMe:"Show me",gotIt:"Got it",nearly:"Nearly",done:"Done",start:"Start",continue:"Continue",iSaidIt:"I said it",myLine:"That's my line"};
 export const LESSON_FINISHED="Lesson finished";
+export const STAGE_DONE="You can stop here and it's still yours. A little practice keeps it.";
 export const NEEDS_ANOTHER_GO="needs another go";
 export const about=n=>`about ${n} minutes`;
 export function levelLine(level,done){return done===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${done} of ${level.steps.length} steps done`;}
