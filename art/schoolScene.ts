@@ -36,7 +36,7 @@ export const schoolScene = film("At the school gate", ["meet", "shrug", "laugh",
       left: { to: [KX - 68, 722], hand: "rest" }, right: { to: [KX + 68, 722], hand: "rest" } });
   } else {
     k.child({ x: KX, y: 520, mood: "happy", legs: "stand", outfit: KID,
-      left: { to: [KX - 68, 722], hand: "rest" }, right: { to: [452, 650], hand: "fist", elbow: "in" } });
+      left: { to: [KX - 68, 722], hand: "rest" }, right: { to: [428, 642], hand: "rest", elbow: "down" } });
   }
   bagStraps(k, KX);
 
@@ -45,7 +45,7 @@ export const schoolScene = film("At the school gate", ["meet", "shrug", "laugh",
   const look = -1 as const; // everyone faces left, towards the child, and the walk goes left, away from the school door
   if (st === "walk") {
     k.parent({ x: px, y: 300, look, mood: "happy", legs: "stand",
-      left: { to: [452, 650], hand: "fist", elbow: "out" }, right: { to: [px + 76, 722], hand: "rest" } });
+      left: { to: [462, 612], hand: "fist" }, right: { to: [px + 76, 722], hand: "rest" } });
   } else {
     k.parent({ x: px, y: 300, look, mood: parentMood, legs: "stand",
       left: { to: [600, 600], hand: "rest" }, right: { to: [px + 90, 600], hand: "rest" } });
