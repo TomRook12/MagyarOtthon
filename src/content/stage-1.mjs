@@ -252,7 +252,7 @@ export const MOMENTS=[
       {type:"find",line:"teddy",frame:"bounce"},
       {type:"which",line:"tuck",frame:"teddy"},
       {type:"make",line:"night",frame:"tucked",after:"asleep"},
-      {type:"which",line:"come",frame:"bounce"},
+      {type:"which",line:"come",frame:"refuse"},
     ],
     twistIntro:"Next evening. Still wide awake.",
     twist:[
