@@ -75,10 +75,11 @@ export const PICTURES={
     },
   },
   "homework":{
-    art:"homework", frames:["slump","look","found","cat","done"],
+    art:"homework", frames:["slump","look","give","found","cat","done"],
     alt:{
       slump:"The child sits at the far end of the table, cross-faced, with chin resting on folded forearms, while the parent reaches an open hand towards the empty chair on the left.",
       look:"The child, surprised, lifts the corner of the open homework book, while the parent looks puzzled and points down at the book.",
+      give:"The parent, smiling, holds out a chunky yellow pencil, and the child reaches a hand towards it.",
       found:"The child holds up a chunky yellow pencil and smiles, while the parent beams beside the table.",
       cat:"The child holds up a big sheet of paper with a mustard cat drawn on it, while the parent laughs with both hands on the table and the pencil lies on the table at the left.",
       done:"A cat drawing is pinned to the wall above the table, the open book has a few pencil dashes on it, the pencil lies on the table, and both the parent and the child are smiling with one of the child's arms raised.",
@@ -88,7 +89,7 @@ export const PICTURES={
       book: {x:.481,y:.606,w:.15,h:.12,en:"the homework book"},
       milk: {x:.852,y:.581,w:.12,h:.12,en:"the glass of milk"},
       cat: {x:.665,y:.586,w:.154,h:.172,en:"the cat drawing",frames:["cat"]},
-      pencil: {x:.79,y:.36,w:.125,h:.17,en:"the pencil",frames:["found"]},
+      pencil: {x:.545,y:.4,w:.09,h:.2,en:"the pencil",frames:["give"]},
     },
   },
   "dinner":{
