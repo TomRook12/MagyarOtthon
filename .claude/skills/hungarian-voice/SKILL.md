@@ -183,6 +183,14 @@ ids such as `p-dinner-words-2` name the file. Voice, settings, take selection, v
 Changing `hu` changes the clip. Regenerate with this skill, run `--check`, and ask for a listen. The
 hungarian-teacher skill must review the new `hu` before this runs.
 
+## A line that never verifies
+
+`homework/nopencil.mp3` ("Nincs ceruzám!") never passed: the child voice turned `ruz` into `rosz`. It was made by hand:
+synthesise with a comma ("Nincs, ceruzám!") at the normal child settings (noise 0.8 / 0.8), cut the pause to 50 ms, and
+keep a take only if Whisper hears the line after each of several different spoken lead-ins. About 1 take in 50 passed.
+Heard with no lead-in, Whisper writes "cerúzám". Don't remake the homework folder on a fresh machine: `generate.py` would
+replace this clip. Use `--new`.
+
 ## Single words that sound wrong
 
 About half of the lone words came out badly from `--words`, so about 35 clips in `public/audio/words/` were remade.

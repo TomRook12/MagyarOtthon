@@ -147,7 +147,7 @@ export const MOMENTS=[
       {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
       {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
       {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rott VO-dyok",en:"I'm tired!"},
-      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!",noClip:true},
+      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
     ],
     scene:["sit","tired"],

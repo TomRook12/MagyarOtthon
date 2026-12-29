@@ -157,7 +157,7 @@ logged. Below 85% passing, reasoning goes up first, then the model.
 - [x] Add `alt` and `hours` to `MOMENTS[]`, with validator rules, and convert the bath scene
 - [x] Home: suggestion, list of scenes
 - [x] Draw the seven scenes (one job each)
-- [x] Record the clips for all seven scenes (one child line, homework `nopencil`, has none: see Changes made while building)
+- [x] Record the clips for all seven scenes (homework `nopencil` came later: see Changes made while building)
 - [x] Add the seven scenes to `MOMENTS[]`
 - [x] Independent test: every scene start to finish on a phone-sized screen, right and wrong answers,
       offline, and with progress saved by the current version
@@ -181,7 +181,9 @@ logged. Below 85% passing, reasoning goes up first, then the model.
   in every scene. Bath Time changed too.
 - **Meet shows each line's own picture**, so the ring is always on something that is there.
 - **One line has no recording.** The voice never said `Nincs ceruzám!` clearly enough to be recognised.
-  It is marked `noClip` and uses the phone's Hungarian voice. It is a child line, never tested.
+  It was marked `noClip` and used the phone's Hungarian voice. It is a child line, never tested.
+  **Changed 2026-12-29:** the phone's voice dropped the z ("ceruám"), so the line now has a clip, made
+  with a short pause between the words (see "A line that never verifies" in the `hungarian-voice` skill).
 - **New rules. M17:** a tap question can be answered on its picture, and a right answer never moves the
   story backwards. **M18:** the middle of a spot belongs to that spot alone. All three faults were
   found in testing.
