@@ -127,11 +127,12 @@ def stage_lines(app, folder):
     for item in app["CHATS"] + app["STORIES"]:
         if item["audio"] == folder:
             lines += [{"id": x["id"], "hu": x["hu"], "who": x["who"]} for x in item["lines"]]
-    ids = [x["id"] for x in lines]
-    dupes = sorted({i for i in ids if ids.count(i) > 1})
-    if dupes:
-        sys.exit(f"duplicate clip ids in {folder}: {dupes}")
-    return lines
+    # Built lines are named after what is said, so two stories may share a clip. The same id with other words is a mistake.
+    once = {}
+    for x in lines:
+        if once.setdefault(x["id"], x)["hu"] != x["hu"]:
+            sys.exit(f"clip id {x['id']} in {folder} names two different lines")
+    return list(once.values())
 
 
 def ffmpeg_resample(audio, sr_in, sr_out):
@@ -245,8 +246,13 @@ def synth_takes(voice, text, recogniser, grid=NOISE_GRID, count=None):
     out = []
     for k in range(count or (TAKES if recogniser else 1)):
         audio, noise = voice.take(text, k, grid)
-        out.append((audio, noise, recogniser.text(audio) if recogniser else None))
+        out.append((audio, noise, None))
     return out
+
+
+def transcripts(takes, recogniser):
+    """Fills in what the recogniser hears in every take."""
+    return [(a, n, recogniser.text(a) if t is None else t) for a, n, t in takes]
 
 
 def respell(text):
@@ -285,15 +291,14 @@ def choose_verified(takes, text, recogniser, path):
     durs = [len(a) / OUT_SR for a, _, _ in takes]
     median = float(np.median(durs))
     target = norm(text)
-    exact = sorted((i for i, (_, _, t) in enumerate(takes) if norm(t) == target),
-                   key=lambda i: abs(durs[i] - median))
-    for i in exact:
+    # Nearest to the median length first, listening to one take at a time: the first that passes is the one kept.
+    for i in sorted(range(len(takes)), key=lambda i: abs(durs[i] - median)):
         encode(takes[i][0], path)
         final = recogniser.text(pcm16k(path), sr=16000)
         if norm(final) == target:
             return takes[i][0], {"take": i, "transcript": final}, True
-        log(f"  {path.stem}: take {i} exact in memory but MP3 reads {final!r}; trying next")
-    return choose_take(takes, text, recogniser)
+        takes[i] = (takes[i][0], takes[i][1], final)
+    return choose_take(transcripts(takes, recogniser), text, recogniser)
 
 
 def pcm16k(path):
@@ -411,6 +416,9 @@ def generate(args):
             used.setdefault("child" if is_child else "parent", voice)
             key = f"{m['id']}.{line['id']}"
             path = folder / f"{line['id']}.mp3"
+            if args.new and path.exists():
+                skipped += 1
+                continue
             h = settings_hash(line["hu"], voice, takes_on)
             entry = manifest.get(key) if isinstance(manifest.get(key), dict) else {}
             # Words folder: an existing clip with the same text is kept even if unverified. Synthesis is
@@ -437,11 +445,14 @@ def generate(args):
             else:
                 audio, info, ok = choose_take(takes, line["hu"], recogniser)
             info["respelt"] = respelt
-            encode(audio, path)
-            if takes_on:
+            if ok and takes_on:
+                info["shipped_transcript"] = info["transcript"]   # choose_verified listened to this very file
+            else:
+                encode(audio, path)
+            if takes_on and not ok:
                 # Read back the file that ships, in a fresh stream, and record what it says.
                 shipped = recogniser.text(pcm16k(path), sr=16000)
-                ok = ok and norm(shipped) == norm(line["hu"])
+                ok = norm(shipped) == norm(line["hu"])
                 info["shipped_transcript"] = shipped
             not_verified += 0 if (ok or not takes_on) else 1
             manifest[key] = {"hash": h, "verified": ok, "duration": round(len(audio) / OUT_SR, 3), **info}
@@ -530,6 +541,7 @@ def main():
     ap.add_argument("--threads", type=int, default=2, help="recogniser threads (default 2)")
     ap.add_argument("--check", action="store_true", help="only run checks on existing clips")
     ap.add_argument("--stage", help="a Stage's clip folder, such as s2: words, sentences, chats and stories")
+    ap.add_argument("--new", action="store_true", help="only make clips that have no file yet")
     ap.add_argument("--part", help="with --stage: do part K of N at the same time as the others, such as 1/3. Skips lone words")
     ap.add_argument("--words", action="store_true",
                     help="make public/audio/words/ from WORDS and phrases without a clip (not with --moment)")

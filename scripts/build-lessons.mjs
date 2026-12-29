@@ -1,6 +1,7 @@
 // Turns reviewed lesson drafts (docs/curriculum/lessons/N.N.md) into the app's data (src/content/built/stage-N.mjs).
 //   node scripts/build-lessons.mjs          write the files
 //   node scripts/build-lessons.mjs --check  fail if a file no longer matches its drafts, or a draft is unreviewed
+//   node scripts/build-lessons.mjs --draft  write the files before review, to try a Level out; the validator still fails
 //   node scripts/build-lessons.mjs --gaps   print every missing-word question, to read through
 // Ids come from the Hungarian itself, so a line keeps its id, its progress and its clip until its words change.
 import fs from "node:fs";
@@ -50,13 +51,19 @@ const addShape = (st, hu, word, by) => { hu = hu.toLowerCase(); if (shapeOf.has(
 for (const no of drafted()) {
   const level = map.find(l => l.no === no), st = level.stage, out = part(st), audio = `s${st}`;
   const steps = readLesson(no, (at, text) => fail(`${at}: ${text}`));
+  // Known words in a form the app has no entry for: zokni when "zoknid" was taught, szép when "de szép" was.
+  // meg on its own (Ki ette meg?) belongs to its verb, so it stands for no word.
+  const plain = l => tok(l.hu).forEach((t, i) => {
+    if (l.sense[i] || words.some(w => w.hu === t || w.also?.includes(t))) return;
+    if (spelled.has(t)) addShape(st, t, spelled.get(t), "");
+    else if (t === "meg" && steps.length && map.indexOf(level) >= map.findIndex(x => x.steps.some(s => s.id === "done-it"))) addShape(st, t, "", "done-it");
+  });
   const say = l => {
     const old = sentences.get(l.hu);
     if (old) return old.id;
     const id = `${audio}-${slug(l.hu)}`;
     if (sentenceIds.has(id)) fail(`${l.at}: "${l.hu}" and "${sentenceIds.get(id)}" get the same id`);
-    // Dictionary forms of words the app teaches in another form (zokni, when "zoknid" was taught).
-    tok(l.hu).forEach((t, i) => { if (!l.sense[i] && spelled.has(t) && !words.some(w => tok(w.hu).includes(t) || w.also?.includes(t))) addShape(st, t, spelled.get(t), ""); });
+    plain(l);
     const p = { id, act: l.act, hu: l.hu, pr: pronounce(l.hu), en: l.en, audio };
     if (l.also.length) p.accept = l.also;
     if (Object.keys(l.sense).length) p.sense = l.sense;
@@ -68,7 +75,7 @@ for (const no of drafted()) {
   const CHILD = ["Your child", "The cat", "The boy", "The girl"];
   const hear = (l, chat) => {
     const child = chat ? !l.who : CHILD.includes(l.who);
-    tok(l.hu).forEach((t, i) => { if (!l.sense[i] && spelled.has(t) && !words.some(w => tok(w.hu).includes(t) || w.also?.includes(t))) addShape(st, t, spelled.get(t), ""); });
+    plain(l);
     return { id: `${child ? "c" : "p"}-${slug(l.hu)}`, who: child ? "child" : "parent", ...(l.who ? { name: l.who } : {}), hu: l.hu, pr: pronounce(l.hu), en: l.en, ...(Object.keys(l.sense).length ? { sense: l.sense } : {}) };
   };
   // Missing-word questions: a word with an ending, and wrong choices from the same word.
@@ -94,6 +101,8 @@ for (const no of drafted()) {
     }
     return found.sort((a, b) => a.rank - b.rank).slice(0, want).map(x => x.gap);
   };
+  // Lines where a known word wears an ending for the first time: the app plays them before it asks.
+  const freshIn = s => { const f = s.said.filter(l => [...s.forms, ...s.built].some(b => tok(l.hu).includes(b.hu.toLowerCase()))).map(say); return f.length ? { fresh: f } : {}; };
   const path = [];
   for (const s of steps) {
     const plan = level.steps.find(x => x.id === s.id), fresh = [];
@@ -109,7 +118,7 @@ for (const no of drafted()) {
       });
       if (!forms.includes(w.hu)) { spell(w.hu, base, twin); if (!twin) addShape(st, w.hu, base, ""); }
     }
-    const taughtForms = s.forms.map(f => {
+    const taughtForms = s.forms.filter(f => !fresh.some(id => words.find(w => w.id === id).hu === f.hu)).map(f => {
       const word = wordId(f.of, f.twin, f.at), id = newId(f.hu);
       addWord(st, { id, hu: f.hu, pr: pronounce(f.hu), en: f.en, form: word, audio }); spell(f.hu, word);
       return id;
@@ -117,16 +126,16 @@ for (const no of drafted()) {
     s.built.forEach(b => { const word = wordId(b.of, b.twin, b.at); addShape(st, b.hu, word, b.by); spell(b.hu, word); });
     const head = { id: s.id, title: s.title, sub: s.sub || fail(`${s.at}: no sub line`), topic: s.topic };
     if (s.kind === "w") {
-      out.WORD_LESSONS.push({ ...head, words: fresh, ...(taughtForms.length ? { forms: taughtForms } : {}), phrases: s.said.map(say) });
+      out.WORD_LESSONS.push({ ...head, words: fresh, ...(taughtForms.length ? { forms: taughtForms } : {}), phrases: s.said.map(say), ...freshIn(s) });
       path.push(["w", s.id]);
     } else if (s.kind === "p") {
       const ids = s.said.map(say), ends = [...s.forms.map(f => [f.of, f.hu]), ...s.built.filter(b => b.by === s.id).map(b => [b.of, b.hu])];
       const pairs = s.pairs.length ? s.pairs : ends.length ? ends.slice(0, 5) : s.said.slice(0, 2).map(l => ["", l.hu]);
-      out.PATTERNS.push({ ...head, forms: [...fresh, ...taughtForms], idea: s.note, pairs, meet: ids.slice(0, 3), gaps: gapsFor(s, ids, 4), make: ids.slice(2) });
+      out.PATTERNS.push({ ...head, forms: [...fresh, ...taughtForms], ...(s.gaps.length ? { small: true } : {}), idea: s.note, pairs, meet: ids.slice(0, 3), gaps: gapsFor(s, ids, 4), make: ids.slice(2) });
       path.push(["p", s.id]);
     } else if (s.kind === "x" || s.kind === "b") {
       const ids = s.said.map(say);
-      out.MIXES.push({ ...head, ...(s.kind === "b" ? { back: true } : {}), ...(s.note ? { note: s.note } : {}), use: ids, gaps: gapsFor(s, ids, s.kind === "b" ? 4 : 3) });
+      out.MIXES.push({ ...head, ...(s.kind === "b" ? { back: true } : {}), ...(s.note ? { note: s.note } : {}), use: ids, ...freshIn(s), gaps: gapsFor(s, ids, s.kind === "b" ? 4 : 3) });
       path.push(["x", s.id]);
     } else if (s.kind === "c") {
       const turns = turnsOf(s), lines = [...new Map(turns.map(t => hear(t.says, true)).map(l => [l.id, l])).values()];
@@ -137,10 +146,10 @@ for (const no of drafted()) {
       // To say at home: short lines, one from each turn, questions and requests first.
       const short = turns.map(t => t.replies.filter(r => tok(r.hu).length <= 5).sort((a, b) => (a.act === "say") - (b.act === "say"))[0]).filter(Boolean);
       const tonight = [...new Set(short.sort((a, b) => (a.act === "say") - (b.act === "say")).map(say))].slice(0, 4);
-      out.CHATS.push({ ...head, audio, scene: s.scene, intro: s.intro, lines, turns: play, tonight });
+      out.CHATS.push({ ...head, audio, picture: s.scene, intro: s.intro, lines, turns: play, tonight });
       path.push(["c", s.id]);
     } else if (s.kind === "t") {
-      out.STORIES.push({ ...head, audio, scene: s.scene, lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
+      out.STORIES.push({ ...head, audio, picture: s.scene, lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
       path.push(["t", s.id]);
     } else fail(`${s.at}: can't build a step of kind ${s.kind}`);
   }
@@ -172,7 +181,7 @@ export const LEVELS=[\n${lines(p.LEVELS)}\n];
 const mode = process.argv[2], stale = [];
 if (mode === "--gaps") for (const p of Object.values(stages)) for (const x of [...p.PATTERNS, ...p.MIXES]) console.log(`${x.id}: ${x.gaps.map(([id, w, wrong]) => `${sentenceIds.get(id).replace(w, `[${w}/${wrong.join("/")}]`)}`).join("  ") || "NONE"}`);
 else {
-  drafted().filter(no => !isReviewed(no)).forEach(no => stale.push(`${no} has not been reviewed since it was last changed (hungarian-teacher skill)`));
+  if (mode !== "--draft") drafted().filter(no => !isReviewed(no)).forEach(no => stale.push(`${no} has not been reviewed since it was last changed (hungarian-teacher skill)`));
   for (const n of Object.keys(stages)) {
     const file = path.join(OUT, `stage-${n}.mjs`), text = write(n);
     if (mode === "--check") { if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) stale.push(`src/content/built/stage-${n}.mjs does not match its drafts: run node scripts/build-lessons.mjs`); }

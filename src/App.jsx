@@ -1,5 +1,5 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
+import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
 import { PEOPLE } from "./shared/people.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
 import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
@@ -629,7 +629,8 @@ function requeueMissed(moment,rest,q){
 
 // ── Path and progress. Pure, so the validator can run them. ──
 function boxLevel(rec){const b=rec?.box||0;return b===0?0:b<3?1:b<5?2:3;}
-function getWord(id){return WORDS.find(w=>w.id===id)||null;}
+const WORD_BY_ID=new Map(WORDS.map(w=>[w.id,w]));
+function getWord(id){return WORD_BY_ID.get(id)||null;}
 function getSoundWord(id){return getWord(id)||SOUND_WORDS.find(w=>w.id===id)||null;}
 function getSoundLesson(id){return SOUND_LESSONS.find(l=>l.id===id)||null;}
 function getWordLesson(id){return WORD_LESSONS.find(l=>l.id===id)||null;}
@@ -661,27 +662,40 @@ function levelDone(stats,level){return level.steps.filter(x=>stepDone(stats,x)).
 function nextStep(stats){for(const level of LEVELS)for(const x of level.steps)if(!stepDone(stats,x))return{level,...getStep(x)};return null;}
 function levelOf(kind,id){return LEVELS.find(l=>l.steps.some(x=>x[0]===kind&&x[1]===id));}
 // ── Review by sentence: a due word comes back inside a sentence, and the sentence credits every word in it. ──
-function getSentence(id){return SENTENCES.find(x=>x.id===id)||null;}
+const SENTENCE_BY_ID=new Map(SENTENCES.map(x=>[x.id,x]));
+function getSentence(id){return SENTENCE_BY_ID.get(id)||null;}
 // Every sentence that can be used in review, once each.
 const BANK=[...SENTENCES,...WORD_LESSONS.flatMap(l=>l.phrases)].filter((p,i,all)=>all.findIndex(x=>x.hu===p.hu)===i);
 // The words in a sentence: `at` are its places in the sentence. A word can be several tokens ("kóstold meg").
-// A pattern decides between two words spelled alike: vagy (you are) and vagy (or).
+// `by` is the pattern whose ending the word wears there (asztalon: asztal, on-the-table).
+// Two words spelled alike are told apart by a pattern (vagy, you are; vagy, or) or by the sentence's own `sense`,
+// which marks the places that hold the second one (az, that).
+// Every spelling, by its first word, so a sentence only looks at spellings that could start there.
+const SPELLINGS=new Map();
+[...WORDS.flatMap(w=>[w.hu,...(w.also||[])].map(hu=>({hu,id:w.id,twin:w.twin||"",unless:w.unless,only:w.only}))),
+  ...SHAPES.map(x=>({hu:x.hu,id:x.word,twin:"",by:x.by}))].forEach(x=>{
+  const want=plainTokens(x.hu);
+  SPELLINGS.set(want[0],[...(SPELLINGS.get(want[0])||[]),{...x,want}]);
+});
+const SPOTS=new WeakMap();   // sentences never change while the app runs
 function wordSpots(p){
-  const own=plainTokens(p.hu), has=id=>PATTERNS.find(x=>x.id===id).find.test(p.hu), out=[];
-  for(const w of WORDS){
-    if((w.unless&&has(w.unless))||(w.only&&!has(w.only)))continue;
-    for(const hu of [w.hu,...(w.also||[])]){
-      const want=plainTokens(hu);
-      for(let i=0;i+want.length<=own.length;i++)if(want.every((t,k)=>own[i+k]===t))out.push({id:w.id,at:want.map((_,k)=>i+k)});
+  if(SPOTS.has(p))return SPOTS.get(p);
+  const own=plainTokens(p.hu), sense=p.sense||{}, has=id=>PATTERNS.find(x=>x.id===id).find.test(p.hu), out=[];
+  own.forEach((t,i)=>{
+    for(const x of SPELLINGS.get(t)||[]){
+      if((x.unless&&has(x.unless))||(x.only&&!has(x.only)))continue;
+      if(x.want.every((w,k)=>own[i+k]===w&&(sense[i+k]||"")===x.twin))out.push({id:x.id,at:x.want.map((_,k)=>i+k),...(x.by?{by:x.by}:{})});
     }
-  }
+  });
+  SPOTS.set(p,out);
   return out;
 }
 // Ids of every word a sentence practises: those in it, and the plain word behind each form (sajtot, so sajt too).
-function wordsIn(p){return[...new Set(wordSpots(p).flatMap(x=>[x.id,getWord(x.id).form].filter(Boolean)))];}
-// A sentence may be used once every part of it belongs to a word the learner has started.
+function wordsIn(p){return[...new Set(wordSpots(p).filter(x=>x.id).flatMap(x=>[x.id,getWord(x.id).form].filter(Boolean)))];}
+// A sentence may be used once every part of it belongs to a word the learner has started, and every ending in it
+// comes from a pattern they have finished.
 function canUse(stats,p){
-  const met=new Set(wordSpots(p).filter(x=>stats.words[x.id]).flatMap(x=>x.at));
+  const met=new Set(wordSpots(p).filter(x=>(!x.id||stats.words[x.id])&&(!x.by||stats.wordLessons?.[x.by]?.runs>0)).flatMap(x=>x.at));
   return plainTokens(p.hu).every((_,i)=>met.has(i));
 }
 function getBank(id){return BANK.some(p=>p.id===id);}
@@ -737,10 +751,12 @@ function buildWordLesson(lesson,known=false){
     shuffle(pair).forEach(word=>steps.push({type:"hear",word,options:options(word)}));
   }
   shuffle(ids).forEach(word=>steps.push({type:"pick",word,options:options(word)}));
+  // Another form of a known word is met just before the phrases that use it.
+  (lesson.forms||[]).forEach(word=>steps.push({type:"meet",word}));
   lesson.phrases.forEach(p=>{
     const own=plainTokens(p.hu);
     const extra=shuffle([...ids,...earlier].map(id=>getWord(id).hu).filter(h=>!h.includes(" ")&&!own.includes(h)))[0];
-    steps.push({type:"phrase",phrase:p.id,tiles:shuffle(extra?[...own,extra]:own)});
+    steps.push({type:"phrase",phrase:p.id,...(lesson.fresh?.includes(p.id)?{first:true}:{}),tiles:shuffle(extra?[...own,extra]:own)});
   });
   return steps;
 }
@@ -776,12 +792,12 @@ function buildPattern(item){
   return[{type:"idea"},...item.meet.map(p=>({type:"meet",s:p.id})),
     ...joinSteps([ask("hear",item.hear||item.meet.slice(0,2)),item.gaps.map(g=>sentenceStep("gap",g[0],item)),ask("make",shuffle(item.make).slice(0,3)),ask("say",shuffle(item.make).slice(0,2))])];
 }
-// A Mix: every sentence is heard or has its gap filled once, then most are built and two are said.
+// A Mix: every sentence is heard or has its gap filled once (both, if a word wears a new ending in it: `fresh`), then most are built and two are said.
 function buildMix(item){
   const gap=item.gaps.map(g=>g[0]), ask=(type,list)=>list.map(p=>sentenceStep(type,p.id,item));
   const longer=item.use.filter(p=>plainTokens(p.hu).length>2), say=shuffle(item.use).slice(0,2);
   return[...(item.note?[{type:"note"}]:[]),
-    ...joinSteps([ask("hear",item.use.filter(p=>!gap.includes(p.id))),gap.map(id=>sentenceStep("gap",id,item)),ask("make",shuffle(longer).slice(0,4)),ask("say",say)])];
+    ...joinSteps([ask("hear",item.use.filter(p=>!gap.includes(p.id)||item.fresh?.includes(p.id))),gap.map(id=>sentenceStep("gap",id,item)),ask("make",shuffle(longer).slice(0,4)),ask("say",say)])];
 }
 // Is this what the sentence says, in its own order or another that is as good?
 function saysIt(p,said){const t=said.join(" ");return[plainTokens(p.hu).join(" "),...(p.accept||[])].includes(t);}
@@ -2382,6 +2398,7 @@ function WordMeet({word,ctx,onNext}){
         <div lang="hu" style={{fontSize:30,fontWeight:800,color:C.text,lineHeight:1.15}}>{word.hu}</div>
         <div style={{fontSize:16,color:C.sub}}>{word.pr}</div>
         <div style={{fontSize:18,color:C.text}}>{word.en}</div>
+        {word.form&&<div style={{fontSize:15,color:C.sub}}>Another form of <span lang="hu" style={{fontWeight:700}}>{getWord(word.form).hu}</span></div>}
       </div>
     </div>
     <div style={{fontSize:20,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>Say it out loud.</div>
@@ -2436,8 +2453,10 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
     answer(saysIt(phrase,said),said);
     playPhrase(phrase);
   };
+  // A word wearing an ending for the first time is heard before it is asked for.
+  useAutoPlay(ctx.auto&&!!step.first,()=>playPhrase(phrase));
   return <LessonFrame ctx={ctx} footer={<CheckFooter ready={full} res={res} onCheck={check} onNext={next}/>}>
-    <Ask q="How do you say:"><AskWord text={phrase.en}/></Ask>
+    <Ask q={step.first?"Listen, then build it:":"How do you say:"}>{step.first&&<PlayBtn size={56} label="Play the phrase" onClick={()=>playPhrase(phrase)}/>}<AskWord text={phrase.en}/></Ask>
     <TileAnswer tiles={step.tiles} n={want.length} placed={placed} done={!!res}
       onTap={i=>{if(!full)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
     <Result res={res} note={phrase.pr}>{phrase.hu}</Result>
@@ -2506,7 +2525,7 @@ function WordLessonPlayer({lesson,statsApi,huVoiceAvail,onDone,onExit,onNext,onR
     // Saved once, when the last step is left.
     if(pos+1>=queue.length&&!saved.current){
       saved.current=true;
-      lesson.words.forEach(id=>statsApi.markWord(id,!missed[id]));
+      [...lesson.words,...(lesson.forms||[])].forEach(id=>statsApi.markWord(id,!missed[id]));
       statsApi.finishWordLesson(lesson.id);
     }
     setRes(null);
@@ -2735,10 +2754,10 @@ function SoundsScreen({onBack}){
 
 // ─── STEP PLAYERS ─────────────────────────────────────────────────────────
 // Pattern lessons, Mixes, Chats and Stories (Stage 2 on). One screen per question; a miss comes back once.
-const chatScene=item=>getMoment(item.scene);
+const chatScene=item=>getMoment(item.picture||item.scene);
 
 function StepIntro({kind,item,ctx,onStart}){
-  return <LessonFrame ctx={ctx} stage={item.scene?<Stage moment={chatScene(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
+  return <LessonFrame ctx={ctx} stage={item.picture||item.scene?<Stage moment={chatScene(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
     footer={<button onClick={onStart} style={bigBtn("primary")}>{BUTTON.start}</button>}>
     <div style={heading}>{item.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{item.intro||item.sub}</div>

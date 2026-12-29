@@ -19,8 +19,8 @@ const learn = (hu, key) => tok(hu).forEach(t => { if (!known.has(t)) known.set(t
 const learnWord = w => { learn(w.hu, w.key); w.form.split(",").forEach(f => learn(f, w.key)); };
 // The words a spelling stands for. Two words spelt the same are told apart by the mark in the line (fél, fél#2).
 const meant = (t, twin) => { const all = [...known.get(t) || []]; if (twin) return all.filter(k => k.endsWith(`#${twin}`)); return all.length > 1 ? all.filter(k => !k.includes("#")) : all; };
-// Built Levels: the app's own words, with their taught forms (kérsz, tejet).
-const { WORDS } = await import("../src/content/index.mjs"), keys = map.flatMap(wordsOf);
+// Levels written by hand: the app's own words, with their taught forms (kérsz, tejet).
+const WORDS = [...(await import("../src/content/stage-1.mjs")).WORDS, ...(await import("../src/content/stage-2.mjs")).WORDS], keys = map.flatMap(wordsOf);
 const keyOf = w => { const base = w.form ? WORDS.find(x => x.id === w.form) : null; if (base) return keyOf(base); const t = tok(w.hu); return keys.find(k => [k.hu, ...k.form.split(",")].some(f => tok(f).some(x => t.includes(x))))?.key; };
 WORDS.forEach(w => { const key = keyOf(w); if (key) learn(w.hu, key); });
 let last = null;
