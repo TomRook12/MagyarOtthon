@@ -1,6 +1,6 @@
 # Spec: Course architecture, one place for every shared part
 
-> **Status:** Draft, for Tom's approval. Nothing here is built in the app.
+> **Status:** In progress. Tom approved the map and this design on 2026-12-29, and asked for Stages 2 and 3 to be built.
 > **Branch:** `claude/happy-faraday-stlerc`
 
 ## Goal
@@ -167,8 +167,8 @@ agents can each take a Level. It hands Hungarian to `hungarian-teacher`, clips t
 - [x] Lesson draft format, with a check of rules T1, T3, T5, T6 and T7
 - [x] The 41 remaining Stage 2 steps moved into that format
 - [x] `lesson-builder` skill
-- [ ] Tom approves the map and this spec
-- [ ] A fluent speaker reads the map's words and pattern examples
+- [x] Tom approves the map and this spec
+- [x] No fluent speaker is available (Tom): the `hungarian-teacher` review and its record take that place
 - [ ] Lesson drafts for Stages 3 to 8, or as many as Tom wants before building (see Open questions)
 
 **B. Shared parts, one at a time. The app must look the same after each**

@@ -1,7 +1,7 @@
 # Decision: Keep App.jsx as a single file beyond 1,500 lines
 
 > **Date:** 2026-04-16
-> **Status:** Accepted
+> **Status:** Superseded in part by `shared-parts-outside-app-jsx.md`: reused lesson parts live in `src/shared/`, screens stay in one file
 
 ## Context
 

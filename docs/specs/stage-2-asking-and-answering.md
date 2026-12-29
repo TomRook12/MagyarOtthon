@@ -1,6 +1,6 @@
 # Spec: Stage 2, "Asking and answering", the other 41 steps
 
-> **Status:** Draft, for Tom's approval. Nothing here is built.
+> **Status:** In progress. Approved by Tom, 2026-12-29.
 > **Branch:** `claude/happy-faraday-stlerc`
 
 **The Hungarian below is a draft until a fluent speaker has read it.** A script has checked that every line uses only

@@ -1,7 +1,7 @@
 # Decision: Shared lesson parts live outside App.jsx
 
 > **Date:** 2026-12-29
-> **Status:** Proposed. Needs Tom's approval with `docs/specs/course-architecture.md`.
+> **Status:** Accepted by Tom, 2026-12-29
 
 ## Context
 
