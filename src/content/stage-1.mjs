@@ -156,7 +156,7 @@ export const MOMENTS=[
       {type:"which",line:"where",frame:"slump",after:"look"},
       {type:"find",line:"found",frame:"give"},
       {type:"make",line:"cat",frame:"found",after:"cat"},
-      {type:"which",line:"found",frame:"cat",after:"done"},
+      {type:"which",line:"found",frame:"look",after:"found"},
     ],
     twistIntro:"Next evening. Homework again.",
     twist:[
@@ -252,7 +252,7 @@ export const MOMENTS=[
       {type:"find",line:"teddy",frame:"bounce"},
       {type:"which",line:"tuck",frame:"teddy"},
       {type:"make",line:"night",frame:"tucked",after:"asleep"},
-      {type:"which",line:"come",frame:"bounce"},
+      {type:"which",line:"come",frame:"refuse"},
     ],
     twistIntro:"Next evening. Still wide awake.",
     twist:[
