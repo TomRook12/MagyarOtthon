@@ -425,12 +425,12 @@ export const pendantLamp = (k: Kit, x = 470, s = 1) => at(k, 470, 0, x, 0, s, ()
 const SOUP = mix(C.red, C.dark, 0.1), SPOON = mix(C.shade, C.dark, 0.22);
 
 // A spoon from its bowl B to the end of its handle T. rx, ry: the bowl's size.
-export const spoon = (k: Kit, B: P, T: P, rx: number, ry: number) => {
+export const spoon = (k: Kit, B: P, T: P, rx: number, ry: number, col: string = SPOON) => {
     const { S, L } = k;
     const dx = T[0] - B[0], dy = T[1] - B[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l, nx = -uy, ny = ux, rot = Math.atan2(uy, ux);
     const h0: P = [B[0] + ux * rx * 0.7, B[1] + uy * rx * 0.7];
-    S(sm([[h0[0] + nx * 4, h0[1] + ny * 4], [T[0] + nx * 6, T[1] + ny * 6], [T[0] - nx * 6, T[1] - ny * 6], [h0[0] - nx * 4, h0[1] - ny * 4]]), SPOON);
-    S(ell(B[0], B[1], rx, ry, rot, 22), SPOON); L(ell(B[0], B[1], rx, ry, rot, 22), 1.5);
+    S(sm([[h0[0] + nx * 4, h0[1] + ny * 4], [T[0] + nx * 6, T[1] + ny * 6], [T[0] - nx * 6, T[1] - ny * 6], [h0[0] - nx * 4, h0[1] - ny * 4]]), col);
+    S(ell(B[0], B[1], rx, ry, rot, 22), col); L(ell(B[0], B[1], rx, ry, rot, 22), 1.5);
   };
 
 // The big bowl of tomato soup, steaming, 236 wide. x: its middle. y: the table.
@@ -595,6 +595,162 @@ export const swingSet = (k: Kit, w: Swing, seat: boolean) => {
   if (seat) { S(rect(w.sx - w.hw, w.sy - 10, 2 * w.hw, 22), SEAT); L([[w.sx - w.hw, w.sy - 10], [w.sx + w.hw, w.sy - 10]], 1.8); }
 };
 
+
+// ── SCHOOL ──
+
+// The plain school building: red brick, a teal roof band, two rows of windows and a teal door. Drawn at its own spot:
+// its floor-middle (540, 740). at() moves that point to (x, y) and scales it by s. No words on it.
+export const schoolBuilding = (k: Kit, x = 540, y = 740, s = 1) => at(k, 540, 740, x, y, s, () => {
+  const { S, L, box } = k, BRICK = mix(C.tomato, C.white, 0.55), WIN = C.tile;
+  S(rect(70, 230, 940, 510), BRICK); box([[70, 230], [1010, 230], [1010, 740], [70, 740]], 2.2, false); // the wall
+  S(rect(40, 196, 1000, 40), C.teal); box([[40, 196], [1040, 196], [1040, 236], [40, 236]], 1.8);        // roof band
+  [[110, 270], [250, 270], [390, 270], [690, 270], [830, 270], [110, 412], [250, 412], [390, 412], [690, 412], [830, 412]].forEach(([wx, wy]) => {
+    S(rect(wx, wy, 90, 100), C.white); S(rect(wx + 8, wy + 8, 74, 84), WIN);
+    L([[wx + 45, wy + 8], [wx + 45, wy + 92]], 1.4); L([[wx + 8, wy + 50], [wx + 82, wy + 50]], 1.4);
+    box([[wx, wy], [wx + 90, wy], [wx + 90, wy + 100], [wx, wy + 100]], 1.6);
+  });
+  S(rect(860, 520, 100, 220), C.teal); box([[860, 520], [960, 520], [960, 740], [860, 740]], 2); // the door, right of the middle so the family is not in front of it
+  S(ell(940, 630, 6, 6), C.mustard);
+});
+
+// ── BUS ──
+
+// A bus seat from the front, 400 wide by default: the tall mustard back, and the legs. cx: its middle. seatY: the top of the cushion.
+// Draw it BEFORE the person, then busCushion AFTER them, so the thighs go behind the cushion's front edge.
+export const busSeat = (k: Kit, cx: number, seatY = 750, w = 400) => {
+  const { S, box } = k, SEAT_B = C.mustard, l = cx - w / 2;
+  S(rect(l + 14, seatY + 20, 14, 850 - seatY - 20), C.dark); S(rect(l + w - 28, seatY + 20, 14, 850 - seatY - 20), C.dark); // the two legs, down to the floor at 850
+  S(rect(l + 20, 470, w - 40, seatY - 470), SEAT_B); box([[l + 20, 470], [l + w - 20, 470], [l + w - 20, seatY], [l + 20, seatY]], 1.8, false); // the back
+  S(rect(l + 60, 500, w - 120, 40), mix(SEAT_B, C.dark, 0.2)); // a darker band across the back
+};
+
+// The cushion of a bus seat, drawn after the person sitting on it. (cx, seatY) as busSeat.
+export const busCushion = (k: Kit, cx: number, seatY = 750, w = 400) => {
+  const { S, box } = k, SEAT_D = mix(C.mustard, C.dark, 0.2), l = cx - w / 2;
+  S(rect(l, seatY, w, 42), SEAT_D); box([[l, seatY], [l + w, seatY], [l + w, seatY + 42], [l, seatY + 42]], 1.8);
+};
+
+// The bus's tall grab pole. x: its middle. It runs from the ceiling to the floor.
+export const busPole = (k: Kit, x = 530) => {
+  const { S, L } = k;
+  S(rect(x - 8, 100, 16, 760), mix(C.shade, C.dark, 0.25)); L([[x - 8, 100], [x - 8, 860]], 1.5); L([[x + 8, 100], [x + 8, 860]], 1.5);
+  S(rect(x - 14, 94, 28, 14), C.dark);
+};
+
+// A bus window, 960 wide, in a dark frame. The outside is drawn by `view`, clipped to the glass, so it cannot spill onto the frame.
+export const busWindow = (k: Kit, view: () => void) => {
+  const { S, L, clip, box } = k, GLASS = mix(C.tile, C.white, 0.5), glass = rect(84, 134, 912, 272);
+  S(rect(60, 110, 960, 320), C.teal); box([[60, 110], [1020, 110], [1020, 430], [60, 430]], 2);
+  S(glass, GLASS);
+  clip(glass, () => { S(rect(84, 330, 912, 90), C.shade); L([[84, 330], [996, 330]], 1.6); view(); });
+  L([[84, 134], [996, 134]], 1.6);
+};
+
+// A brown dog running, side on, 170 long. (x, y): the middle of its feet on the ground. d: 1 faces right, -1 left.
+export const dog = (k: Kit, x: number, y: number, s = 1, d: 1 | -1 = 1) => {
+  const { S, L, tube } = k, DOG = mix(C.hairA, C.floorD, 0.55), DOG_D = mix(DOG, C.dark, 0.3), P = (a: number, b: number): P => [x + a * d * s, y + b * s];
+  tube([P(-36, -62), P(-66, -58), P(-90, -40)], [9 * s, 8 * s, 7 * s], DOG_D, 1.4);                 // tail, up and back
+  tube([P(-40, -50), P(-62, -26), P(-84, -4)], [13 * s, 11 * s, 9 * s], DOG, 1.6);                  // back legs, stretched out
+  tube([P(36, -50), P(60, -26), P(80, -4)], [13 * s, 11 * s, 9 * s], DOG, 1.6);                      // front legs, stretched out
+  S(ell(x + 0 * d, y - 76 * s, 64 * s, 34 * s, 0, 24), DOG); L(ell(x, y - 76 * s, 64 * s, 34 * s, 0, 24).slice(4, 20), 1.8); // body
+  S(ell(x + 66 * d * s, y - 96 * s, 26 * s, 21 * s, 0, 20), DOG); L(ell(x + 66 * d * s, y - 96 * s, 26 * s, 21 * s, 0, 20).slice(2, 18), 1.6); // head
+  S(ell(x + 88 * d * s, y - 88 * s, 13 * s, 9 * s, 0, 14), DOG_D);                                  // snout
+  S([P(56, -112), P(70, -132), P(74, -106)], DOG_D); L([P(56, -112), P(70, -132), P(74, -106)], 1.4); // ear
+  S(ell(x + 72 * d * s, y - 102 * s, 4 * s, 4 * s, 0, 10), C.dark);                                  // eye
+};
+
+// A small house with a red roof, a teal door and one window, for outside a bus window. (x, y): the middle of its base.
+export const house = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L, box } = k, WALL = mix(C.pink, C.white, 0.2);
+  S(rect(x - 70, y - 150, 140, 150), WALL); box([[x - 70, y - 150], [x + 70, y - 150], [x + 70, y], [x - 70, y]], 1.8, false);
+  S(sm([[x - 86, y - 146], [x, y - 228], [x + 86, y - 146]], false), C.tomato); L([[x - 86, y - 146], [x, y - 228], [x + 86, y - 146]], 1.8);
+  S(rect(x - 16, y - 80, 32, 80), C.teal); S(rect(x + 24, y - 120, 34, 34), C.tile); box([[x + 24, y - 120], [x + 58, y - 120], [x + 58, y - 86], [x + 24, y - 86]], 1.4);
+});
+
+// ── BAKING ──
+
+// A big mixing bowl, white with a teal band, 236 wide. (x, y): the middle of its foot, on the table top. flour: a little flour in it.
+export const mixingBowl = (k: Kit, x = 500, y = 616, s = 1, flour = false) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, top = y - 104;
+  S(sm([[x - 118, top], [x - 104, y - 40], [x - 62, y], [x + 62, y], [x + 104, y - 40], [x + 118, top]]), C.white);
+  S([[x - 112, top + 30], [x + 112, top + 30], [x + 106, top + 50], [x - 106, top + 50]], C.tile);
+  L(sm([[x - 118, top], [x - 104, y - 40], [x - 62, y], [x + 62, y], [x + 104, y - 40], [x + 118, top]], false), 2.2);
+  S(ell(x, top, 118, 24), mix(C.white, C.shade, 0.5)); L(ell(x, top, 118, 24, 0, 28), 2.2);
+  if (flour) S(ell(x, top + 4, 100, 15), C.white);
+});
+
+// A paper flour sack, 160 wide and 210 tall, cream with a red label. (x, y): the middle of its foot. tilt: degrees, turned about its foot (+ to the right).
+export const flourBag = (k: Kit, x = 700, y = 616, s = 1, tilt = 0) => {
+  const { S, L } = k, t = (tilt * Math.PI) / 180, R = (q: number[]): P => { const [a, b] = q, X = a * s, Y = b * s; return [x + X * Math.cos(t) - Y * Math.sin(t), y + X * Math.sin(t) + Y * Math.cos(t)]; };
+  const body = sm([[-70, -210], [70, -210], [80, -30], [70, 0], [-70, 0], [-80, -30]].map(R) as P[]);
+  S(body, C.white);
+  S([[-74, -210], [74, -210], [70, -194], [-70, -194]].map(R) as P[], C.shade); L([[-74, -210], [74, -210]].map(R) as P[], 1.8); // the folded top
+  S([[-54, -158], [54, -158], [54, -86], [-54, -86]].map(R) as P[], C.tomato); L([[-54, -158], [54, -158], [54, -86], [-54, -86], [-54, -158]].map(R) as P[], 1.6); // the label
+  L(body.concat([body[0]]), 2.2);
+  L([[-50, -210], [-56, -40]].map(R) as P[], 1.2); L([[52, -210], [56, -40]].map(R) as P[], 1.2); // two folds down the sack
+};
+
+// A white cloud of flour, about 200 wide at s = 1. (cx, cy): its middle.
+export const flourCloud = (k: Kit, cx: number, cy: number, s = 1) => {
+  const { S, L } = k, PUFFS: [number, number, number][] = [[0, 0, 34], [-36, -10, 26], [36, -8, 28], [-14, -34, 24], [18, -32, 26], [56, 12, 20], [-58, 10, 18], [2, 24, 24], [-30, 22, 18], [34, 22, 18]];
+  PUFFS.forEach(([dx, dy, r]) => S(ell(cx + dx * s, cy + dy * s, r * s, r * s * 0.9, 0, 18), C.white));
+  PUFFS.forEach(([dx, dy, r]) => L(ell(cx + dx * s, cy + dy * s, r * s, r * s * 0.9, 0, 18).slice(9, 18), 1.2, mix(C.shade, C.dark, 0.2)));
+};
+
+// Small specks of flour, [x, y, radius] each: on a table, a face or a cat.
+export const flourDust = (k: Kit, xs: [number, number, number][]) => xs.forEach(([x, y, r]) => { k.S(ell(x, y, r, r * 0.7, 0, 10), C.white); k.L(ell(x, y, r, r * 0.7, 0, 10), 0.9, mix(C.shade, C.dark, 0.2)); });
+
+// One egg standing on the table, 52 tall. (x, y): the middle of its foot.
+export const egg = (k: Kit, x = 170, y = 616, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k;
+  S(ell(x, y - 30, 24, 30, 0, 24), C.white); S(ell(x, y - 6, 20, 8, 0, 16), C.shade); L(ell(x, y - 30, 24, 30, 0, 24), 1.8);
+});
+
+// The grey oven, 260 wide and 340 tall, with a dark glass door and four knobs. (x, y): the middle of its foot.
+export const oven = (k: Kit, x = 1000, y = 740, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L, box } = k, PANEL = mix(C.shade, C.dark, 0.2);
+  S(rect(x - 130, y - 340, 260, 340), C.white); box([[x - 130, y - 340], [x + 130, y - 340], [x + 130, y], [x - 130, y]], 2);
+  S(rect(x - 130, y - 340, 260, 60), PANEL); L([[x - 130, y - 280], [x + 130, y - 280]], 1.6);
+  [-88, -48, 48, 88].forEach((dx) => S(ell(x + dx, y - 310, 9, 9, 0, 12), C.dark));
+  S(rect(x - 100, y - 262, 200, 12), C.dark);                                          // door handle
+  S(rect(x - 104, y - 246, 208, 184), mix(C.dark, C.mustard, 0.22)); box([[x - 104, y - 246], [x + 104, y - 246], [x + 104, y - 62], [x - 104, y - 62]], 2);
+  S(rect(x - 130, y - 50, 260, 50), PANEL); L([[x - 130, y - 50], [x + 130, y - 50]], 1.6);
+});
+
+// A round sponge cake on a white plate, with pink icing and a cherry. 200 wide. (x, y): the middle of the plate, on the table top.
+export const cake = (k: Kit, x = 500, y = 616, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L, box } = k, SPONGE = mix(C.floor, C.white, 0.45);
+  S(ell(x, y - 6, 124, 22, 0, 28), C.white); L(ell(x, y - 6, 124, 22, 0, 28), 1.8);
+  S(rect(x - 96, y - 84, 192, 78), SPONGE); box([[x - 96, y - 84], [x + 96, y - 84], [x + 96, y - 6], [x - 96, y - 6]], 2, false);
+  S(rect(x - 96, y - 52, 192, 14), C.red);                                                                          // jam layer
+  S(ell(x, y - 84, 96, 22, 0, 26), C.pink); L(ell(x, y - 84, 96, 22, 0, 26), 1.8);                                  // icing
+  [-70, -28, 16, 58].forEach((dx) => S(ell(x + dx, y - 74, 10, 12, 0, 10), C.pink));                                 // drips
+  S(ell(x, y - 110, 13, 13, 0, 14), C.tomato); L(ell(x, y - 110, 13, 13, 0, 14), 1.4);                              // cherry
+});
+
+// ── RAIN ──
+
+// A big window in a white frame, with a sill. weather: "rain" (grey glass, falling streaks) or "sun" (blue sky, a sun). (x, y): its top left glass corner.
+export const rainWindow = (k: Kit, x: number, y: number, w: number, h: number, weather: "rain" | "sun") => {
+  const { S, L, D, box } = k, sky = weather === "rain" ? mix(C.tile, C.dark, 0.38) : mix(C.tile, C.white, 0.35);
+  S(rect(x - 20, y - 20, w + 40, h + 40), C.white); box([[x - 20, y - 20], [x + w + 20, y - 20], [x + w + 20, y + h + 20], [x - 20, y + h + 20]], 2);
+  S(rect(x, y, w, h), sky);
+  if (weather === "sun") { S(ell(x + w * 0.24, y + h * 0.26, 46, 46), C.mustard); } // the sun, left of centre, clear of the people
+  if (weather === "rain") for (let i = 0; i < 46; i++) { const px = x + ((i * 97) % w), py = y + ((i * 53) % h); D([px, py], [px - 12, py + 44], 5, mix(sky, C.white, 0.55)); }
+  S(rect(x + w / 2 - 8, y, 16, h), C.white); S(rect(x, y + h / 2 - 8, w, 16), C.white); // the glazing bars
+  box([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], 1.6);
+  S(rect(x - 34, y + h + 20, w + 68, 18), C.white); L([[x - 34, y + h + 20], [x + w + 34, y + h + 20]], 2);
+};
+
+// A big open umbrella, held indoors. (cx, cy): the middle of the canopy's bottom edge. rx: half its width. handle: where the hand holds the stick.
+export const umbrella = (k: Kit, cx: number, cy: number, rx: number, col: string, handle: P) => {
+  const { S, L } = k, ry = rx * 0.42, top = archTop(cx, cy, rx, ry, 24);
+  const scallops: P[] = []; for (let i = 0; i <= 6; i++) scallops.push([cx + rx - (2 * rx * i) / 6, cy + (i % 2 ? 18 : 2)] as P); // bottom edge, right to left
+  const canopy = [...top, ...scallops];
+  S(canopy, col); L(canopy.concat([canopy[0]]), 2.2);
+  for (let i = 1; i < 6; i++) { const a = Math.PI + (Math.PI * i) / 6; L([[cx, cy], [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]], 1.4, mix(col, C.dark, 0.35)); }
+  S(limb([[cx, cy], handle], [5, 5]), C.dark); L([[cx - 5, cy], [handle[0] - 5, handle[1]]], 1.2);
+};
 
 // ── SIGNS ──
 

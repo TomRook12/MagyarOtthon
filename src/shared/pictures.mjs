@@ -144,7 +144,7 @@ export const PICTURES={
   bus:{
     art:"bus", frames:["sit","window","stop"],
     alt:{
-      sit:"A child sits on a yellow bus seat with arms folded, looking bored. A parent sits smiling on the seat beside them, under a wide window.",
+      sit:"A child sits on a yellow bus seat with arms folded and a cross face. A parent sits smiling on the seat beside them, under a wide window.",
       window:"The child points up at the window, mouth open. A brown dog runs past outside.",
       stop:"The child is asleep on the bus seat. A small pink house with a red roof stands outside the window.",
     },
