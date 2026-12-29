@@ -1,5 +1,6 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { MOMENTS, WORDS, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
+import { PEOPLE } from "./shared/people.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
 import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
 
@@ -1958,15 +1959,15 @@ function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p
 // Its room is always reserved (TALK_H), so the controls below never move when a line appears.
 const TALK_H=90, TALK_BARE=70;   // with labels / without (the tail needs 8px above the card)
 function Talk({child,parent,labels=true}){
-  const card=(left,text)=><div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:left?"flex-start":"flex-end",gap:10,paddingTop:labels?0:8}}>
-    {labels&&<div style={{fontSize:13,fontWeight:700,color:C.sub}}>{left?"Your child":"You"}</div>}
+  const card=(who,text)=>{const left=who.side==="left";return <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",alignItems:left?"flex-start":"flex-end",gap:10,paddingTop:labels?0:8}}>
+    {labels&&<div style={{fontSize:13,fontWeight:700,color:C.sub}}>{who.name}</div>}
     {text&&<div lang="hu" style={{position:"relative",maxWidth:"100%",boxSizing:"border-box",background:C.card,border:`2.5px solid ${C.border}`,borderRadius:14,padding:"6px 10px",fontSize:18,fontWeight:700,color:C.text,lineHeight:1.25}}>
       {text}
       <span aria-hidden style={{position:"absolute",top:-8,[left?"left":"right"]:16,width:12,height:12,background:C.card,borderLeft:`2.5px solid ${C.border}`,borderTop:`2.5px solid ${C.border}`,transform:"rotate(45deg)"}}/>
     </div>}
-  </div>;
+  </div>;}
   return <div aria-live="polite" style={{display:"flex",gap:10,alignItems:"flex-start",height:labels?TALK_H:TALK_BARE,flexShrink:0}}>
-    {card(true,child)}{card(false,parent)}
+    {card(PEOPLE.child,child)}{card(PEOPLE.parent,parent)}
   </div>;
 }
 function Stage({moment,frame,targets=[],onSpot}){
@@ -2986,7 +2987,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
         :<button disabled={!over} onClick={()=>{stop();setI(0);setPhase("ask");}} style={{...bigBtn("primary",!over),flex:1}}>Questions</button>}
     </div>}>
     <div aria-live="polite" style={{margin:"auto 0",textAlign:"center"}}>
-      <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||"You"}</div>
+      <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||PEOPLE.parent.name}</div>
       <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.2}}>{line.hu}</div>
     </div>
   </LessonFrame>;
@@ -3006,7 +3007,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
     {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
       <span style={{flex:1,minWidth:0}}>
         <span lang="hu" style={{display:"block",fontSize:17,fontWeight:800,lineHeight:1.2}}>{l.hu}</span>
-        <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||"You"}: {l.en}</span>
+        <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||PEOPLE.parent.name}: {l.en}</span>
       </span><SpeakerIcon/>
     </button>)}
   </LessonFrame>;
