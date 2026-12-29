@@ -49,7 +49,7 @@ export const parkScene = film("Time to leave the park", ["refuse", "more", "ball
   }
   if (st === "ball") k.child({ x: 270, y: 520, mood: "oh", legs: "stand", outfit: KID, left: { to: [190, 520], hand: "open" }, right: { to: [350, 520], hand: "open" } });
   if (close) {
-    k.child({ ...kid, mood: "happy", legs: "stand", right: { to: [526, 584], hand: "grip" } });
+    k.child({ ...kid, mood: "happy", legs: "stand", right: { to: [510, 618], hand: "rest", elbow: "down" } });
     if (st === "hand") { ball(k, kid.x - 90, 716, 58); k.childArm(kid, -1, { to: [kid.x - 66, 672], hand: "fist", elbow: "in" }); }
     else { ball(k, kid.x - 94, 712, 58); k.childArm(kid, -1, { to: [kid.x - 70, 678], hand: "fist", elbow: "out" }); }
   }
@@ -58,5 +58,5 @@ export const parkScene = film("Time to leave the park", ["refuse", "more", "ball
   if (st === "refuse") k.parent({ ...mum, mood: "smile", left: { to: [430, 560], hand: "open" }, right: { to: [712, 600], hand: "rest" } });
   if (st === "more") k.parent({ ...mum, mood: "smile", left: { to: [520, 290], hand: "point", elbow: "down" }, right: { to: [716, 575], hand: "rest" } });
   if (st === "ball") k.parent({ ...mum, mood: "smile", left: { to: [482, 568], hand: "point" }, right: { to: [752, 600], hand: "rest" } });
-  if (close) k.parent({ ...mum, mood: "happy", left: { to: [560, 575], hand: "flat" }, right: { to: [752, 600], hand: "rest" } });
+  if (close) k.parent({ ...mum, mood: "happy", left: { to: [552, 582], hand: "fist" }, right: { to: [752, 600], hand: "rest" } });
 });

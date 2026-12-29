@@ -79,7 +79,8 @@ then every word is picked from three options, then the phrases are built from ti
 once. `WordFinish` writes the result: each word's schedule (`markWord`) and one run of the lesson (`finishWordLesson`).
 Tapping an answer only selects it, and plays it when it is Hungarian; **Check** marks it, then **Next** takes its place. The
 sound lessons and the scene questions `which` and `make` work the same way; `find` is answered by one tap in the picture.
-A word that has a picture shows a crop of a Scene picture (`WordPic`). Audio goes
+A word that has a picture shows a close-up of a Scene picture (`WordPic`), drawn large
+as its own file in `public/art/words/` so that it stays sharp. Audio goes
 through `playWord()` and `playPhrase()`, which reuse a Scene clip where a phrase names one.
 
 ## Tabs

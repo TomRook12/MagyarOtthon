@@ -504,7 +504,7 @@ function validatePath() {
     if (n !== 1) note(`word ${w.id}`, "P1", `word is taught in ${n} lesson(s), needs exactly 1`);
   }
 
-  // P2 — a pic is [moment, frame, spot]; the spot must exist and be visible in that frame
+  // P2 — a pic is [moment, frame, spot]; the spot must exist and be visible in that frame, and its close-up must be drawn
   for (const w of WORDS) {
     if (!w.pic) continue;
     const [mid, frame, spot] = w.pic, where = `word ${w.id}`;
@@ -514,6 +514,7 @@ function validatePath() {
     const s = (m.spots || {})[spot];
     if (!s) note(where, "P2", `pic names spot "${spot}", not in moment "${mid}"`);
     else if (s.frames && !s.frames.includes(frame)) note(where, "P2", `spot "${spot}" is not visible in frame "${frame}"`);
+    if (!fs.existsSync(path.join(ROOT, "public/art/words", `${w.id}.webp`))) note(where, "P2", `missing public/art/words/${w.id}.webp; the scene-art draw command with --export writes it`);
   }
 
   // P3 — every LEVELS step exists; every word lesson and moment is on the path exactly once

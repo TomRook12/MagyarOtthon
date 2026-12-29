@@ -1977,14 +1977,11 @@ function LevelBar({level}){
     {[1,2,3].map(i=><span key={i} style={{flex:1,height:9,borderRadius:3,background:i<=level?LEVEL_COLOURS[level]:C.line,border:`1px solid ${C.sub}`,boxSizing:"border-box"}}/>)}
   </span>;
 }
-// A square crop of a scene picture, centred on the word's thing, with a little room around it.
+// A word's picture: a sharp close-up of its thing in a scene (closeUp() in src/shared/pictures.mjs says which part).
 function WordPic({word,style}){
   if(!word.pic)return null;
-  const [id,frame,spot]=word.pic, m=getMoment(id), s=m.spots[spot], W=1080, H=1000;
-  const side=Math.min(Math.max(s.w*W,s.h*H)*1.2,H);
-  const x=Math.max(0,Math.min((s.x+s.w/2)*W-side/2,W-side)), y=Math.max(0,Math.min((s.y+s.h/2)*H-side/2,H-side));
-  return <div aria-hidden style={{position:"relative",overflow:"hidden",aspectRatio:"1",borderRadius:14,background:C.line,...style}}>
-    <img src={`${B}art/${m.art}/${frame}.webp`} alt="" draggable={false} style={{position:"absolute",width:`${W/side*100}%`,maxWidth:"none",left:`${-x/side*100}%`,top:`${-y/side*100}%`}}/>
+  return <div aria-hidden style={{overflow:"hidden",aspectRatio:"1",borderRadius:14,background:C.line,...style}}>
+    <img src={`${B}art/words/${word.id}.webp`} alt="" draggable={false} style={{display:"block",width:"100%",height:"100%",objectFit:"cover"}}/>
   </div>;
 }
 // The widest that n square pictures, 8px apart, can be and still all fit their box: the best of every number
