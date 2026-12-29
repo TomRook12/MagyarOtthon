@@ -4,33 +4,15 @@
 //   node scripts/check-lessons.mjs owed 3.2 the words that still have to come back after that Level
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { readMap, wordsOf } from "./course-map.mjs";
+import { DIR, readLesson, tok, turnsOf } from "./lesson-format.mjs";
 
-const DIR = process.env.LESSONS || path.join(path.dirname(fileURLToPath(import.meta.url)), "../docs/curriculum/lessons");
 const args = process.argv.slice(2), owed = args[0] === "owed", only = owed ? args[1] : args[0];
 const KINDS = { w: "Words", p: "Pattern", x: "Mix", m: "Scene", c: "Chat", t: "Story", b: "Look back" };
 const RETURNS = 8;                                  // T3: a new word is met again in this many later steps
 const maxBuilt = stage => stage === 2 ? 3 : 6;      // new word-plus-ending forms in one step
-const tok = t => t.toLowerCase().replace(/[!?.,„”"–:;]/g, " ").split(/\s+/).filter(Boolean);
+const MAX_SHAPES = 6;                                // and in all, with the forms taught by name
 const problems = [], bad = (level, where, text) => problems.push({ level, line: `${where}: ${text}` });
-
-function readLesson(no) {
-  const steps = [];
-  fs.readFileSync(path.join(DIR, `${no}.md`), "utf8").split("\n").forEach((line, i) => {
-    const at = `${no}.md:${i + 1}`, step = steps.at(-1);
-    if (!line.trim() || line.startsWith("# ") || line.startsWith("> ")) return;
-    const head = line.match(/^## ([wpxmctb]) ([a-z0-9-]+) \| (.+?) \| (\S+)$/);
-    if (head) return void steps.push({ kind: head[1], id: head[2], title: head[3], topic: head[4], said: [], heard: [], forms: [], built: [], at });
-    let m;
-    if (step && (m = line.match(/^- (tell|ask|say|heard): (.+?) = (.+)$/))) (m[1] === "heard" ? step.heard : step.said).push({ act: m[1], hu: m[2], en: m[3], at });
-    else if (step && (m = line.match(/^- form: (\S+) < (\S+) = (.+)$/))) step.forms.push({ hu: m[1], of: m[2], en: m[3], at });
-    else if (step && (m = line.match(/^- built: (\S+) < (\S+) \+ (\S+)$/))) step.built.push({ hu: m[1], of: m[2], by: m[3], at });
-    else if (step && line.startsWith("- note: ")) step.note = line.slice(8);
-    else bad(no, at, `can't read "${line}"`);
-  });
-  return steps;
-}
 
 const map = readMap(), known = new Map(), taught = new Set(), said = new Map(), all = [];   // known: spelling -> its map word
 const learn = (hu, key) => tok(hu).forEach(t => { if (!known.has(t)) known.set(t, new Set()); known.get(t).add(key); });
@@ -46,7 +28,7 @@ for (const level of map) {
     if (all.length && level.stage > 2) break;
     continue;
   }
-  const steps = readLesson(level.no), no = level.no;
+  const steps = readLesson(level.no, (at, text) => bad(level.no, at, text)), no = level.no;
   const plan = level.steps.map(s => `${s.kind} ${s.id}`).join(", "), have = steps.filter(s => "wp".includes(s.kind)).map(s => `${s.kind} ${s.id}`).join(", ");
   if (plan !== have) bad(no, `${no}.md`, `the map wants ${plan}; the draft has ${have}`);
   for (const s of steps) {
@@ -62,6 +44,19 @@ for (const level of map) {
       if (!taught.has(b.by)) bad(no, b.at, `the ending "${b.by}" is not taught yet`);
     }
     if (s.built.length > maxBuilt(level.stage)) bad(no, s.at, `${s.built.length} new word-and-ending forms, ${maxBuilt(level.stage)} at most`);
+    if (s.forms.length + s.built.length > MAX_SHAPES) bad(no, s.at, `${s.forms.length + s.built.length} new shapes of words, ${MAX_SHAPES} at most, forms and built together`);
+    if (s.kind === "c") {
+      const turns = turnsOf(s);
+      if (turns.length < 5 || turns.length > 7) bad(no, s.at, `a chat has 5 to 7 turns, each starting with a heard line; this has ${turns.length}`);
+      if (turns.some(t => t.replies.length !== 2)) bad(no, s.at, "every heard line in a chat needs two replies under it");
+      if (s.lines[0]?.act !== "heard") bad(no, s.at, "a chat starts with a heard line");
+    }
+    if (s.kind === "t") {
+      if (s.heard.length < 7 || s.heard.length > 12) bad(no, s.at, `a story has 7 to 12 heard lines, this has ${s.heard.length}`);
+      if (s.questions.length !== 3 || s.questions.some(q => q.answers.length !== 3)) bad(no, s.at, "a story needs 3 questions, each with a right answer and two wrong ones");
+    }
+    // vagy is "or" between two things and "you are" elsewhere. The app tells them apart by a word after it.
+    for (const l of s.lines) if (/[^\s,.!?] vagy [^\s]/i.test(l.hu) !== / or /i.test(l.en) && /vagy/i.test(l.hu)) bad(no, l.at, `"vagy" would be read the wrong way in "${l.hu}": put a comma or the end after "you are"`);
     const lines = [...s.said, ...s.heard];
     if (!lines.length) bad(no, s.at, "has no lines");
     s.uses = new Set();
@@ -75,10 +70,12 @@ for (const level of map) {
     for (const l of s.said) { if (said.has(l.hu) && s.kind !== "c" && s.kind !== "b") bad(no, l.at, `"${l.hu}" was already said in ${said.get(l.hu)}`); said.set(l.hu, `${no} ${s.id}`); }
     all.push(s);
   }
+  if (level.stage > 2) { if (!steps.some(s => s.kind === "c") || !steps.some(s => s.kind === "t") || steps.filter(s => s.kind === "x").length < 2) bad(no, `${no}.md`, "a Level needs a chat, a story and two mixes"); }
   // T6 and T7, over each different line once
   const lines = [...new Map(steps.flatMap(s => s.said).map(l => [l.hu, l])).values()], mean = lines.reduce((a, l) => a + tok(l.hu).length, 0) / lines.length;
   const says = lines.filter(l => l.act === "say").length / lines.length;
   if (last && mean > last.mean + 0.5) bad(no, `${no}.md`, `T6 sentences grew from ${last.mean.toFixed(1)} to ${mean.toFixed(1)} words, half a word at most`);
+  if (last && mean < last.mean - 0.5) bad(no, `${no}.md`, `T6 sentences shrank from ${last.mean.toFixed(1)} to ${mean.toFixed(1)} words: too many bare lines`);
   if (says < 1 / 3) bad(no, `${no}.md`, `T7 only ${Math.round(says * 100)}% answers or statements, a third at least`);
   last = { mean };
   if (!owed && (!only || only === no)) console.log(`${no} ${level.title}: ${steps.length} steps, ${wordsOf(level).length} new words, ${lines.length} lines, ${mean.toFixed(1)} words a line, ${Math.round(says * 100)}% answers or statements`);

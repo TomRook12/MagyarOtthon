@@ -41,7 +41,8 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 2. **Reference the spec** throughout implementation; check off tasks as they complete.
 3. **Don't split `App.jsx`** into multiple files without a decision record in `docs/decisions/`.
 4. **Don't add dependencies** without discussing trade-offs first; the app is intentionally zero-dependency beyond React and Vite.
-5. **Before reading `App.jsx`**, check `docs/app-map.md` for schemas, constants, and section banner names. To jump to a specific region, `Grep` the banner text listed there rather than reading the whole file.
+5. **After writing or changing any Hungarian**, run the `hungarian-teacher` skill. Nobody fluent checks this app, so the skill is the only review. `npm run validate:curriculum` fails while a drafted Level is unreviewed.
+6. **Before reading `App.jsx`**, check `docs/app-map.md` for schemas, constants, and section banner names. To jump to a specific region, `Grep` the banner text listed there rather than reading the whole file.
 
 ## Deploy
 

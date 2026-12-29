@@ -7,7 +7,7 @@ Can: say what I think and give one good reason
 - p in-my-opinion | In my opinion, in yours | Szerinted jó ötlet?=Do you think it's a good idea?
 - w weighing-up | Weighing up | előny=advantage; hátrány=disadvantage; fontos=important; lényeg=the main point; mérlegel=weigh up; számít=matter, count; érdemes=worth (doing)
 - p worth-doing | Worth doing | Érdemes megpróbálni.=It's worth a try.
-- w reacting | Reacting | ésszerű=sensible; butaság=nonsense, silliness; jogos=justified; túlzás=exaggeration; furcsa=strange; természetes=natural; nyilvánvaló=obvious
+- w reacting | Reacting | észszerű=sensible; butaság=nonsense, silliness; jogos=justified; túlzás=exaggeration; furcsa=strange; természetes=natural; nyilvánvaló=obvious
 - w giving-reasons | Giving reasons | indok=grounds, reason; ráadásul=on top of that; egyrészt=on the one hand; másrészt=on the other hand; például=for example; hiszen=after all; tehát=so, therefore
 - p on-one-hand | On the one hand… | Egyrészt olcsó, másrészt messze van.=On the one hand it's cheap, on the other it's far.
 - chat: Does a six-year-old need a phone?

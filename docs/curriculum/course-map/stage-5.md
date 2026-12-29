@@ -75,7 +75,7 @@ Can: join a cause to what came of it
 - w weather-more | More weather | felhő=cloud; vihar=storm; villám=lightning; köd=fog; jég=ice; hőmérséklet=temperature; napsütés=sunshine
 - p because-of | Because of | Az eső miatt maradtunk.=We stayed because of the rain.
 - w seasons | Seasons | tavasz=spring; nyár=summer; ősz=autumn; tél=winter; évszak=season; hónap=month; év=year
-- w garden | In the garden | virág=flower; fű=grass; ültet=plant; öntöz=water; nő#2=grow; földieper=strawberry; méhecske=bee
+- w garden | In the garden | virág=flower; fű=grass; ültet=plant; öntöz=water; nő#2=grow; eper=strawberry; méhecske=bee
 - p the-reason-is | The reason is that | Azért nem jön, mert beteg.=The reason he's not coming is that he's ill.
 - chat: Why can't we go to the playground today?
 - story: The strawberry that nobody picked

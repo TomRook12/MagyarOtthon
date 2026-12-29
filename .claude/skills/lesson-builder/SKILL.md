@@ -41,7 +41,7 @@ node scripts/course-map.mjs find kert     # where a word lives
 
 ## 2. Write the draft
 
-Copy the shape of `docs/curriculum/lessons/2.4.md`. One file for each Level:
+One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but its chat and story are older and simpler than what is asked for here:
 
 ```
 # 3.4 Where are you going?
@@ -53,33 +53,49 @@ Copy the shape of `docs/curriculum/lessons/2.4.md`. One file for each Level:
 - built: boltba < bolt + into                  a known word with an ending already taught
 - say: Megyek a boltba! = I'm going to the shop!
 - heard: Hova mész? = Where are you going?     said by the other person, in chats and stories
+
+## c on-the-bus | On the bus | outside          each heard line, then exactly two replies the learner can choose from
+- heard: Messze van még? = Is it still far?
+- say: Nem, közel van! = No, it's near!
+- say: Igen, nagyon messze! = Yes, very far!
+
+## t the-lost-ball | The ball that went home | outside
+- heard: ...
+- question: Where was the ball? = At home / In the park / On the bus     the right answer first, in English
 ```
 
 Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look back. Lines: `tell`, `ask`, `say`, `heard`.
-Word lists are **not** repeated in the draft. They come from the map.
+Word lists are **not** repeated in the draft. They come from the map. The last part of a heading is the topic: use the Level's own, or one from an earlier Level.
 
-A Level is about 11 or 12 steps. Take the words and patterns in the map's order, and place four steps with nothing new between them:
+`form` is only for a shape that can't be worked out: `volt < van`, `vizet < víz`. If a taught ending explains it, it is `built`, and a word lesson
+can't use an ending before its pattern step. In a pattern step, show the ending on words the learner already knows well. At most 6 new shapes a step, both kinds together.
 
-> words, pattern, **mix**, words, pattern, **chat**, words, pattern, **story**, words, **mix**
+A Level is about 11 or 12 steps. Take the words and patterns in the map's order, and place a chat, a story and two mixes between them.
+Never leave more than four new steps in a row. A chat or story works best once the words and patterns it needs are in.
 
 What makes a good Level:
 
 - **Someone would say it at home.** Each line should be useful this week to a parent, child or partner. If you can't picture who says it, drop it.
+- **Write scenes, not samples.** Before each step decide who is talking, where, and what they want. `Milyen volt az új tanár, vicces?` belongs to a moment. `Az osztály nagy!` ("The class is big!") only shows a word, so
+  leave it out. Same for bare one-word lines, and for the same sentence with one word swapped.
+- **Six or so lines a step**, all different. More is not better.
 - **Bring words back on purpose.** Each new word must return within 3 steps, again within steps 4 to 10, and in 8 steps in all. Use the `owed` list.
 - **Practise endings.** Put old words in new endings: at most 3 new `built` forms a step in Stage 2, and 6 later.
 - **Answer as well as instruct.** At least a third of the lines are `say`.
 - **Grow slowly.** The average line grows by half a word at most from one Level to the next.
-- **Chats have choices.** 5 to 7 turns, two replies each, and both must make sense. Something small and funny should go wrong.
-- **Stories are 7 to 12 heard lines** from known words, with a turn near the end, and three questions.
+- **Chats have choices.** 5 to 7 turns. Both replies must make sense, and the next heard line must fit either. Something small and funny should go wrong.
+- **Stories are 7 to 12 heard lines** that tell one little story: someone wants something, it goes wrong, and it turns out near the end.
+
+**Passing the check is not the goal.** It can't tell a good line from a dull one: the first draft made with this skill passed, and was thrown away. When it passes, read the Level through as a tired parent would, and rewrite every line you wouldn't say.
+Then check each ending: vowel harmony, `-om` or `-ok`, and in the past `-tam` or `-ottam`.
 
 When a check fails, change the lines. **Never loosen a rule or a check to pass.**
 
 ## 3. Review
 
-1. Run `hungarian-teacher` over the draft.
-2. For a second reader, hand a sub-agent a **copy** with five or six planted mistakes, and don't tell it which. Read its findings critically: some will be wrong.
-   In three reviews they caught 10 of 12, and both misses were wrong word endings. So check endings yourself, one by one.
-3. List what a person must check: any line you doubt, and all new clips. Give Tom the file, and end by asking for approval.
+Always run the `hungarian-teacher` skill on a finished draft, and again after changing a line. It checks spelling, reads every line, tests a second reader
+with planted mistakes, and records the review in `docs/curriculum/lessons/reviews.json`. Without that record the Level can't be built.
+A sub-agent that only drafts must say in its report that the review is still to do. Tom is not fluent: give him the doubts, not the whole Level to check.
 
 ## 4. Build an approved Level
 
