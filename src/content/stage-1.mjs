@@ -384,7 +384,7 @@ export const WORD_LESSONS=[
   { id:"homework-words", title:"Homework words", sub:"Sitting down is half of it", words:["ulj", "szep", "nincs", "ceruzam"],
     phrases:[
       {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",clip:["homework", "sit"]},
-      {id:"p-homework-words-2",hu:"De szép maci!",pr:"de sép MO-tsi",en:"What a lovely teddy!"},
+      {id:"p-homework-words-3",hu:"Hol a ceruzám?",pr:"hol o TSE-ru-zám",en:"Where's my pencil?"},
     ] },
   { id:"i-and-you", title:"I and you", sub:"The ending says who it is", words:["en", "vagy", "vagyok", "latom", "most"],
     phrases:[
