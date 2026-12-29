@@ -62,7 +62,7 @@ None left. Tom named the third card "Practice lesson" and asked for a greyed-out
 
 ## Idea for the secret tab
 
-Tom's idea, to be specced on its own. A quick translator for the moment you need a phrase with the children. Every
+Tom's idea, now specced in [translate-tab](translate-tab.md). A quick translator for the moment you need a phrase with the children. Every
 phrase you look up is saved, and comes back in Daily practice. It is how Tom has learnt many phrases already, by
 looking one up and saying it seconds later.
 
