@@ -1,8 +1,8 @@
-// HOMEWORK · "Homework at the table" (frames: slump, look, found, cat, done). Characters come from cast.ts.
+// HOMEWORK · "Homework at the table" (frames: slump, look, give, found, cat, done). Characters come from cast.ts.
 import { ell, film, PAL as C, rect, W, type ChildMood, type Kit, type ParentMood } from "./cast";
 import { pencil, catDrawing, paper, book, milk, chair, stool, table, tableUnder } from "./props";
 
-export const homeworkScene = film("Homework at the table", ["slump", "look", "found", "cat", "done"], (k: Kit, st) => {
+export const homeworkScene = film("Homework at the table", ["slump", "look", "give", "found", "cat", "done"], (k: Kit, st) => {
   const { S } = k;
   const TABLE = { x: 200, w: 860, top: 690, apron: 22, foot: 910 }, under = tableUnder(TABLE);
 
@@ -18,7 +18,7 @@ export const homeworkScene = film("Homework at the table", ["slump", "look", "fo
 
   // ── the people, sitting behind the table, on stools; the legs show under it ──
   // Two passes, split at the table's lower edge: when the child slumps, only the upper half moves down.
-  const dad = { x: 420, y: 362, look: -1 as const, legs: { hiddenBy: "the table; drawn in the pass below it" }, mood: (st === "look" ? "unsure" : st === "found" || st === "cat" ? "happy" : "smile") as ParentMood };
+  const dad = { x: 420, y: 362, look: -1 as const, legs: { hiddenBy: "the table; drawn in the pass below it" }, mood: (st === "look" ? "unsure" : st === "give" || st === "found" || st === "cat" ? "happy" : "smile") as ParentMood };
   const kid = { x: 800, y: st === "slump" ? 610 : 520, legs: { hiddenBy: "the table; drawn in the pass below it" }, mood: (st === "slump" ? "cross" : st === "look" ? "oh" : "happy") as ChildMood };
   stool(k, 424, 896, 1.05); stool(k, kid.x, 896, 0.92);
   k.clip(rect(-20, under, W + 40, 300), () => { k.parent({ ...dad, legs: "sit" }); k.child({ ...kid, y: 520, legs: "sit" }); });
@@ -50,6 +50,13 @@ export const homeworkScene = film("Homework at the table", ["slump", "look", "fo
     k.childArm(kid, 1, { to: [902, 684], hand: "rest", elbow: "out" });
     k.parentArm(dad, -1, { to: [370, 684], hand: "flat" });
     k.parentArm(dad, 1, { to: [574, 580], hand: "point", elbow: "down", turn: 30 }); // points at the book, stops short of it
+  } else if (st === "give") {
+    // The parent hands it over, the child has not got it yet: the line is "Here's YOUR pencil!", said by the parent.
+    k.parentArm(dad, -1, { to: [370, 684], hand: "flat" });
+    pencil(k, [650, 412], -0.16, 0.99, 180); // drawn before the hand, so the fist closes over its lower half
+    k.parentArm(dad, 1, { to: [606, 556], hand: "fist", elbow: "down" });
+    k.childArm(kid, -1, { to: [676, 590], hand: "open", elbow: "down" }); // reaches for it, stops short of it
+    k.childArm(kid, 1, { to: [902, 684], hand: "rest", elbow: "out" });
   } else if (st === "found") {
     pencil(k, [946, 366], -0.32, 0.95, 196); // drawn before the hand, so the fingers close over its middle
     k.childArm(kid, 1, { to: [902, 520], hand: "grip", elbow: "out" });
