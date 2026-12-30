@@ -67,13 +67,14 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 - [x] Map changes
 - [x] Draft 4.1 and 4.2, then `hungarian-teacher`
-- [ ] Tom reads the English of 4.1 and 4.2, then of the rest
+- [x] Tom reads the English of 4.1 and 4.2, then of the rest
 - [x] Draft and review 4.3 to 4.5
 - [x] Draft and review 4.6 to 4.8, and the Look back
 - [x] `owed` list for Stage 3 down to none
 - [x] New endings in `src/shared/endings.mjs`
 - [x] Three pictures: `market`, `doctor`, `call`
-- [ ] Build and clips, once Tom approves
+- [x] Build
+- [ ] Clips
 - [ ] Every new step played at 375 x 620, with right and wrong answers. A trial build was opened and played for up to 12 screens a step; repeat on the real one
 - [ ] Docs and step counts
 
