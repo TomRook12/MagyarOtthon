@@ -26,6 +26,13 @@ const NOUN=[
   {by:"bigger",          end:/bb$/,         says:"More so than something else",        not:"more"},
   {by:"until-from",      end:/t[óő]l$/,     says:"Starting from then or there",        not:"from"},
   {by:"about-it",        end:/r[óő]l$/,     says:"About it",                           not:"off"},
+  {by:"our-your",        end:/nk$/,         says:"It's ours",                          not:"ours"},
+  {by:"our-your",        end:/t[oeö]k$/,    says:"It belongs to all of you",           not:"yours"},
+  {by:"our-your",        end:/[uü]k$/,      says:"It's theirs",                        not:"theirs"},
+  {by:"my-things",       end:/im$/,         says:"I have more than one of them",       not:"mine"},
+  {by:"my-things",       end:/id$/,         says:"You have more than one of them",     not:"yours"},
+  {by:"for-the-purpose", end:/r[ae]$/,      says:"What it's for, or when it's for",    not:"for"},
+  {by:"glad-of",         end:/n[ae]k$/,     says:"It's the thing you're pleased about",not:"to"},
   {by:"until-from",      end:/ig$/,         says:"Up to then or there, and no further",not:"until"},
 ];
 const VERB=[
@@ -53,6 +60,7 @@ const VERB=[
   {by:"if-i-were",       end:/n[ée]k$/,     says:"I would be",                         not:"i-would"},
   {by:"if-i-were",       end:/n[áé]l$/,     says:"You would be",                       not:"you-would"},
   {by:"if-i-were",       end:/n[ae]$/,      says:"He, she or it would be",             not:"they-would"},
+  {by:"could-you",       end:/n[ae]$/,      says:"Would you do it, said politely",     not:"they-would"},
   {by:"want-you-to",     end:/[oeö]n$/,     says:"What he or she should do",           not:"should"},
   {by:"politely-telling",end:/[oeö]n$/,     says:"Please do it, said politely",        not:"should"},
 ];

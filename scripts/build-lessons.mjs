@@ -160,7 +160,7 @@ for (const no of live) {
       out.CHATS.push({ ...head, audio, picture: s.scene, intro: s.intro, lines, turns: play, tonight });
       path.push(["c", s.id]);
     } else if (s.kind === "t") {
-      out.STORIES.push({ ...head, audio, picture: s.scene, lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
+      out.STORIES.push({ ...head, audio, picture: s.scene, ...(s.keys ? { keys: s.keys.map(w => wordId(w, "", s.at)) } : {}), lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
       path.push(["t", s.id]);
     } else if (s.kind === "o") {
       const frame = s.lines.find(l => l.frame)?.frame || PICTURES[s.scene]?.frames[0] || fail(`${s.at}: no picture "${s.scene}"`);

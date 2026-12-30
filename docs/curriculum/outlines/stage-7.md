@@ -2,6 +2,8 @@
 
 A plan in English for the writer. The only Hungarian here is quoted from the course map.
 
+**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `volna` is now in 7.3. The 7.4 pattern line is `Ahelyett, hogy új autót venne, megjavítja a régit.` One older child joins from this Stage.
+
 ## Across the Stage
 
 **Who appears.** Mostly the learner and their partner at the kitchen table after bedtime. The child has grown into the older child of Stage 7 (long hair, mustard hoodie), who argues well. Also Grandma, Grandpa, a teacher, a neighbour, a friend.

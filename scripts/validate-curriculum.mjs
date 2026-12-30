@@ -817,6 +817,7 @@ function validateStages() {
       for (const w of t.lean || []) if (!wordOf(w)) once(t.id, `leans on "${w}", which does not exist`);
     }
     for (const t of STORIES) {
+      for (const w of t.keys || []) if (!wordOf(w)) once(t.id, `key word "${w}" does not exist`);
       for (const l of t.lines) if (!PICTURES[t.picture]?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in picture "${t.picture}"`);
       for (const a of t.ask) if (new Set([a.right, ...a.wrong]).size !== a.wrong.length + 1) once(t.id, `"${a.q}" repeats an answer`);
     }

@@ -37,6 +37,7 @@ export function readLesson(no, bad = () => {}) {
     else if ((m = line.match(/^- gap: (\S+) \/ (.+)$/))) step.gaps.push([m[1], m[2].split(" / ")]);   // the small word to leave out, and wrong choices
     else if ((m = line.match(/^- pair: (.+?) > (.+)$/))) step.pairs.push([m[1], m[2]]);
     else if ((m = line.match(/^- lean: (.+)$/))) step.lean = m[1].split(" / ");   // Your own words: known words to lean on
+    else if ((m = line.match(/^- keys: (.+)$/))) step.keys = m[1].split(" / ");   // Story: known words to retell it with
     else if ((m = line.match(/^- (note|intro|sub|scene|place|prompt): (.+)$/))) step[m[1]] = m[2];
     else bad(at, `can't read "${line}"`);
   });

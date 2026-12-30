@@ -2,6 +2,8 @@
 
 A plan for the lesson writer, not a draft. Dialogue is in English. Hungarian is quoted from the course map only.
 
+**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `rám` is now in 6.6 and `egyszerű` in 6.10. The 6.1 thread line is `mesét olvastam`. 6.8 stays in a village.
+
 ## Across the Stage
 
 - **Who appears:** you (one parent), your partner, the child, grandma and grandpa, the neighbour, a teacher, the dog and the cat.

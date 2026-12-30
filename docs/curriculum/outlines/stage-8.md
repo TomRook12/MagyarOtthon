@@ -2,6 +2,8 @@
 
 > Plan only. No new Hungarian here; quoted words are from the course map. 8.13 and 8.14 were planned first, so the words of 8.1 to 8.12 have somewhere to come back.
 
+**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `annyira` moved to 8.8, `várat` is in 8.6 and `csönget` in 8.13. The 8.7 story is gentler. 8.6 uses the `phone` picture. `Az a gond, hogy egyikünk sem ér rá.` belongs in 8.14 `own-voice`.
+
 ## Across the Stage
 
 **Who appears.** Mum and Dad (the learner is the one being spoken to), the child, Grandma, Grandpa, two friends (long red hair; glasses and pink jumper), a neighbour who calls round in slippers, the teacher.
@@ -209,10 +211,10 @@ Goes wrong: the child announces loudly that the boiler has a sticker saying who 
 8. "Will you come?": tomorrow / now.
 The small hitch: the line drops mid-sentence and you ring straight back. Ends quietly, with a time agreed.
 
-**Story** (The letter that was never posted). (1) Grandma fell out with her sister years ago. (2) She wrote to her and kept the letter. (3) Pride, and then time, stopped her. (4) The sister is ill, then has died. (5) Grandma reads the letter at the graveside. (6) The sister's daughter brings a box: there is an unposted letter to Grandma too.
+**Story** (The letter that was never posted). (1) Grandma fell out with her sister years ago. (2) She wrote to her and kept the letter in a drawer. (3) Pride, and then time, stopped her. (4) The child finds it, stamped and never sent. (5) They post it at last. (6) The sister rings: she has a letter in her own drawer too. They agree to meet. Nobody dies in this story (Tom asked for a gentler one).
 - Who was the letter for? = Grandma's sister / Grandpa / A teacher
 - Why wasn't it posted? = Pride and time / No stamp / It was lost
-- What was in the box? = A letter to Grandma / Money / A photo of a dog
+- What did the sister have? = A letter to Grandma / A photo of a dog / A new house
 
 **Your own words:** scene `night`; "A friend has had a hard week. Tell them you're there." Lean: `együttérzés` / `gyász` / `átérez`.
 

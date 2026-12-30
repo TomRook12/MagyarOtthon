@@ -68,7 +68,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 - [x] Draft and review 5.1 to 5.4. Approved by Tom 2026-12-30
 - [x] Draft and review 5.5 to 5.7
 - [x] Draft and review 5.8 to 5.10, and the Look back
-- [ ] Check for two joined ideas added to `check-lessons.mjs`
+- [x] Joined ideas counted in `check-lessons.mjs`. A count, not a rule: 5.2, 5.8, 5.9 and 5.10 are under a third, and Tom approved them so
 - [ ] `owed` list for Stage 4 down to none
 - [ ] New endings, build, clips, two pictures
 - [ ] Every new step played at 375 x 620, with right and wrong answers

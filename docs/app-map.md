@@ -317,7 +317,7 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 
 // STORIES[]: listen first, then questions
 { id, audio:"s2", title, sub, topic, scene, lines:[{ id, who:"parent" | "child", name?, frame, hu, pr, en }],
-  ask:[{ q, right, wrong:[…] }] }
+  ask:[{ q, right, wrong:[…] }], keys?:[word ids] }   // `keys`, from Stage 6: words to retell the story with, on its last screen
 
 // TALKS[]: your own words. `lean`: ids of known words to lean on. The learner marks it: wordLessons[id].mark is "could", "nearly" or "not-yet"
 { id, audio:"s4", title, sub, topic, picture, prompt, lean:[…], lines:[{ id, part:"short" | "full", frame, who, hu, pr, en }] }

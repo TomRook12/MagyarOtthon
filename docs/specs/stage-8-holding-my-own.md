@@ -1,6 +1,6 @@
 # Spec: Stage 8, "Holding my own"
 
-> **Status:** Draft
+> **Status:** In Progress (plan approved by Tom 2026-12-30)
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -68,6 +68,8 @@ Rule T3 judges a word at the end of the *next* Stage. Stage 8 has none, so today
 | 8.13 Telling it well | Past told in the present | The learner's own story, polished over three steps |
 | 8.14 At home in it | Everything at once | Bedtime again, as in Stage 1, in full Hungarian |
 
+**Decided by Tom:** the 8.7 story is gentler. Two sisters who fell out each kept a letter, and they meet again. Nobody dies in the story.
+
 **Tone.** The usual rule says something small and funny should go wrong. **8.7 is exempt.** It teaches what to say to someone grieving:
 short, plain, tested phrases. Its lines are never offered as "say this tonight".
 
@@ -84,7 +86,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Implementation tasks
 
-- [ ] Map changes
+- [x] Map changes
 - [ ] T3 for the last Stage, shown to fail first
 - [ ] Draft the chats and stories of 8.13 and 8.14 in outline
 - [ ] Draft and review 8.1 to 8.5

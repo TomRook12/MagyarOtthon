@@ -81,7 +81,7 @@ Can: say how something made me feel, and why
 - w body-and-mood | It shows | elpirul=blush; remeg=tremble; sóhajt=sigh; könny=tear; szív=heart; dobog=beat, thump; gyomor=stomach
 - w describing-mood | Shades of mood | meglepett=surprised; zavarban van=be embarrassed; megkönnyebbül=be relieved; kimerült=exhausted; elégedett=satisfied; feszült=tense; kíváncsiság=curiosity
 - p as-if | As if | Úgy nézett rám, mintha nem értené.=She looked at me as if she didn't understand.
-- extra: mintha=as if
+- extra: mintha=as if; rám=at me, onto me
 - chat: Are you all right? You've gone quiet
 - story: The loudest heart in the school play
 
@@ -140,7 +140,7 @@ Can: explain how something is done, step by step
 - w craft | By hand | varr=sew; köt=knit, tie; fonal=yarn; tű=needle; anyag=material, fabric; minta=pattern, sample; hajtogat=fold
 - w tech-help | When it won't work | jelszó=password; letölt=download; frissít=update; gép=machine; működik=work, function; akkumulátor=battery; újraindít=restart
 - p by-doing | By doing it | Gyakorlással megtanulod.=You'll learn it by practising.
-- extra: gyakorlás=practice
+- extra: gyakorlás=practice; egyszerű=simple
 - chat: Grandma's recipe, with no quantities
 - story: The scarf that never ended
 

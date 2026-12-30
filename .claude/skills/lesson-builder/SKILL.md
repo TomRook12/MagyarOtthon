@@ -64,6 +64,7 @@ One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but i
 ## t the-lost-ball | The ball that went home | outside
 - heard: ...
 - question: Where was the ball? = At home / In the park / On the bus     the right answer first, in English
+- keys: labda / utca / kutya                                              from Stage 6: 3 to 5 known words to retell it with
 ```
 
 Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look back, `o` your own words. Lines: `tell`, `ask`, `say`, `heard`.

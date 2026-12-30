@@ -1,6 +1,6 @@
 # Spec: Stage 6, "Telling it properly"
 
-> **Status:** Draft
+> **Status:** In Progress (plan approved by Tom 2026-12-30)
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -18,7 +18,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-6.md);
 - [ ] Eleven Levels. From here "Your own words" is a retelling of three sentences or more
 - [ ] Each story can be retold from its pictures or from four key words
 - [ ] Word order taught as meaning: the learner chooses between two correct orders, and hears what each one stresses
-- [ ] The threads reach their Stage 6 line: `Még aludt, amikor hazaértem.`, `Miután megvacsoráztunk, meséltem neki.`, `Azt mondta, hogy fáj a hasa.`
+- [ ] The threads reach their Stage 6 line: `Még aludt, amikor hazaértem.`, `Miután megvacsoráztunk, mesét olvastam.`, `Azt mondta, hogy fáj a hasa.`
 - [ ] Look back at the end: one evening told from start to finish
 
 ### Out of scope
@@ -64,11 +64,11 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Implementation tasks
 
-- [ ] Map changes
+- [x] Map changes
 - [ ] Draft and review 6.1 to 6.3. Word order gets a second review of its own
 - [ ] Draft and review 6.4 to 6.7
 - [ ] Draft and review 6.8 to 6.11, and the Look back
-- [ ] Key words for retelling in the draft format
+- [x] Key words for retelling in the draft format, and a last story screen that uses them
 - [ ] `owed` list for Stage 5 down to none
 - [ ] New endings, build, clips, pictures
 - [ ] Every new step played at 375 x 620, with right and wrong answers
@@ -77,7 +77,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 ## Open questions
 
 - Is there a Hungarian picture book at home? 6.5 could lead up to its words. *Tom*
-- Where did the grandparents grow up, town or village? It sets 6.8. *Tom*
+- ~~Where did the grandparents grow up?~~ Tom: it doesn't matter, a village is fine
 
 ## Acceptance criteria
 

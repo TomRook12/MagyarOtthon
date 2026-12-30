@@ -11,6 +11,7 @@ const args = process.argv.slice(2), owed = args[0] === "owed", only = owed ? arg
 const KINDS = { w: "Words", p: "Pattern", x: "Mix", m: "Scene", c: "Chat", t: "Story", b: "Look back", o: "Your own words" };
 const RETURNS = 8;                                  // T3: a new word is met again in this many later steps
 const maxBuilt = stage => stage === 2 ? 3 : 6;      // new word-plus-ending forms in one step
+const JOINERS = new Set("ha hogy mert ezért azért aki akit akinek ami amit ahol ahova amikor miután mielőtt amíg mire mintha viszont csakhogy különben mégis mégsem hanem bár pedig ahogy mióta hátha".split(" "));
 const MAX_SHAPES = 6;                                // and in all, with the forms taught by name
 const problems = [], bad = (level, where, text) => problems.push({ level, line: `${where}: ${text}` });
 
@@ -59,6 +60,8 @@ for (const level of map) {
       if (s.heard.length < fig.story[0] || s.heard.length > fig.story[1]) bad(no, s.at, `a story has ${fig.story.join(" to ")} heard lines, this has ${s.heard.length}`);
       if (s.questions.length !== 3 || s.questions.some(q => q.answers.length !== 3)) bad(no, s.at, "a story needs 3 questions, each with a right answer and two wrong ones");
     }
+    if (s.kind === "t" && level.stage > 5 && !(s.keys?.length >= 3 && s.keys.length <= 5)) bad(no, s.at, "a story needs 3 to 5 key words to retell it with (keys: a / b / c)");
+    for (const w of s.keys || []) if (!known.has(w.toLowerCase())) bad(no, s.at, `"${w}" is not known yet, so it can't be a key word`);
     if (s.kind === "o") {
       const count = act => s.lines.filter(l => l.act === act).length;
       if (!s.prompt || !s.scene) bad(no, s.at, "Your own words needs a prompt and a scene");
@@ -93,7 +96,9 @@ for (const level of map) {
   if (last && mean < last.mean - 0.5) bad(no, `${no}.md`, `T6 sentences shrank from ${last.mean.toFixed(1)} to ${mean.toFixed(1)} words: too many bare lines`);
   if (says < 1 / 3) bad(no, `${no}.md`, `T7 only ${Math.round(says * 100)}% answers or statements, a third at least`);
   last = { mean };
-  if (!owed && (!only || only === no)) console.log(`${no} ${level.title}: ${steps.length} steps, ${wordsOf(level).length} new words, ${lines.length} lines, ${mean.toFixed(1)} words a line, ${Math.round(says * 100)}% answers or statements`);
+  // Two ideas in one line, by its joining word. From Stage 5 about a third is the aim. A count, not a rule: a Level about dates has fewer.
+  const joined = level.stage > 4 ? `, ${Math.round(lines.filter(l => tok(l.hu).some(t => JOINERS.has(t))).length / lines.length * 100)}% join two ideas` : "";
+  if (!owed && (!only || only === no)) console.log(`${no} ${level.title}: ${steps.length} steps, ${wordsOf(level).length} new words, ${lines.length} lines, ${mean.toFixed(1)} words a line, ${Math.round(says * 100)}% answers or statements${joined}`);
 }
 // A Level is judged by what came before it, so one drafted ahead of its turn can't be.
 for (const no of drafted()) if (!read.has(no)) bad(no, `${no}.md`, `not checked: draft ${map.find((l, i) => l.stage > 2 && i < map.findIndex(x => x.no === no) && !read.has(l.no))?.no || "the Levels before it"} first`);

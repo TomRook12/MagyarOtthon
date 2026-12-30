@@ -31,6 +31,7 @@ Can: admit one thing and still hold to another
 Can: say what would have been better, without a quarrel
 - w regrets | Looking back | megbánás=regret, remorse; elszalaszt=miss (a chance); kár=pity, damage; hibázik=make a mistake; jóvátesz=make amends; utólag=afterwards, in hindsight; belátás=insight
 - p should-have | Should have | Meg kellett volna kérdeznem.=I should have asked.
+- extra: volna=would have (after a past verb)
 - w what-went-wrong | What went wrong | félresikerül=go wrong; összekever=mix up; elront=spoil, ruin; lemarad=fall behind, miss; rosszkor=at the wrong time; figyelmetlen=careless; megelőz=prevent, overtake
 - p would-have | Would have | Segítettem volna, ha szólsz.=I'd have helped if you'd said.
 - w apologising | Saying sorry properly | bocsánatkérés=apology; elnézést=excuse me; őszinte=sincere; haragszik=be angry; megbánt=hurt (feelings); szándék=intention; sértő=hurtful
@@ -48,7 +49,7 @@ Can: talk through a budget and a big purchase
 - p as-much-as | As much as | Annyit költünk, amennyit keresünk.=We spend as much as we earn.
 - extra: amennyi=as much as; annyi=so much
 - w buying-things | A big purchase | minőség=quality; árengedmény=price reduction; garancia=guarantee; használt=second-hand, used; megéri=be worth it; összehasonlít=compare; pazarlás=waste
-- p rather-than | Rather than | Ahelyett, hogy megvennénk, kérjük kölcsön!=Instead of buying it, let's borrow it!
+- p rather-than | Rather than | Ahelyett, hogy új autót venne, megjavítja a régit.=Instead of buying a new car, he's mending the old one.
 - extra: ahelyett=instead of (doing)
 - w needs-wants | Need it or want it? | szükség=need; szükséges=necessary; felesleges=unnecessary; nélkülöz=go without; megengedhet=can afford; ár=price; érték=value
 - chat: Do we need a new car?

@@ -1,6 +1,6 @@
 # Spec: Stage 7, "What I think"
 
-> **Status:** Draft
+> **Status:** In Progress (plan approved by Tom 2026-12-30)
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -67,7 +67,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Implementation tasks
 
-- [ ] Map changes
+- [x] Map changes
 - [ ] Draft and review 7.1 to 7.4
 - [ ] Draft and review 7.5 to 7.8
 - [ ] Draft and review 7.9 to 7.12, and the Look back
@@ -78,7 +78,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Open questions
 
-- Does the child in the pictures grow up from here? The plan says so, but every scene with an older child is new drawing. **I suggest one new character, used only from Stage 7.** *Tom*
+- ~~Does the child grow up from here?~~ Tom: yes, one new older child, used only from Stage 7
 - Which of these does your family really talk about? A Level nobody would use should be swapped, not taught. *Tom, with approval*
 
 ## Acceptance criteria

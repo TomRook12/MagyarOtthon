@@ -32,10 +32,10 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [stage-2-asking-and-answering](stage-2-asking-and-answering.md) | In Progress | 5/10 | Part B of the path to B2: the other 41 steps of Stage 2, in four Levels, with Look back and audio downloads by Stage | Built, with Stage 3; Hungarian checked by AI only. Tom to try it |
 | [stages-4-to-8-groundwork](stages-4-to-8-groundwork.md) | In Progress | 9/10 | What Stages 4 to 8 share: three tool faults fixed, "Your own words", another adult voice, rule figures by Stage, order of work | Lessons loaded by Stage |
 | [stage-4-getting-things-done](stage-4-getting-things-done.md) | In Progress | 9/12 | Shop, doctor, school gate, a call to grandma. School gate moves earlier, and four missing patterns are added | Approved and built. Clips are being made, then play every step |
-| [stage-5-why-if-because](stage-5-why-if-because.md) | In Progress | 4/9 | Explain, promise, bargain, comfort: joined sentences | All ten Levels drafted and reviewed. 5.1 to 5.4 are in the app on the branch; 5.5 to 5.10 wait for Tom |
-| [stage-6-telling-it-properly](stage-6-telling-it-properly.md) | Draft | 0/9 | Tell a story, pass on what was said, plan a trip | Tom to approve |
-| [stage-7-what-i-think](stage-7-what-i-think.md) | Draft | 0/8 | Give a view on family matters and back it up | Tom to approve |
-| [stage-8-holding-my-own](stage-8-holding-my-own.md) | Draft | 0/11 | Adult conversation at normal speed, and getting round a missing word | Tom to approve |
+| [stage-5-why-if-because](stage-5-why-if-because.md) | In Progress | 5/9 | Explain, promise, bargain, comfort: joined sentences | All ten Levels drafted and reviewed. All approved and in the app on the branch. Clips and a play-through next |
+| [stage-6-telling-it-properly](stage-6-telling-it-properly.md) | In Progress | 2/9 | Tell a story, pass on what was said, plan a trip | Plan approved. Drafting 6.1 |
+| [stage-7-what-i-think](stage-7-what-i-think.md) | In Progress | 1/8 | Give a view on family matters and back it up | Plan approved. After Stage 6 |
+| [stage-8-holding-my-own](stage-8-holding-my-own.md) | In Progress | 1/11 | Adult conversation at normal speed, and getting round a missing word | Plan approved. After Stage 7 |
 | [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md) | In Progress | 4/9 | Ten new scenes and nine new people for the grown-up conversations, each with a concept picture | Stage 4 scenes drawn. Stage 5 next: `restaurant`, `birthday` |
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
 | [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |

@@ -3040,8 +3040,18 @@ function ChatPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
 }
 
 // ── Story: listen to it all, answer three questions, then read it back.
+// Known words to lean on when the learner speaks freely. Tap one to hear it.
+function LeanWords({ids,title,disabled}){
+  return <div>
+    <div style={{fontSize:15,color:C.sub,marginBottom:6}}>{title}</div>
+    <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+      {ids.map(getWord).map(w=><button key={w.id} disabled={disabled} onClick={()=>playWord(w)} style={{minHeight:44,border:"none",borderRadius:14,background:C.mustard,color:C.text,padding:"6px 14px",fontFamily:"inherit",textAlign:"left",cursor:"pointer"}}>
+        <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{w.hu}</span><span style={{display:"block",fontSize:13}}>{w.en}</span></button>)}
+    </div>
+  </div>;
+}
 function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
-  const [phase,setPhase]=useState("intro");  // intro, listen, ask, read, done
+  const [phase,setPhase]=useState("intro");  // intro, listen, ask, read, tell (from Stage 6), done
   const [i,setI]=useState(0);
   const [sel,setSel]=useState(null);
   const [res,setRes]=useState(null);
@@ -3056,10 +3066,11 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   // Starts once the listening screen is up: leaving the screen before it stops all sound.
   useEffect(()=>{if(!round)return;playing.current=true;say(0);return()=>{playing.current=false;};},[round]);
   const stop=()=>{playing.current=false;stopAudio();};
+  const finish=()=>{stop();statsApi.finishStep("t",item.id);setPhase("done");};
   const [held,setHeld]=useState(false);   // stopped part way by Report
   const carryOn=()=>{setHeld(false);playing.current=true;say(i);};
   const report=()=>{if(playing.current)setHeld(true);stop();onReport([`Story: ${item.title} (${item.id})`,`Step: ${phase}`,...(phase==="listen"?[`Line: ${line.id}, "${line.hu}"`]:phase==="ask"?[`Question: ${asks[i]?.q}`]:[])]);};
-  const ctx={onExit,onReport:report,huVoiceAvail,auto:true,filled:{intro:0,listen:2,ask:3+Math.min(i,2),read:6,done:6}[phase]};
+  const ctx={onExit,onReport:report,huVoiceAvail,auto:true,filled:{intro:0,listen:2,ask:3+Math.min(i,2),read:6,tell:6,done:6}[phase]};
   if(phase==="intro")return <StepIntro kind="t" item={item} ctx={ctx} onStart={listen}/>;
   if(phase==="listen")return <LessonFrame key="listen" ctx={ctx} stage={<Stage moment={scene} frame={line.frame}/>}
     footer={<div style={{display:"flex",gap:10}}>
@@ -3083,7 +3094,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
       <Result res={res} note={a.right}/>
     </LessonFrame>;
   }
-  if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();statsApi.finishStep("t",item.id);setPhase("done");}} style={bigBtn("primary")}>{BUTTON.next}</button>}>
+  if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();if(item.keys)setPhase("tell");else finish();}} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Tap a line, then say it too.</div>
     {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
       <span style={{flex:1,minWidth:0}}>
@@ -3091,6 +3102,12 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
         <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||PEOPLE.parent.name}: {l.en}</span>
       </span><SpeakerIcon/>
     </button>)}
+  </LessonFrame>;
+  if(phase==="tell")return <LessonFrame key="tell" ctx={ctx} stage={<Stage moment={scene} frame={item.lines[0].frame}/>}
+    footer={<button onClick={finish} style={bigBtn("primary")}>I said it out loud</button>}>
+    <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>Now tell the story yourself, in three sentences or more.</div>
+    <LeanWords ids={item.keys} title="Words that will help:"/>
+    <div style={{fontSize:15,color:C.sub}}>Any words will do. It isn't scored.</div>
   </LessonFrame>;
   return <StepFinish key="done" kind="t" item={item} stats={statsApi.stats} ctx={ctx} onDone={onDone} onNext={onNext}>
     <div style={{fontSize:17,color:C.text}}>You followed a whole story in Hungarian.</div>
@@ -3141,13 +3158,7 @@ function TalkPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
         <button onClick={()=>{letGo();setPhase("compare");}} style={bigBtn(canRec?"card":"primary")}>I said it out loud</button>
       </div>}>
     <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{item.prompt}</div>
-    {item.lean&&<div>
-      <div style={{fontSize:15,color:C.sub,marginBottom:6}}>Words to lean on, if you want them:</div>
-      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-        {item.lean.map(getWord).map(w=><button key={w.id} disabled={mic!=="off"} onClick={()=>playWord(w)} style={{minHeight:44,border:"none",borderRadius:14,background:C.mustard,color:C.text,padding:"6px 14px",fontFamily:"inherit",textAlign:"left",cursor:"pointer"}}>
-          <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{w.hu}</span><span style={{display:"block",fontSize:13}}>{w.en}</span></button>)}
-      </div>
-    </div>}
+    {item.lean&&<LeanWords ids={item.lean} title="Words to lean on, if you want them:" disabled={mic!=="off"}/>}
     {mic==="recording"?<div role="status" style={{fontSize:16,fontWeight:700,color:C.red}}>Recording. It stops by itself after 30 seconds.</div>
       :<div style={{fontSize:15,color:C.sub}}>Any words will do. It isn't scored or kept.</div>}
     {err&&<div role="alert" style={{fontSize:15,fontWeight:700,color:C.text,lineHeight:1.4}}>{err}</div>}

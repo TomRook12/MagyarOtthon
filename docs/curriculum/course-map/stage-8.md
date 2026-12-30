@@ -24,7 +24,7 @@ Can: keep going when I don't know the word
 - w categories | What sort of thing | fajta=sort, kind; tárgy=object; eszköz=device, means; alak=shape, figure; méret=size; alkatrész=part, component; tulajdonság=quality, characteristic
 - p sort-of | Sort of, a kind of | Olyasmi, mint egy kanál.=It's something like a spoon.
 - extra: olyasmi=something like that
-- w checking | Checking it's landed | követhető=easy to follow; bonyolult=complicated; egyszerű=simple; pontosít=make more precise; összezavar=confuse; rávezet=lead to (an answer); találgat=guess
+- w checking | Checking it's landed | követhető=easy to follow; bonyolult=complicated; pontosít=make more precise; összezavar=confuse; rávezet=lead to (an answer); találgat=guess
 - chat: The thing, you know, for the thing
 - story: The plumber and the missing word
 
@@ -71,6 +71,7 @@ Can: sum up a long story or a talk for someone who missed it
 Can: deal with builders, offices and complaints
 - w services | Calling someone in | szolgáltatás=service; mester=master, tradesman; vízvezeték=water pipe; villanyszerelő=electrician; árajánlat=quote; kiszáll=call out, get out; javítás=repair
 - p have-someone-wait | Making someone wait | Ne várasd meg őket!=Don't keep them waiting!
+- extra: várat=keep waiting
 - w complaints | Making a complaint | reklamál=complain (as a customer); visszatérít=refund; hibás#2=defective; pótol=replace, make up for; ragaszkodik#2=insist on; ügyfélszolgálat=customer service; kártérítés=compensation
 - p it-was-promised | It was promised that | Úgy volt, hogy ma jönnek.=They were supposed to come today.
 - w offices | At the office | kérelem=application, request; díj=fee, prize; nyomtatvány=printed form; sorszám=queue number; ügyintéző=clerk; érvényes=valid
@@ -97,6 +98,7 @@ Can: support a friend and talk about something hard
 Can: talk about everyday society and what I'd change
 - w society | Society | társadalom=society; polgár=citizen; népesség=population; szegénység=poverty; támogatás=support, funding; jólét=well-being, prosperity; különbség=difference
 - p instead-it-is | Not so much… as | Nem annyira a pénz, mint inkább az idő hiányzik.=It's not so much money as time that's lacking.
+- extra: annyira=so much
 - w politics | Politics, gently | párt=political party; szavaz=vote; ellenzék=opposition; képviselő=representative, MP; demokrácia=democracy; jog=right, law; kötelesség=duty
 - p by-whom | By, on the part of | A szülők részéről nincs kifogás.=There's no objection from the parents.
 - extra: részéről=on the part of
@@ -110,7 +112,7 @@ Can: talk about everyday society and what I'd change
 Can: discuss the environment and the future with facts and feeling
 - w environment | Environment | környezetvédelem=environmental protection; éghajlat=climate; szennyezés=pollution; kibocsátás=emissions; hulladék=waste; újrahasznosít=recycle; energia=energy
 - p the-extent | To such an extent that | Annyira tönkrement, hogy kidobtuk.=It was so badly ruined that we threw it out.
-- extra: annyira=so much; tönkremegy=be ruined
+- extra: tönkremegy=be ruined
 - w wild-nature | Nature at risk | növény=plant; vadállat=wild animal; kipusztul=die out; élőhely=habitat; természetvédelem=nature conservation; termőföld=farmland; védett=protected
 - p in-order-that | For the sake of | A gyerekek érdekében csináljuk.=We do it for the children's sake.
 - extra: érdekében=in the interest of
@@ -166,7 +168,7 @@ Can: talk about ideas and values, not just things
 Can: hold a table with a story from my own life
 - w storytelling | Holding the room | hallgató=listener; részletez=go into detail; feszültség=tension; felidéz=recall; érzékeltet=convey, give a sense of; csattanó=punchline, twist; elhallgat=fall silent
 - p just-as-when | Just as, no sooner than | Alighogy leültem, csöngettek.=No sooner had I sat down than the bell rang.
-- extra: alighogy=no sooner than
+- extra: alighogy=no sooner than; csönget=ring (a bell)
 - w vivid-verbs | Verbs with a bit of life | rohan=rush; vánszorog=drag oneself along; zuhan=plummet; kúszik=crawl; kapkod=rush about; bámul=stare; üvölt=yell
 - p suddenly-present | Telling the past in the present | Egyszer csak ott áll előttem egy medve.=And all at once there's a bear standing in front of me.
 - w adventures | Adventures | kaland=adventure; izgalom=excitement; balszerencse=bad luck; váratlan=unexpected; menekül=flee; megúszik=get away with; kiút=way out
@@ -184,4 +186,4 @@ Can: spend a whole evening in Hungarian
 - w goodnight | Goodnight, properly | elbúcsúzik=say farewell; hajnal=dawn; éjfél=midnight; ébren=awake; hold=moon; betakar=tuck (someone) in; lekapcsol=switch off (a light)
 - p own-voice | In your own words | Még mindig azt gondolom, hogy jobb lett volna otthon maradni.=I still think it would have been better to stay at home.
 - chat: One evening, no English
-- story: Bedtime again, sixteen hundred words later
+- story: Bedtime again, two thousand words later
