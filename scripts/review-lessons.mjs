@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { drafted, fingerprint, isApproved, isReviewed, lessonFile, readLesson, reviews, REVIEWS } from "./lesson-format.mjs";
+import { drafted, englishOf, fingerprint, isApproved, isReviewed, lessonFile, readLesson, reviews, REVIEWS } from "./lesson-format.mjs";
 import { readMap, wordsOf } from "./course-map.mjs";
 
 const [cmd, no, ...rest] = process.argv.slice(2);
@@ -64,7 +64,7 @@ else if (cmd === "pass") {
   if (found.length) { console.error(found.join("\n")); process.exit(1); }
   designOk(no);
   if (!rest[0]) { console.error('Say what was checked: pass 3.1 "teacher: ...; endings: ..."'); process.exit(1); }
-  const all = { ...reviews(), [no]: { fingerprint: fingerprint(no), date: new Date().toISOString().slice(0, 10), by: "AI", what: rest.join(" "), ...(isApproved(no) ? { approved: reviews()[no].approved } : {}) } };
+  const all = { ...reviews(), [no]: { fingerprint: fingerprint(no), date: new Date().toISOString().slice(0, 10), by: "AI", what: rest.join(" "), ...(isApproved(no) ? { approved: reviews()[no].approved, read: reviews()[no].read } : {}) } };
   fs.writeFileSync(REVIEWS, JSON.stringify(Object.fromEntries(drafted().filter(n => all[n]).map(n => [n, all[n]])), null, 1) + "\n");
   console.log(`${no} recorded as reviewed`);
 } else if (cmd === "approve") {
@@ -72,6 +72,7 @@ else if (cmd === "pass") {
   designOk(no, true);
   const all = reviews();
   all[no].approved = new Date().toISOString().slice(0, 10);
+  all[no].read = englishOf(no);
   fs.writeFileSync(REVIEWS, JSON.stringify(all, null, 1) + "\n");
   console.log(`${no} recorded as approved by Tom`);
 } else {

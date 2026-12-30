@@ -55,6 +55,7 @@ export function fingerprint(no) {
   return crypto.createHash("sha256").update(text.join("\n")).digest("hex").slice(0, 16);
 }
 export const reviews = () => fs.existsSync(REVIEWS) ? JSON.parse(fs.readFileSync(REVIEWS, "utf8")) : {};
-// Tom has read the English and said yes. Only then does a Level go into the app.
-export const isApproved = no => !!reviews()[no]?.approved;
+// Tom has read the English and said yes. Only then does a Level go into the app. If the English changes, he has to read it again.
+export const englishOf = no => crypto.createHash("sha256").update(readLesson(no).flatMap(s => s.lines.map(l => l.en)).join("\n")).digest("hex").slice(0, 16);
+export const isApproved = no => { const r = reviews()[no]; return !!r?.approved && r.read === englishOf(no); };
 export const isReviewed = no => reviews()[no]?.fingerprint === fingerprint(no);
