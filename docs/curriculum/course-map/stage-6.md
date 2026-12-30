@@ -43,8 +43,8 @@ Can: put the weight on the word that matters
 ## 6.4 planning-a-trip | Planning a trip | travel
 Can: plan a journey with someone and change the plan
 - w holiday-plans | Holiday plans | nyaralás=summer holiday; utazik=travel; utazás=journey; terv=plan; tervez=plan (to do); szállás=accommodation; strand=beach, lido
-- p in-a-month | In a week, a week ago | Két hét múlva indulunk.=We're leaving in two weeks.
-- extra: múlva=in (a week's) time; ezelőtt=ago
+- p in-a-month | In a week, a week ago | Két hét#2 múlva indulunk.=We're leaving in two weeks.
+- extra: hét#2=week; múlva=in (a week's) time; ezelőtt=ago
 - w packing | Packing | bőrönd=suitcase; becsomagol=pack; útlevél=passport; fürdőruha=swimsuit; naptej=sun cream; töltő=charger; fogkrém=toothpaste
 - w landscape | Out in the country | hegy=mountain; tó=lake; folyó=river; tenger=sea; erdő=forest; sziget=island; táj=landscape
 - p by-the-time | By the time | Mire odaérünk, sötét lesz.=By the time we get there, it'll be dark.
