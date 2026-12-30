@@ -112,7 +112,7 @@ export const MOMENTS=[
     lines:[
       {id:"come",who:"parent",hu:"Gyere, menjünk haza!",pr:"DYE-re, MEN-nyünk HO-zo",en:"Come on, let's go home!",cue:"Time to go. Call them off the swing.",frame:"refuse",targets:["swing"],decoy:"egyszer"},
       {id:"last",who:"parent",hu:"Még egyszer, aztán megyünk!",pr:"még ETY-ser, OS-tán ME-dyünk",en:"One more go, then we're off!",cue:"They beg for another turn. Give in, but set a limit.",frame:"more",targets:["swing"],decoy:"haza"},
-      {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"They've lost their ball. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
+      {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"The ball has gone missing. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
       {id:"hand",who:"parent",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",cue:"Walking home now. Offer your hand.",frame:"hand",targets:["hand"],decoy:"labda"},
       {id:"wont",who:"child",hu:"Nem akarok hazamenni!",pr:"nem O-ko-rok HO-zo-men-ni",en:"I don't want to go home!"},
       {id:"where",who:"child",hu:"Hol a labda?",pr:"hol o LOB-do",en:"Where's the ball?"},
@@ -239,7 +239,7 @@ export const MOMENTS=[
     audio:"bed", hours:[[18,24],[0,5]],
     lines:[
       {id:"come",who:"parent",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",cue:"Bedtime, and they have other plans. Call them over.",frame:"refuse",targets:["bed"],decoy:"maci"},
-      {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for their teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
+      {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for the teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
       {id:"tuck",who:"parent",hu:"Takarózz be!",pr:"TO-ko-rózz be",en:"Tuck yourself in!",cue:"Teddy's in. Now the blanket.",frame:"teddy",targets:["blanket"],decoy:"maci"},
       {id:"night",who:"parent",hu:"Jó éjt!",pr:"yó éyt",en:"Goodnight!",cue:"Lights down. One last thing to say.",frame:"asleep",targets:["lamp"],decoy:"ágyba"},
       {id:"wont",who:"child",hu:"Nem vagyok fáradt!",pr:"nem VO-dyok FÁ-rott",en:"I'm not tired!"},
