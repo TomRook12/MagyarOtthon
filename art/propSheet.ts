@@ -3,7 +3,7 @@
 import { COAT, film, mix, PAL as C, people, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
 import * as p from "./props";
 
-export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call"], (k: Kit, page) => {
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant"], (k: Kit, page) => {
   k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
   // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
   const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
@@ -71,7 +71,7 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
   }
   if (page === "grown-ups") {
     const who = people(k), hands = { left: { to: [-80, 600] as [number, number], hand: "rest" as const }, right: { to: [88, 600] as [number, number], hand: "rest" as const } };
-    (["partner", "grandma", "grandpa", "doctor", "seller"] as const).forEach((n, i) => cell(`as: ${n}`, 112 + i * 214, 860, 0.8, 0, 890, () => k.parent({ as: who[n], x: 0, y: 300, look: i < 3 ? 1 : -1, mood: "smile", legs: "stand", ...hands })));
+    (["partner", "grandma", "grandpa", "doctor", "seller", "waiter", "older"] as const).forEach((n, i) => cell(`as: ${n}`, 84 + i * 152, 860, 0.62, 0, 890, () => k.parent({ as: who[n], x: 0, y: 300, look: i < 3 ? 1 : -1, mood: "smile", legs: "stand", ...hands })));
   }
   if (page === "market") {
     cell("stallPosts, stallFront, awning", 250, 460, 0.48, 350, 890, () => { p.stallPosts(k, 0, 70, 700, 640); p.stallFront(k, 18, 640, 670); p.awning(k, 0, 70, 700); });
@@ -82,5 +82,12 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
   if (page === "doctor and call") {
     cell("couch", 270, 440, 0.95, 235, 200, () => p.couch(k, 0, 0, 470)); cell("eyeChart", 640, 440, 1.2, 65, 190, () => p.eyeChart(k, 0, 0)); cell("plaster", 860, 440, 2, 0, 9, () => p.plaster(k, 0, 0));
     cell("stethoscope", 160, 880, 1.2, 0, 290, () => p.stethoscope(k, 0, 0)); cell("stethoscope, in use", 420, 880, 1.2, -60, 290, () => p.stethoscope(k, 0, 0, [-130, 200])); cell("screen", 780, 880, 0.75, 250, 380, () => p.screen(k, 0, 0, 500, 360, () => k.parent({ as: people(k).grandma, x: 250, y: 160, look: 1, mood: "happy", legs: { hiddenBy: "the screen" } })));
+  }
+  if (page === "party and restaurant") {
+    cell("balloon", 90, 300, 1.2, 0, 180, () => p.balloon(k, 0, 0, C.tomato, [20, 180])); cell("partyHat", 240, 300, 1.2, 0, 0, () => p.partyHat(k, 0, 0, C.teal));
+    (["lit", "blown", "sparks", "out"] as const).forEach((f, i) => cell(`candle "${f}"`, 390 + i * 170, 300, 1.2, 0, 0, () => p.candle(k, 0, 0, C.tomato, f)));
+    cell("present", 160, 580, 1.4, 0, 0, () => p.present(k, 0, 0, 110, C.red)); cell("tableCloth", 600, 580, 1, 240, 76, () => p.tableCloth(k, 0, 0, 480));
+    cell("plate", 140, 860, 1.2, 0, 0, () => p.plate(k, 0, 0)); cell("plate, null", 330, 860, 1.2, 0, 0, () => p.plate(k, 0, 0, null)); cell("steam", 480, 860, 1.4, 0, 0, () => p.steam(k, 0, 0));
+    cell("tumbler", 610, 860, 1.4, 0, 0, () => p.tumbler(k, 0, 0)); cell("tumbler, spilt", 820, 860, 1.2, 0, 0, () => p.tumbler(k, 0, 0, true)); cell("pad", 980, 860, 1.3, 0, 38, () => p.pad(k, 0, 0));
   }
 });

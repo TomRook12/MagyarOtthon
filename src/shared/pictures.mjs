@@ -174,6 +174,24 @@ export const PICTURES={
       sun:"The rain has stopped and the sun shines in the window. The child smiles in the yellow coat, ready to go.",
     },
   },
+  birthday:{
+    art:"birthday", frames:["cake","blow","relight","present"],
+    alt:{
+      cake:"Grandpa sits at a table in a paper hat, laughing, behind a cake with one candle. A parent and a child stand beside him. There are balloons.",
+      blow:"Grandpa blows at the candle, and its flame leans over. The parent and the child laugh.",
+      relight:"The candle is burning again, with sparks. Everyone is surprised, and the child points up.",
+      present:"The child has put a wrapped present on the table. Grandpa laughs. The candle is still burning.",
+    },
+  },
+  restaurant:{
+    art:"restaurant", frames:["order","hot","spill","bill"],
+    alt:{
+      order:"A parent and a child sit at a table with a checked cloth and empty plates. The child points at the waiter, who holds a notepad.",
+      hot:"The food has come. Steam rises from the child's plate, and the child leans back with an open mouth.",
+      spill:"The glass has fallen over and there is water on the table. The parent, the child and the waiter all look surprised.",
+      bill:"The plates are empty and there are coins on the table. The waiter smiles and holds the notepad.",
+    },
+  },
   market:{
     art:"market", frames:["choose","weigh","pay","home"],
     alt:{

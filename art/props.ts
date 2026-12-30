@@ -835,6 +835,55 @@ export const screen = (k: Kit, x: number, y: number, w: number, h: number, view:
   k.box([[x - 20, y - 20], [x + w + 20, y - 20], [x + w + 20, y + h + 20], [x - 20, y + h + 20]], 2);
 };
 
+// ── A BIRTHDAY ──
+
+// A balloon. (x, y): its middle. to: where the string ends.
+export const balloon = (k: Kit, x: number, y: number, c: string, to: P) => {
+  k.L(sm([[x, y + 56], [x + 12, y + 120], to], false), 1.6); k.S(ell(x, y, 42, 52), c); k.S([[x - 8, y + 60], [x + 8, y + 60], [x, y + 48]], c);
+  k.S(ell(x - 14, y - 18, 8, 13, 0.3), mix(c, C.white, 0.55)); k.Q(ell(x, y, 42, 52, 0, 26).slice(12, 26), 1.7);
+};
+// A paper hat. (x, y): the middle of its rim.
+export const partyHat = (k: Kit, x: number, y: number, c: string) => {
+  k.S([[x - 40, y], [x + 40, y - 2], [x + 4, y - 92]], c); k.S([[x - 28, y - 26], [x + 29, y - 28], [x + 22, y - 44], [x - 20, y - 42]], C.white); k.S(ell(x + 4, y - 94, 12, 12), C.mustard); k.box([[x - 40, y], [x + 40, y - 2], [x + 4, y - 92]], 1.7);
+};
+// One big candle. (x, y): its foot; the flame is 84 above, in its own pale glow. flame: burning, blown sideways, sparkling, or out with a line of smoke.
+export const candle = (k: Kit, x: number, y: number, c: string, flame: "lit" | "blown" | "sparks" | "out" = "lit") => {
+  k.S(rect(x - 8, y - 60, 16, 60), c); [14, 34].forEach((d) => k.L([[x - 8, y - d], [x + 8, y - d - 10]], 2.4, C.white)); k.box([[x - 8, y - 60], [x + 8, y - 60], [x + 8, y], [x - 8, y]], 1.4); k.L([[x, y - 60], [x, y - 68]], 2);
+  if (flame === "out") return void k.L(sm([[x, y - 72], [x + 9, y - 88], [x - 5, y - 106], [x + 7, y - 126]], false), 2.2, C.grey);
+  const dx = flame === "blown" ? 30 : 0, f = sm([[x - 11, y - 76], [x + dx, y - 114 + dx * 0.8], [x + 11 + dx * 0.3, y - 76], [x, y - 66]]);
+  k.S(ell(x + dx * 0.4, y - 86, 34, 36), mix(C.white, C.mustard, 0.12)); k.S(f, C.tomato); k.S(ell(x + dx * 0.2, y - 77, 5, 8), C.mustard); k.box(f, 1.3);
+  if (flame === "sparks") [-150, -115, -90, -65, -30].forEach((a) => { const u = Math.cos((a * Math.PI) / 180), v = Math.sin((a * Math.PI) / 180); k.L([[x + u * 42, y - 86 + v * 42], [x + u * 64, y - 86 + v * 64]], 4, C.tomato); });
+};
+// A wrapped present. (x, y): the middle of its foot. w: its width; it is 0.7 as tall, with the bow above.
+export const present = (k: Kit, x: number, y: number, w: number, c: string) => {
+  const h = w * 0.7; k.S(rect(x - w / 2, y - h, w, h), c); k.S(rect(x - 9, y - h, 18, h), C.mustard); k.box([[x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y], [x - w / 2, y]], 1.8);
+  [-1, 1].forEach((s) => { const q = ell(x + s * 19, y - h - 11, 19, 11, s * -0.35, 18); k.S(q, C.mustard); k.Q(q, 1.5); });
+};
+
+// ── THE RESTAURANT ──
+
+// A checked cloth over a table's edge. (x, y): the top left of the table top. w: the table's width.
+export const tableCloth = (k: Kit, x: number, y: number, w: number) => {
+  const q: P[] = [[x - 4, y - 2], [x + w + 4, y - 2], [x + w + 10, y + 76], [x - 10, y + 76]]; k.S(q, C.white); for (let i = 0; 6 + i * 58 + 22 < w; i++) k.S(rect(x + 6 + i * 58, y, 22, 74), C.tomato); k.box(q, 1.8);
+};
+// A plate seen from the side. (x, y): the middle of its foot. food: the colour of what is on it, null for empty.
+export const plate = (k: Kit, x: number, y: number, food: string | null = C.tomato) => {
+  if (food) { k.S(ell(x, y - 22, 44, 22), food); k.S(ell(x + 22, y - 24, 20, 14), C.leaf); }
+  k.S([[x - 72, y - 16], [x + 72, y - 16], [x + 36, y], [x - 36, y]], C.white); k.L([[x - 72, y - 16], [x - 36, y], [x + 36, y], [x + 72, y - 16]], 1.8); k.L([[x - 72, y - 16], [x + 72, y - 16]], 1.4);
+};
+// Steam above something hot. (x, y): where it rises from.
+export const steam = (k: Kit, x: number, y: number) => [-22, 0, 22].forEach((d) => k.L(sm([[x + d, y], [x + d + 9, y - 16], [x + d - 7, y - 34], [x + d + 5, y - 52]], false), 3, C.grey));
+// A tumbler. (x, y): the middle of its foot. spilt: on its side, with the water out of it to the left.
+export const tumbler = (k: Kit, x: number, y: number, spilt = false) => {
+  const water = mix(C.tile, C.white, 0.15), glass = mix(C.tile, C.white, 0.7);
+  if (spilt) { k.S(ell(x - 74, y - 3, 78, 9), water); k.Q(ell(x - 74, y - 3, 78, 9, 0, 24), 1.4); const g: P[] = [[x - 8, y - 42], [x + 54, y - 36], [x + 54, y - 6], [x - 8, y]]; k.S(g, glass); return k.box(g, 1.7); }
+  const g: P[] = [[x - 21, y - 62], [x + 21, y - 62], [x + 15, y], [x - 15, y]]; k.S(g, glass); k.S([[x - 19, y - 42], [x + 19, y - 42], [x + 15, y], [x - 15, y]], water); k.box(g, 1.7);
+};
+// The waiter's order pad, lines and never words. (x, y): its middle.
+export const pad = (k: Kit, x: number, y: number) => {
+  k.S(rect(x - 30, y - 42, 60, 80), C.white); k.S(rect(x - 30, y - 42, 60, 12), C.tomato); [-14, 2, 18].forEach((d) => k.L([[x - 20, y + d], [x + 18, y + d]], 1.2)); k.box([[x - 30, y - 42], [x + 30, y - 42], [x + 30, y + 38], [x - 30, y + 38]], 1.5);
+};
+
 // ── SIGNS ──
 
 // The three short lines by a cross child's head. (x, y): the child's face.

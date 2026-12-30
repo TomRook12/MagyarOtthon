@@ -107,7 +107,7 @@ props) and `conceptScene.ts.txt` (the frames). They are kept out of `art/` until
 - [x] Apply `cast.patch`; move people into `cast.ts` and things into `props.ts`, each with a cell on the picture sheet
 - [x] Redraw all twelve existing scenes and check that each is "same as shipped"
 - [x] Stage 4: `market`, `doctor`, `call`, 12 frames
-- [ ] Stage 5: `restaurant`, `birthday`, 8 frames
+- [x] Stage 5: `restaurant`, `birthday`, 8 frames
 - [ ] Stage 6: `suitcase`, `tale`, 6 frames
 - [ ] Stage 7: `night`, `phone`, 7 frames
 - [ ] Stage 8: `friends`, 4 frames

@@ -250,5 +250,7 @@ export const people = ({ S, L }: Kit) => {
   const seller: Adult = { cut: "short", hair: PAL.hairA, moustache: true, top: PAL.white, legs: PAL.trouser,
     over: (X) => { S(X([[-50, 150], [58, 150], [90, 366], [-84, 366]]), PAL.leaf); L(X([[-40, 104], [-48, 150], [58, 150], [48, 104]]), 3); L(X([[-48, 150], [-82, 360]]), 1.8); L(X([[58, 150], [88, 360]]), 1.8); },
     hat: (F) => { S(sm(F([[-62, -48], [-44, -92], [6, -112], [54, -92], [68, -48], [6, -58]])), PAL.teal); S(sm(F([[-84, -40], [-56, -58], [-10, -58], [-10, -46], [-58, -38]])), mix(PAL.teal, PAL.dark, 0.3)); L(F([[-62, -48], [-44, -92], [6, -112], [54, -92], [68, -48]]), 2); } };
-  return { partner, grandma, grandpa, doctor, seller };
+  const waiter: Adult = { cut: "short", hair: PAL.hairA, top: PAL.white, legs: PAL.dark, over: (X) => { S(X([[-72, 120], [-22, 104], [8, 220], [38, 104], [88, 122], [92, 300], [8, 320], [-82, 300]]), PAL.teal); S(X([[-14, 112], [8, 122], [30, 112], [30, 134], [8, 124], [-14, 134]]), PAL.red); L(X([[-22, 104], [8, 220], [38, 104]]), 1.8); [240, 274].forEach((v) => { const p = X([[8, v]])[0]; S(ell(p[0], p[1], 4.5, 4.5), PAL.mustard); }); } };
+  const older: Adult = { cut: "long", hair: PAL.hairC, top: PAL.mustard, legs: PAL.jumper, over: (X) => { S(X([[-36, 236], [44, 236], [58, 300], [-50, 300]]), mix(PAL.mustard, PAL.dark, 0.14)); L(X([[-50, 300], [-36, 236], [44, 236], [58, 300]]), 1.7); L(X([[-12, 112], [-14, 164]]), 2.4); L(X([[26, 112], [28, 164]]), 2.4); } };
+  return { partner, grandma, grandpa, doctor, seller, waiter, older };
 };
