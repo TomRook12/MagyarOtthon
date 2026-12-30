@@ -117,7 +117,7 @@ export const PICTURES={
     },
     spots:{
       curtain: {x:.01,y:.01,w:.36,h:.82,en:"the curtain"},
-      feet: {x:.27,y:.83,w:.18,h:.14,en:"the foot",frames:["behind","cat"]},
+      feet: {x:.262,y:.831,w:.136,h:.125,en:"the foot",frames:["behind","cat"]},
       cat: {x:.45,y:.72,w:.12,h:.23,en:"the cat",frames:["behind","found","swap"]},
       sofa: {x:.63,y:.5,w:.37,h:.41,en:"the sofa"},
     },

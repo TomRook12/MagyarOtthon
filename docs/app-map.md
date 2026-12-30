@@ -215,6 +215,7 @@ Stage 2 Pattern, Mix, Chat or Story (section C4). Nothing is locked; the Path on
 
 // WORD_LESSONS[]: 4 to 7 words, then a few phrases. Each word is taught in exactly one lesson.
 // A phrase `clip` is [audio folder, line id] and reuses that line's clip.
+// A phrase `note` is optional: English, 100 characters at most, shown after Check. Only for where the Hungarian and English seem to disagree.
 { id:"first-things", title:"First things", sub:"…", words:["kacsa","zokni","maci","labda","cica"],
   phrases:[ /* from another lesson */ { id:"p-here-where-1", hu:"Itt a kacsa!", pr:"itt o KO-cho", en:"Here's the duck!", clip:["bath","duck"] } ] },
 

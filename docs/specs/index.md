@@ -38,6 +38,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [stage-8-holding-my-own](stage-8-holding-my-own.md) | Draft | 0/11 | Adult conversation at normal speed, and getting round a missing word | Tom to approve |
 | [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md) | Draft | 0/9 | Ten new scenes and nine new people for the grown-up conversations, each with a concept picture | Tom to approve the people, first the partner and the older child |
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
+| [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.

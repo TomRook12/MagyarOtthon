@@ -2488,6 +2488,7 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
     <TileAnswer tiles={step.tiles} n={want.length} placed={placed} done={!!res}
       onTap={i=>{if(!full)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
     <Result res={res} note={phrase.pr}>{phrase.hu}</Result>
+    {res&&phrase.note&&<div style={{fontSize:16,color:C.text,lineHeight:1.35,textAlign:"center",paddingBottom:6}}>{phrase.note}</div>}
   </LessonFrame>;
 }
 function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
