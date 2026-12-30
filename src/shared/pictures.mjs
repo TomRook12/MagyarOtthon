@@ -1,7 +1,13 @@
 // Every picture the Path uses: one entry per Moment, keyed by the Moment's id. A picture is the art folder, the
 // frames that show it, the alt text per frame and, for a scene, the spots a child can tap. Stage content names a picture by
 // its id: a Moment (`id`, joined by src/content/index.mjs), a chat or story (`picture`), or a word (`pic`).
-// Plain data only; the pictures themselves are in public/art/<art>/ (drawn from art/).
+// The pictures themselves are in public/art/<art>/ (drawn from art/).
+// A word's picture is a close-up of one spot: this square of the scene, with a little room around the thing.
+// The draw command draws it large from art/, so it stays sharp: public/art/words/<word id>.webp.
+export function closeUp(spot,W=1080,H=1000){
+  const side=Math.min(Math.max(spot.w*W,spot.h*H)*1.2,H), at=(mid,size)=>Math.max(0,Math.min(mid*size-side/2,size-side));
+  return {x:at(spot.x+spot.w/2,W),y:at(spot.y+spot.h/2,H),side};
+}
 export const PICTURES={
   "bath-in":{
     art:"bath", frames:["refuse","curious","eyes","shampoo","in"],
@@ -65,7 +71,7 @@ export const PICTURES={
     spots:{
       swing: {x:.052,y:.282,w:.328,h:.608,en:"the swing"},
       ball: {x:.383,y:.814,w:.128,h:.142,en:"the ball",frames:["refuse","more","ball"]},
-      hand: {x:.454,y:.53,w:.12,h:.12,en:"your hand",frames:["hand","home"]},
+      hand: {x:.435,y:.53,w:.12,h:.12,en:"your hand",frames:["hand","home"]},
     },
   },
   "homework":{
