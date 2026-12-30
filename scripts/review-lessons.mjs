@@ -7,6 +7,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { drafted, fingerprint, isApproved, isReviewed, lessonFile, readLesson, reviews, REVIEWS } from "./lesson-format.mjs";
 import { readMap, wordsOf } from "./course-map.mjs";
 
@@ -17,6 +18,14 @@ function hunspell(words) {
   const r = spawnSync("hunspell", ["-i", "utf-8", "-d", "hu_HU", "-l"], { input: words.join("\n"), encoding: "utf8", env: { ...process.env, LC_ALL: "C.UTF-8" } });
   if (r.error || r.status) { console.error("The spellchecker is missing. Run: apt-get install -y hunspell hunspell-hu"); process.exit(2); }
   return [...new Set(r.stdout.split("\n").filter(w => w && !FINE.has(w.toLowerCase())))];
+}
+// No Level is reviewed or approved before it passes the design rules, so a fault is found while it is still a draft.
+function designOk(n, full) {
+  const jobs = full ? [["design-check.mjs", n]] : [["check-lessons.mjs", n], ["check-lessons.mjs", "pace", n]];
+  for (const [file, ...rest] of jobs) {
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL(file, import.meta.url)), ...rest], { encoding: "utf8", maxBuffer: 1 << 28 });
+    if (r.status) { console.error(`${n} fails the design check, so it can't be recorded:\n${r.stdout}${r.stderr}`); process.exit(1); }
+  }
 }
 const split = t => t.split(/[^\p{L}-]+/u).filter(w => w && !/^-/.test(w));
 function spell(n) {
@@ -53,12 +62,14 @@ if (cmd === "spell") {
 else if (cmd === "pass") {
   const found = spell(no);
   if (found.length) { console.error(found.join("\n")); process.exit(1); }
+  designOk(no);
   if (!rest[0]) { console.error('Say what was checked: pass 3.1 "teacher: ...; endings: ..."'); process.exit(1); }
   const all = { ...reviews(), [no]: { fingerprint: fingerprint(no), date: new Date().toISOString().slice(0, 10), by: "AI", what: rest.join(" "), ...(isApproved(no) ? { approved: reviews()[no].approved } : {}) } };
   fs.writeFileSync(REVIEWS, JSON.stringify(Object.fromEntries(drafted().filter(n => all[n]).map(n => [n, all[n]])), null, 1) + "\n");
   console.log(`${no} recorded as reviewed`);
 } else if (cmd === "approve") {
   if (!isReviewed(no)) { console.error(`${no} has not been reviewed since it was last changed`); process.exit(1); }
+  designOk(no, true);
   const all = reviews();
   all[no].approved = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(REVIEWS, JSON.stringify(all, null, 1) + "\n");

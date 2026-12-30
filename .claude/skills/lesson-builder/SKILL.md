@@ -17,10 +17,21 @@ A Level goes through four stages, and each has its own gate. Do only the ones yo
 
 | Stage | You make | Gate |
 |---|---|---|
-| 1. Map | Words and patterns, placed | `node scripts/course-map.mjs` passes, and Tom agrees to any change |
-| 2. Draft | `docs/curriculum/lessons/N.N.md` | `node scripts/check-lessons.mjs` passes |
+| 1. Map | Words and patterns, placed | `node scripts/course-map.mjs` passes, its room check included, and Tom agrees to any change |
+| 2. Draft | `docs/curriculum/lessons/N.N.md` | `node scripts/design-check.mjs N.N` says "Design OK" |
 | 3. Review | Corrected draft, recorded in `reviews.json` | `hungarian-teacher`. No speaker is available, so this is the only review. Then Tom approves |
 | 4. Build | `src/content/built/stage-N.mjs`, by script; clips; new pictures | `npm run build` passes, and the Level is played on a phone-sized screen |
+
+**Everything is proved in design. The build should never be the first to find a fault.** `design-check.mjs` runs every rule the app is held to on
+the plan and the drafts, in a trial copy, before anyone reviews or reads them. `review-lessons.mjs` won't record or approve a Level that fails.
+If a rule can only fail after the build, that is a gap in the design check: close it there first, then fix the lesson.
+
+| Part of the design check | What it proves |
+|---|---|
+| 1. The plan | Each word has one home, and each Stage has room to bring the words of the Stage before back |
+| 2. Draft rules | T1, T2, T5, T6, T7, chats, stories, pictures and frames that exist |
+| 3. Returning words | T3 by pace: each Level brings back its share of the Stage before, so nothing piles up until the Stage is finished |
+| 4. The app's rules | The app's own validator on a trial build. Only clips and approval are left for later |
 
 **Never build a draft that Tom has not approved. Say "checked by AI", never "checked by a speaker".**
 Merging to `main` publishes the app: ask each time.
@@ -30,7 +41,8 @@ Merging to `main` publishes the app: ask each time.
 ```bash
 node scripts/course-map.mjs level 3.2     # what to teach, and what must come back
 node scripts/course-map.mjs known 3.2     # every word you may use
-node scripts/check-lessons.mjs owed 3.1   # words from earlier Levels that still need more appearances
+node scripts/check-lessons.mjs pace 3.2   # this Level's share of returning words, most needed first. Works before the Level is written
+node scripts/check-lessons.mjs owed 3.1   # every word from earlier Levels that still needs more appearances
 node scripts/course-map.mjs find kert     # where a word lives
 ```
 
@@ -85,7 +97,10 @@ What makes a good Level:
 - **Write scenes, not samples.** Before each step decide who is talking, where, and what they want. `Milyen volt az új tanár, vicces?` belongs to a moment. `Az osztály nagy!` ("The class is big!") only shows a word, so
   leave it out. Same for bare one-word lines, and for the same sentence with one word swapped.
 - **Six or so lines a step**, all different. More is not better.
-- **Bring words back on purpose.** Each new word must return within 3 steps, again within steps 4 to 10, and in 8 steps in all. Use the `owed` list.
+- **Bring words back on purpose.** Each new word must return within 3 steps, again within steps 4 to 10, and in 8 steps in all by the end of the next Stage.
+  **Before writing, run `pace N.N` and share its words out over your steps**: about 1.3 returns a line, in a mix, chat or story as much as in a word step.
+  One word in one step is one return, however often it is said there. Use a word of the last Stage wherever an old, easy one would do (`szomszéd` or `számla`, not
+  `kutya` and `tej` again). Stage 5 was first written on old words, and passed every other check while 192 words of Stage 4 fell short.
 - **Practise endings.** Put old words in new endings: at most 3 new `built` forms a step in Stage 2, and 6 later.
 - **Answer as well as instruct.** At least a third of the lines are `say`.
 - **Grow slowly.** The average line grows by half a word at most from one Level to the next.
@@ -116,7 +131,10 @@ Figures by Stage, agreed with Tom in `docs/specs/stages-4-to-8-groundwork.md` an
 **Passing the check is not the goal.** It can't tell a good line from a dull one: the first draft made with this skill passed, and was thrown away. When it passes, read the Level through as a tired parent would, and rewrite every line you wouldn't say.
 Then check each ending: vowel harmony, `-om` or `-ok`, and in the past `-tam` or `-ottam`.
 
-When a check fails, change the lines. **Never loosen a rule or a check to pass.**
+While writing, run `node scripts/check-lessons.mjs N.N`, which takes a second. When it passes, run `node scripts/design-check.mjs N.N`, which takes a few minutes.
+A new Level can upset the one before it, so run both without a number before you finish.
+
+When a check fails, change the lines. **Never loosen a rule or a check to pass.** If a rule seems wrong, stop and ask Tom, with the numbers.
 
 ## 3. Review
 
@@ -143,7 +161,7 @@ npm run validate:curriculum -- --verbose  # every rule, about 15 seconds
 3. A new ending needs a line in `src/shared/endings.mjs`, or "What does the ending do?" never asks about it.
 4. A new picture needs Tom's agreement, then `scene-art`, then an entry in `src/shared/pictures.mjs`.
 5. Make clips with `hungarian-voice` (`--stage sN --new`) in the background, and report any it could not verify.
-6. Run `npm run build`, then play every new step in a phone-sized browser (375 x 620) to the end. The rules can't see a blank screen.
+6. Run `npm run build`. If a rule fails here that passed in design, add it to `design-check.mjs` before anything else. Then play every new step in a phone-sized browser (375 x 620) to the end. The rules can't see a blank screen.
 7. Update the spec's tasks with `spec-tracker`, and `docs/app-map.md` if a field changed.
 
 ## Several agents at once
@@ -151,5 +169,6 @@ npm run validate:curriculum -- --verbose  # every rule, about 15 seconds
 - One agent for each Level, and each writes only its own `N.N.md`. Nobody edits the map: they report changes they want, and the main session makes them.
 - Neighbouring Levels depend on each other for returning words, so draft a Stage in order, or run the check again when all are in and fix the gaps.
 - Only the main session edits `src/content/`, `src/shared/` and `App.jsx`, and only it commits.
-- Tell each agent: the Level number, to follow this skill's parts 1 and 2 only, and to report the check's last lines, any doubtful Hungarian, and what it did not do.
+- Tell each agent: the Level number, its share of returning words, to follow this skill's parts 1 and 2 only, and to report the last lines of the design check, any doubtful
+  Hungarian, and what it did not do. A draft that fails the design check goes back to its agent; it is not a finished draft.
 - Follow Tom's `agent-job-log` skill for which model to use.

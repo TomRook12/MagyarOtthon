@@ -2,13 +2,15 @@
 //   node scripts/check-lessons.mjs          every draft
 //   node scripts/check-lessons.mjs 3.2      the same, but shows only what concerns that Level
 //   node scripts/check-lessons.mjs owed 3.2 the words that still have to come back after that Level
+//   node scripts/check-lessons.mjs pace     is each Level bringing back its share of the Stage before? Fails if one is behind
+//   node scripts/check-lessons.mjs pace 6.6 the same, and which words that Level should bring back, most needed first
 import fs from "node:fs";
 import path from "node:path";
 import { readMap, wordsOf } from "./course-map.mjs";
 import { PICTURES } from "../src/shared/pictures.mjs";
 import { DIR, drafted, figures, readLesson, tok, turnsOf } from "./lesson-format.mjs";
 
-const args = process.argv.slice(2), owed = args[0] === "owed", only = owed ? args[1] : args[0];
+const args = process.argv.slice(2), owed = args[0] === "owed", pace = args[0] === "pace", only = owed || pace ? args[1] : args[0];
 const KINDS = { w: "Words", p: "Pattern", x: "Mix", m: "Scene", c: "Chat", t: "Story", b: "Look back", o: "Your own words" };
 const RETURNS = 8;                                  // T3: a new word is met again in this many later steps
 const maxBuilt = stage => stage === 2 ? 3 : 6;      // new word-plus-ending forms in one step
@@ -26,6 +28,7 @@ const WORDS = [...(await import("../src/content/stage-1.mjs")).WORDS, ...(await 
 const keyOf = w => { const base = w.form ? WORDS.find(x => x.id === w.form) : null; if (base) return keyOf(base); const t = tok(w.hu); return keys.find(k => [k.hu, ...k.form.split(",")].some(f => tok(f).some(x => t.includes(x))))?.key; };
 WORDS.forEach(w => { const key = keyOf(w); if (key) learn(w.hu, key); });
 let last = null;
+const ending = new Map();                           // a spelling -> the pattern that taught its ending
 const read = new Set();                             // the drafts this run has judged
 for (const level of map) {
   if (!fs.existsSync(path.join(DIR, `${level.no}.md`))) {   // no draft: a built Level, or one not written yet
@@ -47,6 +50,7 @@ for (const level of map) {
     for (const b of s.built) {
       if (!known.has(b.of.toLowerCase())) bad(no, b.at, `"${b.of}" is not known yet`);
       else meant(b.of.toLowerCase(), b.twin).forEach(k => learn(b.hu, k));
+      if (!ending.has(b.hu.toLowerCase())) ending.set(b.hu.toLowerCase(), b.by);
       if (!taught.has(b.by)) bad(no, b.at, `the ending "${b.by}" is not taught yet`);
     }
     if (s.built.length > maxBuilt(level.stage)) bad(no, s.at, `${s.built.length} new word-and-ending forms, ${maxBuilt(level.stage)} at most`);
@@ -77,11 +81,11 @@ for (const level of map) {
     if (!lines.length) bad(no, s.at, "has no lines");
     if (s.scene && !PICTURES[s.scene]) bad(no, s.at, `there is no picture "${s.scene}" in src/shared/pictures.mjs`);
     for (const l of s.lines) if (l.frame && PICTURES[s.scene] && !PICTURES[s.scene].frames.includes(l.frame)) bad(no, l.at, `picture "${s.scene}" has no frame "${l.frame}"`);
-    s.uses = new Set();
+    s.uses = new Set(); s.ends = new Set();
     for (const l of lines) {
       const cold = tok(l.hu).filter(t => !known.has(t));
       if (cold.length) bad(no, l.at, `T1 not taught yet: ${cold.join(", ")} in "${l.hu}"`);
-      tok(l.hu).forEach((t, i) => meant(t, l.sense[i]).forEach(k => s.uses.add(k)));
+      tok(l.hu).forEach((t, i) => { meant(t, l.sense[i]).forEach(k => s.uses.add(k)); if (ending.has(t)) s.ends.add(ending.get(t)); });
       // The mark goes on the word itself (fél#2). A form of it (félek) is told apart by its spelling, and the app would not know it with a mark.
       tok(l.hu).forEach((t, i) => { if (l.sense[i] && !keys.some(k => k.key.endsWith(`#${l.sense[i]}`) && [k.hu, ...k.form.split(",")].some(f => tok(f).includes(t)))) bad(no, l.at, `"${t}" needs no #${l.sense[i]} in "${l.hu}"`); });
       // The article az only stands in front of a vowel. Anywhere else it is "that", and the app has to be told.
@@ -103,7 +107,7 @@ for (const level of map) {
   last = { mean };
   // Two ideas in one line, by its joining word. From Stage 5 about a third is the aim. A count, not a rule: a Level about dates has fewer.
   const joined = level.stage > 4 ? `, ${Math.round(lines.filter(l => tok(l.hu).some(t => JOINERS.has(t))).length / lines.length * 100)}% join two ideas` : "";
-  if (!owed && (!only || only === no)) console.log(`${no} ${level.title}: ${steps.length} steps, ${wordsOf(level).length} new words, ${lines.length} lines, ${mean.toFixed(1)} words a line, ${Math.round(says * 100)}% answers or statements${joined}`);
+  if (!owed && !pace && (!only || only === no)) console.log(`${no} ${level.title}: ${steps.length} steps, ${wordsOf(level).length} new words, ${lines.length} lines, ${mean.toFixed(1)} words a line, ${Math.round(says * 100)}% answers or statements${joined}`);
 }
 // A Level is judged by what came before it, so one drafted ahead of its turn can't be.
 for (const no of drafted()) if (!read.has(no)) bad(no, `${no}.md`, `not checked: draft ${map.find((l, i) => l.stage > 2 && i < map.findIndex(x => x.no === no) && !read.has(l.no))?.no || "the Levels before it"} first`);
@@ -117,7 +121,41 @@ all.forEach((s, i) => s.words.forEach(w => {
 }));
 all.forEach((s, i) => { const five = all.slice(i, i + 5); if (five.length === 5 && five.every(x => "wp".includes(x.kind))) bad(s.level, s.at, "T5 five steps in a row bring something new"); });
 
-if (owed) {
+// The pace of T3. Every word and ending of a Stage must be in 8 later steps by the end of the next Stage, so each Level of that
+// next Stage brings back an even share. A Level that falls behind fails here, while it is still a draft.
+function paceOf(no) {
+  const level = map.find(l => l.no === no), stage = map.filter(l => l.stage === level.stage), k = stage.indexOf(level) + 1;
+  const from = all.findIndex(s => s.level === stage[0].no), end = all.findLastIndex(s => s.level === no);
+  const items = all.flatMap((s, i) => map.find(l => l.no === s.level).stage !== level.stage - 1 ? [] : [
+    ...s.words.map(w => ({ name: w.hu, i, met: x => x.uses.has(w.key) })),
+    ...(s.kind === "p" && all.some(x => x.ends.has(s.id)) ? [{ name: `the ending "${s.id}"`, i, met: x => x.ends.has(s.id) }] : [])]);
+  const due = (it, upTo) => Math.max(0, RETURNS - all.slice(it.i + 1, upTo).filter(it.met).length);
+  const start = items.reduce((a, it) => a + due(it, from), 0), before = all.findIndex(s => s.level === no);
+  return { start, left: items.reduce((a, it) => a + due(it, end + 1), 0), allowed: Math.floor(start * (1 - k / stage.length)),
+    share: Math.max(0, items.reduce((a, it) => a + due(it, before), 0) - Math.floor(start * (1 - k / stage.length))),
+    words: items.map(it => ({ name: it.name, now: due(it, before), after: due(it, end + 1) })) };
+}
+if (pace) {
+  const late = [];
+  for (const no of read) {
+    if (+no.split(".")[0] < 3 || (only && no !== only)) continue;
+    const p = paceOf(no), ok = p.left <= p.allowed;
+    if (!ok) late.push(no);
+    console.log(`${no}: ${ok ? "on pace" : "BEHIND "}  the last Stage still needs ${p.left} returns, ${p.allowed} at most by now (it began with ${p.start})`);
+    if (only) {
+      const list = p.words.filter(w => w.after > 0).sort((a, b) => b.after - a.after);
+      console.log(`${no}'s share was ${p.share}. Still needed after it, most first:\n${list.map(w => `${w.name} ${w.after}`).join(", ")}`);
+    }
+  }
+  if (only && !read.has(only)) {                    // not written yet: what the writer should plan for
+    const last = [...read].at(-1), p = paceOf(last), level = map.find(l => l.no === only), stage = map.filter(l => l.stage === level.stage);
+    if (level.stage === +last.split(".")[0]) {
+      const share = Math.max(0, p.left - Math.floor(p.start * (1 - (stage.indexOf(level) + 1) / stage.length)));
+      console.log(`${only} is not written yet. Its share: ${share} returns (one word in one step is one return). Most needed first:\n${p.words.filter(w => w.after > 0).sort((a, b) => b.after - a.after).map(w => `${w.name} ${w.after}`).join(", ")}`);
+    }
+  }
+  if (late.length) { console.error(`\nBehind: ${late.join(", ")}. Bring back words of the Stage before in place of old, easy ones.`); process.exit(1); }
+} else if (owed) {
   const upTo = map.findIndex(l => l.no === only), rows = owes.filter(o => map.findIndex(l => l.no === o.level) <= upTo).sort((a, b) => b.more - a.more);
   console.log(`${rows.length} words still need ${rows.reduce((a, r) => a + r.more, 0)} more steps between them:\n${rows.map(r => `${r.w.hu} (${r.level}) ${r.more}`).join(", ")}`);
 } else {

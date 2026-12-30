@@ -22,7 +22,7 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | `src/content/` | The Path's lessons, data only, joined by `index.mjs`. `stage-1.mjs` and `stage-2.mjs` are written by hand; `built/` is made from the drafts by `node scripts/build-lessons.mjs`, never by hand |
 | `src/shared/` | Parts every screen shares: colours, wording, people, endings |
 | `docs/curriculum/course-map/` | Every word and pattern of the eight Stages, and where it is taught. `node scripts/course-map.mjs` checks it |
-| `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/check-lessons.mjs` checks them. Use the `lesson-builder` skill |
+| `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/design-check.mjs` holds them to every rule before review and build. Use the `lesson-builder` skill |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
 | `public/manifest.json` | PWA manifest |
 | `art/` | Source of the pictures and icon: shared people (`cast.ts`), shared props (`props.ts`), one file per scene. Use the `scene-art` skill to draw |

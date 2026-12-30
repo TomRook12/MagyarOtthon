@@ -22,6 +22,8 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/curriculum.confi
 const args = process.argv.slice(2);
 const only = args.includes("--track") ? args[args.indexOf("--track") + 1] : null;
 const verbose = args.includes("--verbose");
+// --design: scripts/design-check.mjs runs the same rules on drafts, in a trial copy of src/. Only what can't exist yet is left out: clips (P6) and approval (P9).
+const design = args.includes("--design"), SRC = design ? process.env.TRIAL_SRC : path.join(ROOT, "src");
 
 // LESSONS and the question engine both live in App.jsx above the STYLES banner,
 // which is JSX-free. We import the real generateQuestions rather than modelling what
@@ -32,11 +34,11 @@ const LOGIC = ["LESSONS", "generateQuestions", "QUESTION_TYPES", "getLine", "say
   "buildWordLesson", "plainTokens", "sceneEndings", "getSoundWord", "buildSoundLesson", "cutWord",
   "buildPattern", "buildMix", "endingSteps", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
 async function loadApp() {
-  const src = fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8");
-  const url = pathToFileURL(path.join(ROOT, "src/content/index.mjs")).href;
+  const src = fs.readFileSync(path.join(SRC, "App.jsx"), "utf8");
+  const url = pathToFileURL(path.join(SRC, "content/index.mjs")).href;
   // Every relative import above the banner (content and shared parts) is pointed at its real file.
   const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react";$/m, "")
-    .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "src", rel)).href)}`);
+    .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(SRC, rel)).href)}`);
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "magyar-validate-"));
@@ -849,7 +851,7 @@ function validateStages() {
 validateStages();
 
 // Lessons made from drafts: every Level is reviewed, and the app holds exactly what was reviewed.
-{
+if (!design) {
   const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/build-lessons.mjs"), "--check"], { encoding: "utf8" });
   if (run.status) run.stderr.trim().split("\n").forEach(line => note("built lessons", "P9", line));
 }
@@ -943,6 +945,7 @@ function validateSounds() {
 }
 validateSounds();
 
+if (design) { console.log("@@" + JSON.stringify(problems.filter(p => p.rule !== "P6"))); process.exit(0); }
 const byRule = problems.reduce((a, p) => ((a[p.rule] = (a[p.rule] || 0) + 1), a), {});
 const RULES = {
   R1: "lesson has a valid `rung`",

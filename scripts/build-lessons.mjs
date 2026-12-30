@@ -15,7 +15,7 @@ import { SPEAKERS } from "../src/shared/people.mjs";
 import * as s1 from "../src/content/stage-1.mjs";
 import * as s2 from "../src/content/stage-2.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = path.join(ROOT, "src/content/built");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = process.env.BUILT_DIR || path.join(ROOT, "src/content/built");
 const FIRST = { 2: "2.2" };                              // Level 2.1 is written by hand in stage-2.mjs
 const PLAIN = { á: "a", é: "e", í: "i", ó: "o", ö: "o", ő: "o", ú: "u", ü: "u", ű: "u" };
 const slug = t => t.toLowerCase().replace(/[áéíóöőúüű]/g, c => PLAIN[c]).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

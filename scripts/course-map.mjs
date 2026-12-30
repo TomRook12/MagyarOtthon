@@ -113,6 +113,15 @@ function same(lesson, plan, c) {
   return true;
 }
 
+// Is there room to bring every word back? Rule T3: 8 later steps by the end of the next Stage. Measured on Stage 4, which kept the rule:
+// a new word comes back about 3 times in its own Stage, so the next Stage owes about 5, and a line of n words can carry 0.38n returning recent words.
+const LINE = { 3: 4.6, 4: 5.8, 5: 6.2, 6: 7, 7: 7.5, 8: 8 }, OWN = 3, PER_WORD = 0.38, MAX_LINES = 9.5;
+export function roomOf(levels, n) {
+  const ls = levels.filter(l => l.stage === n), was = levels.filter(l => l.stage === n - 1).flatMap(wordsOf).length, now = ls.flatMap(wordsOf).length;
+  const steps = ls.reduce((a, l) => a + stepCount(l), 0), returns = (8 - OWN) * was + OWN * now, lines = returns / (PER_WORD * LINE[n]) / steps;
+  return { lines, share: Math.ceil((8 - OWN) * was / ls.length) };
+}
+
 const list = ws => ws.map(w => `${w.hu}${w.form ? ` (${w.form})` : ""} = ${w.en}`).join("; ");
 async function main() {
   const [cmd, arg] = process.argv.slice(2), levels = readMap();
@@ -143,6 +152,12 @@ async function main() {
     const ls = levels.filter(l => l.stage === n), words = ls.flatMap(wordsOf).length, patterns = ls.flatMap(l => l.steps).filter(s => s.kind === "p").length;
     total.words += words; total.patterns += patterns;
     console.log(`Stage ${n}: ${ls.length} Levels, ${words} new words (${total.words} in all), ${patterns} patterns${n > 2 ? `, about ${ls.reduce((a, l) => a + stepCount(l), 0)} steps` : ""}`);
+  }
+  console.log("");
+  for (let n = 3; n <= 8; n++) {
+    const { lines, share } = roomOf(levels, n);
+    console.log(`Room in Stage ${n}: ${lines.toFixed(1)} lines a step to bring every word back (${MAX_LINES} at most), and each Level owes the Stage before about ${share} returns`);
+    if (lines > MAX_LINES) bad(`Stage ${n}`, `needs ${lines.toFixed(1)} lines a step to bring its words back, ${MAX_LINES} at most: teach fewer words, or add a Level`);
   }
   if (problems.length) { console.error(`\n${problems.length} problems:\n${problems.join("\n")}`); process.exit(1); }
   console.log("\nCourse map OK");
