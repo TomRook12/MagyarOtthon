@@ -46,7 +46,7 @@ def main():
             lines[p["id"]], folder[p["id"]] = p["hu"], p["audio"]
     child, kid = set(), os.environ.get("HUNGARIAN_CHILD_VOICE_DIR")
     kid = kid and g.Voice(kid, g.CHILD_LENGTH_SCALE, g.CHILD_PITCH_UP)
-    for item in app["CHATS"] + app["STORIES"]:
+    for item in app["CHATS"] + app["STORIES"] + app["TALKS"]:
         for l in item["lines"]:
             lines[l["id"]], folder[l["id"]] = l["hu"], item["audio"]
             if l["who"] == "child":
