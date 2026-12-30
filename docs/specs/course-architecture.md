@@ -57,19 +57,19 @@ Each layer may use only the ones below it by name. A lesson says "gap question, 
 
 ### 2. The course map
 
-The map is written: **72 Levels, 10 of them in Stages 1 and 2, 1,986 words, 201 patterns, about 760 steps.** It replaces the planning figures in
+The map is written: **72 Levels, 10 of them in Stages 1 and 2, 1,993 words, 205 patterns, about 820 steps.** It replaces the planning figures in
 [path-to-b2](path-to-b2.md).
 
 | Stage | Levels | New words | Words by the end | Patterns | Steps |
 |---|---|---|---|---|---|
 | 1 First words (built) | 5 | 54 | 54 | 0 | 26 |
 | 2 Asking and answering | 5 | 70 | 124 | 15 | 50 |
-| 3 Our day | 7 | 195 | 319 | 22 | 78 |
-| 4 Getting things done | 8 | 238 | 557 | 24 | 88 |
-| 5 Why, if and because | 10 | 300 | 857 | 30 | 110 |
-| 6 Telling it properly | 11 | 348 | 1,205 | 33 | 122 |
-| 7 What I think | 12 | 370 | 1,575 | 36 | 132 |
-| 8 Holding my own | 14 | 411 | 1,986 | 41 | 153 |
+| 3 Our day | 7 | 196 | 320 | 22 | 78 |
+| 4 Getting things done | 8 | 248 | 568 | 28 | 101 |
+| 5 Why, if and because | 10 | 298 | 866 | 30 | 120 |
+| 6 Telling it properly | 11 | 348 | 1,214 | 33 | 133 |
+| 7 What I think | 12 | 369 | 1,583 | 36 | 144 |
+| 8 Holding my own | 14 | 410 | 1,993 | 41 | 167 |
 
 - A word counts once, in its dictionary form. `könyv`, `könyvet` and `könyvem` are one word.
 - Each word has exactly one home. `node scripts/course-map.mjs` fails if a word is planned twice, a step has more than

@@ -66,7 +66,7 @@ One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but i
 - question: Where was the ball? = At home / In the park / On the bus     the right answer first, in English
 ```
 
-Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look back. Lines: `tell`, `ask`, `say`, `heard`.
+Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look back, `o` your own words. Lines: `tell`, `ask`, `say`, `heard`.
 Word lists are **not** repeated in the draft. They come from the map. The last part of a heading is the topic: use the Level's own, or one from an earlier Level.
 
 Two words spelt the same: write `#2` after the second one, as in the map (`Az#2 a fiú`, `built: félek < fél#2 + i-do-you-do`). The app never shows it.
@@ -88,8 +88,29 @@ What makes a good Level:
 - **Practise endings.** Put old words in new endings: at most 3 new `built` forms a step in Stage 2, and 6 later.
 - **Answer as well as instruct.** At least a third of the lines are `say`.
 - **Grow slowly.** The average line grows by half a word at most from one Level to the next.
-- **Chats have choices.** 5 to 7 turns. Both replies must make sense, and the next heard line must fit either. Something small and funny should go wrong.
-- **Stories are 7 to 12 heard lines** that tell one little story: someone wants something, it goes wrong, and it turns out near the end.
+- **Chats have choices.** 5 to 7 turns in Stages 2 to 4, and more later (see the table). Both replies must make sense, and the next heard line must fit either. Something small and funny should go wrong.
+- **Stories are 7 to 12 heard lines** (more from Stage 5) that tell one little story: someone wants something, it goes wrong, and it turns out near the end.
+
+From Stage 4 every Level also has one **Your own words** (`o`), after its story. It brings nothing new. The learner answers a prompt aloud, then hears two model answers:
+
+```
+## o what-we-did | Your own words | home
+- sub: Say it your way
+- scene: dinner
+- prompt: Tell your partner what you all did today.        plain English, no Hungarian in it
+- lean: elpakol / együtt / utána                known words to lean on, two or three
+- short: Együtt elpakoltunk. = We tidied up together.
+- full: ... = ...                               three or four lines, more than `short`
+```
+
+Figures by Stage, agreed with Tom in `docs/specs/stages-4-to-8-groundwork.md` and held in `scripts/lesson-format.mjs`. **Never change them to make a draft pass.**
+
+| Stage | 2, 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| Words in a line, average by the end | 5.1 | 5.8 | 6.5 | 7.3 | 8 | 8.5 |
+| Longest line to build from tiles | none | 10 | 11 | 12 | 13 | 14 |
+| Chat turns | 5 to 7 | 5 to 7 | 5 to 8 | 6 to 8 | 6 to 10 | 8 to 10 |
+| Story, heard lines | 7 to 12 | 7 to 12 | 8 to 14 | 10 to 16 | 10 to 16 | 10 to 18 |
 
 **Passing the check is not the goal.** It can't tell a good line from a dull one: the first draft made with this skill passed, and was thrown away. When it passes, read the Level through as a tired parent would, and rewrite every line you wouldn't say.
 Then check each ending: vowel harmony, `-om` or `-ok`, and in the past `-tam` or `-ottam`.

@@ -1,6 +1,6 @@
 # Spec: Stage 4, "Getting things done"
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -65,7 +65,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Implementation tasks
 
-- [ ] Map changes
+- [x] Map changes
 - [ ] Draft 4.1 and 4.2, then `hungarian-teacher`, and Tom reads the English of both
 - [ ] Draft and review 4.3 to 4.5
 - [ ] Draft and review 4.6 to 4.8, and the Look back
@@ -77,8 +77,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Open questions
 
-- Is the shop in Hungary (forints, a market) or at home in Britain? **I suggest Hungary**, as a visit. *Tom*
-- Whom do you really call: a grandma, or someone else? *Tom*
+None left. The shop is a Hungarian market with forints, the suggested answer. The call is to a grandma and grandpa who are generic: they don't look like anyone real.
 
 ## Acceptance criteria
 

@@ -29,7 +29,7 @@ const SLIPS = [["ban", "ba"], ["ben", "be"], ["ba", "ban"], ["be", "ben"], ["on"
 function plant(n, dir) {
   const lines = fs.readFileSync(lessonFile(n), "utf8").split("\n"), options = [];
   lines.forEach((l, i) => {
-    const m = l.match(/^(- (?:tell|ask|say|heard)[^:]*: )(.+?)( = .+)$/);
+    const m = l.match(/^(- (?:tell|ask|say|heard|short|full)[^:]*: )(.+?)( = .+)$/);
     if (m) for (const w of split(m[2])) for (const [k, [a, b]] of SLIPS.entries())
       if (w.length > 3 && w.endsWith(a)) options.push({ line: i + 1, k, was: m[2], word: w, bad: w.slice(0, w.length - a.length) + b, head: m[1], rest: m[3] });
   });

@@ -21,7 +21,7 @@ Can: pass on what someone said, asked or wanted
 - p said-that | He said that | Azt mondta, hogy fáj a hasa.=He said his tummy hurts.
 - w rumours | Who says so? | állítólag=supposedly; szerint=according to; pletyka=gossip; elterjed=spread; részlet=detail; pontosan=exactly; félreért=misunderstand
 - p asked-whether | He asked whether | Megkérdezte, hogy jössz-e.=She asked whether you're coming.
-- w messages | Messages | üzen=send word; e-mail=email; cím=address, title; válaszol#2=reply (in writing); csatol=attach; töröl=delete, wipe; névjegy=contact
+- w messages | Messages | üzen=send word; e-mail=email; cím=address, title; válaszol#2=reply; csatol=attach; töröl=delete, wipe; névjegy=contact
 - w quarrel | A quarrel | veszekszik=quarrel; csúfol=tease, call names; megüt=hit; bánt=hurt, bother; kibékül=make up; igazság=truth, fairness; igazságos=fair
 - p told-to | She told me to | Azt kérte, hogy várjunk.=She asked us to wait.
 - chat: She said, he said
@@ -67,7 +67,7 @@ Can: tell a tale from beginning to end
 - extra: béka=frog
 - w tale-animals | Tale animals | farkas=wolf; róka=fox; medve=bear; oroszlán=lion; kígyó=snake; szamár=donkey; disznó=pig
 - p having-done | Having done it | Sírva szaladt haza.=He ran home crying.
-- extra: szalad=run (along)
+- extra: szalad=run, dash
 - chat: Tell me a story. No, a different one
 - story: The poor man and the talking frog
 
@@ -135,7 +135,7 @@ Can: explain how something is done, step by step
 - p how-to | This is how you do it | Így kell megcsinálni.=This is how you do it.
 - extra: így=like this; úgy=like that, so; valahogy=somehow
 - w recipe | A recipe | hozzávaló=ingredient; hámoz=peel; reszel=grate; gyúr=knead; sütő=oven; serpenyő=frying pan; fűszer=spice
-- p need-not | Don't have to, mustn't | Nem kell sietni, de nem szabad késni.=There's no need to hurry, but you mustn't be late.
+- p need-not | Don't have to, mustn't | Nem kell sietni, de nem szabad elkésni.=There's no need to hurry, but you mustn't be late.
 - extra: késik=be late
 - w craft | By hand | varr=sew; köt=knit, tie; fonal=yarn; tű=needle; anyag=material, fabric; minta=pattern, sample; hajtogat=fold
 - w tech-help | When it won't work | jelszó=password; letölt=download; frissít=update; gép=machine; működik=work, function; akkumulátor=battery; újraindít=restart

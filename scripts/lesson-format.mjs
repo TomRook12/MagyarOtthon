@@ -11,6 +11,11 @@ export const lessonFile = no => path.join(DIR, `${no}.md`);
 export const drafted = () => fs.readdirSync(DIR).filter(f => /^\d+\.\d+\.md$/.test(f)).map(f => f.slice(0, -3)).sort((a, b) => a.split(".")[0] - b.split(".")[0] || a.split(".")[1] - b.split(".")[1]);
 export const tok = t => t.toLowerCase().replace(/[!?.,„”"–:;]/g, " ").split(/\s+/).filter(Boolean);
 
+// Agreed figures by Stage: docs/specs/stages-4-to-8-groundwork.md. `mean` is a target for the end of the Stage, so it is only shown.
+const FIGURES = { 4: { line: 10, turns: [5, 7], story: [7, 12], mean: 5.8 }, 5: { line: 11, turns: [5, 8], story: [8, 14], mean: 6.5 }, 6: { line: 12, turns: [6, 8], story: [10, 16], mean: 7.3 },
+  7: { line: 13, turns: [6, 10], story: [10, 16], mean: 8 }, 8: { line: 14, turns: [8, 10], story: [10, 18], mean: 8.5 } };
+export const figures = stage => FIGURES[stage] || { line: Infinity, turns: [5, 7], story: [7, 12] };
+
 // "Az#2 a fiú" uses the second word spelt "az" (that), as the map marks it. Gives { place in the line: "2" }.
 const senses = hu => Object.fromEntries(hu.split(/\s+/).flatMap((t, i) => { const m = t.match(/#(\d)/); return m ? [[i, m[1]]] : []; }));
 
@@ -20,21 +25,24 @@ export function readLesson(no, bad = () => {}) {
   fs.readFileSync(lessonFile(no), "utf8").split("\n").forEach((line, i) => {
     const at = `${no}.md:${i + 1}`, step = steps.at(-1);
     if (!line.trim() || line.startsWith("# ") || line.startsWith("> ")) return;
-    const head = line.match(/^## ([wpxmctb]) ([a-z0-9-]+) \| (.+?) \| (\S+)$/);
+    const head = line.match(/^## ([wpxmctbo]) ([a-z0-9-]+) \| (.+?) \| (\S+)$/);
     if (head) return void steps.push({ kind: head[1], id: head[2], title: head[3], topic: head[4], lines: [], forms: [], built: [], questions: [], pairs: [], gaps: [], at });
     if (!step) return bad(at, "a line before the first step");
     let m;
-    if ((m = line.match(/^- (tell|ask|say|heard)(?: \[([^\]]+)\])?: (.+?) = (.+?)(?: @([a-z]+))?(?: # (.+))?$/))) step.lines.push({ act: m[1], who: m[2], hu: m[3].replace(/#\d/g, ""), sense: senses(m[3]), en: m[4], frame: m[5], note: m[6], also: [], at });
+    if ((m = line.match(/^- (tell|ask|say|heard|short|full)(?: \[([^\]]+)\])?: (.+?) = (.+?)(?: @([a-z]+))?(?: # (.+))?$/))) step.lines.push({ act: m[1], who: m[2], hu: m[3].replace(/#\d/g, ""), sense: senses(m[3]), en: m[4], frame: m[5], note: m[6], also: [], at });
     else if ((m = line.match(/^- also: (.+)$/))) step.lines.length ? step.lines.at(-1).also.push(m[1]) : bad(at, "`also` needs a line above it");
     else if ((m = line.match(/^- form: (\S+) < ([^\s#]+)(?:#(\d))? = (.+)$/))) step.forms.push({ hu: m[1], of: m[2], twin: m[3], en: m[4], at });
     else if ((m = line.match(/^- built: (\S+) < ([^\s#]+)(?:#(\d))? \+ (\S+)$/))) step.built.push({ hu: m[1], of: m[2], twin: m[3], by: m[4], at });
     else if ((m = line.match(/^- question: (.+?) = (.+)$/))) step.questions.push({ q: m[1], answers: m[2].split(" / ") });
     else if ((m = line.match(/^- gap: (\S+) \/ (.+)$/))) step.gaps.push([m[1], m[2].split(" / ")]);   // the small word to leave out, and wrong choices
     else if ((m = line.match(/^- pair: (.+?) > (.+)$/))) step.pairs.push([m[1], m[2]]);
-    else if ((m = line.match(/^- (note|intro|sub|scene|place): (.+)$/))) step[m[1]] = m[2];
+    else if ((m = line.match(/^- lean: (.+)$/))) step.lean = m[1].split(" / ");   // Your own words: known words to lean on
+    else if ((m = line.match(/^- (note|intro|sub|scene|place|prompt): (.+)$/))) step[m[1]] = m[2];
     else bad(at, `can't read "${line}"`);
   });
-  for (const s of steps) { s.said = s.lines.filter(l => l.act !== "heard"); s.heard = s.lines.filter(l => l.act === "heard"); }
+  // `short` and `full` are the two model answers of "Your own words": heard, never asked for.
+  const HEARD = ["heard", "short", "full"];
+  for (const s of steps) { s.said = s.lines.filter(l => !HEARD.includes(l.act)); s.heard = s.lines.filter(l => HEARD.includes(l.act)); }
   return steps;
 }
 // A chat as turns: each heard line with the replies under it.

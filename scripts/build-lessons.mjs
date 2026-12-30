@@ -44,7 +44,7 @@ const newId = (hu, twin = "") => { let id = slug(hu) + twin, n = 2; while (wordI
 
 const shapes = [], shapeOf = new Map();                   // a known word with a taught ending: { hu, word, by }
 const stages = {};
-const part = n => stages[n] ||= { WORDS: [], SHAPES: [], SENTENCES: [], WORD_LESSONS: [], PATTERNS: [], MIXES: [], CHATS: [], STORIES: [], LEVELS: [] };
+const part = n => stages[n] ||= { WORDS: [], SHAPES: [], SENTENCES: [], WORD_LESSONS: [], PATTERNS: [], MIXES: [], CHATS: [], STORIES: [], TALKS: [], LEVELS: [] };
 const addWord = (st, w) => { words.push(w); part(st).WORDS.push(w); };
 const addShape = (st, hu, word, by) => { hu = hu.toLowerCase(); if (shapeOf.has(hu) || words.some(w => w.hu === hu && root(w).id === word)) return; const s = { hu, word, by }; shapes.push(s); shapeOf.set(hu, s); part(st).SHAPES.push(s); };
 
@@ -151,6 +151,10 @@ for (const no of drafted()) {
     } else if (s.kind === "t") {
       out.STORIES.push({ ...head, audio, picture: s.scene, lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
       path.push(["t", s.id]);
+    } else if (s.kind === "o") {
+      const model = act => s.lines.filter(l => l.act === act).map(l => hear(l, false));
+      out.TALKS.push({ ...head, audio, picture: s.scene, prompt: s.prompt, ...(s.lean ? { lean: s.lean } : {}), short: model("short"), full: model("full") });
+      path.push(["o", s.id]);
     } else fail(`${s.at}: can't build a step of kind ${s.kind}`);
   }
   out.LEVELS.push({ id: level.id, title: level.title, sub: cap(level.can), steps: path });
@@ -161,9 +165,11 @@ const NO_CLIP = new Set(fs.readFileSync(path.join(ROOT, "docs/curriculum/lessons
 const quiet = x => ({ ...x, ...(NO_CLIP.has(`${x.audio}/${x.id}`) ? { noClip: true } : {}), ...(x.lines ? { lines: x.lines.map(l => NO_CLIP.has(`${x.audio}/${l.id}`) ? { ...l, noClip: true } : l) } : {}) });
 const lines = list => list.map(x => `  ${JSON.stringify(quiet(x))},`).join("\n");
 function write(n) {
-  const p = stages[n], text = fs.readFileSync(path.join(ROOT, `docs/curriculum/course-map/stage-${n}.md`), "utf8");
+  const p = stages[n], before = Object.keys(stages).filter(k => +k < +n), text = fs.readFileSync(path.join(ROOT, `docs/curriculum/course-map/stage-${n}.md`), "utf8");
   const refs = (list, keys) => list.map(x => ({ ...x, ...Object.fromEntries(keys.map(k => [k, x[k]])) }));
-  const S = ids => `S(${ids.map(i => JSON.stringify(i)).join(",")})`;
+  // A step may use a line from any earlier Stage. One that is nowhere would be built as an empty line, so stop.
+  const here = new Set([...s2.SENTENCES, ...Object.keys(stages).filter(k => +k <= +n).flatMap(k => stages[k].SENTENCES)].map(x => x.id));
+  const S = ids => (ids.forEach(i => here.has(i) || fail(`stage ${n}: no sentence "${i}"`)), `S(${ids.map(i => JSON.stringify(i)).join(",")})`);
   const block = (name, list, keys) => `export const ${name}=[\n${refs(list, keys).map(x => "  {" + Object.entries(x).map(([k, v]) => `${JSON.stringify(k)}:${keys.includes(k) ? S(v) : JSON.stringify(v)}`).join(",") + "},").join("\n")}\n];`;
   const stage = FIRST[n] ? "" : `export const STAGE=${JSON.stringify({ id: `stage-${n}`, title: text.match(/^# Stage \d: (.+)$/m)[1], can: cap(text.match(/Goal: (.+)$/m)[1]) })};\n`;
   return `// Made by scripts/build-lessons.mjs from docs/curriculum/lessons/${n}.*.md. Don't edit: change the draft, review it, and build again.
@@ -178,8 +184,8 @@ ${block("PATTERNS", p.PATTERNS, ["meet", "make"])}
 ${block("MIXES", p.MIXES, ["use"])}
 export const CHATS=[\n${lines(p.CHATS)}\n];
 export const STORIES=[\n${lines(p.STORIES)}\n];
-export const LEVELS=[\n${lines(p.LEVELS)}\n];
-`.replace("const S=(", `${n === "2" ? `import {SENTENCES as OLD} from "../stage-2.mjs";` : `import {SENTENCES as OLD} from "../stage-2.mjs";\nimport {SENTENCES as OLD2} from "./stage-2.mjs";`}\nconst EARLIER=Object.fromEntries([...OLD${n === "2" ? "" : ",...OLD2"}].map(s=>[s.id,s]));\nconst S=(`);
+${p.TALKS.length ? `export const TALKS=[\n${lines(p.TALKS)}\n];\n` : ""}export const LEVELS=[\n${lines(p.LEVELS)}\n];
+`.replace("const S=(", `import {SENTENCES as OLD} from "../stage-2.mjs";${before.map(k => `\nimport {SENTENCES as OLD${k}} from "./stage-${k}.mjs";`).join("")}\nconst EARLIER=Object.fromEntries([...OLD${before.map(k => `,...OLD${k}`).join("")}].map(s=>[s.id,s]));\nconst S=(`);
 }
 const mode = process.argv[2], stale = [];
 if (mode === "--gaps") for (const p of Object.values(stages)) for (const x of [...p.PATTERNS, ...p.MIXES]) console.log(`${x.id}: ${x.gaps.map(([id, w, wrong]) => `${sentenceIds.get(id).replace(w, `[${w}/${wrong.join("/")}]`)}`).join("  ") || "NONE"}`);

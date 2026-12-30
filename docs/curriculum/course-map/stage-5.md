@@ -29,7 +29,7 @@ Can: say what I'd like and imagine something
 
 ## 5.3 i-know-that | I know that… | talking
 Can: say what I know, think and hope
-- w thinking | Thinking | gondol=think; hisz=believe; ért=understand; emlékszik=remember; jut eszébe=come to mind; ötlet=idea; észrevesz=notice
+- w thinking | Thinking | gondol=think; hisz=believe; emlékszik=remember; eszébe jut=come to mind; ötlet=idea; észrevesz=notice
 - p that-clause | I think that… | Azt hiszem, hogy alszik.=I think he's asleep.
 - w questions | Questions | kérdés=question; válasz=answer (noun); ok=reason, cause; kíváncsi=curious; magyaráz=explain; jelent=mean; szó=word
 - p i-dont-know-why | I don't know why | Nem tudom, miért sír.=I don't know why she's crying.
@@ -64,7 +64,7 @@ Can: say which person or thing I mean
 - extra: ami=which, the one that
 - w personality | What they're like | kedves=kind; okos=clever; bátor=brave; félénk=shy; vidám=cheerful; lusta=lazy; szorgalmas=hard-working
 - p where-that | The place where | Ott lakik, ahol a park van.=She lives where the park is.
-- extra: lakik=live (somewhere); ahol=where, the place where; valahol=somewhere
+- extra: ahol=where, the place where; valahol=somewhere
 - chat: Who's that over there?
 - story: The lady in the red hat
 
@@ -115,7 +115,7 @@ Can: invite, congratulate and thank someone properly
 - p for-the-purpose | For, to be used for | Mire kell ez?=What's this needed for?
 - w easter | Easter and other days | húsvét=Easter; locsolás=Easter sprinkling; fest=paint; szilveszter=New Year's Eve; tűzijáték=fireworks; farsang=carnival; jelmez=costume
 - w good-wishes | Good wishes | gratulál=congratulate; egészség=health; béke=peace; öröm=joy; örül=be glad; élvez=enjoy; meglepetés=surprise
-- p glad-of | Glad of it | Örülök a meglepetésnek.=I'm glad of the surprise.
+- p glad-of | Glad of it | Örülök a meglepetésnek.=I'm pleased about the surprise.
 - chat: Planning a party with a five-year-old
 - story: The candle that wouldn't go out
 

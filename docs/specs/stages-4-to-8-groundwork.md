@@ -1,6 +1,6 @@
 # Spec: Groundwork for Stages 4 to 8
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -122,10 +122,11 @@ So **draft ahead, but build one Stage at a time**. A draft is cheap to change, w
 
 ## Implementation tasks
 
-- [ ] Agreed map changes made, `course-map.mjs` passes, planning figures updated in `path-to-b2.md` and `course-architecture.md`
-- [ ] The three faults fixed and shown to fail first
-- [ ] Rule figures by Stage in `check-lessons.mjs`, `validate-curriculum.mjs` and the `lesson-builder` skill
-- [ ] `o` in the draft format, the checks and the build
+- [x] Agreed map changes for Stage 4 made, and `course-map.mjs` passes. Stages 5 to 8 only lost the words Stage 4 now teaches and took the review's fixes; their own changes wait for their specs
+- [x] Planning figures updated in `path-to-b2.md` and `course-architecture.md`
+- [x] The three faults fixed and shown to fail first
+- [x] Rule figures by Stage in `check-lessons.mjs`, `validate-curriculum.mjs` and the `lesson-builder` skill
+- [x] `o` in the draft format, the checks and the build
 - [ ] "Your own words" screen in `src/App.jsx`, and its saved marks merged over the defaults
 - [ ] Other adult voice in `src/shared/people.mjs`, the build and the voice script
 - [ ] ADR for "Your own words" and the rule figures

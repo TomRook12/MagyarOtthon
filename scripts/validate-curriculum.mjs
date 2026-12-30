@@ -13,6 +13,8 @@ import path from "path";
 import os from "os";
 import { spawnSync } from "child_process";
 import { PICTURES } from "../src/shared/pictures.mjs";
+import { readMap } from "./course-map.mjs";
+import { figures } from "./lesson-format.mjs";
 import { fileURLToPath, pathToFileURL } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -706,7 +708,9 @@ function validateStages() {
   }
 
   // T3, T4 — a new item comes back soon, again within ten steps, and often. Each part is checked once the path is long enough.
-  const lastOfNextStage = s => steps.reduce((k, x, i) => x.stage === s.stage + 1 ? i : k, -1);
+  // "By the end of the next Stage" can only be judged when every Level the map plans for that Stage is built.
+  const map = readMap(), built = new Set(LEVELS.map(l => l.id)), whole = n => map.filter(l => l.stage === n).every(l => built.has(l.id));
+  const lastOfNextStage = s => whole(s.stage + 1) ? steps.reduce((k, x, i) => x.stage === s.stage + 1 ? i : k, -1) : -1;
   let waiting = 0;
   steps.forEach((s, i) => {
     if (i < from) return;
@@ -729,7 +733,7 @@ function validateStages() {
       if (new Set(within.map(u => u.hu)).size < 3 || new Set(within.map(u => u.topic)).size < 2) note(s.where, "T4", `${name} needs 3 different sentences and 2 topics`);
     }
   });
-  if (waiting) console.log(`  T3/T4: ${waiting} item(s) have their "8 steps, 3 sentences, 2 topics" checked once the next Stage exists.`);
+  if (waiting) console.log(`  T3/T4: ${waiting} item(s) have their "8 steps, 3 sentences, 2 topics" checked once the next Stage is complete.`);
 
   // T5 — room to breathe: no five steps in a row that all bring something new
   for (let i = from; i + 5 <= steps.length; i++)
@@ -737,6 +741,7 @@ function validateStages() {
 
   // T6 — sentences grow by half a word at most from one Level to the next
   const levels = STAGES.flatMap((st, si) => st.levels.map(l => ({ stage: si + 1, id: l.id, said: uniq(steps.filter(s => s.level === l.id).flatMap(s => s.said)) }))).filter(l => l.said.length);
+  for (const s of steps) for (const p of s.said) if (wordCount(p) > figures(s.stage).line) note(s.where, "T6", `"${p.hu}" is ${wordCount(p)} words to build, ${figures(s.stage).line} at most in Stage ${s.stage}`);
   levels.forEach((l, i) => {
     l.mean = mean(l.said.map(wordCount));
     if (i && l.stage > 1 && l.mean - levels[i - 1].mean > 0.5) note(`level ${l.id}`, "T6", `sentences average ${l.mean.toFixed(1)} words, up from ${levels[i - 1].mean.toFixed(1)}`);

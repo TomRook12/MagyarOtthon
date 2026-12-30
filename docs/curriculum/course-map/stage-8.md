@@ -86,7 +86,7 @@ Can: support a friend and talk about something hard
 - p not-to-mention | Let alone | Beszélni sem tud, nemhogy énekelni.=He can't even speak, let alone sing.
 - extra: nemhogy=let alone
 - w support | Being there | együttérzés=sympathy; megnyugtat=reassure; átérez=feel for; kiborul=lose it, break down; összeszedi magát=pull oneself together; megbirkózik=cope; enyhít=ease
-- p whatever-happens | Whatever happens | Bármi történjék is, itt vagyok.=Whatever happens, I'm here.
+- p whatever-happens | Whatever happens | Bármi történjen is, itt vagyok.=Whatever happens, I'm here.
 - w loss | Loss | meghal=die; halál=death; temetés=funeral; gyász=grief; részvét=condolences; elhunyt=deceased; hiány=absence, lack
 - p to-have-been | To have done | Örülök, hogy megismerhettelek.=I'm glad to have met you.
 - w character-deeper | Under the surface | lelkiismeret=conscience; irigység=envy; irigy=envious; kétségbeesés=despair; megkönnyebbülés=relief; elszántság=determination; gyengeség=weakness
@@ -109,8 +109,8 @@ Can: talk about everyday society and what I'd change
 ## 8.9 planet | The world they'll live in | environment
 Can: discuss the environment and the future with facts and feeling
 - w environment | Environment | környezetvédelem=environmental protection; éghajlat=climate; szennyezés=pollution; kibocsátás=emissions; hulladék=waste; újrahasznosít=recycle; energia=energy
-- p the-extent | To such an extent that | Annyira elromlott, hogy eldobtuk.=It was so badly broken that we threw it away.
-- extra: annyira=so much; eldob=throw away
+- p the-extent | To such an extent that | Annyira tönkrement, hogy kidobtuk.=It was so badly ruined that we threw it out.
+- extra: annyira=so much; tönkremegy=be ruined
 - w wild-nature | Nature at risk | növény=plant; vadállat=wild animal; kipusztul=die out; élőhely=habitat; természetvédelem=nature conservation; termőföld=farmland; védett=protected
 - p in-order-that | For the sake of | A gyerekek érdekében csináljuk.=We do it for the children's sake.
 - extra: érdekében=in the interest of
@@ -157,7 +157,7 @@ Can: talk about ideas and values, not just things
 - extra: jár=go about, attend, involve
 - w life-questions | Life's questions | lélek=soul; sors=fate; véletlen=chance, coincidence; elkerül=avoid; elkerülhetetlen=unavoidable; létezik=exist; végtelen=endless
 - p thanks-to | Thanks to, owing to | Neked köszönhetően tudok magyarul.=Thanks to you I know Hungarian.
-- extra: köszönhetően=thanks to; magyarul=in Hungarian
+- extra: köszönhetően=thanks to
 - w certainty-more | Hedging | feltehetően=presumably; látszólag=apparently; bizonyos=certain; általánosít=generalise; megkérdőjelez=call into question; árnyalat=shade, nuance; elhamarkodott=hasty
 - chat: What matters most, at one in the morning
 - story: The philosopher at the school gate
@@ -170,7 +170,7 @@ Can: hold a table with a story from my own life
 - w vivid-verbs | Verbs with a bit of life | rohan=rush; vánszorog=drag oneself along; zuhan=plummet; kúszik=crawl; kapkod=rush about; bámul=stare; üvölt=yell
 - p suddenly-present | Telling the past in the present | Egyszer csak ott áll előttem egy medve.=And all at once there's a bear standing in front of me.
 - w adventures | Adventures | kaland=adventure; izgalom=excitement; balszerencse=bad luck; váratlan=unexpected; menekül=flee; megúszik=get away with; kiút=way out
-- p what-if-had | If it hadn't been for | Ha nem lett volna a szomszéd, bajban lettünk volna.=If it hadn't been for the neighbour, we'd have been in trouble.
+- p what-if-had | If it hadn't been for | Ha nem lett volna ott a szomszéd, bajba kerültünk volna.=If it hadn't been for the neighbour, we'd have been in trouble.
 - w endings | Ending it | végződik=end (in); azóta is=ever since; eltúloz=exaggerate; kiszínez=embellish; hihető=believable; emleget=keep bringing up; nevetés=laughter
 - chat: You'll never guess what happened to me
 - story: The bear, the tent and the salami

@@ -1,6 +1,6 @@
 # Spec: Pictures for Stages 4 to 8
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -103,7 +103,7 @@ props) and `conceptScene.ts.txt` (the frames). They are kept out of `art/` until
 
 ## Implementation tasks
 
-- [ ] Agree the people, starting with the partner and the older child
+- [x] Agree the people, starting with the partner and the older child
 - [ ] Apply `cast.patch`; move people into `cast.ts` and things into `props.ts`, each with a cell on the picture sheet
 - [ ] Redraw all twelve existing scenes and check that each is "same as shipped"
 - [ ] Stage 4: `market`, `doctor`, `call`, 12 frames
@@ -117,9 +117,7 @@ Each Stage's pictures are drawn with that Stage, not all at once, so a change of
 
 ## Open questions
 
-- Is the second parent right as drawn: a bearded partner in green? *Tom*
-- Older child: the new character here, or no older child at all? **I suggest the new character**, a sister who is also at the birthday in Stage 5. *Tom*
-- Should grandma and grandpa look like the real ones? Hair, glasses and clothes are quick to change. *Tom*
+None left. Tom agreed the bearded partner in green, and the older child as a new character. Grandma and grandpa stay generic: they don't look like anyone real.
 
 ## Acceptance criteria
 
