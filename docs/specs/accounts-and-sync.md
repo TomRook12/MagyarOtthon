@@ -183,8 +183,9 @@ The service worker needs no change: it already ignores requests to other address
 - **Two projects:** one for testing, one live. The free plan allows two active projects.
 - **Codes, not links.** A link opens in Safari, which does not share storage with an installed iPhone app. The code must be
   in **both** the "Magic link or OTP" and "Confirm sign up" templates, or new people get a link.
-- **An email service is required.** Supabase's own sender only reaches members of the project's team
-  ([docs](https://supabase.com/docs/guides/auth/auth-smtp)). A service such as Resend can send from `tomrook.co.uk`
+- **An email service is required, even for testing.** Free projects cannot change their email templates without one
+  ([docs](https://supabase.com/docs/guides/auth/auth-email-templates)), and Supabase's own sender only reaches members of
+  the project's team ([docs](https://supabase.com/docs/guides/auth/auth-smtp)). A service such as Resend can send from `tomrook.co.uk`
   once its DNS records are added.
 - **Abuse:** keep the limits on codes per hour. Add a CAPTCHA before sharing the link publicly.
 - **Pausing:** the free plan [pauses a project](https://supabase.com/kb/faqs/platform/free-project-pausing) after a week of
@@ -203,8 +204,8 @@ The service worker needs no change: it already ignores requests to other address
 **Part 1: agree and set up**
 - [x] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
 - [x] Create the two Supabase projects (approved by Tom, 2026-12-30; see `supabase/README.md`)
-- [ ] Tom: put the code in the test project's two email templates
-- [ ] Tom: choose the email service and add its DNS records, before anyone outside the Supabase team signs in
+- [ ] Tom: connect an email service (Resend) to the test project and add its DNS records
+- [ ] Tom: then put the code in the test project's two email templates. The free plan locks them until an email service is connected
 - [x] Tables, checks and row-level security, with a test that one person cannot reach another's data
 
 **Part 2: progress**

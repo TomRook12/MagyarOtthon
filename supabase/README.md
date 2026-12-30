@@ -13,3 +13,9 @@ What this is for: [accounts-and-sync](../docs/specs/accounts-and-sync.md).
   anything, and apply to the test project before the live one.
 - Both projects are on the free plan, which pauses a project after a week of low use. Restart it in the dashboard.
 - Never put a secret key, database password or access token in this repo. The publishable key is meant to be public.
+
+## The test site
+
+Vercel project `magyar-otthon-test` serves the app with accounts on, against the test database. `vercel.json` is its
+configuration and is for the test site only: GitHub Pages, which serves the real app, ignores it. It must be replaced
+before Vercel ever serves the live app.
