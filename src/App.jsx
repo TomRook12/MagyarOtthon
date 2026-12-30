@@ -2027,8 +2027,8 @@ function Stage({moment,frame,targets=[],onSpot}){
   </div>;
 }
 // Every step sits in this frame: progress row, stage, controls, and the main button at the bottom.
-// `at` says what is on screen beyond the step, for a report: usually the line's key.
-function LessonFrame({ctx,at,stage,footer,children}){
+// `at` says what is on screen beyond the step, for a report: usually the line's key. `label` is a band above the stage.
+function LessonFrame({ctx,at,label,stage,footer,children}){
   useEffect(()=>()=>stopAudio(),[]);   // each step has its own frame, so leaving a step ends its sound
   return <div style={{height:"100dvh",background:C.bg,display:"flex",justifyContent:"center"}}>
     <div style={{width:"100%",maxWidth:480,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden"}}>
@@ -2039,6 +2039,7 @@ function LessonFrame({ctx,at,stage,footer,children}){
         </div>
         <ReportBtn onClick={()=>ctx.onReport(at)}/>
       </div>
+      {label}
       {stage}
       <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",gap:10,padding:"12px 16px 0",overflowY:"auto"}}>{children}</div>
       <div style={{flexShrink:0,padding:"10px 16px 16px"}}>{footer}</div>
@@ -2103,8 +2104,8 @@ function LineBlock({line}){
   </div>;
 }
 
-// ── Warm-up and Your turn: say it, reveal it, mark it. Your turn (`coach`) can also record the parent.
-function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=BUTTON.showMe,coach=false}){
+// ── Practice before a scene, and Your turn: say it, reveal it, mark it. Your turn (`coach`) can also record the parent.
+function SayCheck({moment,line,frame,prompt,label,ctx,onAnswer,answeredAt,buttonLabel=BUTTON.showMe,coach=false}){
   const cv=useCoach(moment,line,coach);
   // A second tap on "Got it" lands on the next line's "Show me" button: ignore it for 400 ms.
   const reveal=()=>{if(Date.now()-answeredAt.current<400)return;cv.showMe();};
@@ -2138,7 +2139,7 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=
   </div>;
   else footer=nearlyGot;
   const frameCtx={...ctx,onReport:at=>{cv.leave("");ctx.onReport(at);}};   // Report closes the microphone
-  return <LessonFrame ctx={frameCtx} at={lineAt(moment,line)}
+  return <LessonFrame ctx={frameCtx} at={lineAt(moment,line)} label={label}
     stage={<Stage moment={moment} frame={frame||line.frame}/>}
     footer={footer}>
     <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
@@ -2359,11 +2360,19 @@ function TonightStep({moment,ctx,statsApi,onDone}){
   </LessonFrame>;
 }
 
+// ── The band over each due line before a scene, so its picture is not taken for the wrong lesson.
+function PracticeLabel({n,of,from,next}){
+  return <div style={{flexShrink:0,background:C.mustard,color:C.text,padding:"8px 16px",lineHeight:1.3}}>
+    <div style={{fontSize:17,fontWeight:800}}>Practice{of>1&&` · ${n} of ${of}`}</div>
+    <div style={{fontSize:15}}>{from.id===next.id?"A line you know":`A line from ${from.title}`}, to keep it fresh. Next: {next.title}</div>
+  </div>;
+}
+
 // ── The lesson: one step after another.
 function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAgain,onNext,onReport}){
   const [phase,setPhase]=useState(warmup.length?"warm":"scene");
   const [idx,setIdx]=useState(0);
-  const answeredAt=useRef(0);   // when the last warm-up or Your turn answer was given
+  const answeredAt=useRef(0);   // when the last practice or Your turn answer was given
   useEffect(()=>()=>stopAudio(),[]);
   const [before]=useState(()=>lineLevels(statsApi.stats,moment));   // levels at the start, to show what moved up
   const [nearly,setNearly]=useState([]);   // lines marked "Nearly" in Your turn
@@ -2375,13 +2384,14 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
   const says=sayLines(moment);
   const go=(p,i=0)=>{setPhase(p);setIdx(i);};
   const filled={warm:0,scene:1,meet:2,build:3,turn:4,twistIntro:5,twist:5,tonight:6,done:6}[phase];
-  const step={warm:"Warm-up",scene:"Scene",meet:"Meet",build:"Build",turn:"Your turn",twistIntro:"Twist introduction",twist:"Twist",tonight:"Tonight",done:"Finished"}[phase];
+  const step={warm:"Practice",scene:"Scene",meet:"Meet",build:"Build",turn:"Your turn",twistIntro:"Twist introduction",twist:"Twist",tonight:"Tonight",done:"Finished"}[phase];
   const report=at=>onReport([`Scene: ${moment.title} (${moment.id})`,`Step: ${step}`,...(at?[`Line: ${at}`]:[])]);
   const ctx={onExit,onReport:report,filled,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false,coach:statsApi.stats.settings.speakingCoach!==false};
   const k=`${phase}-${idx}`;
   if(phase==="warm"){
     const item=warmup[idx];
     return <SayCheck key={k} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx} answeredAt={answeredAt}
+      label={<PracticeLabel n={idx+1} of={warmup.length} from={item.moment} next={moment}/>}
       onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);idx+1<warmup.length?go("warm",idx+1):go("scene");}}/>;
   }
   if(phase==="scene")return <SceneStep key={k} moment={moment} ctx={ctx} onNext={()=>go("meet")}/>;
@@ -3282,7 +3292,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
       {good&&!(next?.kind==="m"&&next.id===good.id)&&<button onClick={()=>onOpenStep(getStep(["m",good.id]))} style={{...rowBtn,marginTop:12}}>
         <span aria-hidden style={{display:"flex",flexShrink:0}}><ScenePicture moment={good} style={{width:48,height:48,borderRadius:10}}/></span>
         <span style={{flex:1,minWidth:0}}>
-          <span style={{display:"block",...cardName}}>Practice lesson</span>
+          <span style={{display:"block",...cardName}}>Repeat a lesson</span>
           <span style={{display:"block",fontSize:14,color:C.sub}}>{good.title}{goodNow&&` · good for ${when}`}</span>
         </span>
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
@@ -3472,7 +3482,7 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
   </LessonFrame>;
 }
 
-// ── Practice: due lines (warm-up screen) and due words, oldest first. `items` is frozen by the caller.
+// ── Practice: due lines (`SayCheck`) and due words, oldest first. `items` is frozen by the caller.
 function PracticeWord({word,ctx,answeredAt,onAnswer}){
   const [shown,setShown]=useState(false);
   const reveal=()=>{if(Date.now()-answeredAt.current<400)return;setShown(true);playWord(word);};
@@ -3767,13 +3777,13 @@ export default function App(){
   const [remedialPhrases,setRemedialPhrases]=useState(null);
   const [reviewBand,setReviewBand]=useState(null);
   const [momentId,setMomentId]=useState(null);
-  // Captured once when Start is tapped, so the warm-up does not reshuffle as answers change stats.
+  // Captured once when Start is tapped, so the practice before a scene does not reshuffle as answers change stats.
   const [warmup,setWarmup]=useState([]);
   const [wordLessonId,setWordLessonId]=useState(null);
   const [soundLessonId,setSoundLessonId]=useState(null);
   const [step,setStep]=useState(null);   // the pattern, mix, chat or story on screen
   const [practiceFrom,setPracticeFrom]=useState("progress");   // where Practice goes back to
-  const [practice,setPractice]=useState([]);   // captured on tap, like the warm-up
+  const [practice,setPractice]=useState([]);   // captured on tap, like `warmup`
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
   const [reportPlace,setReportPlace]=useState(null);   // what was on screen when Report was tapped; null = closed
   const quizPlace=useRef(null);   // the question on screen, kept up to date by QuizEngine

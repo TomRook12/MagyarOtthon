@@ -58,7 +58,7 @@ banner. Nothing below that banner may be needed at import time. New course conte
 
 ## Moment player
 
-`MomentPlayer` runs one `MOMENTS[]` entry through its steps: warm-up (when lines are due), Scene,
+`MomentPlayer` runs one `MOMENTS[]` entry through its steps: Practice (when lines are due), Scene,
 Meet, Build, Your turn, Twist and Tonight. The design is in `docs/specs/say-it-tonight-bath.md`.
 After Tonight comes `SceneFinished`: what moved up, any new Ending, then Done, Play again or the next Step.
 Reaching a Twist Ending saves it straight away (`recordEnding`), so closing the scene does not lose it.
@@ -94,7 +94,7 @@ that cannot be opened yet. `TabTop` gives each tab its title and the settings co
 - Daily practice: what is due (`getDuePractice`), with Practise. Always shown, even with nothing due.
 - Next lesson: a card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
   locked: any Step can be opened from its row.
-- Practice lesson: a row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`
+- Repeat a lesson: a row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`
   fit now (on weekends `weekdaysOnly` scenes drop out), least recently said at home first. Not shown when it is the
   next Step.
 - A "Last time you picked" prompt when a Tonight line is waiting for an answer (`getPendingTonight`).

@@ -58,7 +58,7 @@ Path starts a long way down.
 
 ## Open questions
 
-None left. Tom named the third card "Practice lesson" and asked for a greyed-out placeholder (2026-12-29).
+None left. Tom named the third card "Practice lesson" and asked for a greyed-out placeholder (2026-12-29). The card was renamed "Repeat a lesson" on 2026-12-30: see [warm-up-label](warm-up-label.md).
 
 ## Idea for the secret tab
 
