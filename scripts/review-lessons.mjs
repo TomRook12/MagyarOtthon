@@ -11,7 +11,7 @@ import { drafted, fingerprint, isApproved, isReviewed, lessonFile, readLesson, r
 import { readMap, wordsOf } from "./course-map.mjs";
 
 const [cmd, no, ...rest] = process.argv.slice(2);
-const FINE = new Set(["öccs"]);   // real words that the dictionary lacks
+const FINE = new Set(["öccs", "brekeke"]);   // real words that the dictionary lacks
 
 function hunspell(words) {
   const r = spawnSync("hunspell", ["-i", "utf-8", "-d", "hu_HU", "-l"], { input: words.join("\n"), encoding: "utf8", env: { ...process.env, LC_ALL: "C.UTF-8" } });
