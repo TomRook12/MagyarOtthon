@@ -51,6 +51,10 @@ select t.refused($$delete from public.progress$$, '42501');
 select t.refused($$delete from public.events$$, '42501');
 select t.refused($$delete from public.feedback$$, '42501');
 
+-- No function in the app's schema is open to the app unless a migration says so
+reset role;
+select t.rows($$select 1 from pg_proc p, unnest(array['anon', 'authenticated']) r where p.pronamespace = 'public'::regnamespace and has_function_privilege(r, p.oid, 'execute')$$, 0);
+
 -- The policies must hold on their own, even if someone later widens the grants
 reset role;
 begin;

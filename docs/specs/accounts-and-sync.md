@@ -191,7 +191,9 @@ The service worker needs no change: it already ignores requests to other address
 
 **Part 1: agree and set up**
 - [x] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
-- [ ] Tom: approve creating the two Supabase projects, and choose the email service and add its DNS records
+- [x] Create the two Supabase projects (approved by Tom, 2026-12-30; see `supabase/README.md`)
+- [ ] Tom: put the code in the test project's two email templates
+- [ ] Tom: choose the email service and add its DNS records, before anyone outside the Supabase team signs in
 - [x] Tables, checks and row-level security, with a test that one person cannot reach another's data
 
 **Part 2: progress**
