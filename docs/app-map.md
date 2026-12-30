@@ -269,7 +269,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 
 In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one by its short name; a missing one is kept as `{ missing: true }` so the validator reports it.
 
-`src/content/built/stage-N.mjs` holds the Levels made from drafts (2.2 to 3.7), in the same shapes. **Never edit it by hand**: change `docs/curriculum/lessons/N.N.md`, review it, and run
+`src/content/built/stage-N.mjs` holds the Levels made from drafts (from 2.2 on), in the same shapes. **Never edit it by hand**: change `docs/curriculum/lessons/N.N.md`, review it, and run
 `node scripts/build-lessons.mjs`. It differs from `stage-2.mjs` in this:
 
 | Field | Meaning |
