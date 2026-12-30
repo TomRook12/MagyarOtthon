@@ -174,4 +174,31 @@ export const PICTURES={
       sun:"The rain has stopped and the sun shines in the window. The child smiles in the yellow coat, ready to go.",
     },
   },
+  market:{
+    art:"market", frames:["choose","weigh","pay","home"],
+    alt:{
+      choose:"A parent points at the fruit on a market stall with a striped awning. A child holds an empty basket, mouth open. The stallholder waves.",
+      weigh:"The stallholder piles red fruit on the scales. The child and the parent smile.",
+      pay:"The parent gives the stallholder some coins. The child's basket is full of grapes, carrots and chocolate.",
+      home:"In the kitchen, a parent with a beard holds up a shopping list. The other parent, behind the full basket, looks surprised.",
+    },
+  },
+  doctor:{
+    art:"doctor", frames:["hurt","chest","plaster","teddy"],
+    alt:{
+      hurt:"A child sits on a doctor's couch with a teddy next to them, mouth open. The doctor, in a white coat, holds out a hand.",
+      chest:"The doctor listens to the child's chest with a stethoscope, eyes shut.",
+      plaster:"The child holds up an arm with a pink plaster on it, and smiles. The doctor smiles too.",
+      teddy:"The doctor listens to the teddy, who has two plasters. The child laughs.",
+    },
+  },
+  call:{
+    art:"call", frames:["wave","forehead","drawing","bye"],
+    alt:{
+      wave:"A child at a table waves at a big screen. On it, a grandma with glasses waves back, and a grandpa looks surprised.",
+      forehead:"Only the top of the grandpa's head shows on the screen. The child points at it. The grandma laughs.",
+      drawing:"The child holds up a drawing of an orange cat. On the screen, the grandma looks surprised and the grandpa laughs.",
+      bye:"It is night outside. The child waves with eyes shut, and both grandparents wave goodbye on the screen.",
+    },
+  },
 };

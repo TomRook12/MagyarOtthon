@@ -104,9 +104,9 @@ props) and `conceptScene.ts.txt` (the frames). They are kept out of `art/` until
 ## Implementation tasks
 
 - [x] Agree the people, starting with the partner and the older child
-- [ ] Apply `cast.patch`; move people into `cast.ts` and things into `props.ts`, each with a cell on the picture sheet
-- [ ] Redraw all twelve existing scenes and check that each is "same as shipped"
-- [ ] Stage 4: `market`, `doctor`, `call`, 12 frames
+- [x] Apply `cast.patch`; move people into `cast.ts` and things into `props.ts`, each with a cell on the picture sheet
+- [x] Redraw all twelve existing scenes and check that each is "same as shipped"
+- [x] Stage 4: `market`, `doctor`, `call`, 12 frames
 - [ ] Stage 5: `restaurant`, `birthday`, 8 frames
 - [ ] Stage 6: `suitcase`, `tale`, 6 frames
 - [ ] Stage 7: `night`, `phone`, 7 frames
@@ -121,6 +121,6 @@ None left. Tom agreed the bearded partner in green, and the older child as a new
 
 ## Acceptance criteria
 
-- [ ] The twelve existing scenes are unchanged
+- [x] The twelve existing scenes are unchanged
 - [ ] Every new frame passes the `scene-art` checklist
 - [ ] Tom can name each person in the picture sheet without being told

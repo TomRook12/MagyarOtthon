@@ -19,6 +19,7 @@ Pictures are drawn by code in `art/` and shipped as `public/art/<scene>/<frame>.
 |---|---|
 | `art/sheet.webp` | **Look at this first.** Every pose, hand, mood, outfit and prop, with its name |
 | `art/cast.ts` | The parent, the child, hands, outfits (`TEE`, `PYJAMAS`, `COAT`), colours (`PAL`), wall, floor, window, rug, shadow |
+| `people(k)` in `cast.ts` | The other grown-ups: partner, grandma, grandpa, doctor, seller. Each is the parent with `as:` for hair, clothes and extras |
 | `art/props.ts` | Every other thing. Each has a comment saying what its position means |
 | `art/<name>Scene.ts` | One scene: which people and props, where, in which frame |
 | `art/propSheet.ts` | Draws the sheet |

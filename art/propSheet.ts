@@ -1,9 +1,9 @@
 // THE PICTURE SHEET · every pose, hand, mood, outfit and prop, with the name to call it by.
 // Exported to art/sheet.webp by the scene-art skill's draw.mjs. A new prop or pose gets a cell here.
-import { COAT, film, mix, PAL as C, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
+import { COAT, film, mix, PAL as C, people, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
 import * as p from "./props";
 
-export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors"], (k: Kit, page) => {
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call"], (k: Kit, page) => {
   k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
   // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
   const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
@@ -68,5 +68,19 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
     cell("swingSet", 210, 480, 0.62, p.PX, 890, () => p.swingSet(k, p.REST, true)); cell("swingSet HIGH", 610, 480, 0.62, p.PX, 890, () => p.swingSet(k, p.HIGH, true));
     cell("tree", 930, 480, 1, 0, 300, () => p.tree(k, 0, 0, 100, 120, 300));
     cell("gate", 150, 880, 1, 560, 742, () => p.gate(k)); cell("bench", 420, 880, 1, 925, 906, () => p.bench(k)); cell("ball", 640, 880, 1, 0, 74, () => p.ball(k, 0, 0, 66)); cell("lamp", 880, 880, 1, 900, 744, () => p.lamp(k, 900));
+  }
+  if (page === "grown-ups") {
+    const who = people(k), hands = { left: { to: [-80, 600] as [number, number], hand: "rest" as const }, right: { to: [88, 600] as [number, number], hand: "rest" as const } };
+    (["partner", "grandma", "grandpa", "doctor", "seller"] as const).forEach((n, i) => cell(`as: ${n}`, 112 + i * 214, 860, 0.8, 0, 890, () => k.parent({ as: who[n], x: 0, y: 300, look: i < 3 ? 1 : -1, mood: "smile", legs: "stand", ...hands })));
+  }
+  if (page === "market") {
+    cell("stallPosts, stallFront, awning", 250, 460, 0.48, 350, 890, () => { p.stallPosts(k, 0, 70, 700, 640); p.stallFront(k, 18, 640, 670); p.awning(k, 0, 70, 700); });
+    cell("crate", 690, 460, 1, 80, 0, () => p.crate(k, 0, 0, 160, C.leaf)); cell("crate, r: 11", 900, 460, 1, 80, 0, () => p.crate(k, 0, 0, 160, p.GRAPE, 11));
+    cell("scales", 120, 800, 1.2, 0, 0, () => p.scales(k, 0, 0)); cell("scales, full", 300, 800, 1.2, 0, 0, () => p.scales(k, 0, 0, true)); cell("basket", 480, 800, 1.1, 0, 0, () => p.basket(k, 0, 0)); cell("basket, full", 660, 800, 1.1, 0, 0, () => p.basket(k, 0, 0, true));
+    cell("carrot", 790, 800, 1.2, 0, 0, () => p.carrot(k, [0, 0], [10, -60])); cell("coins", 890, 800, 1.4, 0, 0, () => p.coins(k, 0, -10)); cell("shoppingList", 1000, 800, 1.2, 37, 104, () => p.shoppingList(k, 0, 0));
+  }
+  if (page === "doctor and call") {
+    cell("couch", 270, 440, 0.95, 235, 200, () => p.couch(k, 0, 0, 470)); cell("eyeChart", 640, 440, 1.2, 65, 190, () => p.eyeChart(k, 0, 0)); cell("plaster", 860, 440, 2, 0, 9, () => p.plaster(k, 0, 0));
+    cell("stethoscope", 160, 880, 1.2, 0, 290, () => p.stethoscope(k, 0, 0)); cell("stethoscope, in use", 420, 880, 1.2, -60, 290, () => p.stethoscope(k, 0, 0, [-130, 200])); cell("screen", 780, 880, 0.75, 250, 380, () => p.screen(k, 0, 0, 500, 360, () => k.parent({ as: people(k).grandma, x: 250, y: 160, look: 1, mood: "happy", legs: { hiddenBy: "the screen" } })));
   }
 });

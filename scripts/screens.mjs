@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screen check. Opens the built app (dist/, so run `npm run build` first) and saves what each screen looks
-// like: a PNG and the visible text. Covers all 35 path steps, Home, Your Hungarian, Practice and Settings.
+// like: a PNG and the visible text. Covers every path step, Home, Your Hungarian, Practice and Settings.
 //
 //   node scripts/screens.mjs <outDir> [--only <regex>]   save screens into a new folder
 //   node scripts/screens.mjs --compare <dirA> <dirB>     list every PNG or text file that differs
@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { LEVELS, MOMENTS, WORDS, SOUND_LESSONS, WORD_LESSONS, PATTERNS, MIXES, CHATS, STORIES } from "../src/content/index.mjs";
+import { LEVELS, MOMENTS, WORDS, SOUND_LESSONS, WORD_LESSONS, PATTERNS, MIXES, CHATS, STORIES, TALKS } from "../src/content/index.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 4180;
@@ -24,7 +24,7 @@ const CONCURRENCY = 4;
 const MAX_SCREENS = 12;
 const CLOCK = Date.parse("2026-12-29T09:30:00Z");    // a morning, in UTC (the browser's zone below)
 const STORAGE_KEY = "magyar-otthon-stats-v3";
-const KINDS = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES };
+const KINDS = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES, o: TALKS };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ── Playwright: the pre-installed copy, found from the global modules when it is not local.
@@ -36,7 +36,7 @@ function loadPlaywright() {
   }
 }
 
-// ── The 35 path steps, in order, with the level each one sits in.
+// ── The path steps, in order, with the level each one sits in.
 function pathSteps() {
   return LEVELS.flatMap((level, li) => level.steps.map(([kind, id], si) => {
     const item = KINDS[kind].find(x => x.id === id);
@@ -120,10 +120,10 @@ function openLevel(level) {
 
 // Presses the step's row, not a level header with the same words. Returns false if there is not exactly one.
 function pressStepRow(title) {
-  const rows = [...document.querySelectorAll("button span")].filter(s => s.children.length === 0 && s.textContent.trim() === title
-    && s.closest("button").getAttribute("aria-expanded") === null);
+  const rows = [...new Set([...document.querySelectorAll("button span")].filter(s => s.children.length === 0 && s.textContent.trim() === title
+    && s.closest("button").getAttribute("aria-expanded") === null).map(s => s.closest("button")))];
   if (rows.length !== 1) return false;
-  rows[0].closest("button").click();
+  rows[0].click();
   return true;
 }
 
@@ -143,7 +143,7 @@ function pressLabel(label) {
   return true;
 }
 
-function pageHasHome() { return document.body.innerText.includes("Your path"); }
+function pageHasHome() { return document.body.innerText.includes("Daily practice"); }
 function pageText() { return document.body.innerText; }
 
 // ── Driving one page.
@@ -229,7 +229,7 @@ const jobs = (steps, viewport) => {
   const list = [
     { ...base, name: "home", run: async (page, dir) => snap(page, dir, 0) },
     { ...base, name: "progress", run: async (page, dir) => {
-      await must(page, pressText, { source: "^Your Hungarian", flags: "" }, "open Your Hungarian");
+      await must(page, pressText, { source: "^Progress", flags: "" }, "open Progress");
       await snap(page, dir, 0);
     } },
     { ...base, name: "settings", run: async (page, dir) => {
@@ -237,12 +237,13 @@ const jobs = (steps, viewport) => {
       await snap(page, dir, 0);
     } },
     { ...base, name: "practice", stats: practiceStats(), run: async (page, dir) => {
-      await must(page, pressText, { source: "^Your Hungarian", flags: "" }, "open Your Hungarian");
+      await must(page, pressText, { source: "^Progress", flags: "" }, "open Progress");
       await must(page, pressText, { source: "^Practise \\d+ items? due today$", flags: "" }, "start Practice");
       await walk(page, dir, []);
     } },
   ];
   for (const s of steps) list.push({ ...base, name: s.name, run: async (page, dir) => {
+    await must(page, pressText, { source: "^Lessons$", flags: "" }, "open Lessons");
     await must(page, openLevel, s.level, `open the level of ${s.title}`);
     await must(page, pressStepRow, s.title, `open ${s.title}`);
     await walk(page, dir, []);

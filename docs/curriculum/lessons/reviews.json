@@ -75,5 +75,53 @@
   "by": "AI",
   "what": "changed lines only since the last full review: teacher's read, 0 fixed; second reader on a sheet of all changed lines: 5 of 5 planted, 0 fixed; doubts: none",
   "approved": "2026-12-29"
+ },
+ "4.1": {
+  "fingerprint": "016fa700257102c8",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 2 fixed; second reader: 6 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+ },
+ "4.2": {
+  "fingerprint": "b358f4c5b31824c0",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 2 fixed; second reader: 2 of 6 planted, so repeated at a stronger setting, 5 of 6, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: ünnep for a school celebration (ünnepség is more exact, but not taught)"
+ },
+ "4.3": {
+  "fingerprint": "e54e5065cd94644b",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 1 fixed; second reader: 6 of 6 planted, 0 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+ },
+ "4.4": {
+  "fingerprint": "166cde9515e6949d",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 0 fixed; second reader: 5 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+ },
+ "4.5": {
+  "fingerprint": "a0e6dbdf258793ed",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 4 fixed; second reader: 5 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+ },
+ "4.6": {
+  "fingerprint": "3873c5dfa3960cea",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 5 fixed; second reader: 3 of 6 planted, so repeated at a stronger setting, 5 of 6, 3 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+ },
+ "4.7": {
+  "fingerprint": "e7b531ce8a99b805",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+ },
+ "4.8": {
+  "fingerprint": "52cc793c4c9577c8",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 1 fixed; second reader: 4 of 6 planted, so repeated at a stronger setting, 6 of 6, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none"
  }
 }

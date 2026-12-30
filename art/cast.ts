@@ -10,7 +10,7 @@ import type { Film } from "./film";
 import { clamp, mix, smooth } from "./gallery";
 
 export const W = 1080, H = 1000;
-export const PAL = { board: "#f6e8c6", tile: "#7dbdb0", tileD: "#5da396", floor: "#e6b765", floorD: "#cf9a47", white: "#fbf3e0", shade: "#dccdaa", tomato: "#d2462a", red: "#b93a22", teal: "#244e4a", mustard: "#e9ae34", dark: "#2b2724", skin: "#eab28c", skinD: "#d6946c", hairA: "#5a3423", hairC: "#3a251b", blush: "#e78578", pink: "#eeb3a4", night: "#27506b", moon: "#fbe9b4", leaf: "#5b8c4a", jumper: "#2f5f80", ink: "#1d1a17", trouser: "#4a4552" };
+export const PAL = { board: "#f6e8c6", tile: "#7dbdb0", tileD: "#5da396", floor: "#e6b765", floorD: "#cf9a47", white: "#fbf3e0", shade: "#dccdaa", tomato: "#d2462a", red: "#b93a22", teal: "#244e4a", mustard: "#e9ae34", dark: "#2b2724", skin: "#eab28c", skinD: "#d6946c", hairA: "#5a3423", hairC: "#3a251b", blush: "#e78578", pink: "#eeb3a4", night: "#27506b", moon: "#fbe9b4", leaf: "#5b8c4a", jumper: "#2f5f80", ink: "#1d1a17", trouser: "#4a4552", grey: "#b9b2a6" };
 const BRUSH: Medium = { nib: 1.15, taper: 1, pressure: 0.85, retrace: false, wobble: 1.4, rough: 0.35 };
 const REG: P = [4, -3];
 
@@ -50,6 +50,9 @@ export type Legs = "stand" | "sit" | { hiddenBy: string };
 export const TEE: Outfit = { top: PAL.white, stripe: PAL.tomato, legs: PAL.teal };
 export const PYJAMAS: Outfit = { top: "#8fb8c9", stripe: PAL.white, long: true, legs: "#8fb8c9", longLegs: true };
 export const COAT: Outfit = { top: PAL.mustard, long: true, legs: PAL.teal, longLegs: true, shoes: PAL.tomato };
+
+// Another grown-up: the parent's body and pose, with their own hair, clothes and extras. Leave out for the parent.
+export type Adult = { top?: string; legs?: string; hair?: string; cut?: "bob" | "short" | "long" | "bun" | "bald"; beard?: boolean; moustache?: boolean; glasses?: boolean; over?: (X: (a: P[]) => P[]) => void; hat?: (F: (a: P[]) => P[]) => void };
 
 export const kit = (ctx: Ctx, env: Env) => {
   const g = new Gfx(ctx, env, 0, BRUSH), C = PAL; let seed = 1;
@@ -182,32 +185,37 @@ export const kit = (ctx: Ctx, env: Env) => {
   const crossChild = (o: Omit<ChildO, "mood">) => { child({ ...o, mood: "cross" }); foldedArms(o); childHead(o.x, o.y, "cross"); };
 
   // ── THE PARENT ── (x, y) is the middle of the FACE. Standing, the feet are 584 below it.
-  type ParentO = { x: number; y: number; look: 1 | -1; mood?: ParentMood; legs: Legs; left?: Arm | null; right?: Arm | null };
+  type ParentO = { as?: Adult; x: number; y: number; look: 1 | -1; mood?: ParentMood; legs: Legs; left?: Arm | null; right?: Arm | null };
   const PA = { u: 96, f: 88, r: [24, 20, 13.5] as [number, number, number], size: 1.16 };
-  const parentArm = (o: { x: number; y: number }, side: 1 | -1, a: Arm) => arm([o.x + 4 + side * 76, o.y + 142], a, { ...PA, col: C.jumper, long: true, side });
+  const parentArm = (o: { x: number; y: number; as?: Adult }, side: 1 | -1, a: Arm) => arm([o.x + 4 + side * 76, o.y + 142], a, { ...PA, col: o.as?.top ?? C.jumper, long: true, side });
   const parent = (o: ParentO) => {
-    const { x, y } = o, k = -o.look, mood = o.mood ?? "smile", legs = o.legs, hidden = typeof legs === "object", X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), F = (a: P[]) => a.map(([p, q]): P => [x + p * k, q + y]);
-    if (legs === "stand") [-1, 1].forEach((s) => { tube(X([[4 + s * 42, 370], [4 + s * 44, 470], [4 + s * 42, 566]]), [44, 33, 25], C.trouser, 2); S(sm(X([[4 + s * 42 - 26, 556], [4 + s * 42 + 26, 556], [4 + s * 50 + 34, 578], [4 + s * 50 + 28, 590], [4 + s * 50 - 28, 590], [4 + s * 50 - 34, 578]])), C.hairA); L(sm(X([[4 + s * 50 - 34, 578], [4 + s * 50 - 28, 590], [4 + s * 50 + 28, 590], [4 + s * 50 + 34, 578]]), false), 2); });
-    if (legs === "sit") [-1, 1].forEach((s) => { tube(X([[4 + s * 54, 372], [4 + s * 58, 450], [4 + s * 54, 520]]), [36, 30, 24], C.trouser, 2); S(sm(X([[4 + s * 54 - 25, 510], [4 + s * 54 + 25, 510], [4 + s * 60 + 30, 534], [4 + s * 60, 544], [4 + s * 60 - 30, 534]])), C.hairA); S(ell(x + 4 + s * 54, y + 350, 48, 36), C.trouser); L(sm(X([[4 + s * 54 - 46, 356], [4 + s * 54 - 28, 380], [4 + s * 54, 387], [4 + s * 54 + 28, 380], [4 + s * 54 + 46, 356]]), false), 2); });
+    const A = o.as ?? {}, HAIR = A.hair ?? C.hairA, TOP = A.top ?? C.jumper, LEG = A.legs ?? C.trouser, cut = A.cut ?? "bob", { x, y } = o, k = -o.look, mood = o.mood ?? "smile", legs = o.legs, hidden = typeof legs === "object", X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), F = (a: P[]) => a.map(([p, q]): P => [x + p * k, q + y]);
+    if (legs === "stand") [-1, 1].forEach((s) => { tube(X([[4 + s * 42, 370], [4 + s * 44, 470], [4 + s * 42, 566]]), [44, 33, 25], LEG, 2); S(sm(X([[4 + s * 42 - 26, 556], [4 + s * 42 + 26, 556], [4 + s * 50 + 34, 578], [4 + s * 50 + 28, 590], [4 + s * 50 - 28, 590], [4 + s * 50 - 34, 578]])), C.hairA); L(sm(X([[4 + s * 50 - 34, 578], [4 + s * 50 - 28, 590], [4 + s * 50 + 28, 590], [4 + s * 50 + 34, 578]]), false), 2); });
+    if (legs === "sit") [-1, 1].forEach((s) => { tube(X([[4 + s * 54, 372], [4 + s * 58, 450], [4 + s * 54, 520]]), [36, 30, 24], LEG, 2); S(sm(X([[4 + s * 54 - 25, 510], [4 + s * 54 + 25, 510], [4 + s * 60 + 30, 534], [4 + s * 60, 544], [4 + s * 60 - 30, 534]])), C.hairA); S(ell(x + 4 + s * 54, y + 350, 48, 36), LEG); L(sm(X([[4 + s * 54 - 46, 356], [4 + s * 54 - 28, 380], [4 + s * 54, 387], [4 + s * 54 + 28, 380], [4 + s * 54 + 46, 356]]), false), 2); });
     const body = sm(X([[-88, 138], [-54, 104], [-12, 92], [38, 92], [84, 108], [104, 142], [98, 230], [104, hidden ? 340 : 366], [4, hidden ? 350 : 376], [-96, hidden ? 340 : 366], [-90, 230]]));
-    S(body, C.jumper); D([x + 46, y + 180], [x + 56, y + 290], 28, mix(C.jumper, "#ffffff", 0.22));
+    S(body, TOP); D([x + 46, y + 180], [x + 56, y + 290], 28, mix(TOP, "#ffffff", 0.22));
     S(X([[-18, 52], [34, 52], [38, 98], [8, 112], [-22, 98]]), C.skinD); S(sm(X([[-26, 94], [8, 110], [42, 94], [48, 106], [8, 126], [-32, 106]])), C.white);
-    L(X([[-88, 138], [-54, 104], [-26, 95]]), 2.2); L(X([[42, 95], [84, 108], [104, 142]]), 2.2); L(X([[-90, 200], [-90, 230], [-96, 335]]), 2.2); L(X([[98, 200], [98, 230], [104, 335]]), 2.2); if (!hidden) L(X([[-94, 364], [4, 376], [102, 364]]), 2);
+    L(X([[-88, 138], [-54, 104], [-26, 95]]), 2.2); L(X([[42, 95], [84, 108], [104, 142]]), 2.2); L(X([[-90, 200], [-90, 230], [-96, 335]]), 2.2); L(X([[98, 200], [98, 230], [104, 335]]), 2.2); if (!hidden) L(X([[-94, 364], [4, 376], [102, 364]]), 2); A.over?.(X);
     // head: drawn facing left, mirrored to face right
-    S(sm(F([[6, -86], [52, -74], [76, -30], [76, 22], [58, 52], [20, 40], [-20, -40], [-40, -60], [-20, -80]])), C.hairA);
+    if (cut === "bun") { S(ell(x + 44 * k, y - 92, 30, 27), HAIR); L(ell(x + 44 * k, y - 92, 30, 27).slice(12, 26), 1.8); }
+    S(sm(F(cut === "bob" ? [[6, -86], [52, -74], [76, -30], [76, 22], [58, 52], [20, 40], [-20, -40], [-40, -60], [-20, -80]] : cut === "long" ? [[6, -86], [52, -74], [78, -30], [84, 40], [92, 118], [60, 134], [26, 100], [20, 20], [-20, -40], [-20, -80]] : [[6, -84], [48, -74], [67, -34], [64, 6], [50, 18], [20, 0], [-20, -40], [-40, -60], [-20, -80]])), HAIR);
     S(sm(F([[-54, -22], [-44, -54], [-6, -68], [34, -54], [50, -12], [44, 30], [14, 62], [-16, 66], [-42, 48], [-52, 16]])), C.skin);
-    S(sm(F([[-56, -28], [-50, -66], [-14, -92], [36, -86], [68, -50], [62, -6], [48, 8], [42, -24], [12, -46], [-22, -42]])), C.hairA);
+    if (cut === "bald") S(sm(F([[-54, -14], [-46, -58], [-8, -84], [34, -72], [50, -30], [30, 0], [-20, 0]])), C.skin); else S(sm(F([[-56, -28], [-50, -66], [-14, -92], [36, -86], [68, -50], [62, -6], [48, 8], [42, -24], [12, -46], [-22, -42]])), HAIR);
+    if (A.beard) S(sm(F([[-50, 10], [-40, 22], [-14, 24], [16, 22], [42, 0], [46, 32], [16, 72], [-18, 76], [-46, 54]])), HAIR);
     S(ell(x + 50 * k, y + 8, 10, 15, 0.15 * k), C.skin); L(F([[46, -4], [58, -2], [58, 14], [48, 22]]), 1.7);
     S(ell(x - 36 * k, y + 24, 9, 6.5), C.blush); S(ell(x + 20 * k, y + 24, 11, 7), C.blush);
     if (mood === "closed" || mood === "happy") { const u = mood === "happy" ? -1 : 1; L(sm(F([[-38, -3], [-30, -3 + u * 6], [-22, -3]]), false), 2.8); L(sm(F([[-3, -3], [6, -3 + u * 6], [15, -3]]), false), 2.8); }
     else { const r = mood === "surprised" ? 1.25 : 1; S(ell(x - 30 * k, y - 4, 4 * r, 5.4 * r), C.dark); S(ell(x + 6 * k, y - 4, 4 * r, 5.4 * r), C.dark); }
-    const br = mood === "surprised" ? -8 : 0, un = mood === "unsure" ? 6 : 0; L(F([[-38, -21 + br + un], [-29, -26 + br], [-20, -22 + br]]), 2.4, C.hairA); L(F([[-2, -23 + br], [8, -27 + br], [17, -21 + br + un]]), 2.4, C.hairA);
+    const br = mood === "surprised" ? -8 : 0, un = mood === "unsure" ? 6 : 0; L(F([[-38, -21 + br + un], [-29, -26 + br], [-20, -22 + br]]), 2.4, cut === "bald" || cut === "bun" ? mix(HAIR, C.dark, 0.35) : HAIR); L(F([[-2, -23 + br], [8, -27 + br], [17, -21 + br + un]]), 2.4, cut === "bald" || cut === "bun" ? mix(HAIR, C.dark, 0.35) : HAIR);
     L(F([[-14, -4], [-22, 14], [-12, 17]]), 1.9);
     if (mood === "surprised") { S(ell(x - 11 * k, y + 40, 8.5, 10.5), C.red); L(ell(x - 11 * k, y + 40, 8.5, 10.5, 0, 14).concat([[x - 11 * k + 8.5, y + 40]]), 1.8); }
     else if (mood === "unsure") L(sm(F([[-28, 40], [-16, 35], [-6, 40], [6, 35]]), false), 2.8);
     else if (mood === "closed") L(sm(F([[-30, 32], [-12, 41], [8, 31]]), false), 2.6);
     else { S(sm(F([[-32, 30], [-12, 35], [8, 29], [0, 45], [-14, 50], [-26, 44]])), C.red); S(sm(F([[-29, 31], [-12, 36], [5, 30], [-11, 40]])), C.white); L(F([[-35, 28], [-12, 35], [11, 27]]), 1.8); }
-    L(F([[-54, -18], [-52, 16], [-42, 48], [-16, 66], [14, 62], [44, 30]]), 2); L(F([[-50, -66], [-14, -92], [36, -86], [68, -50], [77, 10], [58, 52]]), 2); L(F([[-8, -84], [26, -66], [44, -36]]), 1.3);
+    L(F([[-54, -18], [-52, 16], [-42, 48], [-16, 66], [14, 62], [44, 30]]), 2); L(F(cut === "bob" ? [[-50, -66], [-14, -92], [36, -86], [68, -50], [77, 10], [58, 52]] : cut === "long" ? [[-50, -66], [-14, -92], [36, -86], [70, -50], [84, 40], [92, 118]] : cut === "bald" ? [[-52, -30], [-44, -60], [-8, -84], [34, -74], [62, -40]] : [[-50, -66], [-14, -92], [36, -86], [66, -50], [65, 4]]), 2); if (cut !== "bald") L(F([[-8, -84], [26, -66], [44, -36]]), 1.3);
+    if (A.moustache) S(sm(F([[-34, 30], [-14, 20], [10, 29], [-4, 32], [-14, 28], [-24, 34]])), HAIR);
+    if (A.glasses) { L(ell(x - 30 * k, y - 3, 15, 14, 0, 18).concat([[x - 30 * k + 15, y - 3]]), 1.8); L(ell(x + 8 * k, y - 3, 15, 14, 0, 18).concat([[x + 8 * k + 15, y - 3]]), 1.8); L(F([[23, -4], [46, -6]]), 1.6); }
+    A.hat?.(F);
     if (o.left) parentArm(o, -1, o.left); if (o.right) parentArm(o, 1, o.right);
   };
 
@@ -229,3 +237,18 @@ export const film = (title: string, states: string[], paint: (k: Kit, st: string
   meta: { title, W, H, fps: 30, bpm: 60, durationFrames: states.length * 30 }, assets: { images: {} },
   shots: states.map((id, i) => ({ id, start: i * 30, end: (i + 1) * 30, draw: (c: Ctx, _l: number, e: Env) => { const k = kit(c, e); paint(k, id); k.finish(); } })),
 });
+
+// ── THE OTHER GROWN-UPS ── each is the parent with a different look: k.parent({ as: grandma, ... }), and the same `as` for k.parentArm.
+export const people = ({ S, L }: Kit) => {
+  const partner: Adult = { cut: "short", hair: PAL.hairC, beard: true, top: mix(PAL.leaf, PAL.teal, 0.35), legs: PAL.trouser };
+  const grandma: Adult = { cut: "bun", hair: PAL.grey, glasses: true, top: PAL.red, legs: mix(PAL.jumper, PAL.pink, 0.55) };
+  const grandpa: Adult = { cut: "bald", hair: PAL.grey, moustache: true, top: PAL.mustard, legs: PAL.trouser };
+  // White coat over a green top. The stethoscope is a prop, so that it can be used: props.ts, stethoscope
+  const doctor: Adult = { cut: "long", hair: PAL.hairC, top: PAL.white, legs: PAL.teal, over: (X) => {
+    S(X([[-26, 104], [8, 126], [42, 104], [26, 210], [8, 232], [-10, 210]]), PAL.tile); L(X([[-30, 104], [-14, 190], [8, 232]]), 1.8); L(X([[46, 104], [28, 190], [8, 232]]), 1.8); L(X([[8, 232], [8, 366]]), 1.8);
+    S(X([[44, 250], [82, 250], [80, 292], [46, 292]]), mix(PAL.white, PAL.shade, 0.6)); L(X([[44, 250], [82, 250]]), 1.6); } };
+  const seller: Adult = { cut: "short", hair: PAL.hairA, moustache: true, top: PAL.white, legs: PAL.trouser,
+    over: (X) => { S(X([[-50, 150], [58, 150], [90, 366], [-84, 366]]), PAL.leaf); L(X([[-40, 104], [-48, 150], [58, 150], [48, 104]]), 3); L(X([[-48, 150], [-82, 360]]), 1.8); L(X([[58, 150], [88, 360]]), 1.8); },
+    hat: (F) => { S(sm(F([[-62, -48], [-44, -92], [6, -112], [54, -92], [68, -48], [6, -58]])), PAL.teal); S(sm(F([[-84, -40], [-56, -58], [-10, -58], [-10, -46], [-58, -38]])), mix(PAL.teal, PAL.dark, 0.3)); L(F([[-62, -48], [-44, -92], [6, -112], [54, -92], [68, -48]]), 2); } };
+  return { partner, grandma, grandpa, doctor, seller };
+};

@@ -753,6 +753,88 @@ export const umbrella = (k: Kit, cx: number, cy: number, rx: number, col: string
   S(limb([[cx, cy], handle], [5, 5]), C.dark); L([[cx - 5, cy], [handle[0] - 5, handle[1]]], 1.2);
 };
 
+// ── THE MARKET ──
+
+const CRATE = C.floorD, STALL = mix(C.hairA, C.floorD, 0.45);
+const round = (k: Kit, x: number, y: number, r: number, c: string) => { k.S(ell(x, y, r, r * 0.95), c); k.Q(ell(x, y, r, r * 0.95, 0, 20).slice(9, 20), 1.6); };
+export const GRAPE = mix(C.jumper, C.red, 0.45);
+// The stall's roof posts and striped awning. (x, y): the awning's top left. w: its width. Draw the posts before the seller, the awning after.
+export const stallPosts = (k: Kit, x: number, y: number, w: number, foot: number) => [x + 22, x + w - 38].forEach((q) => k.S(rect(q, y + 60, 16, foot - y - 60), C.hairA));
+export const awning = (k: Kit, x: number, y: number, w: number) => {
+  const n = 8, s = w / n;
+  for (let i = 0; i < n; i++) { const c = i % 2 ? C.white : C.tomato, q = ell(x + (i + 0.5) * s, y + 90, s / 2, 26, 0, 20); k.S(rect(x + i * s, y, s, 90), c); k.S(q, c); k.Q(q.slice(0, 11), 1.6); }
+  k.L([[x, y], [x + w, y]], 2.4);
+};
+// The counter, wooden boards down to the ground. (x, top): its top left.
+export const stallFront = (k: Kit, x: number, top: number, w: number, foot = 890) => {
+  k.S(rect(x, top, w, foot - top), STALL); k.box([[x, top], [x + w, top], [x + w, foot], [x, foot]], 2);
+  [0.25, 0.5, 0.75].forEach((t) => k.L([[x + 4, top + (foot - top) * t], [x + w - 4, top + (foot - top) * t]], 1.4));
+};
+// A crate of fruit. (x, y): the middle of its foot is x + w / 2. r: the size of one fruit; small for grapes.
+export const crate = (k: Kit, x: number, y: number, w: number, fruit: string, r = 19) => {
+  for (let j = 0; j < 2; j++) for (let i = 0; i * r * 1.8 < w - r * (2.2 + j * 1.8); i++) round(k, x + r * (1.3 + j * 0.9) + i * r * 1.8, y - 58 - j * r * 1.1, r, fruit);
+  k.S(rect(x, y - 54, w, 54), CRATE); k.box([[x, y - 54], [x + w, y - 54], [x + w, y], [x, y]], 1.8); k.L([[x + 4, y - 27], [x + w - 4, y - 27]], 1.4);
+};
+// Kitchen scales. (x, y): the middle of the foot; the pan is 88 above it. full: apples in the pan, and the needle turned.
+export const scales = (k: Kit, x: number, y: number, full = false) => {
+  k.S([[x - 34, y - 78], [x + 34, y - 78], [x + 46, y], [x - 46, y]], C.teal); k.S(ell(x, y - 40, 25, 25), C.white); k.Q(ell(x, y - 40, 25, 25, 0, 24), 1.6, 0.3, 2);
+  k.L(full ? [[x, y - 40], [x + 10, y - 24]] : [[x, y - 40], [x, y - 58]], 2.4);
+  if (full) [[-34, 106], [0, 108], [34, 106], [-17, 134], [17, 134]].forEach(([d, h]) => round(k, x + d, y - h, 18, C.tomato));
+  k.S(ell(x, y - 88, 62, 11), C.grey); k.Q(ell(x, y - 88, 62, 11, 0, 24), 1.6);
+};
+// A shopping basket. (x, y): the middle of its foot; the top of the handle is 134 above it. full: grapes, carrots and chocolate in it.
+export const basket = (k: Kit, x: number, y: number, full = false) => {
+  k.L(sm([[x - 52, y - 66], [x - 40, y - 134], [x + 40, y - 134], [x + 52, y - 66]], false), 6, C.hairA);
+  if (full) {
+    carrot(k, [x + 24, y - 56], [x + 40, y - 104]); carrot(k, [x + 4, y - 56], [x + 12, y - 112]);
+    k.S([[x - 14, y - 60], [x - 20, y - 100], [x + 2, y - 104], [x + 8, y - 60]], C.hairA); k.S([[x - 14, y - 60], [x - 18, y - 84], [x + 5, y - 87], [x + 8, y - 60]], C.tomato);
+    [[-46, 72], [-30, 72], [-38, 84], [-24, 86], [-31, 97]].forEach(([d, h]) => round(k, x + d, y - h, 10, GRAPE));
+  }
+  const b: P[] = [[x - 62, y - 68], [x + 62, y - 68], [x + 48, y], [x - 48, y]]; k.S(b, CRATE); k.box(b, 1.8); [22, 44].forEach((d) => k.L([[x - 62 + d * 0.2, y - 68 + d], [x + 62 - d * 0.2, y - 68 + d]], 1.3));
+};
+// A carrot from its tip to its top, with leaves.
+export const carrot = (k: Kit, tip: P, top: P) => {
+  const [dx, dy] = [top[0] - tip[0], top[1] - tip[1]]; [-0.16, 0.02, 0.2].forEach((a) => k.L([top, [top[0] + dx * 0.4 - dy * a, top[1] + dy * 0.4 + dx * a]], 4, C.leaf));
+  const s = limb([tip, [(tip[0] + top[0]) / 2, (tip[1] + top[1]) / 2], top], [3, 8, 11]); k.S(s, mix(C.tomato, C.mustard, 0.5)); k.Q(s, 1.3);
+};
+// Coins on the counter or in a palm. (x, y): the middle of the lowest.
+export const coins = (k: Kit, x: number, y: number) => ([[-14, 0], [12, 2], [0, -8]] as const).forEach(([a, b]) => { k.S(ell(x + a, y + b, 14, 8), C.mustard); k.Q(ell(x + a, y + b, 14, 8, 0, 18), 1.4); });
+// A shopping list: ticks and lines, never words. (x, y): its top left, 74 by 104 at s = 1.
+export const shoppingList = (k: Kit, x: number, y: number, s = 1) => k.place(x, y, s, () => { k.S(rect(0, 0, 74, 104), C.white); [22, 44, 66, 88].forEach((v, i) => { k.S(ell(14, v, 5, 5), [C.tomato, C.mustard, C.teal, C.leaf][i]); k.L([[26, v], [i % 2 ? 54 : 62, v]], 2, C.jumper); }); k.box([[0, 0], [74, 0], [74, 104], [0, 104]], 1.6); });
+
+// ── THE DOCTOR'S ROOM ──
+
+// The couch: a padded bench on four legs. (x, y): the top left of the cushion. The feet are 200 below it.
+export const couch = (k: Kit, x: number, y: number, w: number) => {
+  [x + 26, x + w - 46].forEach((q) => { k.S(rect(q, y + 40, 20, 160), C.trouser); k.box([[q, y + 40], [q + 20, y + 40], [q + 20, y + 200], [q, y + 200]], 1.5); });
+  k.S(rect(x, y, w, 48), C.teal); k.S(rect(x, y - 6, w, 16), C.white); k.box([[x, y - 6], [x + w, y - 6], [x + w, y + 48], [x, y + 48]], 2);
+};
+// The eye chart, dots and never letters. (x, y): its top left, 130 by 190.
+export const eyeChart = (k: Kit, x: number, y: number) => {
+  k.S(rect(x, y, 130, 190), C.white); k.box([[x, y], [x + 130, y], [x + 130, y + 190], [x, y + 190]], 1.8);
+  [[1, 17], [2, 13], [3, 10], [4, 7]].forEach(([n, r], j) => { for (let i = 0; i < n; i++) k.S(ell(x + 65 + (i - (n - 1) / 2) * 30, y + 32 + j * 42, r, r), j === 1 ? C.tomato : C.teal); });
+};
+// A plaster. (x, y): its middle. a: degrees.
+export const plaster = (k: Kit, x: number, y: number, a = 0, s = 1) => {
+  const c = Math.cos((a * Math.PI) / 180), d = Math.sin((a * Math.PI) / 180), q = ([[-25, -9], [25, -9], [25, 9], [-25, 9]] as P[]).map(([u, v]): P => [x + (u * c - v * d) * s, y + (u * d + v * c) * s]);
+  k.S(q, C.pink); k.S(ell(x, y, 8 * s, 7 * s), mix(C.pink, C.white, 0.6)); k.box(q, 1.5);
+};
+// The doctor's stethoscope, round the neck. (x, y): the doctor's face. to: where its round end is; leave it out to let it hang.
+export const stethoscope = (k: Kit, x: number, y: number, to?: P) => {
+  const mid: P = [x - 14, y + 218], end: P = to ?? [x - 26, y + 270];
+  k.L(sm([[x - 36, y + 104], [x - 40, y + 170], mid, [x + 20, y + 208], [x + 50, y + 160], [x + 48, y + 104]], false), 5, C.dark);
+  k.L(sm(to ? [mid, [(mid[0] + end[0]) / 2, Math.max(mid[1], end[1]) + 46], end] : [mid, [x - 20, y + 250], end], false), 4.5, C.dark);
+  k.S(ell(end[0], end[1], 13, 13), C.grey); k.Q(ell(end[0], end[1], 13, 13, 0, 18), 1.6);
+};
+
+// ── A VIDEO CALL ──
+
+// A big screen on a table. (x, y): the top left of the picture in it, w by h; the frame is 20 wider all round. view draws what is on it, cut to fit.
+export const screen = (k: Kit, x: number, y: number, w: number, h: number, view: () => void) => {
+  k.S(rect(x - 20, y - 20, w + 40, h + 40), C.dark); k.S(rect(x, y, w, h), mix(C.tile, C.white, 0.35)); k.clip(rect(x, y, w, h), view);
+  k.box([[x - 20, y - 20], [x + w + 20, y - 20], [x + w + 20, y + h + 20], [x - 20, y + h + 20]], 2);
+};
+
 // ── SIGNS ──
 
 // The three short lines by a cross child's head. (x, y): the child's face.

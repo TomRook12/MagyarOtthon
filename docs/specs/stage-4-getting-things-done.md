@@ -16,8 +16,8 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-4.md).
 
 ### Must have
 - [ ] Eight Levels, each ending with "Your own words"
-- [ ] The map changes below, if Tom agrees
-- [ ] Every Stage 3 word back in 8 steps by the end of this Stage. 859 returns are owed
+- [x] The map changes below, if Tom agrees
+- [x] Every Stage 3 word back in 8 steps by the end of this Stage. 859 returns are owed
 - [ ] The threads in [path-to-b2](path-to-b2.md) reach their Stage 4 line: `Maradjunk még egy kicsit!`, `Még nem mostam meg.`, `Nem megyünk, mert esik.`
 - [ ] Look back at the end, across all eight Levels
 
@@ -66,13 +66,15 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 ## Implementation tasks
 
 - [x] Map changes
-- [ ] Draft 4.1 and 4.2, then `hungarian-teacher`, and Tom reads the English of both
-- [ ] Draft and review 4.3 to 4.5
-- [ ] Draft and review 4.6 to 4.8, and the Look back
-- [ ] `owed` list for Stage 3 down to none
-- [ ] New endings in `src/shared/endings.mjs`
-- [ ] Build, clips, three pictures
-- [ ] Every new step played at 375 x 620, with right and wrong answers
+- [x] Draft 4.1 and 4.2, then `hungarian-teacher`
+- [ ] Tom reads the English of 4.1 and 4.2, then of the rest
+- [x] Draft and review 4.3 to 4.5
+- [x] Draft and review 4.6 to 4.8, and the Look back
+- [x] `owed` list for Stage 3 down to none
+- [x] New endings in `src/shared/endings.mjs`
+- [x] Three pictures: `market`, `doctor`, `call`
+- [ ] Build and clips, once Tom approves
+- [ ] Every new step played at 375 x 620, with right and wrong answers. A trial build was opened and played for up to 12 screens a step; repeat on the real one
 - [ ] Docs and step counts
 
 ## Open questions

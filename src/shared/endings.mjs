@@ -16,6 +16,16 @@ const NOUN=[
   {by:"out-of",          end:/r[óő]l$/,     says:"Off it",                             not:"off"},
   {by:"to-and-from-people",end:/h[oeö]z$/,  says:"Over to them, or up to it",          not:"to"},
   {by:"to-and-from-people",end:/t[óő]l$/,   says:"Away from them",                     not:"from"},
+  {by:"did-they-tell",   end:/nk$/,         says:"It's ours",                          not:"ours"},
+  {by:"did-they-tell",   end:/t[oeö]k$/,    says:"It belongs to all of you",           not:"yours"},
+  {by:"did-they-tell",   end:/[uü]k$/,      says:"It's theirs",                        not:"theirs"},
+  {by:"with-by",         end:/[ae]l$/, says:"With it, or by it", not:"with"},
+  {by:"go-and-fetch",    end:/ért$/,        says:"To get it, or for it",               not:"for"},
+  {by:"at-someones",     end:/n[áé]l$/,     says:"Right by it, or at their place",     not:"at"},
+  {by:"for-me",          end:/n[ae]k$/,     says:"To them, or for them",               not:"to"},
+  {by:"bigger",          end:/bb$/,         says:"More so than something else",        not:"more"},
+  {by:"until-from",      end:/t[óő]l$/,     says:"Starting from then or there",        not:"from"},
+  {by:"until-from",      end:/ig$/,         says:"Up to then or there, and no further",not:"until"},
 ];
 const VERB=[
   {by:"i-do-you-do",     end:/(ok|ek|ök)$/, says:"I do it",                            not:"i"},
@@ -29,9 +39,16 @@ const VERB=[
   {by:"past-they-did",   end:/tt?$/,        says:"He or she did it",                   not:"they-did"},
   {by:"the-one-i-did",   end:/t[ae]$/,      says:"He or she did it",                   not:"they-did"},
   {by:"want-to",         end:/ni$/,         says:"To do it",                           not:"to-do"},
+  {by:"we-do",           end:/[uü]nk$/,     says:"We do it",                           not:"we"},
+  {by:"they-do",         end:/n[ae]k$/,     says:"They do it",                         not:"they"},
+  {by:"we-did",          end:/t[uü]nk$/,    says:"We did it",                          not:"we-did"},
+  {by:"we-did",          end:/t[ae]k$/,     says:"They did it",                        not:"they-did"},
+  {by:"lets-do-it",      end:/[uü]nk$/,     says:"Let's do it",                        not:"we"},
+  {by:"i-you-love",      end:/l[ae]k$/,     says:"I do it to you",                     not:"i"},
+  {by:"we-do-the-one",   end:/[uü]k$/,      says:"We do it",                           not:"we"},
 ];
 // Days and streets take the "on" ending without being on top of anything. The others here wear two endings, or an odd meaning.
-const SKIP=["hétfőn","kedden","szerdán","csütörtökön","pénteken","szombaton","vasárnap","hétvégén","utcán","játszótéren","reggelt","egymástól","voltál","barátodhoz"];
+const SKIP=["hétfőn","kedden","szerdán","csütörtökön","pénteken","szombaton","vasárnap","hétvégén","utcán","játszótéren","reggelt","egymástól","voltál","barátodhoz","hétvégének","napnak","barátodnak","gyerekekért","térdemre","ujjamon","egymással","piacon","téren","mennyibe","napot","percet"];
 
 const short=t=>t.replaceAll("á","a").replaceAll("é","e");   // kutya keeps its place in kutyát
 // The ending on a word: where it starts, what it means, and the meanings that would be wrong. Null if there is none to ask about.

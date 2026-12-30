@@ -2014,11 +2014,12 @@ function Talk({child,parent,labels=true}){
     {card(PEOPLE.child,child)}{card(PEOPLE.parent,parent)}
   </div>;
 }
-function Stage({moment,frame,targets=[],onSpot}){
+// `below` is the height the rest of the screen needs, when that is more than usual: a small phone then gets a smaller picture.
+function Stage({moment,frame,targets=[],onSpot,below}){
   const reduce=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // The red ring: the first right answer that is in the picture shown; none if no target is.
   const ringed=targets.find(k=>moment.spots[k]&&(!moment.spots[k].frames||moment.spots[k].frames.includes(frame)));
-  return <div style={{position:"relative",width:"min(100%, max(230px, 100dvh - 390px))",margin:"0 auto",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
+  return <div style={{position:"relative",width:below?`min(100%, max(96px, 100dvh - ${below}px))`:"min(100%, max(230px, 100dvh - 390px))",margin:"0 auto",aspectRatio:"1080 / 1000",flexShrink:0,overflow:"hidden",background:C.bg}}>
     {moment.frames.map(f=>{const on=f===frame;return <img key={f} src={`${B}art/${moment.art}/${f}.webp`} alt={on?moment.alt?.[f]||"":""} aria-hidden={!on} draggable={false}
       style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:on?1:0,transition:reduce?"none":"opacity 200ms ease"}}/>;})}
     {ringed&&<div aria-hidden style={{position:"absolute",pointerEvents:"none",boxSizing:"content-box",padding:6,margin:-9,border:`3px solid ${C.red}`,boxShadow:`0 0 0 2px ${C.white}, inset 0 0 0 2px ${C.white}`,borderRadius:"50%",...spotBox(moment.spots[ringed])}}/>}
@@ -2266,7 +2267,8 @@ function Question({moment,q,ctx,res,judge,onNext}){
 }
 // Gaps to fill and the tiles to fill them with. A used tile keeps its place, hidden, so the others never move.
 function TileAnswer({tiles,n,placed,done,onTap,onUntap}){
-  const row={display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center"};
+  // flexShrink: on a small phone the screen scrolls. Without it the rows are squashed and the tiles cover the gaps.
+  const row={display:"flex",gap:8,flexWrap:"wrap",justifyContent:"center",flexShrink:0};
   return <>
     <div style={{...row,minHeight:48}}>
       {Array.from({length:n},(_,k)=>{
@@ -2987,7 +2989,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
   const choose=r=>{setReply(r);setTiles(replyTiles(chat,r.s));setPlaced([]);};
   const check=()=>{const ok=saysIt(p,placed.map(j=>tiles[j]));setRes({ok});onSaid(p,ok);playPhrase(p);};
   return <LessonFrame ctx={ctx} at={`${turn.says}, "${child.hu}"${p?` / ${p.id}, "${p.hu}"`:""}`}
-    stage={<Stage moment={scene} frame={res?reply.frame:turn.frame}/>}
+    stage={<Stage moment={scene} frame={res?reply.frame:turn.frame} below={reply&&!res?(n>4?550:470):undefined}/>}
     footer={reply?<CheckFooter ready={placed.length===n} res={res} onCheck={check} onNext={()=>onNext(reply)}/>:null}>
     {res
       ?<>
