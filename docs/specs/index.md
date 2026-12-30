@@ -33,6 +33,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
 | [warm-up-label](warm-up-label.md) | In Progress | 9/9 | Label the due lines before a scene as Practice, with where they come from and what is next; Home's "Practice lesson" becomes "Repeat a lesson" | Built; Tom to merge and try it |
 | [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
+| [back-button](back-button.md) | In Progress | 3/3 | The phone's Back button or swipe goes back one screen instead of leaving the app | Built; Tom to merge and try it on his phone |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
@@ -90,7 +91,6 @@ All eight scenes are live since 2026-12-26 and now need a week of real use.
   It came from [the hand-off](../handoffs/gamification.md).
 - **Speech:** [speech-evaluation](speech-evaluation.md) is built as a trial. It still needs a fluent speaker to check
   its pronunciations and hints.
-- **Known fault:** the browser's Back button in the middle of a scene leaves the app.
 
 ## Pre-rewrite (historical record)
 
