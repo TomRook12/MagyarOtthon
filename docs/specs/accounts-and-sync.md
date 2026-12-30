@@ -221,7 +221,7 @@ The service worker needs no change: it already ignores requests to other address
 - [x] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
 - [x] Create the two Supabase projects (approved by Tom, 2026-12-30; see `supabase/README.md`)
 - [x] Tom: connect an email service (Resend) to the test project, then put the code in its two email templates. The free plan locks them until then
-- [ ] Tom: add the DNS records for sending from `tomrook.co.uk`, before anyone else signs in
+- [x] Tom: add the DNS records for sending from `tomrook.co.uk`, before anyone else signs in
 - [x] Tables, checks and row-level security, with a test that one person cannot reach another's data
 
 **Part 2: progress**
