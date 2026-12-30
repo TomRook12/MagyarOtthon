@@ -66,7 +66,7 @@ One file for each Level. `docs/curriculum/lessons/2.4.md` shows the shape, but i
 - say: Megyek a boltba! = I'm going to the shop!
 - also: a boltba megyek                         another word order that is just as good, small letters, no marks
 - gap: már / még                                only for a small word: the word to leave out, then the wrong choices
-- heard: Hova mész? = Where are you going?     said by the other person, in chats and stories
+- heard: Hova mész? = Where are you going?     said by the other person. Only in chats, stories and scenes: anywhere else the check refuses it
 
 ## c on-the-bus | On the bus | outside          each heard line, then exactly two replies the learner can choose from
 - heard: Messze van még? = Is it still far?

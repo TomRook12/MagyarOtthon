@@ -99,6 +99,9 @@ for (const level of map) {
       // The article az only stands in front of a vowel. Anywhere else it is "that", and the app has to be told.
       tok(l.hu).forEach((t, i, a) => { if (t === "az" && !l.sense[i] && (!/^[aáeéiíoóöőuúüű]/.test(a[i + 1] || "") || /^az?$/.test(a[i + 1]))) bad(no, l.at, `"az" means "that" in "${l.hu}": write az#2`); });
     }
+    // Only a chat, a story, a scene and Your own words can play a line somebody else says. Anywhere else the build would leave it out.
+    // (2.5's look back was built and approved this way: its heard lines only set the scene, and are all taught elsewhere.)
+    if ("wpx".includes(s.kind) || (s.kind === "b" && no !== "2.5")) for (const l of s.heard) bad(no, l.at, `"${l.hu}" is a heard line, and the app can't play one in this kind of step: make it say, ask or tell`);
     for (const w of s.words) if (!s.uses.has(w.key)) bad(no, s.at, `"${w.hu}" is new here but no line uses it`);
     for (const f of [...s.forms, ...s.built]) if (!lines.some(l => tok(l.hu).includes(f.hu.toLowerCase()))) bad(no, f.at, `"${f.hu}" is declared but no line uses it`);
     for (const l of s.said) { if (said.has(l.hu) && s.kind !== "c" && s.kind !== "b") bad(no, l.at, `"${l.hu}" was already said in ${said.get(l.hu)}`); said.set(l.hu, `${no} ${s.id}`); }
@@ -127,6 +130,13 @@ all.forEach((s, i) => s.words.forEach(w => {
   if (left >= 10 && !at.some(a => a > 3 && a <= 10)) bad(s.level, s.at, `T3 "${w.hu}" does not come back in steps 4 to 10`);
   if (at.length < RETURNS) owes.push({ w, level: s.level, more: RETURNS - at.length });
 }));
+// The same for a pattern's ending, on any word. The app counts it, so the draft has to.
+all.forEach((s, i) => {
+  if (s.kind !== "p" || s.gaps.length || +s.level.split(".")[0] < 3 || !all.some(x => x.ends.has(s.id))) return;
+  const at = all.map((x, k) => k > i && x.ends.has(s.id) ? k - i : 0).filter(Boolean), left = all.length - 1 - i;
+  if (left >= 3 && !at.some(a => a <= 3)) bad(s.level, s.at, `T3 the ending "${s.id}" does not come back within 3 steps`);
+  if (left >= 10 && !at.some(a => a > 3 && a <= 10)) bad(s.level, s.at, `T3 the ending "${s.id}" does not come back in steps 4 to 10`);
+});
 all.forEach((s, i) => { const five = all.slice(i, i + 5); if (five.length === 5 && five.every(x => "wp".includes(x.kind))) bad(s.level, s.at, "T5 five steps in a row bring something new"); });
 
 // The pace of T3. Every word and ending of a Stage must be in 8 later steps by the end of the next Stage, so each Level of that
