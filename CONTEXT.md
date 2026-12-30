@@ -157,19 +157,19 @@ The main experience is the Path, on the Lessons tab: Word lessons and Scenes, in
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch, or the first tab. Four cards: Daily practice, Next lesson (the next Step), Practice lesson (a played Scene for this time of day) and Progress |
+| Home | App launch, or the first tab. Four cards: Daily practice, Next lesson (the next Step), Repeat a lesson (a played Scene for this time of day) and Progress |
 | Lessons | The second tab. The Path: the Levels as lists of Steps, and a link to Word practice |
 | Sound lesson | Start, or a tap on a sound Step. Steps: meet the sound, fill its letter by ear, read a word's guide, tell two words apart, then finished |
 | Sounds | Progress, its sounds link. Every sound, to look up again |
 | Word lesson | Start, or a tap on a word-lesson Step. Steps: meet and hear, pick, phrases, then finished |
-| Moment player | Start, or a tap on a Scene Step. Steps: warm-up (from the second visit), Scene, Meet, Build, Your turn, Twist, Tonight |
-| Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Play again, or the next Step |
+| Moment player | Start, or a tap on a Scene Step. Steps: Practice (up to two due lines, labelled as such), Scene, Meet, Build, Your turn, Twist, Tonight |
+| Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Repeat, or the next Step |
 | Pattern | Start, or a tap on a Pattern Step. One new pattern, on known words |
 | Mix | Start, or a tap on a Mix Step. Known words and patterns in new sentences |
 | Chat | Start, or a tap on a Chat Step. The learner speaks; the reply decides what comes next; ends with Tonight |
 | Story | Start, or a tap on a Story Step. Listen, answer three questions, read back |
 | Progress | Home link. Words and lines by learning level, and Scenes played. Leads to Practice when items are due |
-| Practice | Daily practice on Home, or Progress. Due words, asked in sentences, oldest first |
+| Practice | Daily practice on Home, or Progress. Due words, asked in sentences, oldest first. Up to two due lines also come up before a Scene, under the same name |
 | Word practice | The "Old word practice" link on Lessons |
 | → Track Detail | Tapping a Track in Word practice |
 | → Lesson flow | Tapping a Lesson card (unlocked) |
