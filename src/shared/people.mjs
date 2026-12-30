@@ -6,10 +6,21 @@ export const PEOPLE={
   parent:{name:"You",side:"right",voice:"parent"},
   praise:{name:"You",side:"right",voice:"parent"},
   child:{name:"Your child",side:"left",voice:"child"},
+  // From Stage 4: grown-ups who are not you. A line carries the name shown (Grandma, The doctor).
+  man:{name:"A man",side:"left",voice:"man"},
+  woman:{name:"A woman",side:"left",voice:"woman"},
 };
 // Speech settings per voice. Above 1 is slower, for a beginner. The child's speech is raised and sped up
 // from a longer take, so the clip stays about a second or more.
 export const VOICES={
   parent:{lengthScale:1.3},
   child:{lengthScale:2.25,pitchUp:1.25},
+  man:{lengthScale:1.3},
+  woman:{lengthScale:1.3},
+};
+// Which voice each named speaker has. The build stops at a name that is not here, so nobody is given a voice by accident.
+export const SPEAKERS={
+  child:["Your child","The cat","The boy","The girl"],
+  man:["Dad","Grandpa","The man","The doctor","The stallholder"],
+  woman:["Mum","Grandma","The lady","The teacher","The nurse"],
 };

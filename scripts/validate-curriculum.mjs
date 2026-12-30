@@ -181,7 +181,7 @@ function validateTrack(trackId, lessons, spine) {
   }
 }
 
-const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, SHAPES, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings, SOUND_WORDS, SOUND_LESSONS, getSoundWord, buildSoundLesson, cutWord , SENTENCES, PATTERNS, MIXES, CHATS, STORIES, THREADS, STAGES, buildPattern, buildMix, replyTiles, saysIt, wordSpots, getDuePractice, scheduleLine, creditWords, wordsIn, addDays, BANK } = await loadApp();
+const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, SHAPES, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings, SOUND_WORDS, SOUND_LESSONS, getSoundWord, buildSoundLesson, cutWord , SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, THREADS, STAGES, buildPattern, buildMix, replyTiles, saysIt, wordSpots, getDuePractice, scheduleLine, creditWords, wordsIn, addDays, BANK } = await loadApp();
 const tracks = Object.keys(cfg.tracks).filter(t => !only || t === only);
 if (only && !tracks.length) { console.error(`No spine defined for track "${only}"`); process.exit(2); }
 
@@ -527,7 +527,7 @@ function validatePath() {
   for (const s of steps) {
     const exists = s.kind === "s" ? SOUND_LESSONS.some(l => l.id === s.id)
                  : s.kind === "w" ? WORD_LESSONS.some(l => l.id === s.id)
-                 : (({ m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES })[s.kind] || []).some(x => x.id === s.id);
+                 : (({ m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES, o: TALKS })[s.kind] || []).some(x => x.id === s.id);
     if (!exists) note(`level ${s.level}`, "P3", `step ["${s.kind}", "${s.id}"] does not exist`);
     const key = `${s.kind}:${s.id}`;
     onPath[key] = (onPath[key] || 0) + 1;
@@ -550,12 +550,12 @@ function validatePath() {
     if (n !== 1) note(`moment ${m.id}`, "P3", `on the path ${n} time(s), needs exactly once`);
   }
 
-  for (const [kind, name, list] of [["p", "pattern", PATTERNS], ["x", "mix", MIXES], ["c", "chat", CHATS], ["t", "story", STORIES]]) for (const l of list) {
+  for (const [kind, name, list] of [["p", "pattern", PATTERNS], ["x", "mix", MIXES], ["c", "chat", CHATS], ["t", "story", STORIES], ["o", "your own words", TALKS]]) for (const l of list) {
     const n = onPath[`${kind}:${l.id}`] || 0;
     if (n !== 1) note(`${name} ${l.id}`, "P3", `on the path ${n} time(s), needs exactly once`);
   }
   // wordLessons and moments are each keyed by id alone, so ids must differ across the kinds that share them
-  for (const kinds of ["swpxt", "mc"]) for (const id of dupes(steps.filter(s => kinds.includes(s.kind)).map(s => s.id)))
+  for (const kinds of ["swpxto", "mc"]) for (const id of dupes(steps.filter(s => kinds.includes(s.kind)).map(s => s.id)))
     note(`step ${id}`, "P3", "two steps save their progress under this id");
 
   // P4 — walking the path in order, every word a scene or lesson uses was taught by then
@@ -630,7 +630,7 @@ function validatePath() {
     if (exists(f) === !!p.noClip) note(where, "P6", p.noClip ? `${f} exists but is listed in no-clip.txt` : `missing ${f}`);
   };
   for (const p of SENTENCES) need(`sentence ${p.id}`, p, p.audio);
-  for (const x of [...CHATS, ...STORIES]) for (const l of x.lines) need(`${x.id}.${l.id}`, l, x.audio);
+  for (const x of [...CHATS, ...STORIES, ...TALKS]) for (const l of x.lines) need(`${x.id}.${l.id}`, l, x.audio);
   if (hasWords) for (const w of SOUND_WORDS)
     if (!exists(`public/audio/words/${w.id}.mp3`)) note(`sound word ${w.id}`, "P6", `missing public/audio/words/${w.id}.mp3`);
   for (const l of WORD_LESSONS) for (const p of l.phrases) {
@@ -652,7 +652,7 @@ function validateStages() {
   const from = steps.findIndex(s => s.stage > 1);
   console.log(`\n── stages — ${STAGES.length} stage(s), ${steps.length} step(s), ${SENTENCES.length} sentence(s), ${THREADS.length} thread(s) ──`);
   if (from < 0) return;
-  const listOf = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES };
+  const listOf = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES, o: TALKS };
   const wordOf = id => WORDS.find(w => w.id === id), sentence = id => SENTENCES.find(x => x.id === id);
   const uniq = list => [...new Map(list.map(p => [p.hu, p])).values()];
   const wordCount = p => plainTokens(p.hu).length, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -675,7 +675,7 @@ function validateStages() {
     if (s.kind === "p") { s.words = x.forms; s.pattern = x; s.said = uniq([...x.meet, ...x.make, ...(x.hear || []), ...x.gaps.map(g => sentence(g[0]))].filter(Boolean)); }
     if (s.kind === "x") s.said = x.use;
     if (s.kind === "c") { s.said = uniq(x.turns.flatMap(t => t.replies.map(r => sentence(r.s))).filter(Boolean)); s.heard = x.lines; }
-    if (s.kind === "t") s.heard = x.lines;
+    if (s.kind === "t" || s.kind === "o") s.heard = x.lines;
     for (const p of s.said) if (p.missing) note(s.where, "T1", `sentence "${p.id}" does not exist`);
     s.said = s.said.filter(p => !p.missing);
     s.topic = x.topic || (s.kind === "m" ? s.id : "things");
@@ -810,6 +810,11 @@ function validateStages() {
       c.turns.forEach((_, i) => { if (!reach.has(i)) once(c.id, `turn ${i} can never be reached`); });
       if (![...ends].some(i => reach.has(i))) once(c.id, "never ends");
       for (const id of c.tonight) if (!sentence(id)) once(c.id, `tonight names "${id}", which does not exist`);
+    }
+    for (const t of TALKS) {
+      if (!t.prompt || !PICTURES[t.picture]?.frames.includes(t.lines[0]?.frame)) once(t.id, "needs a prompt and a picture");
+      if (!t.lines.some(l => l.part === "short") || !t.lines.some(l => l.part === "full")) once(t.id, "needs a short and a fuller model answer");
+      for (const w of t.lean || []) if (!wordOf(w)) once(t.id, `leans on "${w}", which does not exist`);
     }
     for (const t of STORIES) {
       for (const l of t.lines) if (!PICTURES[t.picture]?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in picture "${t.picture}"`);

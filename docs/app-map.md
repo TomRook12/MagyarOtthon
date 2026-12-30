@@ -45,7 +45,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
-| `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer` (Stage 2 steps, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
+| `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer`, `TalkPlayer` (steps from Stage 2, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
 | `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
 | `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
 
@@ -265,6 +265,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 | `x` | `MIXES` | Mix: nothing new, about 4 minutes |
 | `c` | `CHATS` | Chat: the other person speaks, you answer |
 | `t` | `STORIES` | Story: listen first, then answer |
+| `o` | `TALKS` | Your own words: say something of your own, then hear two model answers (ADR 0014). From Stage 4 |
 
 In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one by its short name; a missing one is kept as `{ missing: true }` so the validator reports it.
 
@@ -280,6 +281,8 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 | `PATTERNS[].small` | The pattern is about a small word (`már`), not an ending. No `find`: its shapes say where it is used |
 | `picture` | The picture a chat or story shows. Hand-written ones use `scene` |
 | `name` on a chat or story line | Who speaks, when it isn't the child or the parent |
+| `who` on a chat or story line | The voice: `parent`, `child`, and from Stage 4 `man` or `woman`, picked from the name by `SPEAKERS` in `src/shared/people.mjs` |
+| `STAGE.planned` | From Stage 4: how many Levels the Stage will have, so one live in part is never called finished |
 
 `src/shared/endings.mjs` says what each ending means. `endingSteps()` uses it with `SHAPES` for two question types, `inside` (Find the word) and `ending` (What does the ending do?), in Mixes and at the end of Practice.
 
@@ -315,6 +318,9 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 // STORIES[]: listen first, then questions
 { id, audio:"s2", title, sub, topic, scene, lines:[{ id, who:"parent" | "child", name?, frame, hu, pr, en }],
   ask:[{ q, right, wrong:[…] }] }
+
+// TALKS[]: your own words. `lean`: ids of known words to lean on. The learner marks it: wordLessons[id].mark is "could", "nearly" or "not-yet"
+{ id, audio:"s4", title, sub, topic, picture, prompt, lean:[…], lines:[{ id, part:"short" | "full", frame, who, hu, pr, en }] }
 
 // THREADS[]: one idea and its route through the Stage
 { id, hu, en, find:/…/i, at:[[kind, id], …], next:{ stage, hu } }   // `done: true` may replace `next`
@@ -430,7 +436,7 @@ const {
   markWord,            // (id: string, gotIt: boolean) => void — schedules a word in the same boxes as a line
   finishWordLesson,    // (id: string) => void — counts a run of a word lesson, and the day
   markSentence,        // (p: sentence, slipped?: string[]) => void — a sentence said in Practice credits its due words; `slipped` ids go back to tomorrow
-  finishStep,          // (kind, id, { well?, badly?, forms?, tonight? }) => void — ends a p, x, c or t step. `forms` (word ids) are scheduled; `well` sentences credit their words, `badly` ones credit none; `tonight` (chats) sets the Tonight line
+  finishStep,          // (kind, id, { well?, badly?, forms?, tonight?, mark? }) => void — ends a p, x, c, t or o step. `forms` (word ids) are scheduled; `well` sentences credit their words, `badly` ones credit none; `tonight` (chats) sets the Tonight line
   finishPractice,      // () => void — records the day as practised
 } = useStats();
 ```

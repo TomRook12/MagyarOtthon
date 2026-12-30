@@ -18,7 +18,7 @@ A group of Levels with an "I can" goal, such as "Asking and answering". A Stage 
 A known word wearing an ending that a pattern has taught, such as `boltba` (bolt, into). It is not a word of its own: it credits the plain word, and counts as known once the word is started and the pattern done. A word that changes too much to work out is a form instead, taught by name (`vizet`).
 
 ## Step
-One item on the Path: a Sound lesson, a Word lesson, a Scene, a Pattern, a Mix, a Chat or a Story. A Step is done once it has been run once.
+One item on the Path: a Sound lesson, a Word lesson, a Scene, a Pattern, a Mix, a Chat, a Story or Your own words. A Step is done once it has been run once.
 
 ## Thread
 One idea and its route from first meeting to free use, such as `még` (more, still, yet). Each Thread moves through Stages.
@@ -34,6 +34,9 @@ A short talk with a child. They speak, the learner chooses what to say in Englis
 
 ## Story
 The learner listens, answers three questions, then reads back.
+
+## Your own words
+The learner answers a prompt in their own Hungarian, aloud. Then they hear two model answers beside their recording and mark it themselves: I could, Nearly, Not yet. One in every Level from Stage 4.
 
 ## Sentence
 What the learner says from Stage 2 on. At review, every word in it is credited.
@@ -168,6 +171,7 @@ The main experience is the Path, on the Lessons tab: Word lessons and Scenes, in
 | Mix | Start, or a tap on a Mix Step. Known words and patterns in new sentences |
 | Chat | Start, or a tap on a Chat Step. The learner speaks; the reply decides what comes next; ends with Tonight |
 | Story | Start, or a tap on a Story Step. Listen, answer three questions, read back |
+| Your own words | Start, or a tap on its Step. Talk, compare with two model answers, mark it |
 | Progress | Home link. Words and lines by learning level, and Scenes played. Leads to Practice when items are due |
 | Practice | Daily practice on Home, or Progress. Due words, asked in sentences, oldest first |
 | Word practice | The "Old word practice" link on Lessons |

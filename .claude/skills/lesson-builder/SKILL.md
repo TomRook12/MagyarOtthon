@@ -125,10 +125,12 @@ A sub-agent that only drafts must say in its report that the review is still to 
 
 ## 4. Build an approved Level
 
+When Tom has said yes to a Level, run `node scripts/review-lessons.mjs approve 4.1`. The build leaves out every Level without it. **Only Tom's own yes counts.**
+
 A Level is data only, so you should not need to touch `App.jsx` or `src/shared/`. If you do, stop and say what is missing.
 
 ```bash
-node scripts/build-lessons.mjs            # writes src/content/built/stage-N.mjs. Refuses an unreviewed Level
+node scripts/build-lessons.mjs            # writes src/content/built/stage-N.mjs. Refuses an unreviewed Level, leaves out an unapproved one
 node scripts/build-lessons.mjs --draft    # the same without the review, to try a Level out. The validator still fails
 node scripts/build-lessons.mjs --gaps     # every missing-word question. Read them: only one answer may be right
 npm run validate:curriculum -- --verbose  # every rule, about 15 seconds

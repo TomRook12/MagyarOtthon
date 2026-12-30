@@ -14,7 +14,7 @@ const all=key=>PARTS.flatMap(p=>p[key]||[]);
 const withPicture=m=>{if(!PICTURES[m.id])throw new Error(`no picture for moment ${m.id}`);return {...m,...PICTURES[m.id]};};
 export const MOMENTS=all("MOMENTS").map(withPicture), WORDS=all("WORDS"), SHAPES=all("SHAPES"), WORD_LESSONS=all("WORD_LESSONS"),
   SOUND_WORDS=all("SOUND_WORDS"), SOUND_LESSONS=all("SOUND_LESSONS"),
-  SENTENCES=all("SENTENCES"), PATTERNS=all("PATTERNS"), MIXES=all("MIXES"), CHATS=all("CHATS"), STORIES=all("STORIES"),
+  SENTENCES=all("SENTENCES"), PATTERNS=all("PATTERNS"), MIXES=all("MIXES"), CHATS=all("CHATS"), STORIES=all("STORIES"), TALKS=all("TALKS"),
   THREADS=all("THREADS");
 export const STAGES=STAGE_PARTS.map(parts=>({...parts[0].STAGE,levels:parts.flatMap(p=>p.LEVELS)}));
 export const LEVELS=all("LEVELS");

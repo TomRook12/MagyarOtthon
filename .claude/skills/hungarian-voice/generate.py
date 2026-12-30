@@ -87,7 +87,7 @@ NODE_READER = r"""
 import { pathToFileURL } from "url";
 const m = await import(pathToFileURL(process.argv[1]).href);
 process.stdout.write(JSON.stringify({MOMENTS: m.MOMENTS, WORDS: m.WORDS, WORD_LESSONS: m.WORD_LESSONS,
-  SOUND_WORDS: m.SOUND_WORDS, SENTENCES: m.SENTENCES, CHATS: m.CHATS, STORIES: m.STORIES}));
+  SOUND_WORDS: m.SOUND_WORDS, SENTENCES: m.SENTENCES, CHATS: m.CHATS, STORIES: m.STORIES, TALKS: m.TALKS}));
 """
 
 
@@ -124,7 +124,7 @@ def stage_lines(app, folder):
     """Every clip in a Stage's folder: its words, its sentences, and the lines of its chats and stories."""
     lines = [{"id": w["id"], "hu": w["hu"]} for w in app["WORDS"] if w.get("audio") == folder]
     lines += [{"id": p["id"], "hu": p["hu"]} for p in app["SENTENCES"] if p.get("audio") == folder and "clip" not in p]
-    for item in app["CHATS"] + app["STORIES"]:
+    for item in app["CHATS"] + app["STORIES"] + app["TALKS"]:
         if item["audio"] == folder:
             lines += [{"id": x["id"], "hu": x["hu"], "who": x["who"]} for x in item["lines"]]
     # Built lines are named after what is said, so two stories may share a clip. The same id with other words is a mistake.
@@ -393,6 +393,9 @@ def generate(args):
 
     parent = Voice(args.voice_dir, PARENT_LENGTH_SCALE)
     child = Voice(args.child_voice_dir, CHILD_LENGTH_SCALE, CHILD_PITCH_UP) if args.child_voice_dir else None
+    # Grown-ups who are not the learner (from Stage 4). A woman is the child's voice model at its own pitch.
+    others = {who: Voice(d, PEOPLE_DATA["VOICES"][who]["lengthScale"]) if d else None
+              for who, d in (("man", args.man_voice_dir), ("woman", args.woman_voice_dir or args.child_voice_dir))}
     if child is None:
         log("warning: no --child-voice-dir; child lines will use the parent voice (not distinct)")
     elif child.name == parent.name:
@@ -411,9 +414,11 @@ def generate(args):
         for line in m["lines"]:
             if "hu" not in line:
                 continue
-            is_child = PEOPLE_DATA["PEOPLE"].get(line.get("who"), {}).get("voice") == "child" and child is not None
-            voice = child if is_child else parent
-            used.setdefault("child" if is_child else "parent", voice)
+            who = PEOPLE_DATA["PEOPLE"].get(line.get("who"), {}).get("voice", "parent")
+            if who in others and others[who] is None:
+                sys.exit(f"{m['id']}.{line['id']} is said by a {who}: give --{who}-voice-dir")
+            voice = others[who] if who in others else child if who == "child" and child is not None else parent
+            used.setdefault(who if voice is not parent else "parent", voice)
             key = f"{m['id']}.{line['id']}"
             path = folder / f"{line['id']}.mp3"
             if args.new and path.exists():
@@ -461,9 +466,11 @@ def generate(args):
             log(f"wrote {path.relative_to(ROOT)} take={info['take']} verified={ok} respelt={respelt} "
                 f"transcript={info['transcript']!r}")
         if used:
-            labels = {"parent": m.get("credit", "Parent and praise lines"), "child": 'Child lines (who:"child")'}
+            labels = {"parent": m.get("credit", "Parent and praise lines"), "child": 'Child lines (who:"child")',
+                      "man": "Men's lines (who:\"man\")", "woman": "Women's lines (who:\"woman\")"}
             desc = {"parent": f"length_scale {PARENT_LENGTH_SCALE}, no pitch change",
-                    "child": f"length_scale {CHILD_LENGTH_SCALE}, samples played at {CHILD_PITCH_UP}x rate"}
+                    "child": f"length_scale {CHILD_LENGTH_SCALE}, samples played at {CHILD_PITCH_UP}x rate",
+                    **{w: f"length_scale {PEOPLE_DATA['VOICES'][w]['lengthScale']}, no pitch change" for w in others}}
             respelt_ids = [l["id"] for l in m["lines"] if manifest.get(f"{m['id']}.{l['id']}", {}).get("respelt")]
             if not args.part or args.part.startswith("1/"):
               write_credits(folder, [(labels[k], v, desc[k]) for k, v in used.items()], respelt_ids)
@@ -535,6 +542,10 @@ def main():
                     help="unpacked Piper voice directory (or set HUNGARIAN_VOICE_DIR)")
     ap.add_argument("--child-voice-dir", default=os.environ.get("HUNGARIAN_CHILD_VOICE_DIR"),
                     help="second voice for who:\"child\" lines (or HUNGARIAN_CHILD_VOICE_DIR)")
+    ap.add_argument("--man-voice-dir", default=os.environ.get("HUNGARIAN_MAN_VOICE_DIR"),
+                    help="voice for who:\"man\" lines, Stage 4 on: imre (or HUNGARIAN_MAN_VOICE_DIR)")
+    ap.add_argument("--woman-voice-dir", default=os.environ.get("HUNGARIAN_WOMAN_VOICE_DIR"),
+                    help="voice for who:\"woman\" lines, Stage 4 on (default: the child's voice, at its own pitch)")
     ap.add_argument("--recogniser", default=os.environ.get("HUNGARIAN_ASR_DIR"),
                     help="sherpa-onnx Whisper directory; enables take selection (or HUNGARIAN_ASR_DIR)")
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="output root (default public/audio)")

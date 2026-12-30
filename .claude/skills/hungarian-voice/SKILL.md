@@ -49,6 +49,9 @@ with the unpacked files.
   29 of 60 takes exactly; imre matched 16 and berta 20.
 - **Child lines (`who:"child"`):** `berta`, played back at 1.25x (see below).
 
+- **Other grown-ups, from Stage 4:** `man` is `imre`, `woman` is `berta` at its own pitch. Pass `--man-voice-dir`. The name on
+  the line picks the voice, from `SPEAKERS` in `src/shared/people.mjs`; the build stops at a name that is not there.
+
 Voices available: `anna`, `berta`, `imre` (Piper `hu_HU` medium, 22.05 kHz). Before changing a
 voice, score it: run the parent lines through the recogniser and compare exact-match counts.
 

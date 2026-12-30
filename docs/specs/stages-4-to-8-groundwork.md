@@ -127,11 +127,11 @@ So **draft ahead, but build one Stage at a time**. A draft is cheap to change, w
 - [x] The three faults fixed and shown to fail first
 - [x] Rule figures by Stage in `check-lessons.mjs`, `validate-curriculum.mjs` and the `lesson-builder` skill
 - [x] `o` in the draft format, the checks and the build
-- [ ] "Your own words" screen in `src/App.jsx`, and its saved marks merged over the defaults
-- [ ] Other adult voice in `src/shared/people.mjs`, the build and the voice script
-- [ ] ADR for "Your own words" and the rule figures
+- [x] "Your own words" screen in `src/App.jsx`, and its saved marks merged over the defaults
+- [x] Other adult voices (`imre` for men, `berta` at her own pitch for women) in `src/shared/people.mjs`, the build and the voice script
+- [x] ADR for "Your own words" and the rule figures
 - [ ] Lessons loaded by Stage
-- [ ] `CONTEXT.md`, `docs/app-map.md`, `docs/architecture.md`
+- [x] `CONTEXT.md`, `docs/app-map.md`
 
 ## Open questions
 

@@ -1,15 +1,17 @@
 // Turns reviewed lesson drafts (docs/curriculum/lessons/N.N.md) into the app's data (src/content/built/stage-N.mjs).
 //   node scripts/build-lessons.mjs          write the files
 //   node scripts/build-lessons.mjs --check  fail if a file no longer matches its drafts, or a draft is unreviewed
-//   node scripts/build-lessons.mjs --draft  write the files before review, to try a Level out; the validator still fails
+//   node scripts/build-lessons.mjs --draft  write every drafted Level, reviewed and approved or not, to try it out; the validator still fails
 //   node scripts/build-lessons.mjs --gaps   print every missing-word question, to read through
 // Ids come from the Hungarian itself, so a line keeps its id, its progress and its clip until its words change.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readMap, wordsOf } from "./course-map.mjs";
-import { drafted, isReviewed, readLesson, tok, turnsOf } from "./lesson-format.mjs";
+import { drafted, isApproved, isReviewed, readLesson, tok, turnsOf } from "./lesson-format.mjs";
 import { pronounce } from "./pronounce.mjs";
+import { PICTURES } from "../src/shared/pictures.mjs";
+import { SPEAKERS } from "../src/shared/people.mjs";
 import * as s1 from "../src/content/stage-1.mjs";
 import * as s2 from "../src/content/stage-2.mjs";
 
@@ -48,15 +50,17 @@ const part = n => stages[n] ||= { WORDS: [], SHAPES: [], SENTENCES: [], WORD_LES
 const addWord = (st, w) => { words.push(w); part(st).WORDS.push(w); };
 const addShape = (st, hu, word, by) => { hu = hu.toLowerCase(); if (shapeOf.has(hu) || words.some(w => w.hu === hu && root(w).id === word)) return; const s = { hu, word, by }; shapes.push(s); shapeOf.set(hu, s); part(st).SHAPES.push(s); };
 
-for (const no of drafted()) {
+// Only Levels Tom has approved go into the app, and never one ahead of an earlier one that waits.
+const every = ["--draft", "--gaps"].includes(process.argv[2]), live = drafted().filter((no, i, all) => every || all.slice(0, i + 1).every(isApproved));
+for (const no of live) {
   const level = map.find(l => l.no === no), st = level.stage, out = part(st), audio = `s${st}`;
   const steps = readLesson(no, (at, text) => fail(`${at}: ${text}`));
   // Known words in a form the app has no entry for: zokni when "zoknid" was taught, szép when "de szép" was.
-  // meg on its own (Ki ette meg?) belongs to its verb, so it stands for no word.
+  // meg on its own (Ki ette meg?) belongs to its verb, so it stands for no word. So does el (Pakoljunk el!), and the others like them.
   const plain = l => tok(l.hu).forEach((t, i) => {
     if (l.sense[i] || words.some(w => w.hu === t || w.also?.includes(t))) return;
     if (spelled.has(t)) addShape(st, t, spelled.get(t), "");
-    else if (t === "meg" && steps.length && map.indexOf(level) >= map.findIndex(x => x.steps.some(s => s.id === "done-it"))) addShape(st, t, "", "done-it");
+    else if ((t === "meg" || (st > 3 && /^(el|le|fel|be|össze)$/.test(t))) && steps.length && map.indexOf(level) >= map.findIndex(x => x.steps.some(s => s.id === "done-it"))) addShape(st, t, "", "done-it");
   });
   const say = l => {
     const old = sentences.get(l.hu);
@@ -72,11 +76,17 @@ for (const no of drafted()) {
     return id;
   };
   // A line someone else says. The id holds the voice and the words, so the same line is recorded once.
-  const CHILD = ["Your child", "The cat", "The boy", "The girl"];
+  // Up to Stage 3 every grown-up had the learner's own voice, and those clips are kept.
+  const voiceOf = (l, chat) => {
+    const known = Object.keys(SPEAKERS).find(k => SPEAKERS[k].includes(l.who));
+    if (!l.who) return chat ? "child" : "parent";
+    if (level.stage < 4) return known === "child" && !chat ? "child" : "parent";
+    return known || fail(`${l.at}: "${l.who}" has no voice in src/shared/people.mjs`);
+  };
   const hear = (l, chat) => {
-    const child = chat ? !l.who : CHILD.includes(l.who);
+    const who = voiceOf(l, chat);
     plain(l);
-    return { id: `${child ? "c" : "p"}-${slug(l.hu)}`, who: child ? "child" : "parent", ...(l.who ? { name: l.who } : {}), hu: l.hu, pr: pronounce(l.hu), en: l.en, ...(Object.keys(l.sense).length ? { sense: l.sense } : {}) };
+    return { id: `${{ child: "c", parent: "p", man: "m", woman: "w" }[who]}-${slug(l.hu)}`, who, ...(l.who ? { name: l.who } : {}), hu: l.hu, pr: pronounce(l.hu), en: l.en, ...(Object.keys(l.sense).length ? { sense: l.sense } : {}) };
   };
   // Missing-word questions: a word with an ending, and wrong choices from the same word.
   const gapsFor = (s, ids, want) => {
@@ -152,8 +162,8 @@ for (const no of drafted()) {
       out.STORIES.push({ ...head, audio, picture: s.scene, lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
       path.push(["t", s.id]);
     } else if (s.kind === "o") {
-      const model = act => s.lines.filter(l => l.act === act).map(l => hear(l, false));
-      out.TALKS.push({ ...head, audio, picture: s.scene, prompt: s.prompt, ...(s.lean ? { lean: s.lean } : {}), short: model("short"), full: model("full") });
+      const frame = s.lines.find(l => l.frame)?.frame || PICTURES[s.scene]?.frames[0] || fail(`${s.at}: no picture "${s.scene}"`);
+      out.TALKS.push({ ...head, audio, picture: s.scene, prompt: s.prompt, ...(s.lean ? { lean: s.lean.map(w => wordId(w, "", s.at)) } : {}), lines: s.lines.map(l => ({ ...hear(l, false), part: l.act, frame })) });
       path.push(["o", s.id]);
     } else fail(`${s.at}: can't build a step of kind ${s.kind}`);
   }
@@ -171,9 +181,9 @@ function write(n) {
   const here = new Set([...s2.SENTENCES, ...Object.keys(stages).filter(k => +k <= +n).flatMap(k => stages[k].SENTENCES)].map(x => x.id));
   const S = ids => (ids.forEach(i => here.has(i) || fail(`stage ${n}: no sentence "${i}"`)), `S(${ids.map(i => JSON.stringify(i)).join(",")})`);
   const block = (name, list, keys) => `export const ${name}=[\n${refs(list, keys).map(x => "  {" + Object.entries(x).map(([k, v]) => `${JSON.stringify(k)}:${keys.includes(k) ? S(v) : JSON.stringify(v)}`).join(",") + "},").join("\n")}\n];`;
-  const stage = FIRST[n] ? "" : `export const STAGE=${JSON.stringify({ id: `stage-${n}`, title: text.match(/^# Stage \d: (.+)$/m)[1], can: cap(text.match(/Goal: (.+)$/m)[1]) })};\n`;
+  const stage = FIRST[n] ? "" : `export const STAGE=${JSON.stringify({ id: `stage-${n}`, title: text.match(/^# Stage \d: (.+)$/m)[1], can: cap(text.match(/Goal: (.+)$/m)[1]), ...(+n > 3 ? { planned: map.filter(l => l.stage === +n).length } : {}) })};\n`;
   return `// Made by scripts/build-lessons.mjs from docs/curriculum/lessons/${n}.*.md. Don't edit: change the draft, review it, and build again.
-export const from=${JSON.stringify(drafted().filter(d => d.startsWith(`${n}.`)))};
+export const from=${JSON.stringify(live.filter(d => d.startsWith(`${n}.`)))};
 ${stage}export const WORDS=[\n${lines(p.WORDS)}\n];
 // A known word with a taught ending. \`by\` is the pattern that taught the ending; empty for the plain dictionary form.
 export const SHAPES=[\n${lines(p.SHAPES)}\n];
@@ -198,4 +208,5 @@ else {
   }
   if (stale.length) { console.error(stale.join("\n")); process.exit(1); }
   if (mode === "--check") console.log("Built lessons match their reviewed drafts");
+  if (live.length < drafted().length) console.log(`Not in the app yet, waiting for Tom: ${drafted().filter(no => !live.includes(no)).join(", ")}`);
 }

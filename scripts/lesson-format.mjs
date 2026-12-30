@@ -54,4 +54,6 @@ export function fingerprint(no) {
   return crypto.createHash("sha256").update(text.join("\n")).digest("hex").slice(0, 16);
 }
 export const reviews = () => fs.existsSync(REVIEWS) ? JSON.parse(fs.readFileSync(REVIEWS, "utf8")) : {};
+// Tom has read the English and said yes. Only then does a Level go into the app.
+export const isApproved = no => !!reviews()[no]?.approved;
 export const isReviewed = no => reviews()[no]?.fingerprint === fingerprint(no);

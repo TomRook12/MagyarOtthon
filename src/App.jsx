@@ -1,5 +1,5 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
+import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, STAGES, LEVELS } from "./content/index.mjs";
 import { PEOPLE } from "./shared/people.mjs";
 import { PICTURES } from "./shared/pictures.mjs";
 import { endingOf } from "./shared/endings.mjs";
@@ -655,8 +655,8 @@ function weekDays(stats,today=localDate()){
   const [y,m,d]=today.split("-").map(Number), back=(new Date(y,m-1,d).getDay()+6)%7;
   return Array.from({length:7},(_,i)=>stats.days.includes(addDays(today,i-back)));
 }
-// Where each kind of step lives. s sound, w word, m scene, p pattern, x mix, c chat, t story.
-const STEP_KINDS={s:SOUND_LESSONS,w:WORD_LESSONS,m:MOMENTS,p:PATTERNS,x:MIXES,c:CHATS,t:STORIES};
+// Where each kind of step lives. s sound, w word, m scene, p pattern, x mix, c chat, t story, o your own words.
+const STEP_KINDS={s:SOUND_LESSONS,w:WORD_LESSONS,m:MOMENTS,p:PATTERNS,x:MIXES,c:CHATS,t:STORIES,o:TALKS};
 function getStep([kind,id]){const item=STEP_KINDS[kind].find(x=>x.id===id);return{kind,id,item,title:item.title};}
 // Scenes and chats are saved in `moments`, because they end with a Tonight line. The rest are in `wordLessons`.
 function stepDone(stats,[kind,id]){return((kind==="m"||kind==="c"?stats.moments:stats.wordLessons)[id]?.runs||0)>0;}
@@ -999,8 +999,8 @@ function useStats(){
   },[]);
   // A pattern, mix, chat or story is over. New forms are scheduled, then the sentences that went well credit
   // their words. A sentence that went wrong credits nothing: it does not say which word was the trouble.
-  // `tonight` (chats only) is the sentence picked to say at home.
-  const finishStep=useCallback((kind,id,{well=[],badly=[],forms=[],tonight=null}={})=>{
+  // `tonight` (chats only) is the sentence picked to say at home. `mark` ("Your own words" only) is how it went.
+  const finishStep=useCallback((kind,id,{well=[],badly=[],forms=[],tonight=null,mark=null}={})=>{
     setStats(s=>{
       const today=localDate(), words={...s.words};
       const slipped=new Set(badly.flatMap(wordsIn));
@@ -1010,7 +1010,7 @@ function useStats(){
       const run=x=>({...x,runs:(x?.runs||0)+1,last:today});
       return addDay(kind==="c"
         ?{...base,moments:{...s.moments,[id]:{...run(s.moments[id]),...(tonight?{tonight:{line:tonight,at:Date.now(),said:null}}:{})}}}
-        :{...base,wordLessons:{...s.wordLessons,[id]:run(s.wordLessons[id])}});
+        :{...base,wordLessons:{...s.wordLessons,[id]:{...run(s.wordLessons[id]),...(mark?{mark}:{})}}});
     });
   },[]);
   const finishWordLesson=useCallback((id)=>{
@@ -1787,7 +1787,7 @@ async function coachOpen(take,started,done){
   try{rec.start();}
   catch{stream.getTracks().forEach(t=>t.stop());take.state="closed";done(null,"The recording could not start. Try again.");return;}
   take.state="recording";
-  take.timer=setTimeout(()=>coachClose(take,true),COACH_MAX_MS);
+  take.timer=setTimeout(()=>coachClose(take,true),take.max||COACH_MAX_MS);
   started();
 }
 
@@ -2898,9 +2898,10 @@ function SentenceSay({p,ctx,onAnswer,children}){
   </LessonFrame>;
 }
 // Shown under a finished step when it was the last one of its Stage: each Stage is a place to stop and be proud.
+// `planned` is how many Levels the Stage will have, so one that is live in part is never called finished.
 function StageDone({stats,level}){
   const i=STAGES.findIndex(x=>x.levels.includes(level)), stage=STAGES[i];
-  if(!stage||!stage.levels.every(l=>levelDone(stats,l)===l.steps.length))return null;
+  if(!stage||stage.levels.length<(stage.planned||0)||!stage.levels.every(l=>levelDone(stats,l)===l.steps.length))return null;
   return <div style={{background:C.mustard,borderRadius:16,padding:"16px 18px",color:C.text}}>
     <div style={{fontSize:22,fontWeight:800,lineHeight:1.2}}>{`Stage ${i+1} finished: ${stage.title}`}</div>
     <div style={{fontSize:17,lineHeight:1.4,marginTop:6}}>{stage.can}</div>
@@ -2997,7 +2998,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
       :<>
         <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
           <PlayBtn size={44} label={`Play ${child.hu}`} onClick={hear}/>
-          <div><div lang="hu" style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>{child.hu}</div>
+          <div>{child.name&&<div style={{fontSize:14,fontWeight:700,color:C.sub}}>{child.name}</div>}<div lang="hu" style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>{child.hu}</div>
           <div style={{fontSize:14,color:C.sub}}>{child.en}</div></div>
         </div>
         {!reply?<>
@@ -3091,6 +3092,96 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   </LessonFrame>;
   return <StepFinish key="done" kind="t" item={item} stats={statsApi.stats} ctx={ctx} onDone={onDone} onNext={onNext}>
     <div style={{fontSize:17,color:C.text}}>You followed a whole story in Hungarian.</div>
+  </StepFinish>;
+}
+
+// ── Your own words: a prompt, no set answer. Say it, hear two model answers beside your own, mark it yourself.
+// The recording is only in memory: it is dropped on leaving, and nothing is scored.
+const TALK_MAX_MS=30000;
+function TalkPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
+  const [phase,setPhase]=useState("intro");   // intro, say, compare, done
+  const [mic,setMic]=useState("off");         // off, opening, recording
+  const [err,setErr]=useState("");
+  const [mine,setMine]=useState(null);        // the take, as a URL
+  const [mark,setMark]=useState(null);
+  const settled=useSettled();
+  const take=useRef(null), alive=useRef(true), url=useRef(null);
+  const drop=()=>{if(url.current){URL.revokeObjectURL(url.current);url.current=null;}setMine(null);};
+  useEffect(()=>{alive.current=true;return()=>{
+    alive.current=false;stopAudio();
+    if(take.current)coachClose(take.current,false);
+    if(url.current)URL.revokeObjectURL(url.current);
+  };},[]);
+  const canRec=statsApi.stats.settings.speakingCoach!==false&&typeof MediaRecorder!=="undefined"&&!!navigator.mediaDevices?.getUserMedia;
+  function record(){
+    if(take.current)return;
+    stopAudio();drop();setErr("");setMic("opening");setPhase("say");
+    const t={state:"idle",keep:true,closed:false,cancel:false,rec:null,stream:null,timer:null,max:TALK_MAX_MS};
+    take.current=t;
+    coachOpen(t,()=>{if(alive.current)setMic("recording");},(blob,msg)=>{
+      if(take.current!==t)return;
+      take.current=null;
+      if(!alive.current)return;
+      setMic("off");
+      if(blob){url.current=URL.createObjectURL(blob);setMine(url.current);setPhase("compare");}
+      else if(msg)setErr(msg);
+    });
+  }
+  const letGo=()=>{const t=take.current;if(t){take.current=null;coachClose(t,false);setMic("off");}};
+  const report=()=>{letGo();stopAudio();onReport([`${KIND_NAMES.o}: ${item.title} (${item.id})`,`Step: ${phase}`]);};
+  const ctx={onExit,onReport:report,huVoiceAvail,auto:true,filled:{intro:0,say:2,compare:4,done:6}[phase]};
+  const stage=<Stage moment={chatPicture(item)} frame={item.lines[0].frame}/>;
+  if(phase==="intro")return <StepIntro kind="o" item={item} ctx={ctx} onStart={()=>setPhase("say")}/>;
+  if(phase==="say")return <LessonFrame key="say" ctx={ctx} stage={stage}
+    footer={mic==="recording"?<button onClick={()=>coachClose(take.current,true)} style={bigBtn("primary")}>Recording… tap to stop</button>
+      :<div style={{display:"flex",flexDirection:"column",gap:10}}>
+        {canRec&&<button disabled={mic==="opening"} onClick={settled(record)} style={bigBtn("primary",mic==="opening")}>{mic==="opening"?"Opening the microphone…":"Record yourself"}</button>}
+        <button onClick={()=>{letGo();setPhase("compare");}} style={bigBtn(canRec?"card":"primary")}>I said it out loud</button>
+      </div>}>
+    <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{item.prompt}</div>
+    {item.lean&&<div>
+      <div style={{fontSize:15,color:C.sub,marginBottom:6}}>Words to lean on, if you want them:</div>
+      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+        {item.lean.map(getWord).map(w=><button key={w.id} disabled={mic!=="off"} onClick={()=>playWord(w)} style={{minHeight:44,border:"none",borderRadius:14,background:C.mustard,color:C.text,padding:"6px 14px",fontFamily:"inherit",textAlign:"left",cursor:"pointer"}}>
+          <span lang="hu" style={{display:"block",fontSize:18,fontWeight:800}}>{w.hu}</span><span style={{display:"block",fontSize:13}}>{w.en}</span></button>)}
+      </div>
+    </div>}
+    {mic==="recording"?<div role="status" style={{fontSize:16,fontWeight:700,color:C.red}}>Recording. It stops by itself after 30 seconds.</div>
+      :<div style={{fontSize:15,color:C.sub}}>Any words will do. It isn't scored or kept.</div>}
+    {err&&<div role="alert" style={{fontSize:15,fontWeight:700,color:C.text,lineHeight:1.4}}>{err}</div>}
+  </LessonFrame>;
+  if(phase==="compare"){
+    const end=how=>{stopAudio();setMark(how);statsApi.finishStep("o",item.id,{mark:how});setPhase("done");};
+    const answer=(head,part)=><>
+      <div style={{fontSize:15,fontWeight:700,color:C.sub}}>{head}</div>
+      {item.lines.filter(l=>l.part===part).map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
+        <span style={{flex:1,minWidth:0}}>
+          <span lang="hu" style={{display:"block",fontSize:17,fontWeight:800,lineHeight:1.2}}>{l.hu}</span>
+          <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.en}</span>
+        </span><SpeakerIcon/>
+      </button>)}
+    </>;
+    return <LessonFrame key="compare" ctx={ctx} footer={<>
+      <div style={{fontSize:15,fontWeight:700,color:C.text,marginBottom:8,textAlign:"center"}}>Could you say what you meant?</div>
+      <div style={{display:"flex",gap:8}}>
+        {[["not-yet",BUTTON.notYet,"card"],["nearly",BUTTON.nearly,"card"],["could",BUTTON.could,"teal"]].map(([how,text,look])=>
+          <button key={how} onClick={settled(()=>end(how))} style={{...bigBtn(look),flex:1,padding:"0 6px"}}>{text}</button>)}
+      </div>
+    </>}>
+      <div style={{fontSize:17,fontWeight:700,color:C.text,lineHeight:1.3}}>Here's how it could go. Yours can be different.</div>
+      {(mine||canRec)&&<div style={{display:"flex",gap:10,flexShrink:0}}>
+        {mine&&<button onClick={()=>micPlay(mine)} style={{...bigBtn("mustard"),flex:1}}>Hear yours</button>}
+        {canRec&&<button onClick={settled(record)} style={{...bigBtn("card"),flex:1}}>{mine?"Record again":"Record yourself"}</button>}
+      </div>}
+      {answer("Short","short")}
+      {answer("With a bit more","full")}
+    </LessonFrame>;
+  }
+  // "Not yet" points at one step to play again: the Level's last Mix before this one, where its words met.
+  const level=levelOf("o",item.id), again=mark==="not-yet"&&level.steps.slice(0,level.steps.findIndex(x=>x[1]===item.id)).filter(x=>x[0]==="x").pop();
+  return <StepFinish key="done" kind="o" item={item} stats={statsApi.stats} ctx={ctx} onDone={onDone} onNext={onNext}>
+    <div style={{fontSize:17,color:C.text,lineHeight:1.4}}>{mark==="could"?"You said something of your own in Hungarian. Tonight, say it to someone.":mark==="nearly"?"Nearly is how it starts. Come back in a few days and say a little more.":"That's fine. It gets easier each time you hear it."}</div>
+    {again&&<button onClick={settled(()=>onNext(getStep(again)))} style={{...bigBtn("card"),textAlign:"left"}}>{`Play again: ${getStep(again).title}`}</button>}
   </StepFinish>;
 }
 
@@ -3813,7 +3904,7 @@ export default function App(){
     setStep(step);setRunId(r=>r+1);setScreen("step");
   }
   function startPractice(from){setPractice(withEnding(getDuePractice(statsApi.stats)));setPracticeFrom(from);setScreen("practise");}
-  const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer}[step.kind];
+  const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer,o:TalkPlayer}[step.kind];
   function reportLesson(){
     setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);
   }

@@ -3,10 +3,11 @@
 //   node scripts/review-lessons.mjs spell 3.1          the spellchecker, over the lines (needs hunspell and hunspell-hu)
 //   node scripts/review-lessons.mjs plant 3.1 DIR      a copy with up to six wrong lines, and the answers beside it, to test a reader with
 //   node scripts/review-lessons.mjs pass 3.1 "teacher: 0 left; endings: 5 of 6 found, 0 left"     records the review
+//   node scripts/review-lessons.mjs approve 4.1        Tom has read a reviewed Level and said yes. Only then can it be built
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { drafted, fingerprint, isReviewed, lessonFile, readLesson, reviews, REVIEWS } from "./lesson-format.mjs";
+import { drafted, fingerprint, isApproved, isReviewed, lessonFile, readLesson, reviews, REVIEWS } from "./lesson-format.mjs";
 import { readMap, wordsOf } from "./course-map.mjs";
 
 const [cmd, no, ...rest] = process.argv.slice(2);
@@ -53,9 +54,15 @@ else if (cmd === "pass") {
   const found = spell(no);
   if (found.length) { console.error(found.join("\n")); process.exit(1); }
   if (!rest[0]) { console.error('Say what was checked: pass 3.1 "teacher: ...; endings: ..."'); process.exit(1); }
-  const all = { ...reviews(), [no]: { fingerprint: fingerprint(no), date: new Date().toISOString().slice(0, 10), by: "AI", what: rest.join(" ") } };
+  const all = { ...reviews(), [no]: { fingerprint: fingerprint(no), date: new Date().toISOString().slice(0, 10), by: "AI", what: rest.join(" "), ...(isApproved(no) ? { approved: reviews()[no].approved } : {}) } };
   fs.writeFileSync(REVIEWS, JSON.stringify(Object.fromEntries(drafted().filter(n => all[n]).map(n => [n, all[n]])), null, 1) + "\n");
   console.log(`${no} recorded as reviewed`);
+} else if (cmd === "approve") {
+  if (!isReviewed(no)) { console.error(`${no} has not been reviewed since it was last changed`); process.exit(1); }
+  const all = reviews();
+  all[no].approved = new Date().toISOString().slice(0, 10);
+  fs.writeFileSync(REVIEWS, JSON.stringify(all, null, 1) + "\n");
+  console.log(`${no} recorded as approved by Tom`);
 } else {
   const due = drafted().filter(n => !isReviewed(n));
   console.log(due.length ? `Need a review by the hungarian-teacher skill: ${due.join(", ")}` : "Every Level's Hungarian has been reviewed"); process.exit(due.length ? 1 : 0);
