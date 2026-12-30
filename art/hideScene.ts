@@ -19,7 +19,7 @@ export const hideScene = film("Hide and seek", ["behind", "cat", "found", "swap"
   const peek = { x: 930, y: 350, look: -1 as const };
   if (st === "swap") k.parent({ ...peek, mood: "smile", legs: { hiddenBy: "the sofa" } });
   sofa(k);
-  if (hiding) sockFoot(k);
+  if (hiding) sockFoot(k, 324, 856, 0.5);
 
   if (st === "behind") {
     k.parent({ x: PARENT_X, y: 300, look: -1, mood: "unsure", legs: "stand", left: { to: [520, 600], hand: "fist" }, right: { to: [688, 600], hand: "fist" } });
@@ -46,7 +46,7 @@ export const hideScene = film("Hide and seek", ["behind", "cat", "found", "swap"
   curtain(k, hiding);
   if (hiding) k.hand([372, 640], Math.PI / 2, "grip", 0.85, 1); // holding the curtain
   if (st === "happy") cat(k, "sitting", 900, 682, true); // on the sofa seat
-  else if (st === "cat") cat(k, "sniffing", 556, 922);
+  else if (st === "cat") cat(k, "sniffing", 487, 922);
   else cat(k, "sitting", CAT_X, CAT_BASE);
   if (st === "swap") {
     k.hand([858, 506], Math.PI, "grip", 1, -1); k.hand([1002, 506], Math.PI, "grip", 1, 1); // only the fingers come over the back
