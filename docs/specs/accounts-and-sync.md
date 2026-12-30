@@ -1,6 +1,7 @@
 # Spec: Accounts, Synced Progress and Feedback
 
-> **Status:** Draft
+> **Status:** In Progress. Approved by Tom, 2026-12-30
+> **Decision:** [accounts-on-supabase](../decisions/accounts-on-supabase.md)
 > **Branch:** `claude/laughing-wozniak-ciubg3`
 > **Step:** 1 of 3 on the route to a small paid product. Step 2 moves the app to its own domain on Vercel. Step 3 adds payments.
 
@@ -99,8 +100,8 @@ The secret key never goes in the repo or the app.
 
 ### Syncing
 
-A new key, `magyar-otthon-account-v1`, holds whose progress this is, the last `version` seen and whether anything has
-changed since. `STORAGE_KEY` and the shape of `stats` do not change.
+A new key, `magyar-otthon-account-v1`, holds whose progress this is, the last `version` seen, whether anything has
+changed since, and a copy of the progress both sides last agreed on. `STORAGE_KEY` and the shape of `stats` do not change.
 
 Sync runs when the app opens, when the phone comes back online, shortly after progress changes, and when the app is hidden.
 
@@ -108,7 +109,9 @@ Sync runs when the app opens, when the phone comes back online, shortly after pr
 2. If the server has moved on and this phone has changes too, merge, then upload the result.
 3. If only the server has moved on, take its copy.
 
-Merge rules, applied to the live `stats` so an answer given during a sync is kept:
+The merge is applied to the live `stats`, so an answer given during a sync is kept. A record that only one phone has
+changed since the last agreed copy is taken from that phone. Without this, an old copy of a word would pull back a word
+learned on the other phone. Where both changed it, or on a first sign-in, these rules apply:
 
 | Part | Rule |
 |---|---|
@@ -117,7 +120,7 @@ Merge rules, applied to the live `stats` so an answer given during a sync is kep
 | `last`, `lastSeen`, `lastCorrect`, `sentences` | The later date |
 | `complete` | The earlier date |
 | `passed`, `grammarSeen` | True if either is true |
-| `words` and `lines` (`box`, `due`) | Take both from the record with the **earlier** due date, so a word is practised too soon, never forgotten |
+| `words` and `lines` (`box`, `due`) | Take both from the record with the **earlier** due date, so a word is practised too soon, never forgotten. One never scheduled (`box` 0) gives way |
 | `tonight` | The later `at` |
 | `settings`, `lastActiveLessonId`, `report` | This phone's |
 | Anything the app does not recognise | Kept, so an older version of the app cannot delete a newer one's data |
@@ -187,12 +190,12 @@ The service worker needs no change: it already ignores requests to other address
 ## Implementation tasks
 
 **Part 1: agree and set up**
-- [ ] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
+- [x] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
 - [ ] Tom: approve creating the two Supabase projects, and choose the email service and add its DNS records
-- [ ] Tables, checks and row-level security, with a test that one person cannot reach another's data
+- [x] Tables, checks and row-level security, with a test that one person cannot reach another's data
 
 **Part 2: progress**
-- [ ] Merge rules, with tests for each row of the table and for merging twice
+- [x] Merge rules, with tests for each row of the table and for merging twice
 - [ ] Sign-in screen and Account card, including the different-account question
 - [ ] Sync, with its "last backed up" line
 

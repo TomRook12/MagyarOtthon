@@ -2,7 +2,7 @@
 
 > **Status:** Draft. Parked 2026-12-30: no families are lined up, so accounts come first. See [accounts-and-sync](accounts-and-sync.md).
 > **Branch:** `claude/laughing-wozniak-ciubg3`
-> **Decision:** [Open the app to invited families](../decisions/invite-only-alpha-and-paid-route.md) (proposed)
+> **Decision:** [Open the app to invited families](../decisions/invite-only-alpha-and-paid-route.md) (superseded)
 
 ## Goal
 

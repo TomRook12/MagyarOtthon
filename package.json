@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist",
-    "validate:curriculum": "node scripts/validate-curriculum.mjs"
+    "validate:curriculum": "node scripts/validate-curriculum.mjs",
+    "test:account": "node --test scripts/test-account.mjs",
+    "test:db": "bash supabase/tests/run.sh"
   },
   "dependencies": {
     "react": "^18.2.0",

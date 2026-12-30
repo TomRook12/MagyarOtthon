@@ -1,8 +1,7 @@
 # Decision: Open the app to invited families, with a route to charging
 
 > **Date:** 2026-12-29
-> **Status:** Proposed, now out of date. The route changed on 2026-12-30: accounts first, then the new host, then payments. To be replaced by the record named in [accounts-and-sync](../specs/accounts-and-sync.md). The voice licence and GitHub Pages findings still stand.
-> **Changes when accepted:** supersedes [hosting-github-pages](hosting-github-pages.md), and the "What this app is not" list in `CLAUDE.md`
+> **Status:** Superseded by [accounts-on-supabase](accounts-on-supabase.md). Never accepted. The findings on the voice licence and GitHub Pages still stand.
 
 ## Context
 
