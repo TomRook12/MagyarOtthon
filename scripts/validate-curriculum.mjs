@@ -215,7 +215,7 @@ const MOMENT_RULES = {
   M19: "every scene has an ending, ending ids are unique in it, and each is reachable from exchange 0",
 };
 const PATH_RULES = {
-  P1: "word, word-lesson and phrase ids are unique; every word has hu, pr, en; every lesson word exists; every word is taught in exactly one lesson",
+  P1: "word, word-lesson and phrase ids are unique; every word has hu, pr, en; every lesson word exists; every word is taught in exactly one lesson; a phrase note has 1 to 100 characters",
   P2: "every pic is a real moment, frame and spot, and the spot is visible in that frame",
   P3: "every LEVELS step exists; every sound lesson, word lesson and moment is on the path exactly once; every sound lesson comes before the first word lesson",
   P4: "in path order, every word of a scene's parent lines and of each lesson's phrases was taught in that lesson or earlier",
@@ -488,6 +488,8 @@ function validatePath() {
   for (const id of dupes(WORDS.map(w => w.id))) note(`word ${id}`, "P1", `word id "${id}" is used more than once`);
   for (const id of dupes(WORD_LESSONS.map(l => l.id))) note(`word lesson ${id}`, "P1", `word lesson id "${id}" is used more than once`);
   for (const id of dupes(WORD_LESSONS.flatMap(l => l.phrases.map(p => p.id)))) note(`phrase ${id}`, "P1", `phrase id "${id}" is used more than once`);
+  for (const p of WORD_LESSONS.flatMap(l => l.phrases)) if ("note" in p && (typeof p.note !== "string" || !p.note.trim() || p.note.length > 100))
+    note(`phrase ${p.id}`, "P1", "a phrase note must be text of 1 to 100 characters");
   for (const w of WORDS) for (const k of ["hu", "pr", "en"])
     if (typeof w[k] !== "string" || !w[k].trim()) note(`word ${w.id}`, "P1", `word has no ${k}`);
   const taughtIn = new Map();

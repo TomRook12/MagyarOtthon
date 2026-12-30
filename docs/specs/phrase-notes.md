@@ -1,6 +1,6 @@
 # Spec: Phrase notes
 
-> **Status:** Draft
+> **Status:** Done
 > **Branch:** `claude/sharp-fermi-q9whml`
 
 ## Goal
@@ -20,17 +20,17 @@ Phrases in Word lessons have nowhere to put an explanation.
 ## Requirements
 
 ### Must have
-- [ ] A phrase in `WORD_LESSONS[].phrases` may have an optional `note`: one or two short sentences in English
-- [ ] The note shows under the answer after **Check**, whether the answer was right or wrong
-- [ ] It never shows before Check, because it can give the answer away
-- [ ] A phrase without a note looks exactly as it does today
-- [ ] `p-hide-words-2` (`Itt vagy!`) gets this note:
+- [x] A phrase in `WORD_LESSONS[].phrases` may have an optional `note`: one or two short sentences in English
+- [x] The note shows under the answer after **Check**, whether the answer was right or wrong
+- [x] It never shows before Check, because it can give the answer away
+- [x] A phrase without a note looks exactly as it does today
+- [x] `p-hide-words-2` (`Itt vagy!`) gets this note:
 
 > Itt means here. Hungarian says "you're here", because they're right beside you.
 
 ### Out of scope
 - Notes on any other phrase. Add one only when the Hungarian and English seem to disagree
-- The same line in the Hide and seek scene and in Stage 2 (see Open questions)
+- The same line in the Hide and seek scene and in Stage 2 (see Decisions)
 - Notes in lesson drafts and `src/content/built/`
 - Any change to the Hungarian, the English, the pronunciation guide or the audio
 
@@ -57,22 +57,22 @@ Phrases in Word lessons have nowhere to put an explanation.
 
 ## Implementation tasks
 
-- [ ] Show `phrase.note` after Check in `WordPhrase`
-- [ ] Add the note to `p-hide-words-2`
-- [ ] Make `scripts/validate-curriculum.mjs` fail on a `note` that is empty or over 100 characters
-- [ ] Add `note` to the `WORD_LESSONS[]` schema in `docs/app-map.md`
-- [ ] Run the `hungarian-teacher` skill on the note
-- [ ] Check the screen at phone size, with a right and a wrong answer, and run `npm run build`
+- [x] Show `phrase.note` after Check in `WordPhrase`
+- [x] Add the note to `p-hide-words-2`
+- [x] Make `scripts/validate-curriculum.mjs` fail on a `note` that is empty or over 100 characters
+- [x] Add `note` to the `WORD_LESSONS[]` schema in `docs/app-map.md`
+- [x] Run the `hungarian-teacher` skill on the note
+- [x] Check the screen at phone size, with a right and a wrong answer, and run `npm run build`
 
-## Open questions
+## Decisions
 
-- Should the note also show when `Itt vagy!` comes up in the Hide and seek scene or in Stage 2?
-  Suggested: no. The Word lesson comes first on the Path, so once is enough. *Tom*
+- The note shows in the Word lesson only, not in the Hide and seek scene or Stage 2. The Word lesson comes
+  first on the Path, so once is enough. *Tom, 2026-12-30*
 
 ## Acceptance criteria
 
-- [ ] In Hide and seek words, the note appears after Check on `Itt vagy!`, for a right and a wrong answer
-- [ ] The note is not on screen before Check
-- [ ] `Látom a lábad!`, in the same lesson, looks the same as before
-- [ ] On a small phone (360 × 640) the note and the Next button both fit without overlapping
-- [ ] `npm run build` passes, including `validate:curriculum`
+- [x] In Hide and seek words, the note appears after Check on `Itt vagy!`, for a right and a wrong answer
+- [x] The note is not on screen before Check
+- [x] `Látom a lábad!`, in the same lesson, looks the same as before
+- [x] On a small phone (360 × 640) the note and the Next button both fit without overlapping
+- [x] `npm run build` passes, including `validate:curriculum`
