@@ -208,7 +208,7 @@ Only part A is for approval now. Stop after it and use it at home for a week.
 
 **B. Rest of Stage 2**, in its own spec, changed by what the trial shows. Downloads by Stage come here.
 
-**C. Stages 3 to 8.** Words and patterns are placed in the [course map](../curriculum/course-map/stage-3.md), and shared parts in [course-architecture](course-architecture.md).
+**C. Stages 3 to 8.** Stages 4 to 8 have draft specs, starting with the [groundwork](stages-4-to-8-groundwork.md). Words and patterns are placed in the [course map](../curriculum/course-map/stage-3.md), and shared parts in [course-architecture](course-architecture.md).
 
 ## Open questions
 
