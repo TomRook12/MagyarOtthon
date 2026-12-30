@@ -31,14 +31,14 @@ Can: pass on what someone said, asked or wanted
 Can: put the weight on the word that matters
 - w emphasis | Making the point | éppen=precisely, just; pont=exactly, dot; legalábbis=at any rate; főleg=mainly; különösen=especially; egyáltalán=at all; igazán=really, truly
 - p focus | Who was it? | Nem én törtem el, hanem a cica.=It wasn't me who broke it, it was the cat.
-- extra: hanem=but (rather)
-- w broken-lost | Broken, lost, found | eltör=break; elveszít=lose (a thing); eltűnik=disappear; megkeres=look for and find; ellop=steal; bizonyít=prove; nyom=trace, press
+- extra: hanem=but (rather); eltör=break
+- w broken-lost | Broken, lost, found | elveszít=lose (a thing); eltűnik=disappear; megkeres=look for and find; ellop=steal; bizonyít=prove; nyom=trace, press
 - w detective | Detective work | nyomozó=detective; gyanús=suspicious; bizonyíték=evidence; tanú=witness; megold=solve; rejtély=mystery; tolvaj=thief
 - p split-prefix | The bit that moves | Nem ettem meg, csak megkóstoltam.=I didn't eat it up, I only tasted it.
 - w certainty | Clearing it up | egyértelmű=clear, unambiguous; nyilván=obviously; látszik=be visible, seem; úgy tűnik=it seems; rájön=realise, work out; tisztáz=clear up; kétség=doubt
 - p not-even | Not even, even | Még a kutya sem ette meg.=Not even the dog ate it.
 - chat: Who ate the cake?
-- story: The case of the missing slice
+- story: The case of the missing cake
 
 ## 6.4 planning-a-trip | Planning a trip | travel
 Can: plan a journey with someone and change the plan
