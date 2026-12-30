@@ -7,7 +7,7 @@ Can: get into a conversation that's already going, and keep my place in it
 - p tag-questions | Isn't it? | Ugye te is jössz?=You're coming too, aren't you?
 - w taking-turns | Taking your turn | közbevág=cut in; hozzászól=add a remark; hozzátesz=add; témát vált=change the subject; visszatér=return; beszélgetés=conversation; társalog=chat, converse
 - p speaking-of | Speaking of | Ha már itt tartunk, éhes vagyok.=While we're on the subject, I'm hungry.
-- w showing-interest | Showing you're listening | érdekel=interest; érdekes=interesting; hihetetlen=unbelievable; komolyan=seriously; elképesztő=astonishing; bólint=nod; izgalmas=exciting
+- w showing-interest | Showing you're listening | érdekel=interest; hihetetlen=unbelievable; komolyan=seriously; elképesztő=astonishing; bólint=nod; izgalmas=exciting
 - p short-answers | Answering with the bit that moves | „Megetted?” „Meg.”="Did you eat it?" "I did."
 - w hosting | Having people round | vendégség=having guests; koccint=clink glasses; egészségedre=cheers, bless you; kínál=offer (food); marasztal=press to stay; elköszön=say goodbye; társaság=company
 - chat: Dinner with friends, and everyone's talking at once

@@ -5,7 +5,7 @@ Status: planned. Goal: give a view on family matters and back it up.
 Can: say what I think and give one good reason
 - w opinions | Opinions | vélemény=opinion; szerintem=in my opinion; egyetért=agree; ellenkezik=object, talk back; meggyőz=convince; érv=argument, point; szempont=point of view
 - p in-my-opinion | In my opinion, in yours | Szerinted jó ötlet?=Do you think it's a good idea?
-- w weighing-up | Weighing up | előny=advantage; hátrány=disadvantage; fontos=important; lényeg=the main point; mérlegel=weigh up; számít=matter, count; érdemes=worth (doing)
+- w weighing-up | Weighing up | előny=advantage; hátrány=disadvantage; lényeg=the main point; mérlegel=weigh up; számít=matter, count; érdemes=worth (doing)
 - p worth-doing | Worth doing | Érdemes megpróbálni.=It's worth a try.
 - w reacting | Reacting | észszerű=sensible; butaság=nonsense, silliness; jogos=justified; túlzás=exaggeration; furcsa=strange; természetes=natural; nyilvánvaló=obvious
 - w giving-reasons | Giving reasons | indok=grounds, reason; ráadásul=on top of that; egyrészt=on the one hand; másrészt=on the other hand; például=for example; hiszen=after all; tehát=so, therefore

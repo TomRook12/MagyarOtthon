@@ -29,11 +29,12 @@ Can: say what I'd like and imagine something
 
 ## 5.3 i-know-that | I know that… | talking
 Can: say what I know, think and hope
-- w thinking | Thinking | gondol=think; hisz=believe; emlékszik=remember; eszébe jut=come to mind; ötlet=idea; észrevesz=notice
+- w thinking | Thinking | gondol=think; hisz=believe; emlékszik=remember; eszébe jut=come to mind; ötlet=idea; észrevesz=notice; érdekes=interesting
 - p that-clause | I think that… | Azt hiszem, hogy alszik.=I think he's asleep.
 - w questions | Questions | kérdés=question; válasz=answer (noun); ok=reason, cause; kíváncsi=curious; magyaráz=explain; jelent=mean; szó=word
 - p i-dont-know-why | I don't know why | Nem tudom, miért sír.=I don't know why she's crying.
 - extra: beszélget=chat
+- p about-it | About it | Miről beszélgettek?=What are you all talking about?
 - w true-false | True or not | igaz=true; hazudik=lie; titok=secret; elárul=give away, betray; komoly=serious; vicc=joke; becsületes=honest
 - w how-sure | How sure? | lehet=may be, possible; valószínűleg=probably; biztosan=surely, certainly; szerencse=luck; véletlenül=by accident; szándékosan=on purpose; kiderül=turn out
 - p maybe-that | It may be that | Lehet, hogy elfelejtette.=He may have forgotten.
@@ -44,6 +45,8 @@ Can: say what I know, think and hope
 Can: ask someone to do something, or pass on a request
 - w asking-someone | Asking someone | megkér=ask (a favour); szól=speak, mention; figyelmeztet=warn; javasol=suggest; tanács=advice; szívesség=favour; elintéz=sort out
 - p want-you-to | I want you to | Azt akarom, hogy aludj.=I want you to go to sleep.
+- extra: fontos=important
+- p politely-telling | Politely telling | Üljön le!=Do sit down! (polite)
 - w homekeeping | Keeping house | söpör=sweep; vasal=iron; mosás=the washing; kitereget=hang out washing; beágyaz=make the bed; hűtő=fridge; kivisz=take out
 - w careful | Careful! | óvatos=careful; veszélyes=dangerous; éles=sharp; csúszik=slip; megéget=burn; áram=electricity; tűz=fire
 - p so-that | So that | Vigyázz, hogy ne ess el!=Mind you don't fall!
