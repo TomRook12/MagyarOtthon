@@ -140,38 +140,38 @@
   "approved": "2026-12-30"
  },
  "5.2": {
-  "fingerprint": "fa3c71b55fa990e3",
+  "fingerprint": "b68618bfa0e23125",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 4 of 6 planted, 1 note fixed, so repeated twice at stronger settings: 4 of 6, then 6 of 6, 0 fixed; doubts: none",
+  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.3": {
-  "fingerprint": "5da026500e8019fd",
+  "fingerprint": "a37c5fbe02917102",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 0 left; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.4": {
-  "fingerprint": "288b5c51ff422983",
+  "fingerprint": "9b0a9accd33d3302",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 5 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "what": "teacher: 7 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.5": {
-  "fingerprint": "4fb03bd4bd5c43e1",
+  "fingerprint": "55c53b35a36d6057",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 0 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "what": "teacher: 6 fixed; second reader: 6 of 6 planted (at a stronger setting; the first found 4), 5 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.6": {
-  "fingerprint": "d5f1b098515d31d2",
+  "fingerprint": "a4a87b0136d0117a",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 1 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none",
+  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.7": {
@@ -182,17 +182,17 @@
   "approved": "2026-12-30"
  },
  "5.8": {
-  "fingerprint": "3acc6cc100f3bd06",
+  "fingerprint": "bdfc3ec4378b76ce",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 6 of 6 planted, 3 English lines made clearer; doubts: none",
+  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.9": {
-  "fingerprint": "df0b3fba6607733c",
+  "fingerprint": "af9f3b8ee70d07d3",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 6 of 6 planted, 2 fixed in the English; doubts: none",
+  "what": "teacher: 5 fixed; second reader: 5 of 6 planted, 1 fixed; doubts: none",
   "approved": "2026-12-30"
  },
  "5.10": {
