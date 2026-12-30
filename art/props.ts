@@ -925,6 +925,34 @@ export const frog = (k: Kit, x: number, y: number, speaking = false, s = 1) => a
   const c: P[] = [[-26, -104], [-30, -138], [-13, -122], [0, -146], [13, -122], [30, -138], [26, -104]]; k.S(c, C.mustard); k.box(c, 1.6);
 });
 
+// ── THE EVENING ──
+
+// A mug. (x, y): the middle of its foot, 52 high.
+export const mug = (k: Kit, x: number, y: number, c: string = C.tomato) => {
+  k.L(ell(x + 27, y - 26, 13, 15, 0, 18), 5, c); const q: P[] = [[x - 25, y - 52], [x + 25, y - 52], [x + 22, y], [x - 22, y]]; k.S(q, c); k.box(q, 1.6);
+};
+// A phone. (x, y): its middle, 78 high.
+export const phone = (k: Kit, x: number, y: number) => {
+  k.S(rect(x - 21, y - 40, 42, 78), C.dark); k.S(rect(x - 16, y - 33, 32, 62), C.moon); k.box([[x - 21, y - 40], [x + 21, y - 40], [x + 21, y + 38], [x - 21, y + 38]], 1.5);
+};
+// A stemmed glass. (x, y): the middle of its foot, 86 high.
+export const glass = (k: Kit, x: number, y: number, c: string = C.red) => {
+  k.S([[x - 17, y - 72], [x + 17, y - 72], [x + 12, y - 40], [x - 12, y - 40]], mix(c, C.white, 0.1)); k.L([[x - 18, y - 86], [x - 12, y - 40], [x, y - 32], [x + 12, y - 40], [x + 18, y - 86]], 1.7); k.L([[x, y - 32], [x, y]], 2); k.L([[x - 15, y], [x + 15, y]], 2.2);
+};
+// A chest of three drawers. (x, y): the top left. w: its width. foot: the floor. open: the top drawer is out, and things go in at y + 34.
+export const drawers = (k: Kit, x: number, y: number, w: number, foot = 890, open = false) => {
+  const h = foot - 20 - y, d = (h - 24) / 3; k.S(rect(x + 8, foot - 22, 18, 22), C.hairA); k.S(rect(x + w - 26, foot - 22, 18, 22), C.hairA);
+  k.S(rect(x, y, w, h), WOOD); k.S(rect(x - 10, y, w + 20, 16), TOP); k.box([[x, y + 16], [x + w, y + 16], [x + w, y + h], [x, y + h]], 2); k.box([[x - 10, y], [x + w + 10, y], [x + w + 10, y + 16], [x - 10, y + 16]], 1.8);
+  [0, 1, 2].forEach((i) => { const a = y + 22 + i * d, out = open && i === 0;
+    if (out) { k.S(rect(x + 8, a, w - 16, 26), C.dark); k.S(rect(x - 4, a + 24, w + 8, d - 14), mix(WOOD, C.white, 0.2)); k.box([[x - 4, a + 24], [x + w + 4, a + 24], [x + w + 4, a + d + 10], [x - 4, a + d + 10]], 1.8); k.S(ell(x + w / 2, a + 24 + d / 2 - 6, 9, 9), C.mustard); }
+    else { k.box([[x + 10, a + 4], [x + w - 10, a + 4], [x + w - 10, a + d - 6], [x + 10, a + d - 6]], 1.5); k.S(ell(x + w / 2, a + d / 2, 9, 9), C.mustard); } });
+};
+// A board game seen from the side and a little above. (x, y): the middle of its front edge, 200 wide.
+export const boardGame = (k: Kit, x: number, y: number) => {
+  const q: P[] = [[x - 100, y], [x + 100, y], [x + 76, y - 40], [x - 76, y - 40]]; k.S(q, C.white); for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { const f = (u: number, v: number): P => [x + (u - 3) * (33 - v * 4), y - v * 20]; k.S([f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)], C.tile); } k.box(q, 1.8);
+  ([[-46, -10, C.tomato], [18, -22, C.mustard], [60, -8, C.jumper]] as const).forEach(([a, b, c]) => { const m: P[] = [[x + a - 11, y + b], [x + a + 11, y + b], [x + a + 3, y + b - 26], [x + a - 3, y + b - 26]]; k.S(m, c); k.S(ell(x + a, y + b - 30, 8, 8), c); k.box(m, 1.2); });
+};
+
 // ── SIGNS ──
 
 // The three short lines by a cross child's head. (x, y): the child's face.

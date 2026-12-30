@@ -208,6 +208,32 @@ export const PICTURES={
       prince:"The frog has gone from the well. A laughing prince with a crown stands there, and the poor man raises his hands in surprise.",
     },
   },
+  night:{
+    art:"night", frames:["talk","differ","laugh","asleep"],
+    alt:{
+      talk:"Two parents sit at the kitchen table at night with mugs. One is talking, and the other smiles and listens.",
+      differ:"The two parents don't agree. One raises a hand and looks unsure, and the other points.",
+      laugh:"The two parents laugh together at the kitchen table.",
+      asleep:"One parent has nodded off with folded arms on the table. The other one smiles.",
+    },
+  },
+  phone:{
+    art:"phone", frames:["ask","drawer","game"],
+    alt:{
+      ask:"The older child sits on the sofa and holds up a phone, smiling. A parent looks unsure and raises a hand.",
+      drawer:"The parent puts the phone away in a drawer. The older child doesn't look happy about it.",
+      game:"There is a board game on the chest of drawers. The parent and the older child laugh and play.",
+    },
+  },
+  friends:{
+    art:"friends", frames:["talking","toast","quarrel","late"],
+    alt:{
+      talking:"Four friends sit at a dinner table at night and all talk at once.",
+      toast:"The four friends raise their glasses and laugh.",
+      quarrel:"Two of the friends argue with their hands up. The other two look worried.",
+      late:"It is late. One friend has gone home, and the two hosts have nodded off. The last guest is still talking, laughing.",
+    },
+  },
   market:{
     art:"market", frames:["choose","weigh","pay","home"],
     alt:{
