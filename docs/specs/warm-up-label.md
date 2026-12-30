@@ -1,6 +1,6 @@
 # Spec: Name the practice before a scene
 
-> **Status:** In Progress
+> **Status:** Done
 > **Branch:** `claude/eager-galileo-rvmspl`
 
 ## Goal
