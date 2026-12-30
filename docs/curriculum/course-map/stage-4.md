@@ -101,7 +101,7 @@ Can: compare things and settle an argument about it
 
 ## 4.8 finding-the-way | Finding the way | outside
 Can: ask the way, and say what's beside, behind and in front
-- w directions | Directions | bal=left; jobb=right (side); egyenesen=straight on; sarok=corner, heel; út=road, way; térkép=map; eltéved=get lost
+- w directions | Directions | bal=left; jobb#2=right (side); egyenesen=straight on; sarok=corner, heel; út=road, way; térkép=map; eltéved=get lost
 - w where-exactly | Where exactly? | mellett=beside; mögött=behind; előtt=in front of, before; alatt=under, during; felett=above; között=between; után=after
 - p beside-behind | Beside, behind, in front | A ház mögött van.=It's behind the house.
 - extra: kint=outside; bent=inside; fent=up, upstairs

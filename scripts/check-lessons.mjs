@@ -20,7 +20,8 @@ const problems = [], bad = (level, where, text) => problems.push({ level, line: 
 
 const map = readMap(), known = new Map(), taught = new Set(), said = new Map(), all = [];   // known: spelling -> its map word
 const learn = (hu, key) => tok(hu).forEach(t => { if (!known.has(t)) known.set(t, new Set()); known.get(t).add(key); });
-const learnWord = w => { learn(w.hu, w.key); w.form.split(",").forEach(f => learn(f, w.key)); };
+const phrase = new Map(), shown = new Map();        // map words of two words; shapes a pattern step teaches by name (torkom -> it-hurts)
+const learnWord = w => { learn(w.hu, w.key); w.form.split(",").forEach(f => learn(f, w.key)); if (tok(w.hu).length > 1 && !w.form.trim()) phrase.set(w.key, tok(w.hu)); };
 // The words a spelling stands for. Two words spelt the same are told apart by the mark in the line (fél, fél#2).
 const meant = (t, twin) => { const all = [...known.get(t) || []]; if (twin) return all.filter(k => k.endsWith(`#${twin}`)); return all.length > 1 ? all.filter(k => !k.includes("#")) : all; };
 // Levels written by hand: the app's own words, with their taught forms (kérsz, tejet).
@@ -47,6 +48,7 @@ for (const level of map) {
     if (s.kind === "p") taught.add(s.id);
     if (!"wp".includes(s.kind) && s.forms.length) bad(no, s.at, "a step with nothing new can't teach a form");
     for (const f of s.forms) { if (!known.has(f.of.toLowerCase())) bad(no, f.at, `"${f.of}" is not known yet`); else meant(f.of.toLowerCase(), f.twin).forEach(k => learn(f.hu, k)); }
+    if (s.kind === "p") s.forms.forEach(f => { if (!shown.has(f.hu.toLowerCase())) shown.set(f.hu.toLowerCase(), s.id); });
     for (const b of s.built) {
       if (!known.has(b.of.toLowerCase())) bad(no, b.at, `"${b.of}" is not known yet`);
       else meant(b.of.toLowerCase(), b.twin).forEach(k => learn(b.hu, k));
@@ -85,7 +87,13 @@ for (const level of map) {
     for (const l of lines) {
       const cold = tok(l.hu).filter(t => !known.has(t));
       if (cold.length) bad(no, l.at, `T1 not taught yet: ${cold.join(", ")} in "${l.hu}"`);
-      tok(l.hu).forEach((t, i) => { meant(t, l.sense[i]).forEach(k => s.uses.add(k)); if (ending.has(t)) s.ends.add(ending.get(t)); });
+      const toks = tok(l.hu);
+      toks.forEach((t, i) => {
+        // An item of two words (minden rendben) is met only when both are there, side by side, in any of its forms.
+        meant(t, l.sense[i]).forEach(k => { const w = phrase.get(k); if (!w || w.some((_, a) => w.every((_, j) => known.get(toks[i - a + j])?.has(k)))) s.uses.add(k); });
+        if (ending.has(t)) s.ends.add(ending.get(t));
+        if (shown.has(t) && !l.sense[i]) s.ends.add(shown.get(t));
+      });
       // The mark goes on the word itself (fél#2). A form of it (félek) is told apart by its spelling, and the app would not know it with a mark.
       tok(l.hu).forEach((t, i) => { if (l.sense[i] && !keys.some(k => k.key.endsWith(`#${l.sense[i]}`) && [k.hu, ...k.form.split(",")].some(f => tok(f).includes(t)))) bad(no, l.at, `"${t}" needs no #${l.sense[i]} in "${l.hu}"`); });
       // The article az only stands in front of a vowel. Anywhere else it is "that", and the app has to be told.
@@ -128,18 +136,22 @@ function paceOf(no) {
   const from = all.findIndex(s => s.level === stage[0].no), end = all.findLastIndex(s => s.level === no);
   const items = all.flatMap((s, i) => map.find(l => l.no === s.level).stage !== level.stage - 1 ? [] : [
     ...s.words.map(w => ({ name: w.hu, i, met: x => x.uses.has(w.key) })),
-    ...(s.kind === "p" && all.some(x => x.ends.has(s.id)) ? [{ name: `the ending "${s.id}"`, i, met: x => x.ends.has(s.id) }] : [])]);
+    ...(s.kind === "p" && !s.gaps.length && all.some(x => x.ends.has(s.id)) ? [{ name: `the ending "${s.id}"`, i, met: x => x.ends.has(s.id) }] : [])]);
   const due = (it, upTo) => Math.max(0, RETURNS - all.slice(it.i + 1, upTo).filter(it.met).length);
   const start = items.reduce((a, it) => a + due(it, from), 0), before = all.findIndex(s => s.level === no);
   return { start, left: items.reduce((a, it) => a + due(it, end + 1), 0), allowed: Math.floor(start * (1 - k / stage.length)),
     share: Math.max(0, items.reduce((a, it) => a + due(it, before), 0) - Math.floor(start * (1 - k / stage.length))),
     words: items.map(it => ({ name: it.name, now: due(it, before), after: due(it, end + 1) })) };
 }
+if (process.env.DRAFT_COUNTS) fs.writeFileSync(process.env.DRAFT_COUNTS, JSON.stringify(all.flatMap((s, i) => [
+  ...s.words.map(w => [s.id, `"${w.hu}"`, all.slice(i + 1).filter(x => x.uses.has(w.key)).map(x => x.id)]),
+  ...(s.kind === "p" && all.some(x => x.ends.has(s.id)) ? [[s.id, `the ending of "${s.id}"`, all.slice(i + 1).filter(x => x.ends.has(s.id)).map(x => x.id)]] : [])])));
 if (pace) {
   const late = [];
   for (const no of read) {
     if (+no.split(".")[0] < 3 || (only && no !== only)) continue;
-    const p = paceOf(no), ok = p.left <= p.allowed;
+    // Once the whole Stage is written, only its end counts: everything is back, however the Levels shared it out.
+    const p = paceOf(no), end = map.filter(l => l.stage === +no.split(".")[0]).at(-1).no, ok = p.left <= p.allowed || (read.has(end) && !paceOf(end).left);
     if (!ok) late.push(no);
     console.log(`${no}: ${ok ? "on pace" : "BEHIND "}  the last Stage still needs ${p.left} returns, ${p.allowed} at most by now (it began with ${p.start})`);
     if (only) {

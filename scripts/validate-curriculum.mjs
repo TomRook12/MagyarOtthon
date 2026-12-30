@@ -714,6 +714,7 @@ function validateStages() {
   const map = readMap(), built = new Set(LEVELS.map(l => l.id)), whole = n => map.filter(l => l.stage === n).every(l => built.has(l.id));
   const lastOfNextStage = s => whole(s.stage + 1) ? steps.reduce((k, x, i) => x.stage === s.stage + 1 ? i : k, -1) : -1;
   let waiting = 0;
+  const counts = [];
   steps.forEach((s, i) => {
     if (i < from) return;
     // Items: each new word, counted in any of its forms, and each new ending, counted on any word.
@@ -726,6 +727,7 @@ function validateStages() {
     for (const item of items) {
       const uses = steps.flatMap((x, k) => k > i ? [...x.said, ...x.heard].filter(item.in).map(p => ({ k, hu: p.hu, topic: x.topic })) : []);
       const left = steps.length - 1 - i, name = item.name;
+      if (process.env.TRIAL_COUNTS) counts.push([s.id, name, [...new Set(uses.map(u => steps[u.k].id))]]);
       if (left >= 3 && !uses.some(u => u.k <= i + 3)) note(s.where, "T3", `${name} does not come back within 3 steps`);
       if (left >= 10 && !uses.some(u => u.k > i + 3 && u.k <= i + 10)) note(s.where, "T3", `${name} does not come back again within 10 steps`);
       const end = lastOfNextStage(s);
@@ -735,6 +737,7 @@ function validateStages() {
       if (new Set(within.map(u => u.hu)).size < 3 || new Set(within.map(u => u.topic)).size < 2) note(s.where, "T4", `${name} needs 3 different sentences and 2 topics`);
     }
   });
+  if (process.env.TRIAL_COUNTS) fs.writeFileSync(process.env.TRIAL_COUNTS, JSON.stringify(counts));
   if (waiting) console.log(`  T3/T4: ${waiting} item(s) have their "8 steps, 3 sentences, 2 topics" checked once the next Stage is complete.`);
 
   // T5 — room to breathe: no five steps in a row that all bring something new
