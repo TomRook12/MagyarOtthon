@@ -2,7 +2,7 @@
 
 > Plan only. No new Hungarian here; quoted words are from the course map. 8.13 and 8.14 were planned first, so the words of 8.1 to 8.12 have somewhere to come back.
 
-**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `annyira` moved to 8.8, `várat` is in 8.6 and `csönget` in 8.13. The 8.7 story is gentler. 8.6 uses the `phone` picture. `Az a gond, hogy egyikünk sem ér rá.` belongs in 8.14 `own-voice`.
+**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `annyira` moved to 8.8, `várat` is in 8.6 and `csönget` in 6.1. The 8.7 story is gentler. 8.6 uses the `phone` picture. `Az a gond, hogy egyikünk sem ér rá.` belongs in 8.14 `own-voice`.
 
 ## Across the Stage
 

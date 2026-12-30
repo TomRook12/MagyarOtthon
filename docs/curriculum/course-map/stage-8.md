@@ -168,7 +168,7 @@ Can: talk about ideas and values, not just things
 Can: hold a table with a story from my own life
 - w storytelling | Holding the room | hallgató=listener; részletez=go into detail; feszültség=tension; felidéz=recall; érzékeltet=convey, give a sense of; csattanó=punchline, twist; elhallgat=fall silent
 - p just-as-when | Just as, no sooner than | Alighogy leültem, csöngettek.=No sooner had I sat down than the bell rang.
-- extra: alighogy=no sooner than; csönget=ring (a bell)
+- extra: alighogy=no sooner than
 - w vivid-verbs | Verbs with a bit of life | rohan=rush; vánszorog=drag oneself along; zuhan=plummet; kúszik=crawl; kapkod=rush about; bámul=stare; üvölt=yell
 - p suddenly-present | Telling the past in the present | Egyszer csak ott áll előttem egy medve.=And all at once there's a bear standing in front of me.
 - w adventures | Adventures | kaland=adventure; izgalom=excitement; balszerencse=bad luck; váratlan=unexpected; menekül=flee; megúszik=get away with; kiút=way out

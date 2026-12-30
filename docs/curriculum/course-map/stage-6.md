@@ -9,7 +9,7 @@ Can: say what was going on when something happened
 - w moments | Moments | pillanat=moment; hirtelen=suddenly; közben=meanwhile; egyszerre=at the same time, all at once; azonnal=at once; épp=just (then); végül=in the end
 - p before-after-clause | Before and after | Miután megvacsoráztunk, mesét olvastam.=After we'd had supper, I read a story.
 - extra: miután=after (joining); mielőtt=before (joining)
-- w interruptions | Interruptions | csöng=ring; kopog=knock; félbeszakít=interrupt; zavar=disturb; történik=happen; véget ér=come to an end; folyamat=process
+- w interruptions | Interruptions | csönget=ring; kopog=knock; félbeszakít=interrupt; zavar=disturb; történik=happen; véget ér=come to an end; folyamat=process
 - w order-of-events | In what order | kezd=begin (something); kezdődik=begin; következő=next; első=first; utolsó=last; második=second; harmadik=third
 - p while-both | While | Amíg főztem, ő takarított.=While I was cooking, he was cleaning.
 - chat: So what happened then?
@@ -64,7 +64,7 @@ Can: tell a tale from beginning to end
 - w tale-places | Where tales happen | palota=palace; vár#2=castle; barlang=cave; kunyhó=hut; ösvény=path; kút=well; kapu=gate
 - w tale-actions | What they do there | harcol=fight; legyőz=defeat; megment=rescue; megszökik=escape; elvarázsol=put a spell on; átváltozik=turn into; üldöz=chase
 - p turned-into | Turn into, become | Békává változott.=He turned into a frog.
-- extra: béka=frog
+- extra: béka=frog; változik=turn, change; brekeke=ribbit
 - w tale-animals | Tale animals | farkas=wolf; róka=fox; medve=bear; oroszlán=lion; kígyó=snake; szamár=donkey; disznó=pig
 - p having-done | Having done it | Sírva szaladt haza.=He ran home crying.
 - extra: szalad=run, dash
@@ -109,7 +109,7 @@ Can: talk about my childhood and ask about someone else's
 - w village-life | In the village | tyúk=hen; kakas=cockerel; udvar=yard; mező=field; patak=stream; traktor=tractor; aratás=harvest
 - p had-to-back-then | I had to | Korán kellett kelnem.=I had to get up early.
 - extra: korán=early
-- w growing-up | Growing up | nemzedék=generation; hagyomány=tradition; örököl=inherit; változik=change; megváltoztat=change (something); fejlődik=develop; emlékeztet=remind
+- w growing-up | Growing up | nemzedék=generation; hagyomány=tradition; örököl=inherit; megváltoztat=change (something); fejlődik=develop; emlékeztet=remind
 - p nickname-diminutive | Little words | Kicsikém, gyere ide!=Come here, my little one!
 - chat: What were you like when you were small?
 - story: Grandma's one bad day
