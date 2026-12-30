@@ -37,6 +37,7 @@ be honest about what finishing means. [The plan](path-to-b2.md) says the app alo
 |---|---|
 | `érdekes`, `egyszerű` and `magyarul` leave for earlier Stages, if those changes are agreed | One home for each word |
 | Story title in 8.14, "sixteen hundred words later", becomes "two thousand words later" | The map now ends at about 1,990 words |
+| Hungarian review: three pattern lines (8.7, 8.9, 8.13); `tönkremegy` replaces `eldob` | One is bookish, two are not what people say. See [the review](../curriculum/stage-4-to-8-review.md) |
 
 Still 153 steps, now 408 words and 41 patterns, plus fourteen "Your own words" and the Look back: 168 in all.
 
@@ -78,6 +79,8 @@ adds about a seventh more, or a little over as chats get longer. Slowing the fas
 ### Pictures
 
 Wanted: **friends round a dinner table**. Reuse Stage 7's kitchen table for the rest.
+
+Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md): friends.
 
 ## Implementation tasks
 

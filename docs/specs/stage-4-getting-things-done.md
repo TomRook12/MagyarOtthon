@@ -39,6 +39,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-4.md).
 | Bring `ért` (understand) forward from 5.3 and `magyarul` from 8.12, and add `angolul`, all to `Tudna segíteni?` | "I don't understand" and "in Hungarian" are needed on the first day out |
 | Bring `dolgozik` (work) from 7.4 to 4.1, and `lakik` (live) from 5.5 to the school gate | Two of the first things a stranger asks |
 | Add `vacsora` (supper) to 4.1, `negyed` and `háromnegyed` to 4.8, `vécé` and `fürdőszoba` to 4.8 | Everyday words in no Stage. Quarter hours were promised for Stage 3 and left out |
+| Hungarian review: `köszön` means "say hello, greet", not "thank" | `köszönöm` is the thank you. See [the review](../curriculum/stage-4-to-8-review.md) |
 
 After these the Stage has 92 steps, 248 words and 28 patterns, plus one "Your own words" in each Level and the Look back: 101 in all.
 
@@ -59,6 +60,8 @@ After these the Stage has 92 steps, 248 words and 28 patterns, plus one "Your ow
 
 Wanted: a **market stall**, a **doctor's room**, and **grandma on a video call**. School gate, street, park and home use the scenes there are.
 Agree the three before drawing.
+
+Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md): market, doctor, call.
 
 ## Implementation tasks
 

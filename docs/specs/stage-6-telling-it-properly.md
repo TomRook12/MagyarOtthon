@@ -32,6 +32,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-6.md);
 |---|---|
 | Add `rám` (at me) to 6.6 | The pattern's own example uses it, and no step teaches it |
 | Bring `egyszerű` (simple) from 8.2 to 6.10 | It belongs in explaining how to do something |
+| Hungarian review: `nem szabad késni` becomes `nem szabad elkésni` (6.10), and the English of `válaszol` and `szalad` | More natural. See [the review](../curriculum/stage-4-to-8-review.md) |
 
 Still 122 steps, now 350 words and 33 patterns, plus eleven "Your own words" and the Look back: 134 in all.
 
@@ -58,6 +59,8 @@ so this needs a rule for the writer, not new code: no `also` in the focus step u
 ### Pictures
 
 Wanted: **three frames of one folk tale** for 6.5, and **a suitcase being packed**. The mystery uses the baking scene.
+
+Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md): suitcase, tale.
 
 ## Implementation tasks
 

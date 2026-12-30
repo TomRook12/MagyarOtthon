@@ -1,0 +1,73 @@
+// CONCEPT FRAMES for the Stages 4 to 8 design document. One key frame for each scene. Not shipped.
+import { ell, film, mix, PAL as C, rect, sm, TEE, W, type Kit } from "./cast";
+import * as p from "./props";
+import * as n from "./later";
+const KID = { ...TEE, shoes: C.tomato };
+export const conceptScene = film("Concepts", ["cast", "market", "doctor", "call", "restaurant", "birthday", "suitcase", "tale", "night", "phone", "friends"], (k: Kit, st) => {
+  const { S } = k, who = n.people(k), under = (x: number, w: number) => k.shadow(x, 898, w, C.floorD);
+  if (st === "cast") {
+    k.wall(); k.floor(740);
+    const row = [who.partner, who.grandma, who.grandpa, who.doctor, who.seller, who.waiter, who.older];
+    row.forEach((as, i) => { const back = i % 2 === 0, s = i === 6 ? 0.6 : 0.74, x = 112 + i * 143, foot = back ? 850 : 950; k.place(x, foot - 590 * s, s, () => k.parent({ x: 0, y: 0, look: i < 3 ? 1 : -1, legs: "stand", as, mood: i % 3 ? "smile" : "happy", left: { to: [-80, 300], hand: "rest" }, right: { to: [88, 300], hand: "rest" } })); });
+  } else if (st === "market") {
+    S(rect(-10, -10, W + 20, 760), mix(C.tile, C.white, 0.55)); p.house(k, 120, 740, 1.3); k.floor(740, C.shade, mix(C.shade, C.dark, 0.2));
+    S(rect(388, 130, 16, 760), C.hairA); S(rect(1030, 130, 16, 760), C.hairA);
+    const s = { x: 730, y: 330, as: who.seller }; k.parent({ ...s, look: -1, mood: "happy", legs: { hiddenBy: "the stall" } });
+    n.awning(k, 366, 70, 704);
+    S(rect(384, 640, 670, 250), mix(C.hairA, C.floorD, 0.45)); k.box([[384, 640], [1054, 640], [1054, 890], [384, 890]], 2); [702, 764, 826].forEach((y) => k.L([[388, y], [1050, y]], 1.4));
+    k.parentArm(s, -1, { to: [600, 500], hand: "open", elbow: "down" }); k.parentArm(s, 1, { to: [880, 600], hand: "rest", elbow: "down" }); n.crate(k, 392, 640, 170, C.tomato); n.crate(k, 574, 640, 170, C.leaf, 16); n.scales(k, 812, 640); n.crate(k, 884, 640, 166, C.mustard);
+    under(210, 230); k.parent({ x: 200, y: 300, look: 1, legs: "stand", mood: "smile", left: { to: [118, 600], hand: "rest" } }); n.basket(k, 306, 760); k.parentArm({ x: 200, y: 300 }, 1, { to: [306, 588], hand: "fist", elbow: "out" });
+  } else if (st === "doctor") {
+    k.wall(mix(C.tile, C.white, 0.6)); n.eyeChart(k, 600, 110); k.floor(740); 
+    n.couch(k, 60, 700, 470); under(804, 230);
+    const d = { x: 800, y: 300, as: who.doctor }; k.parent({ ...d, look: -1, mood: "smile", legs: "stand", right: { to: [900, 600], hand: "rest" } });
+    k.child({ x: 340, y: 462, mood: "oh", outfit: KID, legs: "sit", left: { to: [262, 672], hand: "flat" }, right: { to: [424, 660], hand: "flat" } });
+    n.bandage(k, 303, 768); p.teddy(k, 150, 704, 0.9);
+    k.parentArm(d, -1, { to: [560, 560], hand: "open", elbow: "down" });
+  } else if (st === "call") {
+    k.wall(mix(C.board, C.mustard, 0.12)); k.window(60, 60, "dusk"); k.floor(740);
+    p.table(k, { x: 40, w: 1000, top: 700, foot: 920 });
+    n.tablet(k, 400, 220, 560, 460, () => { k.place(560, 420, 0.86, () => k.parent({ x: 0, y: 0, look: 1, mood: "happy", legs: { hiddenBy: "the screen" }, as: who.grandma, left: { to: [-150, 60], hand: "open", elbow: "down" } })); k.place(800, 400, 0.86, () => k.parent({ x: 0, y: 0, look: -1, mood: "surprised", legs: { hiddenBy: "the screen" }, as: who.grandpa })); });
+    k.clip(rect(0, 0, W, 702), () => k.child({ x: 200, y: 520, mood: "happy", outfit: KID, legs: { hiddenBy: "the table" }, right: { to: [322, 520], hand: "open", elbow: "down" } })); k.childArm({ x: 200, y: 520 }, -1, { to: [130, 690], hand: "flat" });
+  } else if (st === "restaurant") {
+    k.wall(mix(C.pink, C.board, 0.55)); k.window(400, 60, "night", C.teal); p.pendantLamp(k, 250); k.floor(740); under(540, 760);
+    p.chair(k, 220, { top: 380, seat: 700, foot: 890, w: 180 }); p.chair(k, 500, { top: 400, seat: 700, foot: 884, w: 164 });
+    const m = { x: 215, y: 340 }; k.parent({ ...m, look: 1, mood: "smile", legs: "sit" }); k.child({ x: 500, y: 430, mood: "happy", outfit: KID, legs: "sit" });
+    const w = { x: 860, y: 270, as: who.waiter }; k.parent({ ...w, look: -1, mood: "smile", legs: "stand", right: { to: [960, 560], hand: "rest" } });
+    p.table(k, { x: 60, w: 620, top: 640, foot: 910 }); S([[56, 638], [684, 638], [690, 716], [50, 716]], C.white); for (let i = 0; i < 11; i++) S(rect(66 + i * 58, 640, 22, 74), C.tomato); k.box([[56, 638], [684, 638], [690, 716], [50, 716]], 1.8);
+    n.plate(k, 216, 640); n.plate(k, 520, 640, null); n.glass(k, 372, 638, C.tile); k.parentArm(m, -1, { to: [112, 626], hand: "rest" }); k.parentArm(m, 1, { to: [318, 626], hand: "rest" }); k.childArm({ x: 500, y: 430 }, -1, { to: [432, 622], hand: "rest" }); k.childArm({ x: 500, y: 430 }, 1, { to: [640, 540], hand: "point", elbow: "down" });
+    n.pad(k, 728, 500); k.parentArm(w, -1, { to: [748, 550], hand: "fist", elbow: "down" });
+  } else if (st === "birthday") {
+    k.wall(mix(C.tile, C.white, 0.5)); k.floor(740); n.balloon(k, 120, 150, C.tomato, [150, 420]); n.balloon(k, 960, 140, C.mustard, [930, 420]); n.balloon(k, 860, 230, C.teal, [930, 430]); n.balloon(k, 385, 130, C.pink, [400, 420]); under(540, 860);
+    const m = { x: 250, y: 300 }, o = { x: 0, y: 0, as: who.older }; k.parent({ ...m, look: 1, mood: "happy", legs: "stand" }); k.place(830, 385, 0.84, () => { k.parent({ ...o, look: -1, mood: "happy", legs: "stand" }); });
+    p.chair(k, 540, { top: 420, seat: 700, foot: 884, w: 164 }); k.child({ x: 540, y: 440, mood: "oh", outfit: KID, legs: "sit" }); n.partyHat(k, 540, 372, C.teal);
+    p.table(k, { x: 130, w: 820, top: 660, foot: 910 }); p.cake(k, 540, 660, 0.8); [-36, -12, 12, 36].forEach((d, i) => n.candle(k, 540 + d, 584, [C.tomato, C.teal, C.mustard, C.jumper][i])); n.mug(k, 730, 660, C.teal);
+    k.parentArm(m, 1, { to: [380, 630], hand: "rest", elbow: "down" }); k.parentArm(m, -1, { to: [160, 640], hand: "rest" }); k.place(830, 385, 0.84, () => { k.parentArm(o, -1, { to: [-130, 90], hand: "open", elbow: "down" }); k.parentArm(o, 1, { to: [100, 300], hand: "rest" }); });
+  } else if (st === "suitcase") {
+    k.wall(mix(C.board, C.mustard, 0.2)); k.window(110, 60, "day", C.tile); k.floor(740); const m = { x: 560, y: 260 }; k.parent({ ...m, look: -1, mood: "unsure", legs: "stand" });
+    p.bed(k, "made", 700, 1050, 900); n.suitcase(k, 420, 702, 400); p.foldedTee(k, 520, 640, 0.6); p.teddy(k, 740, 690, 1.05); S(sm([[600, 600], [670, 590], [684, 650], [600, 660]]), C.tile); n.suitcaseFront(k, 420, 702, 400);
+    k.parentArm(m, 1, { to: [670, 520], hand: "open", elbow: "out" }); k.parentArm(m, -1, { to: [462, 590], hand: "rest", elbow: "out" });
+    k.shadow(200, 904, 200, C.floorD); k.child({ x: 190, y: 520, mood: "smile", legs: "stand", outfit: KID, left: { to: [124, 722], hand: "rest" }, right: { to: [296, 596], hand: "open", elbow: "down", turn: 40 } }); p.duck(k, 322, 540);
+  } else if (st === "tale") {
+    S(rect(-10, -10, W + 20, 700), mix(C.moon, C.pink, 0.35)); S(ell(860, 170, 62, 62), C.mustard); S(sm([[-40, 660], [160, 430], [380, 560], [620, 400], [860, 560], [1120, 460], [1120, 760], [-40, 760]]), mix(C.leaf, C.tile, 0.6));
+    ([[520, 250, 70, 210], [610, 200, 80, 260], [708, 260, 62, 200]] as const).forEach(([x, y, w, h]) => { S(rect(x, y, w, h), C.white); S([[x - 10, y], [x + w + 10, y], [x + w / 2, y - 84]], C.tomato); k.box([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], 1.6); k.box([[x - 10, y], [x + w + 10, y], [x + w / 2, y - 84]], 1.6); S(rect(x + w / 2 - 9, y + 40, 18, 34), C.teal); });
+    S(sm([[440, 480], [640, 430], [880, 462], [1120, 470], [1120, 720], [380, 720]]), mix(C.leaf, C.white, 0.3)); k.floor(680, mix(C.leaf, C.white, 0.22), mix(C.leaf, C.dark, 0.2)); S(ell(760, 850, 270, 92), C.tile); S(ell(760, 856, 220, 66), mix(C.tile, C.white, 0.3)); k.L(ell(760, 850, 270, 92, 0, 40).concat([[1030, 850]]), 2); S(ell(730, 846, 104, 26), C.leaf); k.L(ell(730, 846, 104, 26).slice(0, 14), 1.7);
+    n.frog(k, 730, 842); k.shadow(270, 900, 240, C.leaf); k.parent({ x: 260, y: 310, look: 1, mood: "surprised", legs: "stand", as: who.poor, left: { to: [92, 380], hand: "open", elbow: "down" }, right: { to: [420, 560], hand: "open", elbow: "down" } });
+  } else if (st === "night") {
+    k.wall(mix(C.board, C.night, 0.28)); k.window(40, 24, "night"); k.floor(740, mix(C.floor, C.night, 0.2), C.floorD); p.pendantLamp(k, 540); under(540, 800);
+    p.chair(k, 270, { top: 380, seat: 700, foot: 890, w: 180 }); p.chair(k, 810, { top: 380, seat: 700, foot: 890, w: 180 });
+    const a = { x: 266, y: 340 }, b = { x: 806, y: 340, as: who.partner }; k.parent({ ...a, look: 1, mood: "unsure", legs: "sit" }); k.parent({ ...b, look: -1, mood: "smile", legs: "sit" });
+    p.table(k, { x: 110, w: 860, top: 640, foot: 910 }); n.mug(k, 430, 640); n.mug(k, 650, 640, C.mustard); p.paper(k, 486, 628, 96, 12);
+    k.parentArm(a, -1, { to: [200, 632], hand: "rest" }); k.parentArm(a, 1, { to: [376, 616], hand: "rest", elbow: "down" }); k.parentArm(b, -1, { to: [660, 500], hand: "open", elbow: "down" }); k.parentArm(b, 1, { to: [890, 632], hand: "rest" });
+  } else if (st === "phone") {
+    k.wall(mix(C.tile, C.white, 0.55)); k.window(90, 70, "dusk"); p.clock(k, 520, 170); k.floor(740); k.rug(600, 890, 820, 130); p.sofa(k, 560, 900, 1.25);
+    const o = { x: 0, y: 0, as: who.older }; k.place(790, 420, 0.82, () => k.parent({ ...o, look: -1, mood: "smile", legs: "sit", right: { to: [84, 300], hand: "rest" } })); n.phone(k, 690, 560); k.place(790, 420, 0.82, () => k.parentArm(o, -1, { to: [-118, 218], hand: "fist", elbow: "down" }));
+    k.parent({ x: 250, y: 300, look: 1, mood: "unsure", legs: "stand", left: { to: [150, 600], hand: "rest" }, right: { to: [440, 470], hand: "open", elbow: "down" } }); p.cat(k, "asleep", 480, 940, false, 0.7);
+  } else {
+    k.wall(mix(C.board, C.tomato, 0.14)); k.window(420, 40, "night", C.teal); k.floor(740); p.pendantLamp(k, 200); p.pendantLamp(k, 880); under(540, 980);
+    const P = [{ x: 150, y: 340 }, { x: 410, y: 340, as: who.friendA }, { x: 670, y: 340, as: who.partner }, { x: 930, y: 340, as: who.friendB }];
+    P.forEach((q) => p.chair(k, q.x + 4, { top: 390, seat: 700, foot: 890, w: 180 })); P.forEach((q, i) => k.parent({ ...q, look: i < 2 ? 1 : -1, mood: (["smile", "happy", "surprised", "happy"] as const)[i], legs: "sit" }));
+    p.table(k, { x: 30, w: 1020, top: 650, foot: 910 }); n.plate(k, 350, 650); n.plate(k, 860, 650, C.mustard); p.soupBowl(k, 570, 650, 0.7); n.glass(k, 160, 648); n.glass(k, 960, 648); n.glass(k, 700, 648);
+    k.parentArm(P[1], -1, { to: [320, 480], hand: "open", elbow: "down" }); k.parentArm(P[1], 1, { to: [470, 636], hand: "rest" }); k.parentArm(P[3], -1, { to: [800, 500], hand: "point", elbow: "down" }); k.parentArm(P[0], 1, { to: [252, 636], hand: "rest" }); k.parentArm(P[0], -1, { to: [70, 636], hand: "rest" }); k.parentArm(P[2], -1, { to: [585, 500], hand: "open", elbow: "down" }); k.parentArm(P[2], 1, { to: [752, 636], hand: "rest" }); k.parentArm(P[3], 1, { to: [1004, 636], hand: "rest" });
+  }
+});

@@ -35,6 +35,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-5.md);
 | Add pattern **Politely telling**: `Üljön le!` to 5.4 | Next to `Azt akarom, hogy aludj`, which uses the same form. The map first uses it in 7.10, untaught |
 | Bring `fontos` (important) from 7.1 to 5.4, and `érdekes` (interesting) from 8.1 to 5.3 | Common words that come years too late |
 | `ért` and `lakik` leave, if Stage 4's changes are agreed | One home for each word |
+| Hungarian review: `jut eszébe` becomes `eszébe jut` (5.3), and one English line in 5.9 | More natural. See [the review](../curriculum/stage-4-to-8-review.md) |
 
 After these the Stage has 112 steps, 300 words and 32 patterns, plus ten "Your own words" and the Look back: 123 in all.
 
@@ -56,6 +57,8 @@ After these the Stage has 112 steps, 300 words and 32 patterns, plus ten "Your o
 ### Pictures
 
 Wanted: a **restaurant table** and a **birthday party**. "Under the bed" uses the bed scene.
+
+Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md): restaurant, birthday.
 
 ## Implementation tasks
 

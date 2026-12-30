@@ -35,6 +35,7 @@ Until now the other speaker was usually a child. Here it is usually an adult who
 |---|---|
 | Add `volna` to 7.3 | "Should have", "would have" and "could have" all need it, and no step teaches it |
 | `fontos` and `dolgozik` leave for Stages 5 and 4, if those changes are agreed | One home for each word |
+| Hungarian review: two pattern lines (7.4 and 7.6) and three English meanings | One now reads as "let's take out a loan". See [the review](../curriculum/stage-4-to-8-review.md) |
 
 Still 132 steps, now 369 words and 36 patterns, plus twelve "Your own words" and the Look back: 145 in all.
 
@@ -61,6 +62,8 @@ Still 132 steps, now 369 words and 36 patterns, plus twelve "Your own words" and
 ### Pictures
 
 Wanted: **the kitchen table at night, two adults**. It can serve eight of the twelve chats. An **older child**, if we agree they grow up here.
+
+Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md): night, phone.
 
 ## Implementation tasks
 

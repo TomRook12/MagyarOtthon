@@ -36,6 +36,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [stage-6-telling-it-properly](stage-6-telling-it-properly.md) | Draft | 0/9 | Tell a story, pass on what was said, plan a trip | Tom to approve |
 | [stage-7-what-i-think](stage-7-what-i-think.md) | Draft | 0/8 | Give a view on family matters and back it up | Tom to approve |
 | [stage-8-holding-my-own](stage-8-holding-my-own.md) | Draft | 0/11 | Adult conversation at normal speed, and getting round a missing word | Tom to approve |
+| [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md) | Draft | 0/9 | Ten new scenes and nine new people for the grown-up conversations, each with a concept picture | Tom to approve the people, first the partner and the older child |
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
 
 All requirements and acceptance criteria on the first six specs above were verified against
