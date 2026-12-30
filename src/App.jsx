@@ -856,7 +856,7 @@ function cutWord(sound){
   const hu=getSoundWord(sound.word).hu, i=sound.vs?hu.indexOf(sound.letter):-1;
   return i<0?null:[hu.slice(0,i),sound.letter,hu.slice(i+sound.letter.length)];
 }
-function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,]/g,"").split(" ");}
+function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,:;]/g,"").split(" ");}
 
 // ── Reports: turning "something's wrong here" into two links. Pure, and no secret in the app.
 // Phone, system version and browser name only, from the user agent.
@@ -3605,7 +3605,7 @@ function PracticeWord({word,ctx,answeredAt,onAnswer}){
 function PracticeSentence({item,ctx,onAnswer}){
   const [ask,setAsk]=useState(false);
   const [slips,setSlips]=useState([]);
-  const settled=useSettled(), p=item.sentence, own=p.hu.replace(/[!?.,]/g,"").split(" ");
+  const settled=useSettled(), p=item.sentence, own=p.hu.replace(/[!?.,:;]/g,"").split(" ");
   // One button per due word, as it is spelt here. The plain word behind a form shares its button.
   const chips=[];
   for(const x of wordSpots(p)){

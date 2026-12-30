@@ -94,7 +94,7 @@ for (const no of live) {
     for (const id of ids) {
       const p = [...sentences.values()].find(x => x.id === id), list = [];
       tok(p.hu).forEach((t, i) => {
-        const shown = p.hu.replace(/[!?.,]/g, "").split(/\s+/)[i];
+        const shown = p.hu.replace(/[!?.,:;]/g, "").split(/\s+/)[i];
         if (p.hu.split(shown).length !== 2) return;
         const like = w => /^[A-ZÁÉÍÓÖŐÚÜŰ]/.test(shown) ? cap(w) : w;
         const set = s.gaps.find(g => g[0] === t);

@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readMap, wordsOf } from "./course-map.mjs";
+import { PICTURES } from "../src/shared/pictures.mjs";
 import { DIR, drafted, figures, readLesson, tok, turnsOf } from "./lesson-format.mjs";
 
 const args = process.argv.slice(2), owed = args[0] === "owed", only = owed ? args[1] : args[0];
@@ -74,11 +75,15 @@ for (const level of map) {
     for (const l of s.lines) if (/[^\s,.!?] vagy [^\s]/i.test(l.hu) !== / or /i.test(l.en) && /vagy/i.test(l.hu)) bad(no, l.at, `"vagy" would be read the wrong way in "${l.hu}": put a comma or the end after "you are"`);
     const lines = [...s.said, ...s.heard];
     if (!lines.length) bad(no, s.at, "has no lines");
+    if (s.scene && !PICTURES[s.scene]) bad(no, s.at, `there is no picture "${s.scene}" in src/shared/pictures.mjs`);
+    for (const l of s.lines) if (l.frame && PICTURES[s.scene] && !PICTURES[s.scene].frames.includes(l.frame)) bad(no, l.at, `picture "${s.scene}" has no frame "${l.frame}"`);
     s.uses = new Set();
     for (const l of lines) {
       const cold = tok(l.hu).filter(t => !known.has(t));
       if (cold.length) bad(no, l.at, `T1 not taught yet: ${cold.join(", ")} in "${l.hu}"`);
       tok(l.hu).forEach((t, i) => meant(t, l.sense[i]).forEach(k => s.uses.add(k)));
+      // The mark goes on the word itself (fél#2). A form of it (félek) is told apart by its spelling, and the app would not know it with a mark.
+      tok(l.hu).forEach((t, i) => { if (l.sense[i] && !keys.some(k => k.key.endsWith(`#${l.sense[i]}`) && [k.hu, ...k.form.split(",")].some(f => tok(f).includes(t)))) bad(no, l.at, `"${t}" needs no #${l.sense[i]} in "${l.hu}"`); });
       // The article az only stands in front of a vowel. Anywhere else it is "that", and the app has to be told.
       tok(l.hu).forEach((t, i, a) => { if (t === "az" && !l.sense[i] && (!/^[aáeéiíoóöőuúüű]/.test(a[i + 1] || "") || /^az?$/.test(a[i + 1]))) bad(no, l.at, `"az" means "that" in "${l.hu}": write az#2`); });
     }
