@@ -388,7 +388,7 @@ Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
 
-  sync: undefined,  // only once someone has used Account: { userId, email, signedIn, version, base, at, pending }. See src/account/sync.mjs. Never uploaded
+  sync: undefined,  // only once someone has used Account: { userId, email, signedIn, version, base, at, pending, share, outbox }. See src/account/sync.mjs. Never uploaded
 
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 

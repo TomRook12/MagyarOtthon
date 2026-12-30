@@ -9,6 +9,7 @@ What this is for: [accounts-and-sync](../docs/specs/accounts-and-sync.md).
 
 - `migrations/`: every table and access rule. File names match the versions recorded in the project. Never change one that
   has been applied; add a new file.
+- `queries/`: what to paste into the SQL editor to see who comes back, where people stop, and what they report.
 - `tests/`: `npm run test:db` runs the migrations and access tests on a throwaway local Postgres. Run it before applying
   anything, and apply to the test project before the live one.
 - Both projects are on the free plan, which pauses a project after a week of low use. Restart it in the dashboard.

@@ -43,13 +43,13 @@ so approving this spec means approving both, and a decision record is the first 
 - [ ] If the server is down or paused, the app behaves as if offline.
 
 **Usage**
-- [ ] "Share how I use the app" is a separate choice, off until the person turns it on, and can be changed in Settings.
-- [ ] When on, the app records Steps started, finished and left early. Nothing is recorded for anyone signed out.
+- [x] "Share how I use the app" is a separate choice, off until the person turns it on, and can be changed in Settings.
+- [x] When on, the app records Steps started, finished and left early. Nothing is recorded for anyone signed out.
 
 **Feedback**
-- [ ] When signed in, the Report screen has a **Send** button that sends the report without leaving the app.
-- [ ] A report written offline can be sent later, and is never sent twice.
-- [ ] Tom's Claude Code and GitHub buttons show only for Tom. Signed-out people keep Copy.
+- [x] When signed in, the Report screen has a **Send** button that sends the report without leaving the app.
+- [x] A report written offline can be sent later, and is never sent twice.
+- [x] Tom's Claude Code and GitHub buttons show only for Tom. Signed-out people keep Copy.
 
 **Privacy**
 - [ ] A person can read or change only their own data, enforced by the database and covered by a test.
@@ -142,6 +142,16 @@ phone, so it warns if that was not backed up.
 Three events: `step_started`, `step_finished`, `step_left`, each with the Step's id. They are queued on the phone, sent
 in batches, and capped so that a long offline spell cannot fill storage. Turning sharing off clears the queue.
 
+The choice is kept with the sign-in on each phone, so it is never passed to someone else who signs in there. Leaving a
+lesson with ✕ or Back records `step_left`. Closing the app part way records only the start, so the query counts starts
+without a finish.
+
+Usage and sent reports share one queue, `stats.sync.outbox` (`src/account/outbox.mjs`). If a different person signs in on
+the phone, anything still queued is dropped, so nothing is sent under the wrong name.
+
+Tom is recognised by `VITE_OWNER_ID`, a user id in the build. An ordinary build has no accounts, so it cannot tell who is
+using it, and shows Tom's buttons to everyone, as before.
+
 Days practised, Steps finished and words known are already in `progress`. The privacy notice must say that Tom looks at
 those too, as well as keeping the backup.
 
@@ -158,6 +168,7 @@ People who never sign in are not counted, so these numbers describe keen users, 
 | Where | What |
 |---|---|
 | `src/account/merge.mjs` | Merge rules as pure functions, so `node` can test them |
+| `src/account/outbox.mjs` | The queue of reports and usage waiting to be sent, also pure |
 | `src/account/client.mjs` | Sign-in, sync, usage and feedback calls. Loaded only when needed |
 | `src/App.jsx` | Account card, sign-in screen, privacy notice, Send button, hooks into `useStats()` and Step players |
 | `supabase/` | Migrations, the account deletion function and queries |
@@ -204,8 +215,8 @@ The service worker needs no change: it already ignores requests to other address
 **Part 1: agree and set up**
 - [x] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
 - [x] Create the two Supabase projects (approved by Tom, 2026-12-30; see `supabase/README.md`)
-- [ ] Tom: connect an email service (Resend) to the test project and add its DNS records
-- [ ] Tom: then put the code in the test project's two email templates. The free plan locks them until an email service is connected
+- [x] Tom: connect an email service (Resend) to the test project, then put the code in its two email templates. The free plan locks them until then
+- [ ] Tom: add the DNS records for sending from `tomrook.co.uk`, before anyone else signs in
 - [x] Tables, checks and row-level security, with a test that one person cannot reach another's data
 
 **Part 2: progress**
@@ -214,8 +225,8 @@ The service worker needs no change: it already ignores requests to other address
 - [x] Sync, with its "last backed up" line
 
 **Part 3: feedback and usage**
-- [ ] Send on the Report screen; Tom's own buttons only for Tom
-- [ ] The sharing choice, the three events and the saved queries
+- [x] Send on the Report screen; Tom's own buttons only for Tom
+- [x] The sharing choice, the three events and the saved queries
 
 **Part 4: privacy**
 - [ ] Privacy notice
@@ -239,13 +250,13 @@ Parts 2 and 3 can ship separately. Nobody outside the family signs in until part
 
 - [ ] Signed out, the app makes no request to Supabase, and every lesson works as before.
 - [ ] A phone with existing progress signs in, and its Progress screen is unchanged.
-- [ ] A second phone signs in and shows the same Progress screen.
+- [x] A second phone signs in and shows the same Progress screen.
 - [ ] Both phones finish different Steps in aeroplane mode, then reconnect. Both show both Steps and all days.
 - [ ] Sign-in works inside the installed app on iPhone and Android, for a new and a returning address.
 - [ ] With the Supabase project stopped, the app opens and a lesson can be finished and saved.
 - [ ] Signed in as one person, reading, changing or adding another's rows fails for all three tables.
-- [ ] With sharing off, no usage rows appear. With it on, one finished Step gives one start and one finish.
-- [ ] A report sent twice after a lost connection appears once.
+- [x] With sharing off, no usage rows appear. With it on, one finished Step gives one start and one finish.
+- [x] A report sent twice after a lost connection appears once.
 - [ ] After Delete my account, no row for that person is left in any table, and the address can sign up afresh.
 - [ ] No secret key is in the repo or the built files.
 - [ ] `npm run build` passes, and the added download size is written in this spec.

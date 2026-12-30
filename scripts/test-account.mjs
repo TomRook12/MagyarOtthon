@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mergeStats, forServer, needsSync } from "../src/account/merge.mjs";
+import { newId, queueReport, queueEvent, setSharing, waitingReports, sendOutbox } from "../src/account/outbox.mjs";
 import { syncOnce, signedIn, signedOut, isSomeoneElses } from "../src/account/sync.mjs";
 
 const empty=()=>({lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{autoPlayAudio:true}});
@@ -205,4 +206,99 @@ test("300 random mixes of learning, syncing and lost connections lose nothing an
       for(const k in steps)assert.ok(p.stats.wordLessons[k].runs>=steps[k]);
     }
   }
+});
+
+// ── The queue of reports and usage, against a pretend database that keeps ids unique and refuses text it does not like.
+const makeTables=()=>{
+  const t={feedback:[],events:[],down:false,loseReply:false,calls:0,during:null,
+    async add(table,rows){
+      t.calls++;
+      if(t.down)throw new Error("down");
+      const f=t.during;t.during=null;f?.();
+      if(rows.some(r=>"table" in r))throw new Error("the phone's own label was sent");
+      if(rows.some(r=>r.text==="bad"||r.name==="bad"))return "refused";
+      if(rows.some(r=>t[table].some(x=>x.id===r.id)))return "duplicate";
+      t[table].push(...structuredClone(rows));
+      if(t.loseReply){t.loseReply=false;throw new Error("lost");}
+      return "added";
+    }};
+  return t;
+};
+const flush=(phone,server)=>sendOutbox({phone,server,userId:"a"});
+const report=(p,text="hello",context=["Build: x"])=>{const id=newId();p.set(s=>queueReport(s,{id,kind:"bug",text,context}));return id;};
+const event=(p,name="step_started",step="x")=>p.set(s=>queueEvent(s,{id:newId(),name,step_id:step,build:"b",happened_at:"2026-12-30T10:00:00Z"}));
+const share=p=>p.set(s=>setSharing(s,true));
+
+test("ids made without crypto.randomUUID are proper ones",()=>{
+  const real=crypto.randomUUID;
+  Object.defineProperty(crypto,"randomUUID",{value:undefined,configurable:true});
+  try{for(let i=0;i<50;i++)assert.match(newId(),/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);}
+  finally{Object.defineProperty(crypto,"randomUUID",{value:real,configurable:true});}
+});
+test("sending a report empties the draft, and the report arrives once",async()=>{
+  const p=on({report:{kind:"bug",text:"hello",context:[]}}), s=makeTables(), id=report(p);
+  assert.equal(p.stats.report,null);assert.equal(waitingReports(p.stats),1);
+  await flush(p,s);await flush(p,s);
+  assert.deepEqual(s.feedback,[{id,kind:"bug",text:"hello",context:["Build: x"]}]);assert.equal(waitingReports(p.stats),0);
+});
+test("a report written offline goes later, and a lost reply does not send it twice",async()=>{
+  const p=on({}), s=makeTables();report(p);
+  s.down=true;await assert.rejects(flush(p,s));assert.equal(waitingReports(p.stats),1);
+  s.down=false;s.loseReply=true;await assert.rejects(flush(p,s));assert.equal(waitingReports(p.stats),1);
+  await flush(p,s);assert.equal(s.feedback.length,1);assert.equal(waitingReports(p.stats),0);
+});
+test("a report is made to fit the database's limits",()=>{
+  const p=on({});report(p,"  "+"é".repeat(999)+"😀",Array(30).fill("Á".repeat(500)+"😀"));
+  const r=p.stats.sync.outbox[0];
+  assert.ok(r.text.length<=1000&&r.text.isWellFormed());assert.ok(Buffer.byteLength(JSON.stringify(r.context))+20<=4000);
+  report(p,"half \ud83d here 😀");assert.equal(p.stats.sync.outbox[1].text,"half  here 😀");
+});
+test("a refused report is kept, and holds up nothing else",async()=>{
+  const p=on({}), s=makeTables();report(p,"one");report(p,"bad");report(p,"two");
+  await flush(p,s);
+  assert.deepEqual(s.feedback.map(x=>x.text),["one","two"]);assert.deepEqual(p.stats.sync.outbox.map(x=>x.text),["bad"]);
+});
+test("no usage is recorded signed out, or before the choice is made",()=>{
+  const p=on({});event(p);assert.equal(p.stats.sync.outbox,undefined);
+  const q=makePhone(st({}));event(q);share(q);event(q);assert.equal(q.stats.sync,undefined);
+  share(p);event(p);assert.equal(p.stats.sync.outbox.length,1);
+  p.set(signedOut);event(p);assert.equal(p.stats.sync.outbox.length,1);
+});
+test("turning sharing off clears waiting usage but not reports",()=>{
+  const p=on({});share(p);event(p);report(p);event(p);
+  p.set(s=>setSharing(s,false));event(p);
+  assert.deepEqual(p.stats.sync.outbox.map(x=>x.table),["feedback"]);
+});
+test("a long offline spell keeps the newest 300 and every report",()=>{
+  const p=on({});share(p);report(p);for(let i=0;i<350;i++)event(p,"step_started",`s${i}`);
+  const ev=p.stats.sync.outbox.filter(x=>x.table==="events");
+  assert.equal(ev.length,300);assert.equal(ev[0].step_id,"s50");assert.equal(ev.at(-1).step_id,"s349");assert.equal(waitingReports(p.stats),1);
+});
+test("usage goes in batches, once each, whatever is lost or refused",async()=>{
+  const p=on({}), s=makeTables();share(p);
+  for(let i=0;i<120;i++)event(p,i===60?"bad":"step_started",`s${i}`);
+  s.loseReply=true;await assert.rejects(flush(p,s));   // the first 50 arrived, but the phone was not told
+  await flush(p,s);
+  assert.equal(s.events.length,119);assert.equal(new Set(s.events.map(x=>x.id)).size,119);assert.equal(p.stats.sync.outbox.length,0);
+});
+test("something queued while sending is kept for next time",async()=>{
+  const p=on({}), s=makeTables();share(p);event(p);s.during=()=>event(p,"step_finished");
+  await flush(p,s);assert.deepEqual(p.stats.sync.outbox.map(x=>x.name),["step_finished"]);
+});
+test("nothing queued by one person is sent as another, and the choice to share is not passed on",async()=>{
+  const p=on({}), s=makeTables();share(p);event(p);report(p);p.set(signedOut);
+  await flush(p,s);assert.equal(s.calls,0);
+  const same=makePhone(signedIn(p.stats,U));assert.equal(same.stats.sync.outbox.length,2);assert.equal(same.stats.sync.share,true);
+  for(const choice of[null,"account","add"]){
+    const b=makePhone(signedIn(p.stats,{id:"b",email:"b@example.com"},{choice,blank:empty()}));
+    assert.equal(b.stats.sync.outbox,undefined);assert.equal(b.stats.sync.share,undefined);
+  }
+});
+test("signing out half way through stops the rest",async()=>{
+  const p=on({}), s=makeTables();share(p);for(let i=0;i<120;i++)event(p);
+  s.during=()=>p.set(signedOut);await flush(p,s);assert.equal(s.calls,1);
+});
+test("syncing keeps the queue and the choice, and never uploads them",async()=>{
+  const p=on({days:["2026-12-01"]}), s=makeServer();share(p);report(p,"private");
+  await sync(p,s);assert.equal(waitingReports(p.stats),1);assert.equal(p.stats.sync.share,true);assert.equal(JSON.stringify(s.row).includes("private"),false);
 });

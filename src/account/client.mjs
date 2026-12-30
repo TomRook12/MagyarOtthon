@@ -54,5 +54,13 @@ export function serverFor(userId){
       if(error)fail(error,status);
       return row?row.version:null;            // no row: the version has moved on
     },
+    // For outbox.mjs. The app may add reports and usage but not read them back, so nothing is asked for in return.
+    async add(table,rows){
+      const {error,status}=await db.from(table).insert(rows);
+      if(!error)return "added";
+      if(error.code==="23505")return "duplicate";
+      if(/^(22|23)/.test(error.code||""))return "refused";
+      fail(error,status);
+    },
   };
 }

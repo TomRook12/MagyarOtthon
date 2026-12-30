@@ -10,7 +10,7 @@ import { join, posix, relative, sep } from 'node:path'
 // the SHA tells a missing feature apart from an out-of-date client.
 function buildSha() {
   try { return execSync('git rev-parse --short HEAD').toString().trim(); }
-  catch { return (process.env.GITHUB_SHA || 'unknown').slice(0, 7); }
+  catch { return (process.env.GITHUB_SHA || process.env.VERCEL_GIT_COMMIT_SHA || 'unknown').slice(0, 7); }
 }
 
 // Runs inside the browser as dist/sw.js. Written as a function so it can be read here and

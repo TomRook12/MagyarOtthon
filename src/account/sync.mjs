@@ -3,10 +3,11 @@
 //
 // The phone is the main copy. What was last agreed with the server is kept in stats.sync, inside the same saved object
 // as the progress, so the two can never be saved out of step:
-//   sync: { userId, email, signedIn, version, base, at, pending }
+//   sync: { userId, email, signedIn, version, base, at, pending, share, outbox }
 //   version, base  the server's version last seen, and the progress in it
 //   at             when progress was last backed up, in ms
 //   pending        { email, at } while waiting for a code to be typed
+//   share, outbox  the choice to share usage, and what is waiting to be sent: see outbox.mjs
 import { mergeStats, forServer, needsSync, hasProgress } from "./merge.mjs";
 
 // `phone` is { get(), set(fn) }: read the live stats, and change them (saved before it returns).
