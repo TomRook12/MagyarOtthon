@@ -100,6 +100,10 @@ through `playWord()` and `playPhrase()`, which reuse a Scene clip where a phrase
 `tab` in state (not saved), and those screens go back to it. `TABS` lists them: Home, Lessons, and a greyed-out third
 that cannot be opened yet. `TabTop` gives each tab its title and the settings cog.
 
+The phone's Back button does what the arrow or ✕ on the screen does. `useBackButton` keeps one browser history entry per
+screen away from the tabs (Report counts as one). A new screen that does not go straight back to its tab must be added to
+`parent` in `App`. On a tab, Back leaves the app.
+
 `HomeScreen` shows:
 
 - Daily practice: what is due (`getDuePractice`), with Practise. Always shown, even with nothing due.
