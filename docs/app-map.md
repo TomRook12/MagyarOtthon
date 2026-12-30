@@ -46,7 +46,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
 | `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer` (Stage 2 steps, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
-| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
+| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards, and `offersBackup()` for the account offer), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
 | `// ─── APP`                            | `useBackButton()` (the phone's Back button) and `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
 
 ---
@@ -392,7 +392,7 @@ Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap
 
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 
-  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
+  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. backupCardGone: true once Home's offer to back up is turned down. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
 }
 ```
 

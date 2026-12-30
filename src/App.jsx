@@ -1152,7 +1152,7 @@ function useAccount({stats,phone}){
     if(!user||user.id!==phone.get().sync?.userId){setState("again");return;}
     try{await c.deleteAccount();}catch(e){if(e.reason==="signedOut")setState("again");throw e;}
     setState(null);
-    phone.set(forgotten);
+    phone.set(s=>forgotten({...s,settings:{...s.settings,backupCardGone:true}}));   // they have had an account, so don't offer one
     await c.signOut();
   },[phone]);
 
@@ -3392,8 +3392,13 @@ function TabBar({tab,onTab}){
 const TAB_BAR=60;
 const tabBody={padding:`4px 16px calc(${TAB_BAR+24}px + env(safe-area-inset-bottom))`};
 
-function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractise}){
-  const {stats,answerTonight}=statsApi;
+// Offers an account once, after a few finished Steps. Gone for good when turned down, and never for someone who has signed in.
+const BACKUP_CARD_AFTER=3;
+const offersBackup=stats=>accountsOn()&&!stats.sync?.userId&&!stats.settings.backupCardGone
+  &&LEVELS.reduce((n,l)=>n+levelDone(stats,l),0)>=BACKUP_CARD_AFTER;
+
+function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractise,onAccount}){
+  const {stats,answerTonight,setSetting}=statsApi;
   const now=new Date();
   const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
   const pending=getPendingTonight(stats);
@@ -3465,6 +3470,14 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
       </button>
 
+      {offersBackup(stats)&&<section style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginTop:12}}>
+        <h2 style={cardName}>Back up your progress</h2>
+        <div style={{fontSize:14,color:C.sub,marginTop:2,lineHeight:1.45}}>Sign in with your email to keep it safe and use it on another phone.</div>
+        <div style={{display:"flex",gap:8,marginTop:12}}>
+          <button onClick={onAccount} style={{...bigBtn("card"),flex:1}}>Back up</button>
+          <button onClick={()=>setSetting("backupCardGone",true)} style={{...bigBtn("card"),flex:1,border:"none",background:"none",color:C.sub}}>No thanks</button>
+        </div>
+      </section>}
     </div>
   </div>;
 }
@@ -3781,7 +3794,7 @@ const PRIVACY_EMAIL="privacy@tomrook.co.uk";
 const PRIVACY_CHANGED="30 December 2026";
 const PRIVACY=[
   ["The short version",["You don't need an account. Without one, everything you do stays on your phone and we never see it.","With one, we keep your email address and a copy of your progress, so you don't lose it.","We don't sell your data, show adverts or track you across other apps and websites."]],
-  ["Who we are",["Magyar Otthon is made by Tom, who is responsible for your data. \"We\" means Tom."]],
+  ["Who we are",["Magyar Otthon is made by Thomas Rook, who is responsible for your data. \"We\" means Thomas Rook."]],
   ["What we keep if you sign in, and why",[
     "Your email address, to sign you in. We only email you sign-in codes.",
     "Your progress and settings, to back them up and carry them to your other phones. We also look at progress to see what helps people learn, such as how many days they practise.",
@@ -3789,10 +3802,11 @@ const PRIVACY=[
     "Reports you send, with the lesson you were on, the app's version and your type of phone, so we can fix things.",
     "Which lessons you start, finish and leave, only if you turn on \"Share how I use the app\". You can turn it off at any time.",
   ]],
+  ["If you email us",["We keep your message and email address so we can answer you, and delete them once we no longer need them."]],
   ["What never leaves your phone",["Recordings of your voice. The app doesn't save them at all.","Reports you haven't sent."]],
   ["Children",["Accounts are for people aged 18 or over. We ask you to confirm that before you sign in. We don't save your answer, but having an account means you said yes. Please don't put children's names in reports."]],
-  ["Our legal reasons",["Your email and backup: we need them to give you the account you asked for.","Sharing how you use the app: your consent.","Security, reading reports and learning from progress: our legitimate interest in running a safe app and making it better."]],
-  ["Who else handles it",["Supabase stores accounts and progress, in London. Resend sends the sign-in emails. GitHub and Vercel host the app and, like any web host, see the internet address of everyone who opens it, signed in or not.","Some of these companies work from outside the UK, including the United States. Their contracts with us include the data protection terms that UK law asks for."]],
+  ["Our legal reasons",["Your email and backup: we need them to give you the account you asked for.","Sharing how you use the app: your consent.","Security, reading reports, answering emails and learning from progress: our legitimate interest in running a safe app and making it better."]],
+  ["Who else handles it",["Supabase stores accounts and progress, in London. Resend sends the sign-in emails and holds the emails you send us. GitHub and Vercel host the app and, like any web host, see the internet address of everyone who opens it, signed in or not.","Some of these companies work from outside the UK, including the United States. Their contracts with us include the data protection terms that UK law asks for."]],
   ["How long we keep it",["Your account, progress and reports: until you delete your account, or until it hasn't been used for 24 months. Then we delete them.","What you share about using the app: 12 months.","Copies in those companies' own logs and backups can last a little longer. Resend keeps a record of emails it sends for about 30 days."]],
   ["Your choices",["Delete everything at any time in Settings, under Account.","You can also ask us for a copy of your data, to correct it, to delete it, to limit how we use it, or to stop using it to improve the app.",`Email ${PRIVACY_EMAIL} and we'll answer within a month.`,"If you're not happy with our answer, you can complain to the Information Commissioner's Office at ico.org.uk."]],
 ];
@@ -4103,6 +4117,7 @@ export default function App(){
   const [soundLessonId,setSoundLessonId]=useState(null);
   const [step,setStep]=useState(null);   // the pattern, mix, chat or story on screen
   const [practiceFrom,setPracticeFrom]=useState("progress");   // where Practice goes back to
+  const [accountFrom,setAccountFrom]=useState("settings");   // and where Account does: Settings or Home
   const [privacyFrom,setPrivacyFrom]=useState("settings");   // and where the privacy notice does
   const [practice,setPractice]=useState([]);   // captured on tap, like `warmup`
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
@@ -4145,6 +4160,7 @@ export default function App(){
     setStep(step);setRunId(r=>r+1);setScreen("step");
   }
   function startPractice(from){setPractice(withEnding(getDuePractice(statsApi.stats)));setPracticeFrom(from);setScreen("practise");}
+  function openAccount(from){setAccountFrom(from);setScreen("account");window.scrollTo(0,0);}
   function openPrivacy(from){setPrivacyFrom(from);setScreen("privacy");window.scrollTo(0,0);}
   const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer}[step.kind];
   function reportLesson(){
@@ -4153,7 +4169,7 @@ export default function App(){
   function openPractice(){setTrackId("bath-time");setScreen("track");}
 
   // The screen each one goes back to, for the phone's Back button. Anything not listed goes back to the tab it was opened from.
-  const parentOf=s=>({soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track",account:"settings",privacy:privacyFrom})[s]||"tab";
+  const parentOf=s=>({soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track",account:accountFrom,privacy:privacyFrom})[s]||"tab";
   const parent=parentOf(screen);
   let depth=reportPlace?1:0;
   for(let s=screen;s!=="tab";s=parentOf(s))depth++;
@@ -4166,7 +4182,7 @@ export default function App(){
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
-    {screen==="tab"&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")}/>}
+    {screen==="tab"&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")} onAccount={()=>openAccount("tab")}/>}
     {screen==="tab"&&tab==="lessons"&&<LessonsScreen statsApi={statsApi} onOpenStep={openStep} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
     {screen==="tab"&&<TabBar tab={tab} onTab={openTab}/>}
     {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToTab} onExit={backToTab} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
@@ -4176,8 +4192,8 @@ export default function App(){
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
     {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToTab} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
     {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen(practiceFrom)} onExit={()=>setScreen(practiceFrom)} onReport={setReportPlace}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} account={account} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])} onAccount={()=>setScreen("account")} onPrivacy={()=>openPrivacy("settings")}/>}
-    {screen==="account"&&<AccountScreen account={account} statsApi={statsApi} onBack={()=>setScreen("settings")} onPrivacy={()=>openPrivacy("account")}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} account={account} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])} onAccount={()=>openAccount("settings")} onPrivacy={()=>openPrivacy("settings")}/>}
+    {screen==="account"&&<AccountScreen account={account} statsApi={statsApi} onBack={()=>accountFrom==="tab"?backToTab():setScreen(accountFrom)} onPrivacy={()=>openPrivacy("account")}/>}
     {screen==="privacy"&&<PrivacyScreen onBack={()=>setScreen(privacyFrom)}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToTab}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}

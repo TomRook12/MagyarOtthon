@@ -27,20 +27,20 @@ so approving this spec means approving both, and a decision record is the first 
 ### Must have
 
 **Signing in**
-- [ ] Settings has an **Account** card. Signing in is optional, and no lesson ever asks for it.
+- [x] Settings has an **Account** card. Signing in is optional, and no lesson ever asks for it.
 - [ ] Sign in with an email address and a six-digit code. No passwords.
-- [ ] The person stays signed in on that phone until they sign out.
+- [x] The person stays signed in on that phone until they sign out.
 - [x] Before the code is sent, the screen says what is stored and why, links to the privacy notice, and asks the person to
       confirm they are 18 or over.
 
 **Progress**
-- [ ] The phone's copy stays the main copy. Lessons never wait for the network, and work in aeroplane mode as now.
-- [ ] First sign-in uploads the progress already on the phone. Nothing is reset.
-- [ ] Signing in on a second phone brings the progress down.
-- [ ] Two phones used offline and then reconnected lose no practised day, Ending or finished Step.
-- [ ] If the phone holds progress from a different account, the app asks before joining the two.
-- [ ] Settings shows when progress was last backed up, or that it is waiting.
-- [ ] If the server is down or paused, the app behaves as if offline.
+- [x] The phone's copy stays the main copy. Lessons never wait for the network, and work in aeroplane mode as now.
+- [x] First sign-in uploads the progress already on the phone. Nothing is reset.
+- [x] Signing in on a second phone brings the progress down.
+- [x] Two phones used offline and then reconnected lose no practised day, Ending or finished Step.
+- [x] If the phone holds progress from a different account, the app asks before joining the two.
+- [x] Settings shows when progress was last backed up, or that it is waiting.
+- [x] If the server is down or paused, the app behaves as if offline.
 
 **Usage**
 - [x] "Share how I use the app" is a separate choice, off until the person turns it on, and can be changed in Settings.
@@ -52,13 +52,13 @@ so approving this spec means approving both, and a decision record is the first 
 - [x] Tom's Claude Code and GitHub buttons show only for Tom. Signed-out people keep Copy.
 
 **Privacy**
-- [ ] A person can read or change only their own data, enforced by the database and covered by a test.
+- [x] A person can read or change only their own data, enforced by the database and covered by a test.
 - [x] **Delete my account** in Settings removes the account, progress, usage and reports from the live database.
 - [x] A plain privacy notice is in the app and can be read without signing in.
-- [ ] Voice recordings, children's names and unsent reports never leave the phone.
+- [x] Voice recordings, children's names and unsent reports never leave the phone.
 
 ### Nice to have
-- [ ] One quiet card on Home, after the third finished Step, offering to back up progress. Dismissed once, gone for good.
+- [x] One quiet card on Home, after the third finished Step, offering to back up progress. Dismissed once, gone for good.
 
 ### Out of scope
 - Payments, locked lessons and private lesson content (step 3).
@@ -236,7 +236,8 @@ The service worker needs no change: it already ignores requests to other address
 **Part 4: privacy**
 - [x] Privacy notice
 - [x] Delete my account, and a nightly job that deletes what the notice says is not kept
-- [ ] Tom: before anyone outside the family signs in, set up `privacy@tomrook.co.uk`, put a full name in the notice, and check the data terms with Supabase, Resend and Vercel
+- [x] Set up `privacy@tomrook.co.uk`, and put a full name in the notice
+- [ ] Tom: before anyone outside the family signs in, check the data terms with Supabase, Resend and Vercel
 
 **Part 5: try it**
 - [ ] Test on one iPhone and one Android phone, installed, against the test project
@@ -249,20 +250,20 @@ Parts 2 and 3 can ship separately. Nobody outside the family signs in until part
 
 - ~~Is the email address the only personal detail needed?~~ Yes. No first name either: a greeting is not worth another detail to protect. *Tom, 2026-12-30*
 - ~~How long are usage records and unused accounts kept?~~ 12 months, and 24 months. *Tom, 2026-12-30*
-- ~~Which address do privacy questions go to?~~ `privacy@tomrook.co.uk`, which does not receive email yet. *Tom, 2026-12-30*
-- Should two parents share one account for now? It works, but they share one set of progress. *Tom, before part 5*
+- ~~Which address do privacy questions go to?~~ `privacy@tomrook.co.uk`, which receives email through Resend. *Tom, 2026-12-30*
+- ~~Should two parents share one account for now?~~ They can: it is one account on two phones, with one set of progress. *Tom, 2026-12-30*
 
 ## Acceptance criteria
 
-- [ ] Signed out, the app makes no request to Supabase, and every lesson works as before.
-- [ ] A phone with existing progress signs in, and its Progress screen is unchanged.
+- [x] Signed out, the app makes no request to Supabase, and every lesson works as before.
+- [x] A phone with existing progress signs in, and its Progress screen is unchanged.
 - [x] A second phone signs in and shows the same Progress screen.
 - [ ] Both phones finish different Steps in aeroplane mode, then reconnect. Both show both Steps and all days.
 - [ ] Sign-in works inside the installed app on iPhone and Android, for a new and a returning address.
 - [ ] With the Supabase project stopped, the app opens and a lesson can be finished and saved.
-- [ ] Signed in as one person, reading, changing or adding another's rows fails for all three tables.
+- [x] Signed in as one person, reading, changing or adding another's rows fails for all three tables.
 - [x] With sharing off, no usage rows appear. With it on, one finished Step gives one start and one finish.
 - [x] A report sent twice after a lost connection appears once.
 - [x] After Delete my account, no row for that person is left in any table, and the address can sign up afresh.
-- [ ] No secret key is in the repo or the built files.
-- [ ] `npm run build` passes, and the added download size is written in this spec.
+- [x] No secret key is in the repo or the built files.
+- [x] `npm run build` passes, and the added download size is written in this spec.
