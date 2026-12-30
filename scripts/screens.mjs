@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screen check. Opens the built app (dist/, so run `npm run build` first) and saves what each screen looks
-// like: a PNG and the visible text. Covers all 35 path steps, Home, Your Hungarian, Practice and Settings.
+// like: a PNG and the visible text. Covers every path step, Home, Progress, Practice and Settings.
 //
 //   node scripts/screens.mjs <outDir> [--only <regex>]   save screens into a new folder
 //   node scripts/screens.mjs --compare <dirA> <dirB>     list every PNG or text file that differs
@@ -36,7 +36,7 @@ function loadPlaywright() {
   }
 }
 
-// ── The 35 path steps, in order, with the level each one sits in.
+// ── The path steps, in order, with the level each one sits in.
 function pathSteps() {
   return LEVELS.flatMap((level, li) => level.steps.map(([kind, id], si) => {
     const item = KINDS[kind].find(x => x.id === id);
@@ -143,7 +143,7 @@ function pressLabel(label) {
   return true;
 }
 
-function pageHasHome() { return document.body.innerText.includes("Your path"); }
+function pageHasHome() { return !!document.querySelector('nav[aria-label="Main"]'); }
 function pageText() { return document.body.innerText; }
 
 // ── Driving one page.
@@ -216,6 +216,8 @@ async function runJob(browser, job, out) {
     const page = await ctx.newPage();
     await page.clock.install({ time: CLOCK });
     await page.clock.pauseAt(CLOCK + 1000);
+    // Only the app itself: a blocked outside request could hold up the page.
+    await page.route(u => u.hostname !== "127.0.0.1", r => r.abort());
     await page.goto(`http://127.0.0.1:${PORT}${BASE}`);
     await waitFor(page, job.name);
     await job.run(page, dir);
@@ -229,7 +231,7 @@ const jobs = (steps, viewport) => {
   const list = [
     { ...base, name: "home", run: async (page, dir) => snap(page, dir, 0) },
     { ...base, name: "progress", run: async (page, dir) => {
-      await must(page, pressText, { source: "^Your Hungarian", flags: "" }, "open Your Hungarian");
+      await must(page, pressText, { source: "^Progress", flags: "" }, "open Progress");
       await snap(page, dir, 0);
     } },
     { ...base, name: "settings", run: async (page, dir) => {
@@ -237,12 +239,13 @@ const jobs = (steps, viewport) => {
       await snap(page, dir, 0);
     } },
     { ...base, name: "practice", stats: practiceStats(), run: async (page, dir) => {
-      await must(page, pressText, { source: "^Your Hungarian", flags: "" }, "open Your Hungarian");
+      await must(page, pressText, { source: "^Progress", flags: "" }, "open Progress");
       await must(page, pressText, { source: "^Practise \\d+ items? due today$", flags: "" }, "start Practice");
       await walk(page, dir, []);
     } },
   ];
   for (const s of steps) list.push({ ...base, name: s.name, run: async (page, dir) => {
+    await must(page, pressText, { source: "^Lessons$", flags: "" }, "open Lessons");
     await must(page, openLevel, s.level, `open the level of ${s.title}`);
     await must(page, pressStepRow, s.title, `open ${s.title}`);
     await walk(page, dir, []);
