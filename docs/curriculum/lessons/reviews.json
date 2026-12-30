@@ -137,5 +137,11 @@
   "date": "2026-12-30",
   "by": "AI",
   "what": "teacher: 2 fixed; second reader: 5 of 6 planted, 0 fixed; doubts: none"
+ },
+ "5.2": {
+  "fingerprint": "fa3c71b55fa990e3",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 2 fixed; second reader: 4 of 6 planted, 1 note fixed, so repeated twice at stronger settings: 4 of 6, then 6 of 6, 0 fixed; doubts: none"
  }
 }
