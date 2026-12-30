@@ -884,6 +884,47 @@ export const pad = (k: Kit, x: number, y: number) => {
   k.S(rect(x - 30, y - 42, 60, 80), C.white); k.S(rect(x - 30, y - 42, 60, 12), C.tomato); [-14, 2, 18].forEach((d) => k.L([[x - 20, y + d], [x + 18, y + d]], 1.2)); k.box([[x - 30, y - 42], [x + 30, y - 42], [x + 30, y + 38], [x - 30, y + 38]], 1.5);
 };
 
+// ── THE HOLIDAY ──
+
+// A suitcase in two parts, so that things can go in it. (x, y): the bottom left. w: its width. Draw suitcaseBack, the things, then suitcaseFront.
+export const suitcaseBack = (k: Kit, x: number, y: number, w: number) => {
+  const lid: P[] = [[x - 14, y - 196], [x + w + 14, y - 196], [x + w, y - 74], [x, y - 74]];
+  k.S(lid, mix(C.tomato, C.dark, 0.18)); k.S([[x + 6, y - 180], [x + w - 6, y - 180], [x + w - 14, y - 74], [x + 14, y - 74]], C.shade); k.box(lid, 1.8);
+};
+export const suitcaseFront = (k: Kit, x: number, y: number, w: number) => {
+  k.S(rect(x, y - 78, w, 78), C.tomato); k.box([[x, y - 78], [x + w, y - 78], [x + w, y], [x, y]], 2); [0.2, 0.8].forEach((t) => k.S(rect(x + w * t - 13, y - 78, 26, 78), C.hairA)); k.S(rect(x + w / 2 - 26, y - 48, 52, 14), C.mustard);
+};
+// The lid down on too much: it slopes, and clothes stick out of the gap. Goes on top of suitcaseFront.
+export const suitcaseLid = (k: Kit, x: number, y: number, w: number) => {
+  k.S(sm([[x + w * 0.3, y - 70], [x + w * 0.42, y - 100], [x + w * 0.9, y - 122], [x + w - 6, y - 70]]), C.shade); k.S(sm([[x + w * 0.62, y - 100], [x + w * 0.74, y - 98], [x + w * 0.76, y - 34], [x + w * 0.64, y - 28]]), C.tile); k.L(sm([[x + w * 0.62, y - 96], [x + w * 0.64, y - 28], [x + w * 0.76, y - 34], [x + w * 0.74, y - 96]], false), 1.6);
+  const lid: P[] = [[x - 4, y - 104], [x + w + 4, y - 158], [x + w + 4, y - 122], [x - 4, y - 78]]; k.S(lid, mix(C.tomato, C.dark, 0.18)); k.box(lid, 2);
+};
+
+// ── THE TALE ──
+
+// The castle far off. (x, y): the middle of its foot, 270 wide and 340 high.
+export const castle = (k: Kit, x: number, y: number, s = 1) => at(k, 0, 0, x, y, s, () => {
+  ([[-125, -210, 70, 210], [-35, -260, 80, 260], [63, -200, 62, 200]] as const).forEach(([a, b, w, h]) => { k.S(rect(a, b, w, h), C.white); const roof: P[] = [[a - 10, b], [a + w + 10, b], [a + w / 2, b - 84]]; k.S(roof, C.tomato); k.box([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], 1.6); k.box(roof, 1.6); k.S(rect(a + w / 2 - 9, b + 40, 18, 34), C.teal); });
+});
+// The village well, with its roof. (x, y): the middle of its foot. The rim is 170 above, 300 wide.
+export const well = (k: Kit, x: number, y: number, s = 1) => at(k, 0, 0, x, y, s, () => {
+  const stone = mix(C.grey, C.white, 0.35), wood = C.hairA;
+  [-122, 106].forEach((a) => { k.S(rect(a, -430, 16, 280), wood); k.box([[a, -430], [a + 16, -430], [a + 16, -150], [a, -150]], 1.4); });
+  const roof: P[] = [[-176, -410], [176, -410], [96, -510], [-96, -510]]; k.S(roof, C.tomato); k.box(roof, 2); [-60, 0, 60].forEach((a) => k.L([[a * 0.8, -506], [a * 1.4, -414]], 1.4));
+  k.S(rect(-140, -170, 280, 170), stone); k.S(rect(-152, -178, 304, 28), mix(stone, C.white, 0.35)); k.box([[-140, -150], [140, -150], [140, 0], [-140, 0]], 2); k.box([[-152, -178], [152, -178], [152, -150], [-152, -150]], 2);
+  [[-140, -100, 280], [-140, -50, 280]].forEach(([a, b, w]) => k.L([[a, b], [a + w, b]], 1.4)); ([[-70, -150], [20, -150], [96, -150], [-104, -100], [-20, -100], [66, -100], [-66, -50], [26, -50], [100, -50]] as const).forEach(([a, b]) => k.L([[a, b], [a, b + 50]], 1.4));
+});
+// The frog with a crown. (x, y): the middle of its foot, 190 wide. speaking: its mouth is open.
+export const frog = (k: Kit, x: number, y: number, speaking = false, s = 1) => at(k, 0, 0, x, y, s, () => {
+  const G = mix(C.leaf, C.mustard, 0.22);
+  [-1, 1].forEach((d) => { k.S(ell(d * 62, -26, 34, 28), G); k.S(ell(d * 62, -6, 34, 9), G); k.Q(ell(d * 62, -26, 34, 28, 0, 20).slice(d > 0 ? 14 : 8, d > 0 ? 20 : 14), 1.7); });
+  k.S(ell(0, -48, 62, 48), G); k.S(ell(0, -32, 40, 30), mix(G, C.white, 0.55));
+  [-1, 1].forEach((d) => { k.S(ell(d * 34, -96, 20, 20), G); k.S(ell(d * 34, -98, 12, 12), C.white); k.S(ell(d * 34 - 3, -97, 6, 7), C.dark); k.Q(ell(d * 34, -96, 20, 20, 0, 20).slice(9, 20), 1.6); });
+  k.S(ell(0, -76, 52, 24), G);
+  if (speaking) { k.S(ell(0, -70, 26, 14), C.red); k.Q(ell(0, -70, 26, 14, 0, 24), 1.6); } else k.L(sm([[-34, -74], [0, -60], [34, -74]], false), 2.6);
+  const c: P[] = [[-26, -104], [-30, -138], [-13, -122], [0, -146], [13, -122], [30, -138], [26, -104]]; k.S(c, C.mustard); k.box(c, 1.6);
+});
+
 // ── SIGNS ──
 
 // The three short lines by a cross child's head. (x, y): the child's face.

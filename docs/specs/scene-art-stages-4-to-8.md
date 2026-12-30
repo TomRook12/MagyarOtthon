@@ -108,7 +108,7 @@ props) and `conceptScene.ts.txt` (the frames). They are kept out of `art/` until
 - [x] Redraw all twelve existing scenes and check that each is "same as shipped"
 - [x] Stage 4: `market`, `doctor`, `call`, 12 frames
 - [x] Stage 5: `restaurant`, `birthday`, 8 frames
-- [ ] Stage 6: `suitcase`, `tale`, 6 frames
+- [x] Stage 6: `suitcase`, `tale`, 6 frames. The frog sits on a well, as in the story
 - [ ] Stage 7: `night`, `phone`, 7 frames
 - [ ] Stage 8: `friends`, 4 frames
 - [ ] For each scene: checklist at full size, `alt` text, tap spots, and a look in the app at 375 px wide

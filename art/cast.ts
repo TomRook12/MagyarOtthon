@@ -252,5 +252,11 @@ export const people = ({ S, L }: Kit) => {
     hat: (F) => { S(sm(F([[-62, -48], [-44, -92], [6, -112], [54, -92], [68, -48], [6, -58]])), PAL.teal); S(sm(F([[-84, -40], [-56, -58], [-10, -58], [-10, -46], [-58, -38]])), mix(PAL.teal, PAL.dark, 0.3)); L(F([[-62, -48], [-44, -92], [6, -112], [54, -92], [68, -48]]), 2); } };
   const waiter: Adult = { cut: "short", hair: PAL.hairA, top: PAL.white, legs: PAL.dark, over: (X) => { S(X([[-72, 120], [-22, 104], [8, 220], [38, 104], [88, 122], [92, 300], [8, 320], [-82, 300]]), PAL.teal); S(X([[-14, 112], [8, 122], [30, 112], [30, 134], [8, 124], [-14, 134]]), PAL.red); L(X([[-22, 104], [8, 220], [38, 104]]), 1.8); [240, 274].forEach((v) => { const p = X([[8, v]])[0]; S(ell(p[0], p[1], 4.5, 4.5), PAL.mustard); }); } };
   const older: Adult = { cut: "long", hair: PAL.hairC, top: PAL.mustard, legs: PAL.jumper, over: (X) => { S(X([[-36, 236], [44, 236], [58, 300], [-50, 300]]), mix(PAL.mustard, PAL.dark, 0.14)); L(X([[-50, 300], [-36, 236], [44, 236], [58, 300]]), 1.7); L(X([[-12, 112], [-14, 164]]), 2.4); L(X([[26, 112], [28, 164]]), 2.4); } };
-  return { partner, grandma, grandpa, doctor, seller, waiter, older };
+  // Only in the tale (taleScene.ts)
+  const poor: Adult = { cut: "bob", hair: mix(PAL.hairA, PAL.floorD, 0.4), beard: true, top: mix(PAL.hairA, PAL.shade, 0.35), legs: mix(PAL.trouser, PAL.floorD, 0.3), over: (X) => { S(X([[20, 270], [58, 266], [62, 306], [24, 310]]), PAL.tomato); L(X([[20, 270], [58, 266], [62, 306], [24, 310], [20, 270]]), 1.4); L(X([[-92, 250], [102, 250]]), 7, PAL.hairA); },
+    hat: (F) => { S(sm(F([[-92, -44], [-50, -56], [40, -58], [92, -40], [40, -34], [-40, -34]])), PAL.floorD); S(sm(F([[-52, -50], [-30, -118], [10, -128], [46, -106], [58, -52]])), PAL.floorD); L(sm(F([[-92, -44], [-52, -52], [-30, -118], [10, -128], [46, -106], [58, -52], [92, -40]]), false), 2); } };
+  const prince: Adult = { cut: "short", hair: PAL.hairA, top: PAL.teal, legs: PAL.white,
+    over: (X) => { S(X([[-20, 108], [36, 108], [22, 366], [-8, 366]]), PAL.mustard); L(X([[-20, 108], [-8, 366]]), 1.6); L(X([[36, 108], [22, 366]]), 1.6); L(X([[-90, 262], [98, 262]]), 7, PAL.hairA); },
+    hat: (F) => { const c = F([[-50, -58], [-58, -122], [-26, -92], [4, -134], [34, -92], [66, -122], [58, -58]]); S(c, PAL.mustard); L([...c, c[0]], 1.8); } };
+  return { partner, grandma, grandpa, doctor, seller, waiter, older, poor, prince };
 };

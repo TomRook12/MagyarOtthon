@@ -192,6 +192,22 @@ export const PICTURES={
       bill:"The plates are empty and there are coins on the table. The waiter smiles and holds the notepad.",
     },
   },
+  suitcase:{
+    art:"suitcase", frames:["packing","stuck","teddy"],
+    alt:{
+      packing:"A parent packs clothes into an open red suitcase on a bed. A smiling child holds up a yellow toy duck.",
+      stuck:"The suitcase won't shut. The parent leans on the sloping lid, and clothes stick out. The child looks on, mouth open.",
+      teddy:"The suitcase is open again and Teddy is sitting in it. The parent is surprised. The child laughs and points up.",
+    },
+  },
+  tale:{
+    art:"tale", frames:["frog","speak","prince"],
+    alt:{
+      frog:"A poor man in a straw hat points at a frog with a crown. It sits on the edge of a well. There is a castle on a hill.",
+      speak:"The frog on the well opens its mouth and speaks. The poor man is surprised.",
+      prince:"The frog has gone from the well. A laughing prince with a crown stands there, and the poor man raises his hands in surprise.",
+    },
+  },
   market:{
     art:"market", frames:["choose","weigh","pay","home"],
     alt:{

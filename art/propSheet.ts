@@ -3,7 +3,7 @@
 import { COAT, film, mix, PAL as C, people, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
 import * as p from "./props";
 
-export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant"], (k: Kit, page) => {
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant", "holiday and tale"], (k: Kit, page) => {
   k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
   // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
   const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
@@ -71,7 +71,7 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
   }
   if (page === "grown-ups") {
     const who = people(k), hands = { left: { to: [-80, 600] as [number, number], hand: "rest" as const }, right: { to: [88, 600] as [number, number], hand: "rest" as const } };
-    (["partner", "grandma", "grandpa", "doctor", "seller", "waiter", "older"] as const).forEach((n, i) => cell(`as: ${n}`, 84 + i * 152, 860, 0.62, 0, 890, () => k.parent({ as: who[n], x: 0, y: 300, look: i < 3 ? 1 : -1, mood: "smile", legs: "stand", ...hands })));
+    (["partner", "grandma", "grandpa", "doctor", "seller", "waiter", "older", "poor", "prince"] as const).forEach((n, i) => cell(`as: ${n}`, 68 + i * 118, 860, 0.5, 0, 890, () => k.parent({ as: who[n], x: 0, y: 300, look: i < 3 ? 1 : -1, mood: "smile", legs: "stand", ...hands })));
   }
   if (page === "market") {
     cell("stallPosts, stallFront, awning", 250, 460, 0.48, 350, 890, () => { p.stallPosts(k, 0, 70, 700, 640); p.stallFront(k, 18, 640, 670); p.awning(k, 0, 70, 700); });
@@ -89,5 +89,9 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
     cell("present", 160, 580, 1.4, 0, 0, () => p.present(k, 0, 0, 110, C.red)); cell("tableCloth", 600, 580, 1, 240, 76, () => p.tableCloth(k, 0, 0, 480));
     cell("plate", 140, 860, 1.2, 0, 0, () => p.plate(k, 0, 0)); cell("plate, null", 330, 860, 1.2, 0, 0, () => p.plate(k, 0, 0, null)); cell("steam", 480, 860, 1.4, 0, 0, () => p.steam(k, 0, 0));
     cell("tumbler", 610, 860, 1.4, 0, 0, () => p.tumbler(k, 0, 0)); cell("tumbler, spilt", 820, 860, 1.2, 0, 0, () => p.tumbler(k, 0, 0, true)); cell("pad", 980, 860, 1.3, 0, 38, () => p.pad(k, 0, 0));
+  }
+  if (page === "holiday and tale") {
+    cell("suitcaseBack, suitcaseFront", 260, 290, 0.95, 200, 0, () => { p.suitcaseBack(k, 0, 0, 400); p.suitcaseFront(k, 0, 0, 400); }); cell("suitcaseFront, suitcaseLid", 780, 290, 0.95, 200, 0, () => { p.suitcaseFront(k, 0, 0, 400); p.suitcaseLid(k, 0, 0, 400); });
+    cell("well", 190, 880, 0.8, 0, 0, () => p.well(k, 0, 0)); cell("castle", 520, 880, 0.9, 0, 0, () => p.castle(k, 0, 0)); cell("frog", 760, 880, 0.9, 0, 0, () => p.frog(k, 0, 0)); cell("frog, speaking", 960, 880, 0.9, 0, 0, () => p.frog(k, 0, 0, true));
   }
 });
