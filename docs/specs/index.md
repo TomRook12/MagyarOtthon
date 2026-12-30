@@ -1,6 +1,6 @@
 # Spec Index
 
-_Updated: 2026-12-29_
+_Updated: 2026-12-30_
 
 ## Current architecture (Track → Band → Lesson)
 
@@ -31,6 +31,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [course-architecture](course-architecture.md) | In Progress | 14/21 | Course map of every word and pattern, shared parts in one place, lesson drafts and the `lesson-builder` skill | Stages 2 and 3 built. Still to do: question types and recipes as shared files, lessons loaded by Stage |
 | [stage-2-asking-and-answering](stage-2-asking-and-answering.md) | In Progress | 5/10 | Part B of the path to B2: the other 41 steps of Stage 2, in four Levels, with Look back and audio downloads by Stage | Built, with Stage 3; Hungarian checked by AI only. Tom to try it |
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
+| [warm-up-label](warm-up-label.md) | Draft | 0/6 | Say that the lines before a scene are a warm-up, where they come from and what is next | Tom to approve |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
