@@ -142,9 +142,12 @@ Always run the `hungarian-teacher` skill on a finished draft, and again after ch
 with planted mistakes, and records the review in `docs/curriculum/lessons/reviews.json`. Without that record the Level can't be built.
 A sub-agent that only drafts must say in its report that the review is still to do. Tom is not fluent: give him the doubts, not the whole Level to check.
 
+**Changing a draft that already passed.** A swap can push out a word that was coming back, there or for the Level before. Compare the counts before and
+after, and check the Level before too. Then read every changed line on its own: fitting words in is what makes lines sound forced.
+
 ## 4. Build an approved Level
 
-When Tom has said yes to a Level, run `node scripts/review-lessons.mjs approve 4.1`. The build leaves out every Level without it. **Only Tom's own yes counts.**
+When Tom has said yes to a Level, run `node scripts/review-lessons.mjs approve 4.1`. The build leaves out every Level without it. If a line's English changes after that, the yes no longer counts and he reads the changed lines again. **Only Tom's own yes counts.**
 
 A Level is data only, so you should not need to touch `App.jsx` or `src/shared/`. If you do, stop and say what is missing.
 
