@@ -1,6 +1,6 @@
 # Spec: Stage 5, "Why, if and because"
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -16,7 +16,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-5.md);
 
 ### Must have
 - [ ] Ten Levels, each ending with "Your own words"
-- [ ] The map changes below, if Tom agrees
+- [x] The map changes below. Tom agreed on 2026-12-30
 - [ ] From 5.3 on, at least a third of the learner's lines join two ideas (`ha`, `hogy`, `mert`, `ezért`, `aki`)
 - [ ] In every chat the child argues back at least once, and one reply gives a reason
 - [ ] The threads reach their Stage 5 line: `Ha még éhes vagy, van leves.`, `Ha megmosod a kezed, kapsz almát.`, `Azért sír, mert elfáradt.`
@@ -27,7 +27,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-5.md);
 
 ## Design
 
-### Map changes to agree
+### Map changes, agreed and made 2026-12-30
 
 | Change | Why |
 |---|---|
@@ -36,6 +36,8 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-5.md);
 | Bring `fontos` (important) from 7.1 to 5.4, and `érdekes` (interesting) from 8.1 to 5.3 | Common words that come years too late |
 | `ért` and `lakik` leave, if Stage 4's changes are agreed | One home for each word |
 | Hungarian review: `jut eszébe` becomes `eszébe jut` (5.3), and one English line in 5.9 | More natural. See [the review](../curriculum/stage-4-to-8-review.md) |
+
+`fontos` arrives inside the "I want you to" step (`Fontos, hogy…`), because every word step in 5.4 is full.
 
 After these the Stage has 112 steps, 300 words and 32 patterns, plus ten "Your own words" and the Look back: 123 in all.
 
@@ -62,7 +64,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Implementation tasks
 
-- [ ] Map changes
+- [x] Map changes
 - [ ] Draft and review 5.1 to 5.4
 - [ ] Draft and review 5.5 to 5.7
 - [ ] Draft and review 5.8 to 5.10, and the Look back
