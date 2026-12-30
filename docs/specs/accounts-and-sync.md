@@ -1,0 +1,234 @@
+# Spec: Accounts, Synced Progress and Feedback
+
+> **Status:** Draft
+> **Branch:** `claude/laughing-wozniak-ciubg3`
+> **Step:** 1 of 3 on the route to a small paid product. Step 2 moves the app to its own domain on Vercel. Step 3 adds payments.
+
+## Goal
+
+People who choose to sign in get their progress backed up and carried between phones, and Tom can see whether they come
+back, where they stop and what they report. Without signing in, the app works exactly as it does today.
+
+## Background
+
+The app has no server. Progress sits in one object in the phone's `localStorage`, under `magyar-otthon-stats-v3`, so it is
+lost if the phone is lost or the site data is cleared. A few people can be shown the app as it is. Beyond that, Tom wants
+to capture information, on a setup that is small, can grow, and is easy to reach from today's app.
+
+This comes before the new domain on purpose. Progress belongs to the web address, so once it is synced, moving means
+signing in at the new address. Nobody has to carry a file across.
+
+This spec needs a server and one new dependency. `CLAUDE.md` rules out the first and asks for a discussion of the second,
+so approving this spec means approving both, and a decision record is the first task.
+
+## Requirements
+
+### Must have
+
+**Signing in**
+- [ ] Settings has an **Account** card. Signing in is optional, and no lesson ever asks for it.
+- [ ] Sign in with an email address and a six-digit code. No passwords.
+- [ ] The person stays signed in on that phone until they sign out.
+- [ ] Before the code is sent, the screen says what is stored and why, links to the privacy notice, and asks the person to
+      confirm they are 18 or over.
+
+**Progress**
+- [ ] The phone's copy stays the main copy. Lessons never wait for the network, and work in aeroplane mode as now.
+- [ ] First sign-in uploads the progress already on the phone. Nothing is reset.
+- [ ] Signing in on a second phone brings the progress down.
+- [ ] Two phones used offline and then reconnected lose no practised day, Ending or finished Step.
+- [ ] If the phone holds progress from a different account, the app asks before joining the two.
+- [ ] Settings shows when progress was last backed up, or that it is waiting.
+- [ ] If the server is down or paused, the app behaves as if offline.
+
+**Usage**
+- [ ] "Share how I use the app" is a separate choice, off until the person turns it on, and can be changed in Settings.
+- [ ] When on, the app records Steps started, finished and left early. Nothing is recorded for anyone signed out.
+
+**Feedback**
+- [ ] When signed in, the Report screen has a **Send** button that sends the report without leaving the app.
+- [ ] A report written offline can be sent later, and is never sent twice.
+- [ ] Tom's Claude Code and GitHub buttons show only for Tom. Signed-out people keep Copy.
+
+**Privacy**
+- [ ] A person can read or change only their own data, enforced by the database and covered by a test.
+- [ ] **Delete my account** in Settings removes the account, progress, usage and reports from the live database.
+- [ ] A plain privacy notice is in the app and can be read without signing in.
+- [ ] Voice recordings, children's names and unsent reports never leave the phone.
+
+### Nice to have
+- [ ] One quiet card on Home, after the third finished Step, offering to back up progress. Dismissed once, gone for good.
+
+### Out of scope
+- Payments, locked lessons and private lesson content (step 3).
+- The new domain, Vercel and making the repo private (step 2).
+- Two people sharing one course, or family accounts.
+- Signing in with Google or Apple, reminders and marketing email.
+- An admin screen. Tom reads the results in Supabase.
+
+## Design
+
+### Shape
+
+```
+Phone (works alone)                     Supabase (London)
+useStats() -> localStorage  <- sync ->  progress   one row per person
+usage queue                 -> send ->  events
+Report screen               -> send ->  feedback
+Settings > Account          <- code ->  sign-in
+```
+
+The app talks to Supabase straight from the browser, so there is no server of our own to run. The key in the app is
+Supabase's **publishable** key, which is meant to be public. Row-level security in the database is what protects the data.
+The secret key never goes in the repo or the app.
+
+### Data
+
+| Table | Columns | The signed-in person may |
+|---|---|---|
+| `progress` | `user_id` (key), `data` jsonb, `version`, `updated_at` | read, add and change their own row |
+| `events` | `id` (made on the phone), `user_id`, `name`, `step_id`, `build`, `happened_at`, `received_at` | add their own |
+| `feedback` | `id` (made on the phone), `user_id`, `kind`, `text`, `context`, `created_at` | add their own |
+
+- Every table has row-level security on, and every `user_id` is removed along with the account.
+- `progress.data` is today's `stats` object without `report`. One record per person keeps the move simple: new lessons and
+  new fields need no database change.
+- Checks in the database limit the size of `data`, the length of `text`, and `name` and `kind` to known values.
+- Making `id` on the phone means a retry cannot create a second copy.
+- Table changes are files in `supabase/migrations/`, so the database can be rebuilt from the repo.
+
+### Syncing
+
+A new key, `magyar-otthon-account-v1`, holds whose progress this is, the last `version` seen and whether anything has
+changed since. `STORAGE_KEY` and the shape of `stats` do not change.
+
+Sync runs when the app opens, when the phone comes back online, shortly after progress changes, and when the app is hidden.
+
+1. Upload only if the server's `version` is still the last one seen. This is the everyday case, and is an exact copy.
+2. If the server has moved on and this phone has changes too, merge, then upload the result.
+3. If only the server has moved on, take its copy.
+
+Merge rules, applied to the live `stats` so an answer given during a sync is kept:
+
+| Part | Rule |
+|---|---|
+| `days`, `endings` | Keep everything from both |
+| `runs`, `best`, `attempts`, `right`, `wrong`, `said` | The higher number |
+| `last`, `lastSeen`, `lastCorrect`, `sentences` | The later date |
+| `complete` | The earlier date |
+| `passed`, `grammarSeen` | True if either is true |
+| `words` and `lines` (`box`, `due`) | Take both from the record with the **earlier** due date, so a word is practised too soon, never forgotten |
+| `tonight` | The later `at` |
+| `settings`, `lastActiveLessonId`, `report` | This phone's |
+| Anything the app does not recognise | Kept, so an older version of the app cannot delete a newer one's data |
+
+Two phones that each finish the same Step offline count as one run, not two. That is accepted.
+
+Data from the server goes through the same checks as `loadStats()`, which move into one shared function.
+
+**Different account on the same phone.** Signing out leaves progress on the phone. If someone else then signs in, the app
+asks: **Use my account's progress** or **Add this phone's progress to my account**. The first replaces what is on the
+phone, so it warns if that was not backed up.
+
+### Usage
+
+Three events: `step_started`, `step_finished`, `step_left`, each with the Step's id. They are queued on the phone, sent
+in batches, and capped so that a long offline spell cannot fill storage. Turning sharing off clears the queue.
+
+Days practised, Steps finished and words known are already in `progress`. The privacy notice must say that Tom looks at
+those too, as well as keeping the backup.
+
+These questions become saved queries in `supabase/queries/`:
+
+- How many people signed up, and how many practised in the last 7 days?
+- Of people who joined four weeks ago, how many practised this week?
+- Which Step is the last one people finish? Which do they leave most often?
+
+People who never sign in are not counted, so these numbers describe keen users, not everyone.
+
+### Code
+
+| Where | What |
+|---|---|
+| `src/account/merge.mjs` | Merge rules as pure functions, so `node` can test them |
+| `src/account/client.mjs` | Sign-in, sync, usage and feedback calls. Loaded only when needed |
+| `src/App.jsx` | Account card, sign-in screen, privacy notice, Send button, hooks into `useStats()` and Step players |
+| `supabase/` | Migrations, the account deletion function and queries |
+
+**The dependency:** `@supabase/supabase-js`. The alternative is plain `fetch` calls, which avoids a dependency but means
+writing our own session renewal, where a mistake signs people out or loses a sync. Recommended: take the dependency, load
+it separately, and measure what it adds to the first download.
+
+**Deleting an account** needs the secret key, so it runs in one small Supabase Edge Function, which checks who is asking
+and deletes only them. Progress on the phone stays until site data is cleared, and the screen says so.
+
+The service worker needs no change: it already ignores requests to other addresses.
+
+### Supabase setup
+
+- **Two projects:** one for testing, one live. The free plan allows two active projects.
+- **Codes, not links.** A link opens in Safari, which does not share storage with an installed iPhone app. The code must be
+  in **both** the "Magic link or OTP" and "Confirm sign up" templates, or new people get a link.
+- **An email service is required.** Supabase's own sender only reaches members of the project's team
+  ([docs](https://supabase.com/docs/guides/auth/auth-smtp)). A service such as Resend can send from `tomrook.co.uk`
+  once its DNS records are added.
+- **Abuse:** keep the limits on codes per hour. Add a CAPTCHA before sharing the link publicly.
+- **Pausing:** the free plan [pauses a project](https://supabase.com/kb/faqs/platform/free-project-pausing) after a week of
+  low use. Progress is safe on the phone, but sign-in and sync stop until it is restarted. Move to the paid plan once
+  people outside the family rely on it.
+
+### Known risks
+
+- **Shared address.** Until step 2, every project on `tomrook.co.uk` can read this app's sign-in. That is acceptable only
+  while they are all Tom's own, with no code from others that he does not trust.
+- **Tom becomes responsible for other people's data.** Check whether to register with the ICO before anyone outside the
+  family signs in, and have the notice read by someone qualified before charging.
+
+## Implementation tasks
+
+**Part 1: agree and set up**
+- [ ] Write the decision record for a server, accounts, the dependency and `src/account/`; on approval, update `CLAUDE.md`
+- [ ] Tom: approve creating the two Supabase projects, and choose the email service and add its DNS records
+- [ ] Tables, checks and row-level security, with a test that one person cannot reach another's data
+
+**Part 2: progress**
+- [ ] Merge rules, with tests for each row of the table and for merging twice
+- [ ] Sign-in screen and Account card, including the different-account question
+- [ ] Sync, with its "last backed up" line
+
+**Part 3: feedback and usage**
+- [ ] Send on the Report screen; Tom's own buttons only for Tom
+- [ ] The sharing choice, the three events and the saved queries
+
+**Part 4: privacy**
+- [ ] Privacy notice
+- [ ] Delete my account
+
+**Part 5: try it**
+- [ ] Test on one iPhone and one Android phone, installed, against the test project
+- [ ] Tom's family uses it for a week on the live project before anyone else signs in
+- [ ] Update `docs/architecture.md` and `docs/app-map.md`
+
+Parts 2 and 3 can ship separately. Nobody outside the family signs in until part 4 is done.
+
+## Open questions
+
+- Is the email address the only personal detail needed? Suggested: yes. *Tom, before part 1*
+- How long are usage records and unused accounts kept? Suggested: 12 months, then 24 months. *Tom, before part 4*
+- Which address do privacy questions go to? It should not be a personal one. *Tom, before part 4*
+- Should two parents share one account for now? It works, but they share one set of progress. *Tom, before part 5*
+
+## Acceptance criteria
+
+- [ ] Signed out, the app makes no request to Supabase, and every lesson works as before.
+- [ ] A phone with existing progress signs in, and its Progress screen is unchanged.
+- [ ] A second phone signs in and shows the same Progress screen.
+- [ ] Both phones finish different Steps in aeroplane mode, then reconnect. Both show both Steps and all days.
+- [ ] Sign-in works inside the installed app on iPhone and Android, for a new and a returning address.
+- [ ] With the Supabase project stopped, the app opens and a lesson can be finished and saved.
+- [ ] Signed in as one person, reading, changing or adding another's rows fails for all three tables.
+- [ ] With sharing off, no usage rows appear. With it on, one finished Step gives one start and one finish.
+- [ ] A report sent twice after a lost connection appears once.
+- [ ] After Delete my account, no row for that person is left in any table, and the address can sign up afresh.
+- [ ] No secret key is in the repo or the built files.
+- [ ] `npm run build` passes, and the added download size is written in this spec.
