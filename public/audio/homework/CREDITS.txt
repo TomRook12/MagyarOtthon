@@ -28,6 +28,7 @@ Finetuned from U.S. English lessac voice (medium quality).
 --------------------------------------------
 
 Role: Child lines (who:"child")
+Note: nopencil was synthesised as "Nincs, ceruzám!" and its pause cut to 50 ms.
 Voice: hu_HU-berta-medium
 Settings: length_scale 2.25, samples played at 1.25x rate
 Source archive: https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hu_HU-berta-medium.tar.bz2
