@@ -1,7 +1,7 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { flushSync } from "react-dom";
 import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
-import { syncOnce, signedIn, signedOut, isSomeoneElses } from "./account/sync.mjs";
+import { syncOnce, signedIn, signedOut, forgotten, isSomeoneElses } from "./account/sync.mjs";
 import { needsSync } from "./account/merge.mjs";
 import { newId, queueReport, queueEvent, setSharing, waitingReports, sendOutbox } from "./account/outbox.mjs";
 import { PEOPLE } from "./shared/people.mjs";
@@ -1064,6 +1064,7 @@ const ACCOUNT_ERRORS={
   notInvited:"That address can't sign in yet.",
   badCode:"That code didn't work. Check it, or send a new one.",
   badEmail:"That doesn't look like an email address.",
+  signedOut:"Sign in again first.",
   other:"Something went wrong. Try again in a minute.",
 };
 // Tom's own buttons on the Report screen. Hiding them is tidiness, not security: they only open Tom's own tools.
@@ -1146,11 +1147,20 @@ function useAccount({stats,phone}){
     await (await accountClient()).signOut();
   },[phone]);
 
+  const deleteAccount=useCallback(async()=>{
+    const c=await accountClient(), user=await c.currentUser();
+    if(!user||user.id!==phone.get().sync?.userId){setState("again");return;}
+    try{await c.deleteAccount();}catch(e){if(e.reason==="signedOut")setState("again");throw e;}
+    setState(null);
+    phone.set(forgotten);
+    await c.signOut();
+  },[phone]);
+
   const p=stats.sync?.pending;
   return{on,state,dirty,other,email:on?stats.sync.email:null,at:stats.sync?.at||null,
     pending:p&&Date.now()-p.at<CODE_WAIT_MS?p.email:null,
     owner:isOwner(on?stats.sync.userId:null),sharing:on&&!!stats.sync.share,waiting:on?waitingReports(stats):0,
-    sync,sendCode,cancelCode,checkCode,join,signOut,sendReport,share};
+    sync,sendCode,cancelCode,checkCode,join,signOut,deleteAccount,sendReport,share};
 }
 // Records Steps started, finished and left. `at` is the Step on screen, or null; `runId` changes when one is started
 // again. Returns statsApi with the finishing calls watched, so the lesson players know nothing about usage.
@@ -3764,13 +3774,52 @@ function SettingSwitch({title,sub,on,onChange}){
   </div>;
 }
 
+const textLink={background:"none",border:"none",padding:0,minHeight:44,alignSelf:"flex-start",textAlign:"left",fontFamily:"inherit",fontSize:15,fontWeight:700,color:C.text,textDecoration:"underline",cursor:"pointer"};
+
+// What this says must stay true: src/account/ decides what is sent, and the tidy_up migration how long it is kept.
+const PRIVACY_EMAIL="privacy@tomrook.co.uk";
+const PRIVACY_CHANGED="30 December 2026";
+const PRIVACY=[
+  ["The short version",["You don't need an account. Without one, everything you do stays on your phone and we never see it.","With one, we keep your email address and a copy of your progress, so you don't lose it.","We don't sell your data, show adverts or track you across other apps and websites."]],
+  ["Who we are",["Magyar Otthon is made by Tom, who is responsible for your data. \"We\" means Tom."]],
+  ["What we keep if you sign in, and why",[
+    "Your email address, to sign you in. We only email you sign-in codes.",
+    "Your progress and settings, to back them up and carry them to your other phones. We also look at progress to see what helps people learn, such as how many days they practise.",
+    "When you sign in, and the internet address and type of browser you used, to keep accounts secure.",
+    "Reports you send, with the lesson you were on, the app's version and your type of phone, so we can fix things.",
+    "Which lessons you start, finish and leave, only if you turn on \"Share how I use the app\". You can turn it off at any time.",
+  ]],
+  ["What never leaves your phone",["Recordings of your voice. The app doesn't save them at all.","Reports you haven't sent."]],
+  ["Children",["Accounts are for people aged 18 or over. We ask you to confirm that before you sign in. We don't save your answer, but having an account means you said yes. Please don't put children's names in reports."]],
+  ["Our legal reasons",["Your email and backup: we need them to give you the account you asked for.","Sharing how you use the app: your consent.","Security, reading reports and learning from progress: our legitimate interest in running a safe app and making it better."]],
+  ["Who else handles it",["Supabase stores accounts and progress, in London. Resend sends the sign-in emails. GitHub and Vercel host the app and, like any web host, see the internet address of everyone who opens it, signed in or not.","Some of these companies work from outside the UK, including the United States. Their contracts with us include the data protection terms that UK law asks for."]],
+  ["How long we keep it",["Your account, progress and reports: until you delete your account, or until it hasn't been used for 24 months. Then we delete them.","What you share about using the app: 12 months.","Copies in those companies' own logs and backups can last a little longer. Resend keeps a record of emails it sends for about 30 days."]],
+  ["Your choices",["Delete everything at any time in Settings, under Account.","You can also ask us for a copy of your data, to correct it, to delete it, to limit how we use it, or to stop using it to improve the app.",`Email ${PRIVACY_EMAIL} and we'll answer within a month.`,"If you're not happy with our answer, you can complain to the Information Commissioner's Office at ico.org.uk."]],
+];
+function PrivacyScreen({onBack}){
+  return <div>
+    <Header title="Privacy" onBack={onBack}/>
+    <div style={{padding:"18px 16px 80px",display:"flex",flexDirection:"column",gap:22}}>
+      <h1 style={heading}>Privacy notice</h1>
+      {PRIVACY.map(([title,lines])=><section key={title}>
+        <h2 style={{fontSize:18,fontWeight:800,marginBottom:6}}>{title}</h2>
+        <ul style={{paddingLeft:20,display:"flex",flexDirection:"column",gap:6}}>
+          {lines.map(l=><li key={l} style={{fontSize:16,lineHeight:1.5,overflowWrap:"anywhere"}}>{l}</li>)}
+        </ul>
+      </section>)}
+      <p style={{fontSize:14,color:C.sub}}>Last changed {PRIVACY_CHANGED}.</p>
+    </div>
+  </div>;
+}
+
 // Signing in, and what a signed-in person sees. Three screens in one: email, code, and account.
-function AccountScreen({account,statsApi,onBack}){
+function AccountScreen({account,statsApi,onBack,onPrivacy}){
   const [email,setEmail]=useState(account.pending||"");
   const [adult,setAdult]=useState(false);
   const [code,setCode]=useState("");
   const [busy,setBusy]=useState(false);
   const [note,setNote]=useState("");
+  const [leaving,setLeaving]=useState(false);   // asked to delete the account, and not yet confirmed
   const small={fontSize:14,color:C.sub,lineHeight:1.5};
   const field={width:"100%",boxSizing:"border-box",minHeight:52,padding:"10px 14px",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontFamily:"inherit"};
   const label={display:"block",fontSize:15,fontWeight:700,marginBottom:6};
@@ -3793,6 +3842,13 @@ function AccountScreen({account,statsApi,onBack}){
     <p style={small}>Joins the two together.</p>
     <button style={bigBtn("card")} onClick={account.signOut}>Cancel and sign out</button>
   </>;
+  else if(account.on&&!again&&leaving)body=<>
+    <h1 style={heading}>Delete your account?</h1>
+    <p style={{...small,overflowWrap:"anywhere"}}>This deletes <b style={{color:C.text}}>{account.email}</b> from our server, with your backed-up progress, what you shared about using the app, and the reports you sent. It can't be undone.</p>
+    <p style={small}>The progress on this phone stays, but it won't be backed up any more. To remove that too, clear the app's site data in your browser.</p>
+    <button disabled={busy} style={bigBtn("primary",busy)} onClick={()=>run(async()=>{await account.deleteAccount();setLeaving(false);setEmail("");setAdult(false);setCode("");},"Your account has been deleted.")}>Delete my account</button>
+    <button disabled={busy} style={bigBtn("card",busy)} onClick={()=>{setLeaving(false);setNote("");}}>Keep my account</button>
+  </>;
   else if(account.on&&!again)body=<>
     <h1 style={heading}>You're signed in</h1>
     <p style={{fontSize:16,overflowWrap:"anywhere"}}>{account.email}</p>
@@ -3801,6 +3857,8 @@ function AccountScreen({account,statsApi,onBack}){
     <SettingSwitch title="Share how I use the app" sub="Tells us which lessons you start, finish and leave, so we can fix the ones that don't work. It covers this phone only, and you can turn it off at any time." on={account.sharing} onChange={account.share}/>
     <button style={bigBtn("card")} onClick={account.signOut}>Sign out</button>
     <p style={small}>Signing out leaves your progress on this phone. It stops being backed up until you sign in again.</p>
+    <button style={{...textLink,color:C.red}} onClick={()=>{setLeaving(true);setNote("");window.scrollTo(0,0);}}>Delete my account</button>
+    <button style={textLink} onClick={onPrivacy}>Privacy notice</button>
   </>;
   else if(account.pending)body=<form onSubmit={e=>{e.preventDefault();if(okCode&&!busy)run(()=>account.checkCode(account.pending,code));}} style={{display:"contents"}}>
     <h1 style={heading}>Check your email</h1>
@@ -3816,6 +3874,7 @@ function AccountScreen({account,statsApi,onBack}){
     <p style={small}>{again?"This phone was signed out. Your progress is still here.":"Sign in to keep your progress safe and use it on another phone. You don't need an account: everything works without one."}</p>
     <div style={{...small,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"12px 14px"}}>
       <b style={{color:C.text}}>What we keep:</b> your email address, to sign you in, and your progress and settings, to back them up. We also look at progress to improve the app. Your voice recordings and unsent reports never leave this phone.
+      <button type="button" style={{...textLink,display:"block"}} onClick={onPrivacy}>Read the privacy notice</button>
     </div>
     <div><label htmlFor="email" style={label}>Email address</label>
       <input id="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" style={field}/></div>
@@ -3832,7 +3891,7 @@ function AccountScreen({account,statsApi,onBack}){
   </div>;
 }
 
-function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount}){
+function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount,onPrivacy}){
   const {stats,setSetting}=statsApi;
   const on=stats.settings.autoPlayAudio;
   const coachOn=stats.settings.speakingCoach!==false;
@@ -3857,6 +3916,7 @@ function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount
         <div style={{fontSize:15,fontWeight:700,color:C.text}}>Report a problem or an idea</div>
         <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>{stats.report?"You have a report saved on this phone.":"Every lesson has a Report button too. It notes where you were."}</div>
       </button>
+      {accountsOn()&&<div style={{padding:"8px 16px 0"}}><button style={textLink} onClick={onPrivacy}>Privacy notice</button></div>}
       {/* Build stamp. The service worker serves the cached bundle until every tab is closed, so
           an old client is possible — this is how you tell a missing feature from a stale
           client. Compare it against the latest commit on main. */}
@@ -4043,6 +4103,7 @@ export default function App(){
   const [soundLessonId,setSoundLessonId]=useState(null);
   const [step,setStep]=useState(null);   // the pattern, mix, chat or story on screen
   const [practiceFrom,setPracticeFrom]=useState("progress");   // where Practice goes back to
+  const [privacyFrom,setPrivacyFrom]=useState("settings");   // and where the privacy notice does
   const [practice,setPractice]=useState([]);   // captured on tap, like `warmup`
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
   const [reportPlace,setReportPlace]=useState(null);   // what was on screen when Report was tapped; null = closed
@@ -4084,6 +4145,7 @@ export default function App(){
     setStep(step);setRunId(r=>r+1);setScreen("step");
   }
   function startPractice(from){setPractice(withEnding(getDuePractice(statsApi.stats)));setPracticeFrom(from);setScreen("practise");}
+  function openPrivacy(from){setPrivacyFrom(from);setScreen("privacy");window.scrollTo(0,0);}
   const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer}[step.kind];
   function reportLesson(){
     setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);
@@ -4091,8 +4153,10 @@ export default function App(){
   function openPractice(){setTrackId("bath-time");setScreen("track");}
 
   // The screen each one goes back to, for the phone's Back button. Anything not listed goes back to the tab it was opened from.
-  const parent={soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track"}[screen]||"tab";
-  const depth=(screen==="tab"?0:parent==="tab"?1:2)+(reportPlace?1:0);
+  const parentOf=s=>({soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track",account:"settings",privacy:privacyFrom})[s]||"tab";
+  const parent=parentOf(screen);
+  let depth=reportPlace?1:0;
+  for(let s=screen;s!=="tab";s=parentOf(s))depth++;
   useBackButton(depth,home=>{
     if(reportPlace){setReportPlace(null);if(!home)return;}
     if(home||parent==="tab")backToTab();
@@ -4112,8 +4176,9 @@ export default function App(){
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
     {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToTab} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
     {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen(practiceFrom)} onExit={()=>setScreen(practiceFrom)} onReport={setReportPlace}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} account={account} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])} onAccount={()=>setScreen("account")}/>}
-    {screen==="account"&&<AccountScreen account={account} statsApi={statsApi} onBack={()=>setScreen("settings")}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} account={account} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])} onAccount={()=>setScreen("account")} onPrivacy={()=>openPrivacy("settings")}/>}
+    {screen==="account"&&<AccountScreen account={account} statsApi={statsApi} onBack={()=>setScreen("settings")} onPrivacy={()=>openPrivacy("account")}/>}
+    {screen==="privacy"&&<PrivacyScreen onBack={()=>setScreen(privacyFrom)}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToTab}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}
       onReport={()=>setReportPlace([`Band Review: ${reviewBand.trackId}, ${reviewBand.band}`,...(quizPlace.current?[quizPlace.current]:[])])}/>}

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mergeStats, forServer, needsSync } from "../src/account/merge.mjs";
 import { newId, queueReport, queueEvent, setSharing, waitingReports, sendOutbox } from "../src/account/outbox.mjs";
-import { syncOnce, signedIn, signedOut, isSomeoneElses } from "../src/account/sync.mjs";
+import { syncOnce, signedIn, signedOut, forgotten, isSomeoneElses } from "../src/account/sync.mjs";
 
 const empty=()=>({lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{autoPlayAudio:true}});
 const st=o=>({...empty(),...o});
@@ -301,4 +301,10 @@ test("signing out half way through stops the rest",async()=>{
 test("syncing keeps the queue and the choice, and never uploads them",async()=>{
   const p=on({days:["2026-12-01"]}), s=makeServer();share(p);report(p,"private");
   await sync(p,s);assert.equal(waitingReports(p.stats),1);assert.equal(p.stats.sync.share,true);assert.equal(JSON.stringify(s.row).includes("private"),false);
+});
+test("a deleted account leaves the progress and nothing about the account",async()=>{
+  const p=on({days:["2026-12-01"]}), s=makeServer();share(p);report(p);event(p);await sync(p,s);
+  p.set(forgotten);
+  assert.equal("sync" in p.stats,false);assert.deepEqual(p.stats.days,["2026-12-01"]);
+  assert.equal(isSomeoneElses(p.stats,"b"),false);   // anyone can sign in here next without being asked whose it is
 });

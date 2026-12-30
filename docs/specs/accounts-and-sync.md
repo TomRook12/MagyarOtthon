@@ -30,7 +30,7 @@ so approving this spec means approving both, and a decision record is the first 
 - [ ] Settings has an **Account** card. Signing in is optional, and no lesson ever asks for it.
 - [ ] Sign in with an email address and a six-digit code. No passwords.
 - [ ] The person stays signed in on that phone until they sign out.
-- [ ] Before the code is sent, the screen says what is stored and why, links to the privacy notice, and asks the person to
+- [x] Before the code is sent, the screen says what is stored and why, links to the privacy notice, and asks the person to
       confirm they are 18 or over.
 
 **Progress**
@@ -53,8 +53,8 @@ so approving this spec means approving both, and a decision record is the first 
 
 **Privacy**
 - [ ] A person can read or change only their own data, enforced by the database and covered by a test.
-- [ ] **Delete my account** in Settings removes the account, progress, usage and reports from the live database.
-- [ ] A plain privacy notice is in the app and can be read without signing in.
+- [x] **Delete my account** in Settings removes the account, progress, usage and reports from the live database.
+- [x] A plain privacy notice is in the app and can be read without signing in.
 - [ ] Voice recordings, children's names and unsent reports never leave the phone.
 
 ### Nice to have
@@ -185,7 +185,12 @@ writing our own session renewal, where a mistake signs people out or loses a syn
 it separately, and measure what it adds to the first download.
 
 **Deleting an account** needs the secret key, so it runs in one small Supabase Edge Function, which checks who is asking
-and deletes only them. Progress on the phone stays until site data is cleared, and the screen says so.
+and deletes only them (`supabase/functions/delete-account/`). Another phone still signed in to that account is asked to
+sign in again. Progress on the phone stays until site data is cleared, and the screen says so.
+
+**Deleting old data.** `private.tidy_up()` runs every night in the database. It deletes usage after 12 months and accounts
+unused for 24. Signing in, opening the app while signed in, or backing up all count as use. If these limits change, change
+the notice (`PRIVACY` in `App.jsx`) as well.
 
 The service worker needs no change: it already ignores requests to other addresses.
 
@@ -229,8 +234,9 @@ The service worker needs no change: it already ignores requests to other address
 - [x] The sharing choice, the three events and the saved queries
 
 **Part 4: privacy**
-- [ ] Privacy notice
-- [ ] Delete my account
+- [x] Privacy notice
+- [x] Delete my account, and a nightly job that deletes what the notice says is not kept
+- [ ] Tom: before anyone outside the family signs in, set up `privacy@tomrook.co.uk`, put a full name in the notice, and check the data terms with Supabase, Resend and Vercel
 
 **Part 5: try it**
 - [ ] Test on one iPhone and one Android phone, installed, against the test project
@@ -241,9 +247,9 @@ Parts 2 and 3 can ship separately. Nobody outside the family signs in until part
 
 ## Open questions
 
-- Is the email address the only personal detail needed? Suggested: yes. *Tom, before part 1*
-- How long are usage records and unused accounts kept? Suggested: 12 months, then 24 months. *Tom, before part 4*
-- Which address do privacy questions go to? It should not be a personal one. *Tom, before part 4*
+- ~~Is the email address the only personal detail needed?~~ Yes. No first name either: a greeting is not worth another detail to protect. *Tom, 2026-12-30*
+- ~~How long are usage records and unused accounts kept?~~ 12 months, and 24 months. *Tom, 2026-12-30*
+- ~~Which address do privacy questions go to?~~ `privacy@tomrook.co.uk`, which does not receive email yet. *Tom, 2026-12-30*
 - Should two parents share one account for now? It works, but they share one set of progress. *Tom, before part 5*
 
 ## Acceptance criteria
@@ -257,6 +263,6 @@ Parts 2 and 3 can ship separately. Nobody outside the family signs in until part
 - [ ] Signed in as one person, reading, changing or adding another's rows fails for all three tables.
 - [x] With sharing off, no usage rows appear. With it on, one finished Step gives one start and one finish.
 - [x] A report sent twice after a lost connection appears once.
-- [ ] After Delete my account, no row for that person is left in any table, and the address can sign up afresh.
+- [x] After Delete my account, no row for that person is left in any table, and the address can sign up afresh.
 - [ ] No secret key is in the repo or the built files.
 - [ ] `npm run build` passes, and the added download size is written in this spec.

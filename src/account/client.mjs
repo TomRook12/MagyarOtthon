@@ -14,6 +14,7 @@ function reasonOf(e,status){
   if(e.code==="email_address_not_authorized"||e.code==="signup_disabled")return "notInvited";
   if(e.code==="otp_expired")return "badCode";
   if(e.code==="email_address_invalid"||e.code==="validation_failed")return "badEmail";
+  if(e.code==="23503")return "signedOut";   // the account has been deleted, perhaps from another phone
   if(status===401||status===403)return "signedOut";
   return "other";
 }
@@ -38,6 +39,12 @@ export async function currentUser(){
 // This phone only. The session is removed here even with no connection.
 export async function signOut(){await db.auth.signOut({scope:"local"}).catch(()=>{});}
 
+// Everything the server holds about whoever is signed in. Safe to ask again after a lost reply.
+export async function deleteAccount(){
+  const {error}=await db.functions.invoke("delete-account",{method:"POST"});
+  if(error)fail(error,error.context?.status??0);
+}
+
 export function serverFor(userId){
   return{
     async read(){
@@ -59,7 +66,7 @@ export function serverFor(userId){
       const {error,status}=await db.from(table).insert(rows);
       if(!error)return "added";
       if(error.code==="23505")return "duplicate";
-      if(/^(22|23)/.test(error.code||""))return "refused";
+      if(error.code!=="23503"&&/^(22|23)/.test(error.code||""))return "refused";
       fail(error,status);
     },
   };

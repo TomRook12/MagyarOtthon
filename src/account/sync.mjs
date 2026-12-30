@@ -51,5 +51,7 @@ export function signedIn(stats,user,{choice=null,blank}={}){
   if(choice==="account")return{...blank,settings:stats.settings,report:stats.report,sync:fresh};
   return{...stats,sync:fresh};
 }
+// The account is gone, so this phone's progress is nobody's in particular again. What was queued goes too.
+export const forgotten=({sync,...stats})=>stats;
 // Progress stays on the phone, and so does the note of whose it is.
 export const signedOut=stats=>stats.sync?{...stats,sync:{...stats.sync,signedIn:false,email:null,pending:undefined}}:stats;

@@ -58,6 +58,8 @@ Hidden unless the build names a Supabase project (`npm run build -- --mode accou
 - `src/account/sync.mjs` runs one sync; `merge.mjs` joins two copies of progress. Both are pure and tested in node.
 - `src/account/outbox.mjs` holds sent reports and shared usage until they reach the server. `useUsage()` in `App.jsx`
   records Steps started, finished and left, without the lesson players knowing.
+- Deleting an account is the one job that needs the secret key, so it runs in `supabase/functions/delete-account/`. A
+  nightly database job deletes old usage and unused accounts. `PrivacyScreen` states both, so keep them in step.
 - `src/account/client.mjs` is the only file that calls Supabase. It is loaded when someone signs in. The library keeps the
   session itself, under `magyar-otthon-auth`.
 - The phone keeps the main copy. `stats.sync` records what was last agreed with the server.

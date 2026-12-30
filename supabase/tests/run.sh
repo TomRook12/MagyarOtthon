@@ -20,7 +20,8 @@ sql() { psql -h "$work" -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null "$@"; }
 sql <<'SQL'
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth;
-create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now());
+create table auth.users (id uuid primary key, email text, created_at timestamptz not null default now(), last_sign_in_at timestamptz);
+create table auth.sessions (id uuid primary key, user_id uuid references auth.users (id) on delete cascade, updated_at timestamptz, refreshed_at timestamp);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
@@ -51,3 +52,5 @@ check who-comes-back '3|1|2|1'
 check where-people-stop $'two|3|3|1|2|1\none|2|2|2|0|1'
 check reports '*|idea|hi|\[\]|a@example.com'
 echo "query tests passed"
+sql < "$here/tests/retention.sql"
+echo "retention tests passed"
