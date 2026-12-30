@@ -159,5 +159,23 @@
   "by": "AI",
   "what": "teacher: 5 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
   "approved": "2026-12-30"
+ },
+ "5.5": {
+  "fingerprint": "4fb03bd4bd5c43e1",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 0 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none"
+ },
+ "5.6": {
+  "fingerprint": "d5f1b098515d31d2",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 1 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none"
+ },
+ "5.7": {
+  "fingerprint": "8033dee6229cdeba",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 2 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
  }
 }
