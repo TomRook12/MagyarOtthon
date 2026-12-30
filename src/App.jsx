@@ -3768,6 +3768,32 @@ function ReportSheet({place,statsApi,onClose}){
 }
 
 // ─── APP ──────────────────────────────────────────────────────────────────
+// ── The phone's Back button. `depth` is how many screens deep the app is; the browser's history is kept to the same
+// number of entries, so Back always has one to use up before it leaves the app. `onBack(home)` goes up one screen, or
+// all the way when `home`. Entries are added as screens open, never while going back: Chrome skips those added without a tap.
+function useBackButton(depth,onBack){
+  const at=useRef(null);   // the entry the browser is on, or on its way to
+  if(at.current===null)at.current=window.history.state?.depth||0;   // above 0 after a reload in the middle of a lesson
+  useEffect(()=>{
+    window.history.scrollRestoration="manual";
+    const by=depth-at.current;
+    if(by<0)window.history.go(by);
+    for(let d=at.current+1;d<=depth;d++)window.history.pushState({depth:d},"");
+    at.current=depth;
+  },[depth]);
+  useEffect(()=>{
+    const pop=e=>{
+      const to=e.state?.depth||0;
+      if(to===at.current)return;   // our own history.go, from an arrow or ✕ in the app
+      if(to>at.current){window.history.go(at.current-to);return;}   // Forward: that screen is gone, so stay here
+      at.current=to;
+      onBack(to===0);
+    };
+    window.addEventListener("popstate",pop);
+    return()=>window.removeEventListener("popstate",pop);
+  });
+}
+
 export default function App(){
   const [screen,setScreen]=useState("tab");
   const [tab,setTab]=useState("home");   // the tab on show, and where lessons and Settings go back to
@@ -3828,6 +3854,16 @@ export default function App(){
     setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);
   }
   function openPractice(){setTrackId("bath-time");setScreen("track");}
+
+  // The screen each one goes back to, for the phone's Back button. Anything not listed goes back to the tab it was opened from.
+  const parent={soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track"}[screen]||"tab";
+  const depth=(screen==="tab"?0:parent==="tab"?1:2)+(reportPlace?1:0);
+  useBackButton(depth,home=>{
+    if(reportPlace){setReportPlace(null);if(!home)return;}
+    if(home||parent==="tab")backToTab();
+    else if(parent==="track")backToTrack();
+    else setScreen(parent);
+  });
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
