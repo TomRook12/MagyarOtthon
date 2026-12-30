@@ -100,8 +100,12 @@ The secret key never goes in the repo or the app.
 
 ### Syncing
 
-A new key, `magyar-otthon-account-v1`, holds whose progress this is, the last `version` seen, whether anything has
-changed since, and a copy of the progress both sides last agreed on. `STORAGE_KEY` and the shape of `stats` do not change.
+`stats.sync` holds whose progress this is, the last `version` seen, and a copy of the progress both sides last agreed on.
+It sits inside the saved progress, not under its own key, so a crash or a second open tab cannot leave the two out of
+step. It never leaves the phone. `STORAGE_KEY` does not change.
+
+`settings` and `lastActiveLessonId` are backed up, but a difference in them does not start a sync. Otherwise two phones
+with different settings would overwrite each other for ever.
 
 Sync runs when the app opens, when the phone comes back online, shortly after progress changes, and when the app is hidden.
 
@@ -158,6 +162,13 @@ People who never sign in are not counted, so these numbers describe keen users, 
 | `src/App.jsx` | Account card, sign-in screen, privacy notice, Send button, hooks into `useStats()` and Step players |
 | `supabase/` | Migrations, the account deletion function and queries |
 
+**Turning it on.** Accounts show only in a build that names a Supabase project. `npm run build -- --mode accounts-test`
+uses the test project (`.env.accounts-test`). An ordinary build, which is what merging to `main` deploys, shows no
+Account card and leaves the library out. Going live means giving the deployed build the live project's address and key.
+
+**Size, measured 2026-12-30.** The library is a separate file of 62 kB compressed, only in builds with accounts. The
+app's own file grows by about 2 kB. The service worker keeps the library with the rest of the app on the first visit.
+
 **The dependency:** `@supabase/supabase-js`. The alternative is plain `fetch` calls, which avoids a dependency but means
 writing our own session renewal, where a mistake signs people out or loses a sync. Recommended: take the dependency, load
 it separately, and measure what it adds to the first download.
@@ -198,8 +209,8 @@ The service worker needs no change: it already ignores requests to other address
 
 **Part 2: progress**
 - [x] Merge rules, with tests for each row of the table and for merging twice
-- [ ] Sign-in screen and Account card, including the different-account question
-- [ ] Sync, with its "last backed up" line
+- [x] Sign-in screen and Account card, including the different-account question
+- [x] Sync, with its "last backed up" line
 
 **Part 3: feedback and usage**
 - [ ] Send on the Report screen; Tom's own buttons only for Tom

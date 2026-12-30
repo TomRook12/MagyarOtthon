@@ -33,7 +33,7 @@ async function loadApp() {
   const src = fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8");
   const url = pathToFileURL(path.join(ROOT, "src/content/index.mjs")).href;
   // Every relative import above the banner (content and shared parts) is pointed at its real file.
-  const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react";$/m, "")
+  const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react(-dom)?";$/gm, "")
     .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "src", rel)).href)}`);
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";

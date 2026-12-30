@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Tests the progress merge rules in src/account/merge.mjs.   npm run test:account
+// Tests the progress merge rules and syncing in src/account/, with a pretend server.   npm run test:account
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mergeStats, forServer } from "../src/account/merge.mjs";
+import { mergeStats, forServer, needsSync } from "../src/account/merge.mjs";
+import { syncOnce, signedIn, signedOut, isSomeoneElses } from "../src/account/sync.mjs";
 
 const empty=()=>({lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{autoPlayAudio:true}});
 const st=o=>({...empty(),...o});
@@ -80,4 +81,128 @@ test("an empty or damaged copy loses nothing",()=>{
 });
 test("the unsent report never leaves the phone",()=>{
   assert.equal("report" in forServer(st({report:{text:"private"}})),false);
+});
+
+// ── Syncing, against a pretend server that behaves as the database does: a write must name the version it replaces.
+const U={id:"a",email:"a@example.com"};
+const makeServer=()=>{
+  const s={row:null,writes:0,down:false,loseReply:false,beforeWrite:null,
+    async read(){if(s.down)throw new Error("down");return s.row&&structuredClone(s.row);},
+    async write(data,version){
+      if(s.down)throw new Error("down");
+      const f=s.beforeWrite;s.beforeWrite=null;f?.();
+      if((s.row?.version??null)!==version)return null;
+      s.row={data:structuredClone(data),version:(version||0)+1};s.writes++;
+      if(s.loseReply){s.loseReply=false;throw new Error("lost");}
+      return s.row.version;
+    }};
+  return s;
+};
+const makePhone=stats=>{const p={stats,get:()=>p.stats,set:fn=>{p.stats=fn(p.stats);}};return p;};
+const clean=x=>({...empty(),...x});
+const sync=(phone,server,userId="a")=>syncOnce({phone,server,userId,clean,now:()=>1});
+const on=o=>makePhone(signedIn(st(o),U));
+const learn=(p,o)=>p.set(s=>({...s,...o(s)}));
+const seen=p=>{const{settings,lastActiveLessonId,...r}=forServer(p.stats);return r;};
+
+test("first sign-in uploads what is on the phone and changes none of it",async()=>{
+  const p=on({days:["2026-12-01"],words:{w:{box:1,due:"2026-12-02"}}}), s=makeServer(), before=forServer(p.stats);
+  assert.equal(await sync(p,s),"saved");
+  assert.deepEqual(forServer(p.stats),before);assert.deepEqual(s.row.data,before);assert.equal(p.stats.sync.at,1);
+  assert.equal("sync" in s.row.data,false);assert.equal("report" in s.row.data,false);
+});
+test("a second, empty phone gets everything, and causes no upload",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"],words:{w:{box:1,due:"2026-12-02"}}}), b=on({});
+  await sync(a,s);await sync(b,s);
+  assert.deepEqual(seen(b),seen(a));assert.equal(s.writes,1);
+});
+test("two phones used offline both end up with everything",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"]}), b=on({});
+  await sync(a,s);await sync(b,s);
+  learn(a,x=>({days:[...x.days,"2026-12-02"],wordLessons:{one:{runs:1,last:"2026-12-02"}}}));
+  learn(b,x=>({days:[...x.days,"2026-12-03"],wordLessons:{two:{runs:1,last:"2026-12-03"}}}));
+  await sync(a,s);await sync(b,s);await sync(a,s);
+  assert.deepEqual(seen(a),seen(b));assert.deepEqual(a.stats.days,["2026-12-01","2026-12-02","2026-12-03"]);
+  assert.deepEqual(Object.keys(a.stats.wordLessons).sort(),["one","two"]);
+});
+test("phones with different settings keep them and do not take turns uploading",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"]}), b=on({settings:{autoPlayAudio:false},lastActiveLessonId:4});
+  for(let i=0;i<4;i++){await sync(a,s);await sync(b,s);}
+  assert.equal(s.writes,1);assert.equal(a.stats.settings.autoPlayAudio,true);assert.equal(b.stats.settings.autoPlayAudio,false);
+});
+test("a part this version does not know follows whoever changed it, and settles",async()=>{
+  const s=makeServer(), a=on({future:1,days:["2026-12-01"]}), b=on({});
+  await sync(a,s);await sync(b,s);learn(b,()=>({future:2}));
+  for(let i=0;i<4;i++){await sync(b,s);await sync(a,s);}
+  assert.equal(a.stats.future,2);assert.equal(s.writes,2);
+});
+test("another phone saving in between is joined, not overwritten",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"]});
+  await sync(a,s);learn(a,()=>({days:["2026-12-01","2026-12-02"]}));
+  s.beforeWrite=()=>{s.row={version:s.row.version+1,data:{...s.row.data,days:["2026-12-01","2026-12-09"]}};};
+  assert.equal(await sync(a,s),"saved");
+  assert.deepEqual(s.row.data.days,["2026-12-01","2026-12-02","2026-12-09"]);
+});
+test("an answer given during a sync is kept, and still counts as not backed up",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"]});
+  s.beforeWrite=()=>learn(a,()=>({words:{late:{box:1,due:"2026-12-05"}}}));
+  await sync(a,s);
+  assert.ok(a.stats.words.late);assert.equal(needsSync(a.stats,a.stats.sync.base),true);
+  await sync(a,s);assert.ok(s.row.data.words.late);
+});
+test("no connection leaves the phone as it was; a lost reply does no harm",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"]});
+  s.down=true;const before=structuredClone(a.stats);
+  await assert.rejects(sync(a,s));assert.deepEqual(a.stats,before);
+  s.down=false;s.loseReply=true;await assert.rejects(sync(a,s));
+  assert.equal(await sync(a,s),"saved");assert.equal(s.writes,1);assert.deepEqual(a.stats.days,["2026-12-01"]);
+});
+test("a server restored from an old backup does not undo the phone",async()=>{
+  const s=makeServer(), a=on({words:{w:{box:1,due:"2026-12-02"}},days:["2026-12-01"]});
+  await sync(a,s);const old=structuredClone(s.row);
+  learn(a,()=>({days:["2026-12-01","2026-12-02"]}));await sync(a,s);
+  s.row=old;await sync(a,s);assert.deepEqual(s.row.data.days,["2026-12-01","2026-12-02"]);
+  s.row=null;await sync(a,s);assert.deepEqual(s.row.data.days,["2026-12-01","2026-12-02"]);
+});
+test("signing out during a sync stops it",async()=>{
+  const s=makeServer(), a=on({days:["2026-12-01"]});
+  s.beforeWrite=()=>a.set(signedOut);
+  assert.equal(await sync(a,s),"stopped");assert.equal(a.stats.sync.signedIn,false);assert.deepEqual(a.stats.days,["2026-12-01"]);
+});
+test("a different account on the same phone has to choose",async()=>{
+  const B={id:"b",email:"b@example.com"}, a=on({days:["2026-12-01"]});a.set(signedOut);
+  assert.equal(isSomeoneElses(a.stats,"a"),false);assert.equal(isSomeoneElses(a.stats,"b"),true);
+  assert.equal(isSomeoneElses(st({days:["2026-12-01"]}),"b"),false);   // never signed in: it is simply theirs
+  const s=makeServer();s.row={version:3,data:st({days:["2026-12-20"]})};
+  const own=makePhone(signedIn(a.stats,B,{choice:"account",blank:empty()}));await sync(own,s,"b");
+  assert.deepEqual(own.stats.days,["2026-12-20"]);assert.deepEqual(s.row.data.days,["2026-12-20"]);
+  const add=makePhone(signedIn(a.stats,B,{choice:"add",blank:empty()}));await sync(add,s,"b");
+  assert.deepEqual(s.row.data.days,["2026-12-01","2026-12-20"]);
+});
+test("signing in again on the same account carries on from the last sync",async()=>{
+  const s=makeServer(), a=on({words:{w:{box:1,due:"2026-12-02"}}});await sync(a,s);
+  a.set(signedOut);learn(a,()=>({words:{w:{box:2,due:"2026-12-05"}}}));
+  a.set(x=>signedIn(x,U));await sync(a,s);
+  assert.deepEqual(s.row.data.words.w,{box:2,due:"2026-12-05"});
+});
+test("300 random mixes of learning, syncing and lost connections lose nothing and settle",async()=>{
+  let seed=7;const rnd=n=>{seed=(seed*1664525+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
+  for(let run=0;run<300;run++){
+    const s=makeServer(), phones=[on({}),on({}),on({})], days=new Set(), steps={};
+    for(let i=0;i<25;i++){
+      const p=phones[rnd(3)];
+      if(rnd(2)){
+        const d=`2026-12-${String(1+rnd(28)).padStart(2,"0")}`, k="s"+rnd(5);days.add(d);
+        learn(p,x=>{const runs=(x.wordLessons[k]?.runs||0)+1;steps[k]=Math.max(steps[k]||0,runs);
+          return{days:x.days.includes(d)?x.days:[...x.days,d],wordLessons:{...x.wordLessons,[k]:{runs,last:d}}};});
+      }else{s.down=!rnd(4);s.loseReply=!rnd(5);await sync(p,s).catch(()=>{});s.down=s.loseReply=false;}
+    }
+    for(let i=0;i<2;i++)for(const p of phones)await sync(p,s);
+    const writes=s.writes;for(const p of phones)await sync(p,s);
+    assert.equal(s.writes,writes);
+    for(const p of phones){
+      assert.deepEqual(p.stats.days.slice().sort(),[...days].sort());
+      for(const k in steps)assert.ok(p.stats.wordLessons[k].runs>=steps[k]);
+    }
+  }
 });

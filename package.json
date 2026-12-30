@@ -13,6 +13,7 @@
     "test:db": "bash supabase/tests/run.sh"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },

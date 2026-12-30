@@ -1,5 +1,8 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { flushSync } from "react-dom";
 import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, STAGES, LEVELS } from "./content/index.mjs";
+import { syncOnce, signedIn, signedOut, isSomeoneElses } from "./account/sync.mjs";
+import { needsSync } from "./account/merge.mjs";
 import { PEOPLE } from "./shared/people.mjs";
 import { PICTURES } from "./shared/pictures.mjs";
 import { endingOf } from "./shared/endings.mjs";
@@ -909,26 +912,30 @@ function reportLinks(report){
 const STORAGE_KEY="magyar-otthon-stats-v3";
 const DEFAULT_SETTINGS={autoPlayAudio:true,speakingCoach:true};
 function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{...DEFAULT_SETTINGS}};}
+// Makes a saved copy safe to use, whether it came from this phone or the server.
+// Merges over defaults so objects saved before `settings` existed still load.
+function cleanStats(saved){
+  const base=defaultStats(), p=saved&&typeof saved==="object"?{...saved}:{};
+  // A damaged part falls back to empty on its own, so the rest of the progress is kept.
+  for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","sentences","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
+  p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
+  for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
+  if(typeof p.sync!=="object"||Array.isArray(p.sync))delete p.sync;
+  if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
+  return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};
+}
 function loadStats(){
-  const base=defaultStats();
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    // Merge over defaults so objects saved before `settings` existed still load.
-    if(raw){const p=JSON.parse(raw)||{};
-      // A damaged part falls back to empty on its own, so the rest of the progress is kept.
-      for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","sentences","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
-      p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
-      for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
-      if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
-      return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};}
-  }catch(e){}
-  return base;
+  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)return cleanStats(JSON.parse(raw));}catch(e){}
+  return defaultStats();
 }
 function saveStats(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}catch(e){}}
 
 function useStats(){
   const [stats,setStats]=useState(()=>loadStats());
   useEffect(()=>{saveStats(stats);},[stats]);
+  // For syncing, which works outside a render: read the live stats, and change them at once.
+  const live=useRef(stats);live.current=stats;
+  const phone=useRef({get:()=>live.current,set:fn=>flushSync(()=>setStats(fn))}).current;
 
   const recordPhrase=useCallback((hu,correct)=>{
     const today=new Date().toISOString().slice(0,10);
@@ -1032,7 +1039,101 @@ function useStats(){
     return phrases.filter(p=>{const sc=stats.phraseScores[p.hu];return sc&&sc.wrong>0&&sc.wrong>=sc.right;});
   },[stats]);
 
-  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,markSentence,finishStep,finishWordLesson,finishPractice};
+  return{stats,phone,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,markSentence,finishStep,finishWordLesson,finishPractice};
+}
+
+// ─── ACCOUNT HOOK ─────────────────────────────────────────────────────────
+// Optional sign-in and backup (docs/specs/accounts-and-sync.md). The rules are in src/account/; this decides when to
+// sync and what to say. Accounts are off unless the build names a Supabase project, and nothing is loaded or
+// contacted until someone signs in.
+const accountsOn=()=>!!import.meta.env.VITE_SUPABASE_URL;
+const accountClient=()=>import.meta.env.VITE_SUPABASE_URL?import("./account/client.mjs"):null;   // left out of a build with no accounts
+const SYNC_WAIT_MS=5000;           // after a change, so one lesson is a few uploads and not a hundred
+const CODE_WAIT_MS=60*60*1000;     // how long a sent code is worth asking for
+const ACCOUNT_ERRORS={
+  offline:"Can't reach the server. Check your connection and try again.",
+  wait:"Too many tries. Wait a minute, then try again.",
+  notInvited:"That address can't sign in yet.",
+  badCode:"That code didn't work. Check it, or send a new one.",
+  badEmail:"That doesn't look like an email address.",
+  other:"Something went wrong. Try again in a minute.",
+};
+// `state` is what the last sync came to: null (not tried), "busy", "saved", "waiting" (no connection) or "again"
+// (sign in again). `other` is a signed-in person whose account is not the one this phone's progress belongs to.
+function useAccount({stats,phone}){
+  const [state,setState]=useState(null);
+  const [other,setOther]=useState(null);
+  const running=useRef(null), again=useRef(false);
+  const on=accountsOn()&&!!stats.sync?.signedIn;
+
+  const sync=useCallback(()=>{
+    if(!phone.get().sync?.signedIn)return Promise.resolve();
+    // One at a time. A change made during a sync gets its own turn afterwards.
+    if(running.current){again.current=true;return running.current;}
+    setState("busy");
+    running.current=(async()=>{
+      try{
+        do{
+          again.current=false;
+          const c=await accountClient(), user=await c.currentUser();
+          const {userId,signedIn:wanted}=phone.get().sync||{};
+          if(!wanted){setState(null);return;}
+          if(!user||user.id!==userId){setState("again");return;}
+          const r=await syncOnce({phone,server:c.serverFor(userId),userId,clean:cleanStats});
+          setState(r==="saved"?"saved":r==="stopped"?null:"waiting");
+        }while(again.current);
+      }catch(e){setState(e.reason==="signedOut"?"again":"waiting");}
+    })().finally(()=>{running.current=null;});
+    return running.current;
+  },[phone]);
+
+  // When the app opens, comes back to the front, is put away, or gets its connection back.
+  useEffect(()=>{
+    if(!on)return;
+    sync();
+    const seen=()=>{const s=phone.get();if(document.visibilityState==="visible"||needsSync(s,s.sync?.base))sync();};
+    window.addEventListener("online",sync);document.addEventListener("visibilitychange",seen);
+    return()=>{window.removeEventListener("online",sync);document.removeEventListener("visibilitychange",seen);};
+  },[on,sync,phone]);
+  // Shortly after progress changes.
+  const dirty=on&&needsSync(stats,stats.sync?.base);
+  useEffect(()=>{if(!dirty)return;const t=setTimeout(sync,SYNC_WAIT_MS);return()=>clearTimeout(t);},[dirty,stats,sync]);
+
+  const sendCode=useCallback(async email=>{
+    await (await accountClient()).sendCode(email);
+    // Kept in case the phone closes the app while the person is reading their email.
+    phone.set(s=>({...s,sync:{...s.sync,pending:{email,at:Date.now()}}}));
+  },[phone]);
+  const cancelCode=useCallback(()=>phone.set(s=>({...s,sync:s.sync?.userId?{...s.sync,pending:undefined}:undefined})),[phone]);
+  const join=useCallback((user,choice)=>{
+    setOther(null);
+    phone.set(s=>signedIn(s,user,{choice,blank:defaultStats()}));
+    return sync();
+  },[phone,sync]);
+  const checkCode=useCallback(async(email,code)=>{
+    const user=await (await accountClient()).checkCode(email,code);
+    if(isSomeoneElses(phone.get(),user.id))setOther(user);
+    else join(user);
+  },[phone,join]);
+  const signOut=useCallback(async()=>{
+    setOther(null);setState(null);
+    phone.set(signedOut);
+    await (await accountClient()).signOut();
+  },[phone]);
+
+  const p=stats.sync?.pending;
+  return{on,state,dirty,other,email:on?stats.sync.email:null,at:stats.sync?.at||null,
+    pending:p&&Date.now()-p.at<CODE_WAIT_MS?p.email:null,
+    sync,sendCode,cancelCode,checkCode,join,signOut};
+}
+// "Backed up today at 14:05", for Settings.
+function backupLine({state,dirty,at}){
+  if(state==="again")return "Sign in again to carry on backing up.";
+  if(state==="busy")return "Backing up…";
+  if(!at)return state==="waiting"?"Not backed up yet. It will try again when you're online.":"Not backed up yet.";
+  const d=new Date(at), day=localDate(d)===localDate()?"today":d.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+  const when=`Backed up ${day} at ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}.`;
+  return dirty||state==="waiting"?`${when} Anything newer is waiting for a connection.`:when;
 }
 
 // ─── QUESTION GENERATORS ──────────────────────────────────────────────────
@@ -3603,7 +3704,74 @@ function BandReview({trackId,band,statsApi,huVoiceAvail,onDone,onReport,placeRef
   </div>;
 }
 
-function SettingsScreen({statsApi,huVoiceAvail,onBack,onReport}){
+// Signing in, and what a signed-in person sees. Three screens in one: email, code, and account.
+function AccountScreen({account,statsApi,onBack}){
+  const [email,setEmail]=useState(account.pending||"");
+  const [adult,setAdult]=useState(false);
+  const [code,setCode]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [note,setNote]=useState("");
+  const small={fontSize:14,color:C.sub,lineHeight:1.5};
+  const field={width:"100%",boxSizing:"border-box",minHeight:52,padding:"10px 14px",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontFamily:"inherit"};
+  const label={display:"block",fontSize:15,fontWeight:700,marginBottom:6};
+  const run=async(job,done="")=>{
+    setBusy(true);setNote("");
+    try{await job();setNote(done);}catch(e){setNote(ACCOUNT_ERRORS[e.reason]||ACCOUNT_ERRORS.other);}
+    setBusy(false);
+  };
+  const send=to=>run(()=>account.sendCode(to),"Code sent.");
+  const okEmail=/^\S+@\S+\.\S+$/.test(email.trim()), okCode=/^\d{6,10}$/.test(code);
+  const again=account.state==="again";
+
+  let body;
+  if(account.other)body=<>
+    <h1 style={heading}>Whose progress is this?</h1>
+    <p style={small}>The progress on this phone belongs to a different account. You've signed in as <b style={{color:C.text}}>{account.other.email}</b>.</p>
+    <button style={bigBtn("primary")} onClick={()=>account.join(account.other,"account")}>Use my account's progress</button>
+    <p style={small}>Replaces what is on this phone.{needsSync(statsApi.stats,statsApi.stats.sync?.base)?" Some of it was never backed up, and would be lost.":" It is backed up in the other account."}</p>
+    <button style={bigBtn("card")} onClick={()=>account.join(account.other,"add")}>Add this phone's progress to my account</button>
+    <p style={small}>Joins the two together.</p>
+    <button style={bigBtn("card")} onClick={account.signOut}>Cancel and sign out</button>
+  </>;
+  else if(account.on&&!again)body=<>
+    <h1 style={heading}>You're signed in</h1>
+    <p style={{fontSize:16,overflowWrap:"anywhere"}}>{account.email}</p>
+    <p style={small} aria-live="polite">{backupLine(account)}</p>
+    <button disabled={account.state==="busy"} style={bigBtn("teal",account.state==="busy")} onClick={account.sync}>Back up now</button>
+    <button style={bigBtn("card")} onClick={account.signOut}>Sign out</button>
+    <p style={small}>Signing out leaves your progress on this phone. It stops being backed up until you sign in again.</p>
+  </>;
+  else if(account.pending)body=<form onSubmit={e=>{e.preventDefault();if(okCode&&!busy)run(()=>account.checkCode(account.pending,code));}} style={{display:"contents"}}>
+    <h1 style={heading}>Check your email</h1>
+    <p style={{...small,overflowWrap:"anywhere"}}>We sent a code to <b style={{color:C.text}}>{account.pending}</b>. It can take a minute, and may be in your junk folder.</p>
+    <div><label htmlFor="code" style={label}>Code</label>
+      <input id="code" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,10))} inputMode="numeric" autoComplete="one-time-code" style={{...field,fontSize:26,letterSpacing:6}}/></div>
+    <button type="submit" disabled={!okCode||busy} style={bigBtn("primary",!okCode||busy)}>Sign in</button>
+    <button type="button" disabled={busy} style={bigBtn("card",busy)} onClick={()=>send(account.pending)}>Send a new code</button>
+    <button type="button" disabled={busy} style={bigBtn("card",busy)} onClick={()=>{account.cancelCode();setCode("");setNote("");}}>Use a different email</button>
+  </form>;
+  else body=<form onSubmit={e=>{e.preventDefault();if(okEmail&&adult&&!busy)send(email.trim());}} style={{display:"contents"}}>
+    <h1 style={heading}>{again?"Sign in again":"Back up your progress"}</h1>
+    <p style={small}>{again?"This phone was signed out. Your progress is still here.":"Sign in to keep your progress safe and use it on another phone. You don't need an account: everything works without one."}</p>
+    <div style={{...small,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"12px 14px"}}>
+      <b style={{color:C.text}}>What we keep:</b> your email address, to sign you in, and your progress and settings, to back them up. We also look at progress to improve the app. Your voice recordings and unsent reports never leave this phone.
+    </div>
+    <div><label htmlFor="email" style={label}>Email address</label>
+      <input id="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" style={field}/></div>
+    <label style={{display:"flex",alignItems:"center",gap:12,minHeight:44,fontSize:16,cursor:"pointer"}}>
+      <input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)} style={{width:24,height:24,flexShrink:0,accentColor:C.teal}}/>I am 18 or over</label>
+    <button type="submit" disabled={!okEmail||!adult||busy} style={bigBtn("primary",!okEmail||!adult||busy)}>Email me a code</button>
+  </form>;
+  return <div>
+    <Header title="Account" onBack={onBack}/>
+    <div style={{padding:"18px 16px 80px",display:"flex",flexDirection:"column",gap:14}}>
+      {body}
+      <div aria-live="polite" style={{fontSize:15,fontWeight:700,minHeight:22}}>{note}</div>
+    </div>
+  </div>;
+}
+
+function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount}){
   const {stats,setSetting}=statsApi;
   const on=stats.settings.autoPlayAudio;
   const coachOn=stats.settings.speakingCoach!==false;
@@ -3636,6 +3804,10 @@ function SettingsScreen({statsApi,huVoiceAvail,onBack,onReport}){
           {huVoiceAvail===null?"Checking…":huVoiceAvail?"Available on this device.":"Not available on this device — listening questions are replaced with written ones."}
         </div>
       </div>
+      {accountsOn()&&<button onClick={onAccount} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,fontFamily:"inherit",cursor:"pointer"}}>
+        <div style={{fontSize:15,fontWeight:700,color:C.text}}>Account</div>
+        <div style={{fontSize:12,color:account.state==="again"?C.amber:C.sub,marginTop:2,lineHeight:1.45,overflowWrap:"anywhere"}}>{account.on?`${account.email}. ${backupLine(account)}`:"Sign in to back up your progress and use it on another phone."}</div>
+      </button>}
       <button onClick={onReport} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,minHeight:44,cursor:"pointer",fontFamily:"inherit",color:C.text}}>
         <div style={{fontSize:15,fontWeight:700,color:C.text}}>Report a problem or an idea</div>
         <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>{stats.report?"You have a report saved on this phone.":"Every lesson has a Report button too. It notes where you were."}</div>
@@ -3789,6 +3961,7 @@ export default function App(){
   const [reportPlace,setReportPlace]=useState(null);   // what was on screen when Report was tapped; null = closed
   const quizPlace=useRef(null);   // the question on screen, kept up to date by QuizEngine
   const statsApi=useStats();
+  const account=useAccount(statsApi);
   const huVoiceAvail=useHuVoiceAvailable();
   // Keeps the sound of this Stage and the next on the phone (ADR 0013). Asked again whenever the phone comes back online.
   const next=nextStep(statsApi.stats), stageAt=next?STAGES.findIndex(x=>x.levels.includes(next.level)):STAGES.length-1;
@@ -3841,7 +4014,8 @@ export default function App(){
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
     {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToTab} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
     {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen(practiceFrom)} onExit={()=>setScreen(practiceFrom)} onReport={setReportPlace}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} account={account} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])} onAccount={()=>setScreen("account")}/>}
+    {screen==="account"&&<AccountScreen account={account} statsApi={statsApi} onBack={()=>setScreen("settings")}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToTab}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}
       onReport={()=>setReportPlace([`Band Review: ${reviewBand.trackId}, ${reviewBand.band}`,...(quizPlace.current?[quizPlace.current]:[])])}/>}

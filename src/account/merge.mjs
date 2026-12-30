@@ -65,13 +65,29 @@ const MAPS={
   words:joinSchedule,lines:joinSchedule,sentences:later,
 };
 
+// What stays on this phone. `sync` is the record of the last sync, and the report being written can hold private text.
+const PHONE_ONLY=["report","sync"];
+// These differ between phones on purpose. They are backed up, but a difference is not a reason to sync:
+// two phones would otherwise take turns overwriting each other for ever.
+const PHONE_FIRST=["settings","lastActiveLessonId"];
+
 export function mergeStats(mine,theirs,base=null){
-  const was=obj(base);
-  const out={...obj(theirs),...obj(mine)};   // keeps any part this version of the app does not know
-  for(const k in MAPS)out[k]=joinMap(obj(mine?.[k]),obj(theirs?.[k]),obj(was[k]),MAPS[k]);
-  out.days=union(mine?.days,theirs?.days);
+  const [m,t,was]=[obj(mine),obj(theirs),obj(base)];
+  const out={...m};
+  for(const k in t){
+    if(k in MAPS||k==="days"||PHONE_ONLY.includes(k))continue;
+    // A part this version of the app does not know is kept, and follows whichever side changed it.
+    if(m[k]===undefined||(!PHONE_FIRST.includes(k)&&base&&same(m[k],was[k])))out[k]=t[k];
+  }
+  for(const k in MAPS)out[k]=joinMap(obj(m[k]),obj(t[k]),obj(was[k]),MAPS[k]);
+  out.days=union(m.days,t.days);
   return out;
 }
 
-// What may leave the phone. The report being written can hold private text, so it stays.
-export function forServer(stats){const{report,...rest}=stats;return rest;}
+const without=(stats,keys)=>JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(obj(stats)).filter(([k])=>!keys.includes(k)))));
+// What may leave the phone.
+export const forServer=stats=>without(stats,PHONE_ONLY);
+// Is there anything here that the server has not got? `base` is what both sides last agreed on.
+export const needsSync=(stats,base)=>!base||!same(without(stats,[...PHONE_ONLY,...PHONE_FIRST]),without(base,PHONE_FIRST));
+// Has anything been learned on this phone at all?
+export const hasProgress=stats=>[...Object.keys(MAPS),"days"].some(k=>Object.keys(stats?.[k]||{}).length>0);

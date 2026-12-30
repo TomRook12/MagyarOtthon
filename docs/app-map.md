@@ -388,6 +388,8 @@ Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
 
+  sync: undefined,  // only once someone has used Account: { userId, email, signedIn, version, base, at, pending }. See src/account/sync.mjs. Never uploaded
+
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 
   settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. speakingCoach: "Record yourself" in Your turn; old data without it loads as true

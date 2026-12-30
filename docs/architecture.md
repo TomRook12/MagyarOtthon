@@ -3,8 +3,8 @@
 ## Overview
 
 A static React app, built with Vite and served from GitHub Pages at
-`https://tomrook.co.uk/MagyarOtthon`. There is no server, no accounts and no sync. All progress
-is in the phone's `localStorage`.
+`https://tomrook.co.uk/MagyarOtthon`. All progress is in the phone's `localStorage`. Optional
+accounts that back it up are being built and are hidden in ordinary builds (see Accounts).
 
 ## Files
 
@@ -48,6 +48,17 @@ banner. Nothing below that banner may be needed at import time. New course conte
   `days` lists the dates practised, for the week strip only.
 - `STORAGE_KEY` stays `magyar-otthon-stats-v3`. The new keys merge over the defaults (ADR 0010).
 - `loadStats()` merges the stored object over the defaults, so new keys need no version bump.
+
+## Accounts
+
+Hidden unless the build names a Supabase project (`npm run build -- --mode accounts-test`). Design:
+`docs/specs/accounts-and-sync.md`.
+
+- `useAccount()` in `App.jsx` decides when to sync and what to say. `AccountScreen` is sign-in and the signed-in view.
+- `src/account/sync.mjs` runs one sync; `merge.mjs` joins two copies of progress. Both are pure and tested in node.
+- `src/account/client.mjs` is the only file that calls Supabase. It is loaded when someone signs in. The library keeps the
+  session itself, under `magyar-otthon-auth`.
+- The phone keeps the main copy. `stats.sync` records what was last agreed with the server.
 
 ## Word practice
 
