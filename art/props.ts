@@ -310,7 +310,8 @@ export const trousersHeld = (k: Kit, tx: number, top: number) => {
     box(T([[-58, 22], [-60, 176], [-12, 180], [0, 60], [16, 184], [64, 180], [58, 22]]), 1.8, false);
 };
 
-// A foot in a big striped sock, sticking out from under something. (x, y): the top of the ankle.
+// A foot in a striped sock, side on, sticking out from under something. (x, y): the top of the ankle. 196 long at s = 1, far larger than
+// life: give it s = 0.5 beside the child, whose head is 125 wide.
 export const sockFoot = (k: Kit, x = 322, y = 816, s = 1) => at(k, 322, 816, x, y, s, () => {
   const { S, L, clip } = k;
     const o: P[] = sm([[290, 817], [354, 815], [358, 865], [400, 885], [452, 899], [484, 923], [482, 951], [436, 959], [330, 955], [298, 931], [288, 885]]);

@@ -31,6 +31,7 @@ Home already calls the same due lines "Daily practice", so the word is **Practic
       name the scene twice.
 - [x] Problem reports name the step "Practice" too.
 - [x] Home's "Practice lesson" card is called "Repeat a lesson".
+- [x] The button at the end of a scene says "Repeat", not "Play again", to match (Tom, 2026-12-30).
 - [x] No extra tap, and no scrolling on a 375 × 620 screen, before or after "Show me".
 
 ### Out of scope
@@ -64,6 +65,8 @@ introduction, but adds a tap to almost every scene, and the bath picture that fo
 - [x] Add `label` to `LessonFrame` and `SayCheck`
 - [x] Add `PracticeLabel` and pass it from `MomentPlayer`
 - [x] Rename the Home card and the step in problem reports
+- [x] Rename the end-of-scene button
+- [x] Fix `scripts/screens.mjs`, which had not found Home since the bottom tabs were added
 - [x] Check with one line due, two lines due, and a line from the same scene, at 375 × 620 and 390 × 760
 - [x] Check the longest scene titles still fit
 - [x] Compare all other screens with `scripts/screens.mjs`: only Home should change

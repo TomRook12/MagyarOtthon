@@ -2498,6 +2498,7 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
     <TileAnswer tiles={step.tiles} n={want.length} placed={placed} done={!!res}
       onTap={i=>{if(!full)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
     <Result res={res} note={phrase.pr}>{phrase.hu}</Result>
+    {res&&phrase.note&&<div style={{fontSize:16,color:C.text,lineHeight:1.35,textAlign:"center",paddingBottom:6}}>{phrase.note}</div>}
   </LessonFrame>;
 }
 function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
@@ -3441,10 +3442,10 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
   const total=sceneEndings(moment).length, found=foundEndings(stats,moment).length;
   const next=nextStep(stats);
   const lvl=levelOf("m",moment.id);
-  // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Play again.
+  // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Repeat.
   const row=[
     next&&<button key="done" onClick={settled(onDone)} style={{...bigBtn("card"),flex:1}}>{BUTTON.done}</button>,
-    found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Play again</button>,
+    found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Repeat</button>,
   ].filter(Boolean);
 
   return <LessonFrame ctx={{onExit:onDone,onReport,filled:6}}

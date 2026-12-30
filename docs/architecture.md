@@ -60,7 +60,7 @@ banner. Nothing below that banner may be needed at import time. New course conte
 
 `MomentPlayer` runs one `MOMENTS[]` entry through its steps: Practice (when lines are due), Scene,
 Meet, Build, Your turn, Twist and Tonight. The design is in `docs/specs/say-it-tonight-bath.md`.
-After Tonight comes `SceneFinished`: what moved up, any new Ending, then Done, Play again or the next Step.
+After Tonight comes `SceneFinished`: what moved up, any new Ending, then Done, Repeat or the next Step.
 Reaching a Twist Ending saves it straight away (`recordEnding`), so closing the scene does not lose it.
 
 - The rules (queue, answers, schedule) are pure helpers under `// ── Moments:`, above `STYLES`, so

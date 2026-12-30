@@ -76,7 +76,7 @@ Endings not yet found show as "?". The app gives no hint how to reach them.
 - Endings found in this scene, such as "2 of 3 found"
 - The four lines with their levels. A line that moved up is marked; a "Nearly" says "Back tomorrow"
 - Times played, and days practised this week
-- **Done**, and **Play again** when endings are still missing
+- **Done**, and **Repeat** (first called "Play again") when endings are still missing
 - The time a scene becomes complete, the heading is "Scene complete" instead
 
 **Home**

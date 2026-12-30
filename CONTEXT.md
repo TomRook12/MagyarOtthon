@@ -163,7 +163,7 @@ The main experience is the Path, on the Lessons tab: Word lessons and Scenes, in
 | Sounds | Progress, its sounds link. Every sound, to look up again |
 | Word lesson | Start, or a tap on a word-lesson Step. Steps: meet and hear, pick, phrases, then finished |
 | Moment player | Start, or a tap on a Scene Step. Steps: Practice (up to two due lines, labelled as such), Scene, Meet, Build, Your turn, Twist, Tonight |
-| Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Play again, or the next Step |
+| Scene finished | After Tonight. Shows the Scene's learning levels and any new Ending; Done, Repeat, or the next Step |
 | Pattern | Start, or a tap on a Pattern Step. One new pattern, on known words |
 | Mix | Start, or a tap on a Mix Step. Known words and patterns in new sentences |
 | Chat | Start, or a tap on a Chat Step. The learner speaks; the reply decides what comes next; ends with Tonight |
