@@ -400,7 +400,7 @@ export const WORD_LESSONS=[
   { id:"hide-words", title:"Hide and seek words", sub:"For finding feet under curtains", words:["labad", "megvagy", "bujok", "talalsz"],
     phrases:[
       {id:"p-hide-words-1",hu:"Látom a lábad!",pr:"LÁ-tom o LÁ-bod",en:"I can see your foot!",clip:["hide", "see"]},
-      {id:"p-hide-words-2",hu:"Itt vagy!",pr:"itt vody",en:"There you are!"},
+      {id:"p-hide-words-2",hu:"Itt vagy!",pr:"itt vody",en:"There you are!",note:"Itt means here. Hungarian says \"you're here\", because they're right beside you."},
     ] },
 ];
 // ── Sounds: the first level ──

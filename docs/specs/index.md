@@ -33,6 +33,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
 | [accounts-and-sync](accounts-and-sync.md) | Draft | 0/13 | Optional sign-in that backs up progress and carries it between phones, with usage and feedback, on Supabase | Tom to approve it |
 | [closed-alpha](closed-alpha.md) | Draft | 0/13 | Let 5 to 10 invited families try the app, on its own domain behind an email allowlist, with no accounts or payments | Parked; accounts come first |
+| [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
