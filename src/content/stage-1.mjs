@@ -112,7 +112,7 @@ export const MOMENTS=[
     lines:[
       {id:"come",who:"parent",hu:"Gyere, menjünk haza!",pr:"DYE-re, MEN-nyünk HO-zo",en:"Come on, let's go home!",cue:"Time to go. Call them off the swing.",frame:"refuse",targets:["swing"],decoy:"egyszer"},
       {id:"last",who:"parent",hu:"Még egyszer, aztán megyünk!",pr:"még ETY-ser, OS-tán ME-dyünk",en:"One more go, then we're off!",cue:"They beg for another turn. Give in, but set a limit.",frame:"more",targets:["swing"],decoy:"haza"},
-      {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"They've lost their ball. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
+      {id:"ball",who:"parent",hu:"Itt a labda!",pr:"itt o LOB-do",en:"Here's the ball!",cue:"The ball has gone missing. You've spotted it.",frame:"ball",targets:["ball"],decoy:"haza"},
       {id:"hand",who:"parent",hu:"Fogd meg a kezem!",pr:"fogd meg o KE-zem",en:"Hold my hand!",cue:"Walking home now. Offer your hand.",frame:"hand",targets:["hand"],decoy:"labda"},
       {id:"wont",who:"child",hu:"Nem akarok hazamenni!",pr:"nem O-ko-rok HO-zo-men-ni",en:"I don't want to go home!"},
       {id:"where",who:"child",hu:"Hol a labda?",pr:"hol o LOB-do",en:"Where's the ball?"},
@@ -144,19 +144,19 @@ export const MOMENTS=[
     lines:[
       {id:"sit",who:"parent",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",cue:"They're draped over the wrong end of the table. Get them to their chair.",frame:"slump",targets:["chair"],decoy:"ceruzád"},
       {id:"where",who:"parent",hu:"Hol a ceruzád?",pr:"hol o TSE-ru-zád",en:"Where's your pencil?",cue:"They say they've no pencil. Ask where it is.",frame:"look",targets:["book"],decoy:"macska"},
-      {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"found",targets:["pencil"],decoy:"ide"},
+      {id:"found",who:"parent",hu:"Itt a ceruzád!",pr:"itt o TSE-ru-zád",en:"Here's your pencil!",cue:"You've found it. Hand it over.",frame:"give",targets:["pencil"],decoy:"ide"},
       {id:"cat",who:"parent",hu:"De szép cica!",pr:"de sép TSI-tso",en:"What a lovely cat!",cue:"No sums. A drawing instead. Admire it.",frame:"cat",targets:["cat"],decoy:"ceruzád"},
       {id:"tired",who:"child",hu:"Fáradt vagyok!",pr:"FÁ-rott VO-dyok",en:"I'm tired!"},
-      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!",noClip:true},
+      {id:"nopencil",who:"child",hu:"Nincs ceruzám!",pr:"ninch TSE-ru-zám",en:"I don't have a pencil!"},
       {id:"praise",who:"praise",hu:"Ügyes vagy!",pr:"Ü-dyesh vody",en:"Well done!"},
     ],
     scene:["sit","tired"],
     build:[
       {type:"make",line:"sit",frame:"slump"},
       {type:"which",line:"where",frame:"slump",after:"look"},
-      {type:"find",line:"found",frame:"found"},
+      {type:"find",line:"found",frame:"give"},
       {type:"make",line:"cat",frame:"found",after:"cat"},
-      {type:"which",line:"found",frame:"cat",after:"done"},
+      {type:"which",line:"found",frame:"look",after:"found"},
     ],
     twistIntro:"Next evening. Homework again.",
     twist:[
@@ -239,7 +239,7 @@ export const MOMENTS=[
     audio:"bed", hours:[[18,24],[0,5]],
     lines:[
       {id:"come",who:"parent",hu:"Gyere az ágyba!",pr:"DYE-re oz ÁDY-bo",en:"Come into bed!",cue:"Bedtime, and they have other plans. Call them over.",frame:"refuse",targets:["bed"],decoy:"maci"},
-      {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for their teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
+      {id:"teddy",who:"parent",hu:"Itt a maci!",pr:"itt o MO-tsi",en:"Here's the teddy!",cue:"They're hunting for the teddy. It's right there.",frame:"bounce",targets:["teddy"],decoy:"ágyba"},
       {id:"tuck",who:"parent",hu:"Takarózz be!",pr:"TO-ko-rózz be",en:"Tuck yourself in!",cue:"Teddy's in. Now the blanket.",frame:"teddy",targets:["blanket"],decoy:"maci"},
       {id:"night",who:"parent",hu:"Jó éjt!",pr:"yó éyt",en:"Goodnight!",cue:"Lights down. One last thing to say.",frame:"asleep",targets:["lamp"],decoy:"ágyba"},
       {id:"wont",who:"child",hu:"Nem vagyok fáradt!",pr:"nem VO-dyok FÁ-rott",en:"I'm not tired!"},
@@ -252,7 +252,7 @@ export const MOMENTS=[
       {type:"find",line:"teddy",frame:"bounce"},
       {type:"which",line:"tuck",frame:"teddy"},
       {type:"make",line:"night",frame:"tucked",after:"asleep"},
-      {type:"which",line:"come",frame:"bounce"},
+      {type:"which",line:"come",frame:"refuse"},
     ],
     twistIntro:"Next evening. Still wide awake.",
     twist:[
@@ -304,7 +304,7 @@ export const WORDS=[
   {id:"cipod",hu:"cipőd",pr:"TSI-pőd",en:"your shoes",pic:["out-door", "refuse", "shoes"]},
   {id:"kabatod",hu:"kabátod",pr:"KO-bá-tod",en:"your coat",pic:["out-door", "refuse", "coat"]},
   {id:"taskad",hu:"táskád",pr:"TÁSH-kád",en:"your bag",pic:["out-door", "refuse", "bag"]},
-  {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "found", "pencil"]},
+  {id:"ceruzad",hu:"ceruzád",pr:"TSE-ru-zád",en:"your pencil",pic:["homework", "give", "pencil"]},
   {id:"nadragod",hu:"nadrágod",pr:"NOD-rá-god",en:"your trousers",pic:["dress-up", "dressed", "trousers"]},
   {id:"zoknid",hu:"zoknid",pr:"ZOK-nid",en:"your sock"},
   {id:"oltozz",hu:"öltözz fel",pr:"ÖL-tözz fel",en:"get dressed"},
@@ -384,7 +384,7 @@ export const WORD_LESSONS=[
   { id:"homework-words", title:"Homework words", sub:"Sitting down is half of it", words:["ulj", "szep", "nincs", "ceruzam"],
     phrases:[
       {id:"p-homework-words-1",hu:"Gyere, ülj ide!",pr:"DYE-re, üy I-de",en:"Come and sit here!",clip:["homework", "sit"]},
-      {id:"p-homework-words-2",hu:"De szép maci!",pr:"de sép MO-tsi",en:"What a lovely teddy!"},
+      {id:"p-homework-words-3",hu:"Hol a ceruzám?",pr:"hol o TSE-ru-zám",en:"Where's my pencil?"},
     ] },
   { id:"i-and-you", title:"I and you", sub:"The ending says who it is", words:["en", "vagy", "vagyok", "latom", "most"],
     phrases:[

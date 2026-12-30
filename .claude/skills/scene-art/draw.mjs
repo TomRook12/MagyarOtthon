@@ -2,6 +2,7 @@
 // Draws the scene pictures from art/*.ts. Usage, from the repo root:
 //   node .claude/skills/scene-art/draw.mjs [scene ...]            check the types, draw, compare with what is shipped
 //   node .claude/skills/scene-art/draw.mjs --export [scene ...]   the same, then write public/art/<scene>/<frame>.webp
+//                                                                 and public/art/words/<word>.webp, the close-ups cut from them
 // A scene is a name like `dinner`, or `sheet` for art/sheet.webp. No name means every scene and the sheet.
 // Full-size frames, and <scene>-compare.png (shipped above, new below), land in the work folder it prints.
 // anidoodle stays outside the repo: it is fetched into the work folder (SCENE_ART_DIR), at one fixed commit.
@@ -10,6 +11,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, r
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { WORDS } from "../../../src/content/index.mjs";
+import { closeUp, PICTURES } from "../../../src/shared/pictures.mjs";
 
 const REPO = resolve(import.meta.dirname, "../../.."), ART = join(REPO, "art"), PUB = join(REPO, "public/art");
 const WORK = resolve(process.env.SCENE_ART_DIR ?? join(homedir(), ".cache/magyar-scene-art"));
@@ -49,14 +52,25 @@ rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true 
 const jobs = names.map((n) => {
   const file = n === "sheet" ? "propSheet" : `${n}Scene`, list = readFileSync(join(ART, `${file}.ts`), "utf8").match(/film\("[^"]*",\s*\[([^\]]*)\]/);
   if (!list) die(`art/${file}.ts: cannot read its list of frames`);
-  return { n, file, frames: [...list[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) };
+  const frames = [...list[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  // Words shown with a thing from this scene. A crop of the shipped frame would be blurry, so those frames are drawn BIG times larger too.
+  const words = WORDS.filter((w) => w.pic && PICTURES[w.pic[0]].art === n).map((w) => ({ id: w.id, f: w.pic[1], ...closeUp(PICTURES[w.pic[0]].spots[w.pic[2]]) }));
+  words.forEach((w) => { if (!frames.includes(w.f)) die(`Word ${w.id} wants the frame "${w.f}", which art/${file}.ts does not have`); });
+  return { n, file, frames, words };
 });
-const draw = (j) => new Promise((ok, no) => {
-  writeFileSync(join(STAGE, `src/hosts/page-${j.file}.ts`), `import { ${j.file} } from "../canvas-core/${j.file}";\nimport { mountFilm } from "./page";\nmountFilm(${j.file});\n`);
-  const p = spawn("node", ["tools/still.mjs", j.file, "--frames", j.frames.map((_, i) => i * 30).join(","), "--out", join(OUT, `${j.n}-{frame}.png`)], { cwd: STAGE }); let log = "";
+const BIG = 5, CLOSE = 800; // how much larger, and the side of a close-up in pixels
+const still = (j, frames, out, scale) => new Promise((ok, no) => {
+  const p = spawn("node", ["tools/still.mjs", j.file, "--frames", frames.join(","), "--scale", String(scale), "--out", out], { cwd: STAGE }); let log = "";
   p.stdout.on("data", (d) => (log += d)); p.stderr.on("data", (d) => (log += d));
-  p.on("close", (c) => { if (c) return no(new Error(`${j.n} failed to draw:\n${log.slice(-1500)}`)); j.frames.forEach((f, i) => renameSync(join(OUT, `${j.n}-${i * 30}.png`), join(OUT, `${j.n}.${f}.png`))); ok(); });
+  p.on("close", (c) => (c ? no(new Error(`${j.n} failed to draw:\n${log.slice(-1500)}`)) : ok()));
 });
+const draw = async (j) => {
+  writeFileSync(join(STAGE, `src/hosts/page-${j.file}.ts`), `import { ${j.file} } from "../canvas-core/${j.file}";\nimport { mountFilm } from "./page";\nmountFilm(${j.file});\n`);
+  await still(j, j.frames.map((_, i) => i * 30), join(OUT, `${j.n}-{frame}.png`), 1);
+  j.frames.forEach((f, i) => renameSync(join(OUT, `${j.n}-${i * 30}.png`), join(OUT, `${j.n}.${f}.png`)));
+  if (!j.words.length) return;
+  await still(j, [...new Set(j.words.map((w) => j.frames.indexOf(w.f) * 30))], join(OUT, `${j.n}-big-{frame}.png`), BIG);
+};
 const queue = [...jobs]; await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await draw(queue.shift()); })).catch((e) => die(e.message));
 
 // ── compare and export, in the browser, so no image library is needed ──
@@ -83,6 +97,16 @@ for (const j of jobs) {
   if (sheet) { save(join(OUT, "sheet.webp"), r.webp[0]); if (exporting) save(join(ART, "sheet.webp"), r.webp[0]); console.log(`sheet: ${exporting ? "art/sheet.webp written" : "drawn"}`); continue; }
   save(join(OUT, `${j.n}-compare.png`), r.cmp); console.log(`${j.n}: ${j.frames.map((f, i) => `${f} ${r.diff[i]}`).join(", ")}`);
   if (exporting) { mkdirSync(join(PUB, j.n), { recursive: true }); j.frames.forEach((f, i) => { if (r.diff[i] !== "same as shipped") save(join(PUB, j.n, `${f}.webp`), r.webp[i]); }); }
+}
+// ── the close-ups ──
+for (const j of jobs) for (const w of j.words) {
+  const src = url(join(OUT, `${j.n}-big-${j.frames.indexOf(w.f) * 30}.png`), "png");
+  const d = await page.evaluate(async ({ src, w, BIG, CLOSE }) => {
+    const i = new Image(); i.src = src; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = CLOSE;
+    const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i, w.x * BIG, w.y * BIG, w.side * BIG, w.side * BIG, 0, 0, CLOSE, CLOSE); return c.toDataURL("image/webp", 0.8);
+  }, { src, w, BIG, CLOSE });
+  save(join(OUT, `word.${w.id}.webp`), d); if (exporting) { mkdirSync(join(PUB, "words"), { recursive: true }); save(join(PUB, "words", `${w.id}.webp`), d); }
+  console.log(`word ${w.id}: ${exporting ? `public/art/words/${w.id}.webp written` : "drawn"}`);
 }
 await browser.close();
 console.log(`${exporting ? "Exported. " : ""}Full-size frames and before/after pictures: ${OUT}`);

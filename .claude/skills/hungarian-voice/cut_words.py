@@ -8,7 +8,9 @@ out at the longest pause, and keeps the first take that Whisper hears correctly 
 
 It overwrites the word's clip (public/audio/words/, or its Stage's folder) only when a take passes. A word can fail because Whisper spells it
 its own way (cica -> cicca, öltözz fel -> öltöz fel): read what it heard before deciding.
+Lines in the child's voice also need HUNGARIAN_CHILD_VOICE_DIR. Several runs may go side by side on different ids.
 """
+import os
 import sys
 import numpy as np
 import generate as g
@@ -42,24 +44,32 @@ def main():
     for p in app["SENTENCES"]:                       # a parent sentence that failed its check can be remade the same way
         if p.get("audio") and "clip" not in p:
             lines[p["id"]], folder[p["id"]] = p["hu"], p["audio"]
+    child, kid = set(), os.environ.get("HUNGARIAN_CHILD_VOICE_DIR")
+    kid = kid and g.Voice(kid, g.CHILD_LENGTH_SCALE, g.CHILD_PITCH_UP)
     for item in app["CHATS"] + app["STORIES"]:
         for l in item["lines"]:
-            if l["who"] == "parent":
-                lines[l["id"]], folder[l["id"]] = l["hu"], item["audio"]
+            lines[l["id"]], folder[l["id"]] = l["hu"], item["audio"]
+            if l["who"] == "child":
+                child.add(l["id"])
     intro = np.concatenate([g.ffmpeg_resample(voice.take("Ismételd utánam ezt a szót:", 1)[0], g.OUT_SR, 16000),
                             np.zeros(3200, np.float32)])
     for i in sys.argv[3:]:
-        tmp = g.DEFAULT_OUT / folder.get(i, g.WORDS_DIR_NAME) / ".try.mp3"
+        tmp = g.DEFAULT_OUT / folder.get(i, g.WORDS_DIR_NAME) / f".try-{i}.mp3"
         heard, done = [], False
-        for scale in (1.3, 1.45):
-            voice.length_scale = scale
+        if i in child and not kid:
+            print("FAIL", i, lines[i], "needs HUNGARIAN_CHILD_VOICE_DIR", flush=True)
+            continue
+        say = kid if i in child else voice
+        for scale in (g.CHILD_LENGTH_SCALE, g.CHILD_LENGTH_SCALE * 1.1) if i in child else (1.3, 1.45):
             for ns, nw in NOISE:
                 for lead in LEADS:
                     if done:
                         continue
                     cfg = g.SynthesisConfig(length_scale=scale, noise_scale=ns, noise_w_scale=nw)
-                    a = np.concatenate([c.audio_float_array for c in voice.piper.synthesize(
+                    a = np.concatenate([c.audio_float_array for c in say.piper.synthesize(
                         lead + lines[i].rstrip("!.") + ("" if lines[i].endswith("?") else "."), syn_config=cfg)]).astype(np.float32)
+                    if say.pitch_up != 1.0:
+                        a = g.ffmpeg_resample(a, int(round(g.OUT_SR * say.pitch_up)), g.OUT_SR)
                     cut = after_pause(a)
                     if cut is None:
                         continue

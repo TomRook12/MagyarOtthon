@@ -28,6 +28,7 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | `art/` | Source of the pictures and icon: shared people (`cast.ts`), shared props (`props.ts`), one file per scene. Use the `scene-art` skill to draw |
 | `art/sheet.webp` | Picture sheet of everything there is to reuse in a scene |
 | `public/art/<art>/` | Scene pictures, one `.webp` per frame (ADR 0008). Drawn with anidoodle as an authoring tool only |
+| `public/art/words/` | A close-up per word with a `pic`, drawn large from the same scenes. Written by the same command, never cropped by hand |
 | `public/audio/<audio>/` | Line clips, one `.mp3` per line. Made by the `hungarian-voice` skill |
 | `vite.config.js` | Build config; `base` must match GitHub Pages path |
 | `docs/architecture.md` | Deeper architecture notes |

@@ -209,7 +209,7 @@ spot is never inside another spot in the same picture.
 Stage 2 Pattern, Mix, Chat or Story (section C4). Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
 
 ```js
-// WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a crop of that picture.
+// WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a close-up of that picture, drawn as public/art/words/<id>.webp.
 // WORDS may also carry `also`, `unless`, `only`, `form` and `audio` (its clip folder; default words). See C4.
 { id:"kacsa", hu:"kacsa", pr:"KO-cho", en:"duck", pic:["bath-in","curious","duck"] },
 

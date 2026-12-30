@@ -1,2 +1,101 @@
 # Clips that failed their check on every try, as <folder>/<clip id>. The app says these with the phone's own voice.
 # To try one again: delete its line, run scripts/build-lessons.mjs, then the hungarian-voice skill with --new.
+s2/c-alszol-anya Alszol, anya?
+s2/c-ez-nem-a-zoknim Ez nem a zoknim!
+s2/c-hol-van-a-macim Hol van a macim?
+s2/c-itt-ulsz-anya Itt ülsz, anya?
+s2/c-itt-vannak-a-zoknik Itt vannak a zoknik!
+s2/c-nincs-zoknim Nincs zoknim!
+s2/c-szomjas-vagyok-adsz-vizet Szomjas vagyok! Adsz vizet?
+s2/c-tej-kell-aztan-alszom-az-agyon Tej kell! Aztán alszom az ágyon!
+s2/c-van-tiz-macim Van tíz macim!
+s2/holnap holnap
+s2/ot öt
+s2/p-ki-van-itt-a-cica Ki van itt? A cica!
+s2/p-megvagy-cica-mi-ez Megvagy, cica! Mi ez?
+s2/s2-adok-vizet-aztan-jo-ejt Adok vizet, aztán jó éjt!
+s2/s2-egy-keksz-aztan-az-agyba Egy keksz, aztán az ágyba!
+s2/s2-egy-ketto-csukd-be-a-szemed Egy, kettő, csukd be a szemed!
+s2/s2-hat-het-nyolc-kilenc-tiz Hat, hét, nyolc, kilenc, tíz!
+s2/s2-hat-zokni-van-itt Hat zokni van itt!
+s2/s2-hetkor-olvasok-aztan-jo-ejt Hétkor olvasok, aztán jó éjt!
+s2/s2-hol-vannak-a-zoknik Hol vannak a zoknik?
+s2/s2-holnap-mit-rajzolsz Holnap mit rajzolsz?
+s2/s2-itt-a-zoknim Itt a zoknim!
+s2/s2-kilenc-ora-jo-ejt Kilenc óra, jó éjt!
+s2/s2-megvan-a-maci-jo-ejt Megvan a maci, jó éjt!
+s2/s2-miert-nincs-zoknid Miért nincs zoknid?
+s2/s2-nem-kerek-hideg-vizet Nem kérek hideg vizet!
+s2/s2-van-ceruzad Van ceruzád?
+s2/ulsz ülsz
+s2/zoknik zoknik
+s2/zoknim zoknim
+s3/c-a-baratom-ma-merges-volt A barátom ma mérges volt!
+s3/c-a-macim-ma-az-ovodaban-volt A macim ma az óvodában volt!
+s3/c-a-takaron-alszik-nagyon-vizes A takarón alszik. Nagyon vizes!
+s3/c-csutortokon-esett-az-eso-es-egy-vizes-volt Csütörtökön esett az eső, és egy vizes volt!
+s3/c-delelott-a-taskamban-ult-nem-jatszott-nem-evett Délelőtt a táskámban ült. Nem játszott, nem evett.
+s3/c-itt-van-mar-megmostam Itt van! Már megmostam!
+s3/c-megittam-most-ehes-vagyok Megittam! Most éhes vagyok!
+s3/c-mert-itt-meleg-van-hat-zoknin-alszik Mert itt meleg van. Hat zoknin alszik!
+s3/c-mindegy-a-kutya-megette-a-tortat Mindegy, a kutya megette a tortát!
+s3/c-rajzolok-egy-cicat-o-szereti-a-cicam Rajzolok egy cicát, ő szereti a cicám!
+s3/c-szuper-kutya-kersz-kekszet Szuper kutya! Kérsz kekszet?
+s3/c-talan-ez-az-o-ceruzaja Talán ez az ő ceruzája!
+s3/c-van-esernyom-van-kabatom Van esernyőm! Van kabátom!
+s3/c-varj-apa-mindjart-felebred Várj, apa, mindjárt felébred!
+s3/c-varj-mar-nem-esik Várj, már nem esik!
+s3/felkel felkel
+s3/fogkefe fogkefe
+s3/ittam ittam
+s3/liszt liszt
+s3/occs öccs
+s3/ott ott
+s3/p-a-fiu-kiabal-a-lany-sir A fiú kiabál, a lány sír.
+s3/p-de-szep-ugyes-a-macid-es-most-hol-van De szép! Ügyes a macid! És most hol van?
+s3/p-egy-fiu-es-egy-lany-a-parkban-es-egy-labda Egy fiú és egy lány a parkban. És egy labda!
+s3/p-es-miert-nem-vizes-a-torulkozo És miért nem vizes a törülköző?
+s3/p-hetfon-volt-het-zoknid Hétfőn volt hét zoknid!
+s3/p-hol-a-labda-itt-volt-a-jatszoteren Hol a labda? Itt volt a játszótéren!
+s3/p-kesz-a-torta-ki-ker Kész a torta! Ki kér?
+s3/rossz rossz
+s3/s3-a-bacsi-setal-a-kutyaja-fut A bácsi sétál, a kutyája fut!
+s3/s3-a-maci-nem-uszik A maci nem úszik!
+s3/s3-a-noverem-biciklije-piros-az-autoja-sarga A nővérem biciklije piros, az autója sárga!
+s3/s3-a-teve-tizkor-kikapcsol A tévé tízkor kikapcsol!
+s3/s3-apa-a-boltban-van-tejet-vesz Apa a boltban van, tejet vesz!
+s3/s3-apa-felkel-mindjart-kesz-a-kave Apa felkel, mindjárt kész a kávé!
+s3/s3-apa-takarit-a-cica-alszik Apa takarít, a cica alszik!
+s3/s3-az-egyik-fiu-beteg-a-masik-merges Az egyik fiú beteg, a másik mérges!
+s3/s3-beteg-vagy-faj-a-fogad Beteg vagy? Fáj a fogad?
+s3/s3-egyel-lassan-meleg-a-leves Egyél lassan, meleg a leves!
+s3/s3-elobb-fogkefe-utana-mese Előbb fogkefe, utána mese!
+s3/s3-es-te-sirtal És te? Sírtál?
+s3/s3-ez-a-telefon-apatol-van Ez a telefon apától van!
+s3/s3-felsz-fogd-meg-a-kezem Félsz? Fogd meg a kezem!
+s3/s3-hol-van-a-kek-fogkefem Hol van a kék fogkefém?
+s3/s3-hol-van-a-szaraz-pizsamam Hol van a száraz pizsamám?
+s3/s3-hol-vannak-a-villak Hol vannak a villák?
+s3/s3-hoztam-lisztet-es-sot Hoztam lisztet és sót!
+s3/s3-itt-a-torulkozo-gyere Itt a törülköző, gyere!
+s3/s3-ki-csinal-ma-reggelit Ki csinál ma reggelit?
+s3/s3-ki-hozta-ide-a-zoknikat Ki hozta ide a zoknikat?
+s3/s3-ki-ugrott-az-agyra Ki ugrott az ágyra?
+s3/s3-ki-vag-kenyeret-es-ki-ont-tejet Ki vág kenyeret és ki önt tejet?
+s3/s3-kikapcsolod-a-tevet-majd Kikapcsolod a tévét? Majd!
+s3/s3-lassan-lassan Lassan, lassan!
+s3/s3-majd-este-eszunk-csokit Majd este eszünk csokit!
+s3/s3-mit-csinalsz-szerdan Mit csinálsz szerdán?
+s3/s3-nagymama-megolel-es-puszit-ad Nagymama megölel, és puszit ad!
+s3/s3-nagypapa-a-kocsiban-alszik Nagypapa a kocsiban alszik!
+s3/s3-ne-siess-van-meg-ido Ne siess, van még idő!
+s3/s3-ne-vedd-fel-vizes-a-kabatod Ne vedd fel, vizes a kabátod!
+s3/s3-reggel-sonkat-ettem-este-levest Reggel sonkát ettem, este levest!
+s3/s3-talan-szerdan-esik-csutortokon-ho-lesz Talán szerdán esik, csütörtökön hó lesz!
+s3/s3-tegnap-usztam-ma-nagyon-almos-vagyok Tegnap úsztam, ma nagyon álmos vagyok!
+s3/s3-varj-a-sarga-tanyer-piszkos Várj, a sárga tányér piszkos!
+s3/s3-varj-meg-pizsamaban-vagy Várj, még pizsamában vagy!
+s3/s3-zene-kell-tancolni-akarok Zene kell, táncolni akarok!
+s3/szappan szappan
+s3/szerda szerda
+s3/ugorj ugorj

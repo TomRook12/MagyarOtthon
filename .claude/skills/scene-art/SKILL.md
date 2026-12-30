@@ -31,7 +31,10 @@ node .claude/skills/scene-art/draw.mjs --export dinner   # the same, then write 
 node .claude/skills/scene-art/draw.mjs --export sheet    # redraw art/sheet.webp
 ```
 
-No name draws everything, in under a minute. The first run fetches anidoodle into a folder outside the
+`--export` also writes `public/art/words/<word>.webp`, a close-up for every word whose `pic` is in that scene. Export the
+scene again after changing a word's `pic` or its spot.
+
+No name draws everything, in about two minutes. The first run fetches anidoodle into a folder outside the
 repo; it must never appear in `package.json` (ADR 0008). It needs Chromium: if none is found, run
 `npx playwright-core install chromium` in the `stage` folder it prints, or set `CHROME_PATH`.
 
@@ -73,6 +76,7 @@ put the arm in front.
 | Clipped legs show a cut edge | Keep them inside the furniture that hides the cut |
 | Wrong, missing or fused fingers | Only the six poses: `open` wave or reach, `flat` laid on something, `grip` over an edge, `fist` round a handle, `point`, `rest` relaxed or side on. The thumb is on the right side already; `thumb` flips it |
 | Hand hidden by what it holds | Arm, thing, then `k.childHand` for the fingers alone. For a handle: the thing, then the arm with `fist` |
+| Two people holding hands | The child's arm with `rest`, then the parent's with `fist` over its fingers, wrists about 55 apart. See `parkScene.ts` |
 | Hands over the face go behind the head | `armsFirst: true`, mood `hidden` |
 | A hand hanging from a raised elbow | Stretch the arm towards the thing, elbow `"down"` |
 | Arm too short | Its length is fixed. Move the person or the thing, never stretch it. `to` is the wrist; the hand reaches about 45 further for the parent, 38 for the child |
