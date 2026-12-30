@@ -66,8 +66,8 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 - [x] Map changes
 - [x] Draft and review 5.1 to 5.4. Approved by Tom 2026-12-30
-- [ ] Draft and review 5.5 to 5.7
-- [ ] Draft and review 5.8 to 5.10, and the Look back
+- [x] Draft and review 5.5 to 5.7
+- [x] Draft and review 5.8 to 5.10, and the Look back
 - [ ] Check for two joined ideas added to `check-lessons.mjs`
 - [ ] `owed` list for Stage 4 down to none
 - [ ] New endings, build, clips, two pictures
