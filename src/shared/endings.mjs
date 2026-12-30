@@ -25,6 +25,7 @@ const NOUN=[
   {by:"for-me",          end:/n[ae]k$/,     says:"To them, or for them",               not:"to"},
   {by:"bigger",          end:/bb$/,         says:"More so than something else",        not:"more"},
   {by:"until-from",      end:/t[óő]l$/,     says:"Starting from then or there",        not:"from"},
+  {by:"about-it",        end:/r[óő]l$/,     says:"About it",                           not:"off"},
   {by:"until-from",      end:/ig$/,         says:"Up to then or there, and no further",not:"until"},
 ];
 const VERB=[
@@ -46,6 +47,14 @@ const VERB=[
   {by:"lets-do-it",      end:/[uü]nk$/,     says:"Let's do it",                        not:"we"},
   {by:"i-you-love",      end:/l[ae]k$/,     says:"I do it to you",                     not:"i"},
   {by:"we-do-the-one",   end:/[uü]k$/,      says:"We do it",                           not:"we"},
+  {by:"i-would-like",    end:/n[ée][km]$/,  says:"I would do it",                      not:"i-would"},
+  {by:"you-would",       end:/n[áé]l$/,     says:"You would do it",                    not:"you-would"},
+  {by:"you-would",       end:/n[ae]$/,      says:"He or she would do it",              not:"they-would"},
+  {by:"if-i-were",       end:/n[ée]k$/,     says:"I would be",                         not:"i-would"},
+  {by:"if-i-were",       end:/n[áé]l$/,     says:"You would be",                       not:"you-would"},
+  {by:"if-i-were",       end:/n[ae]$/,      says:"He, she or it would be",             not:"they-would"},
+  {by:"want-you-to",     end:/[oeö]n$/,     says:"What he or she should do",           not:"should"},
+  {by:"politely-telling",end:/[oeö]n$/,     says:"Please do it, said politely",        not:"should"},
 ];
 // Days and streets take the "on" ending without being on top of anything. The others here wear two endings, or an odd meaning.
 const SKIP=["hétfőn","kedden","szerdán","csütörtökön","pénteken","szombaton","vasárnap","hétvégén","utcán","játszótéren","reggelt","egymástól","voltál","barátodhoz","hétvégének","napnak","barátodnak","gyerekekért","térdemre","ujjamon","egymással","piacon","téren","mennyibe","napot","percet"];

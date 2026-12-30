@@ -5,9 +5,10 @@ import * as s2 from "./stage-2.mjs";
 import * as b2 from "./built/stage-2.mjs";
 import * as b3 from "./built/stage-3.mjs";
 import * as b4 from "./built/stage-4.mjs";
+import * as b5 from "./built/stage-5.mjs";
 import { PICTURES } from "../shared/pictures.mjs";
 
-const STAGE_PARTS=[[s1],[s2,b2],[b3],[b4]];
+const STAGE_PARTS=[[s1],[s2,b2],[b3],[b4],[b5]];
 const PARTS=STAGE_PARTS.flat();
 const all=key=>PARTS.flatMap(p=>p[key]||[]);
 // A Moment's picture (art, frames, alt, spots) is in shared/pictures.mjs under the same id. It is joined here, so

@@ -33,7 +33,7 @@ const SMALL = /^(a|az|nem|meg|fel|be|el|ide)$/;           // parts of longer ent
 const about = hu => { const t = tok(hu), main = t.filter(x => !SMALL.test(x)); return main.length ? main : t; };
 const entry = new Map();
 for (const w of words) {
-  const t = about(root(w).hu), k = planned.find(k => [k.hu, ...k.form.split(",")].some(f => f && about(f).some(x => t.includes(x))));
+  const t = about(root(w).hu), k = (/ /.test(w.hu) && planned.find(k => k.hu === w.id && t.includes(k.hu))) || planned.find(k => [k.hu, ...k.form.split(",")].some(f => f && about(f).some(x => t.includes(x))));
   if (k && !entry.has(k.key)) entry.set(k.key, root(w).id);
 }
 // A spelling -> [word id, twin number]. Later lessons look up what a form is a form of.
@@ -127,6 +127,7 @@ for (const no of live) {
         addWord(st, e); fresh.push(id);
       });
       if (!forms.includes(w.hu)) { spell(w.hu, base, twin); if (!twin) addShape(st, w.hu, base, ""); }
+      if (/ /.test(w.hu)) about(w.hu).forEach(x => spell(x, base));   // légy szíves: "légy" alone is known too, and "jutott" is a form of eszébe jut
     }
     const taughtForms = s.forms.filter(f => !fresh.some(id => words.find(w => w.id === id).hu === f.hu)).map(f => {
       const word = wordId(f.of, f.twin, f.at), id = newId(f.hu);

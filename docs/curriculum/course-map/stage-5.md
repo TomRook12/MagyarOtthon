@@ -16,7 +16,7 @@ Can: make a deal and keep to it
 
 ## 5.2 i-would | I would, you would | wishes
 Can: say what I'd like and imagine something
-- w wishes | Wishes | kíván=wish; kívánság=a wish; álom=dream; álmodik=dream; remél=hope; világ=world; élet=life
+- w wishes | Wishes | kíván=wish; kívánság=a wish; álom=a dream; álmodik=dream; remél=hope; világ=world; élet=life
 - p i-would-like | I would, I'd like | Szeretnék aludni.=I'd like to sleep.
 - extra: kedv=mood, feeling like (doing)
 - w pretend | Let's pretend | király=king; királylány=princess; sárkány=dragon; varázsló=wizard; kincs=treasure; űrhajó=spaceship; szörny=monster

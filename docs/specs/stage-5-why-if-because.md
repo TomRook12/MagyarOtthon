@@ -65,7 +65,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 ## Implementation tasks
 
 - [x] Map changes
-- [ ] Draft and review 5.1 to 5.4
+- [x] Draft and review 5.1 to 5.4. Approved by Tom 2026-12-30
 - [ ] Draft and review 5.5 to 5.7
 - [ ] Draft and review 5.8 to 5.10, and the Look back
 - [ ] Check for two joined ideas added to `check-lessons.mjs`
@@ -76,8 +76,8 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Open questions
 
-- Is one parent learning, or both? If both, some chats can be played as a pair. *Tom, before drafting*
-- Which celebrations does your family keep? *Tom*
+- ~~Is one parent learning, or both?~~ One learner at a time, so no pair chats. *Tom, 2026-12-30*
+- ~~Which celebrations?~~ Name days, St Nicholas and Easter sprinkling, as planned. *Tom, 2026-12-30*
 
 ## Acceptance criteria
 

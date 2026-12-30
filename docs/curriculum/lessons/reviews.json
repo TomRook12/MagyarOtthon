@@ -136,24 +136,28 @@
   "fingerprint": "7a85082d92bfdbf1",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 5 of 6 planted, 0 fixed; doubts: none"
+  "what": "teacher: 2 fixed; second reader: 5 of 6 planted, 0 fixed; doubts: none",
+  "approved": "2026-12-30"
  },
  "5.2": {
   "fingerprint": "fa3c71b55fa990e3",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 4 of 6 planted, 1 note fixed, so repeated twice at stronger settings: 4 of 6, then 6 of 6, 0 fixed; doubts: none"
+  "what": "teacher: 2 fixed; second reader: 4 of 6 planted, 1 note fixed, so repeated twice at stronger settings: 4 of 6, then 6 of 6, 0 fixed; doubts: none",
+  "approved": "2026-12-30"
  },
  "5.3": {
   "fingerprint": "2d2d8552f322a6af",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-30"
  },
  "5.4": {
   "fingerprint": "288b5c51ff422983",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 5 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none"
+  "what": "teacher: 5 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "approved": "2026-12-30"
  }
 }
