@@ -749,7 +749,8 @@ function buildWordLesson(lesson,known=false){
   const earlier=order.slice(0,order.indexOf(lesson.id)).flatMap(id=>getWordLesson(id).words);
   const options=id=>{
     const same=x=>x!==id&&getWord(x).en!==getWord(id).en&&getWord(x).hu!==getWord(id).hu;
-    return shuffle([id,...[...shuffle(ids.filter(same)),...shuffle(earlier.filter(same))].slice(0,2)]);
+    const near=shuffle(ids.filter(same)).slice(0,2);
+    return shuffle([id,...near,...(near.length<2?shuffle(earlier.filter(same)).slice(0,2-near.length):[])]);
   };
   const steps=[];
   if(!known)for(let i=0;i<ids.length;i+=2){
@@ -760,9 +761,9 @@ function buildWordLesson(lesson,known=false){
   shuffle(ids).forEach(word=>steps.push({type:"pick",word,options:options(word)}));
   // Another form of a known word is met just before the phrases that use it.
   (lesson.forms||[]).forEach(word=>steps.push({type:"meet",word}));
+  const single=[...ids,...earlier].map(id=>getWord(id).hu).filter(h=>!h.includes(" "));
   lesson.phrases.forEach(p=>{
-    const own=plainTokens(p.hu);
-    const extra=shuffle([...ids,...earlier].map(id=>getWord(id).hu).filter(h=>!h.includes(" ")&&!own.includes(h)))[0];
+    const own=plainTokens(p.hu), spare=single.filter(h=>!own.includes(h)), extra=spare[Math.floor(Math.random()*spare.length)];
     steps.push({type:"phrase",phrase:p.id,...(lesson.fresh?.includes(p.id)?{first:true}:{}),tiles:shuffle(extra?[...own,extra]:own)});
   });
   return steps;
@@ -772,9 +773,10 @@ function buildWordLesson(lesson,known=false){
 function sentenceStep(type,id,item){
   const p=getSentence(id), others=(item.make?[...item.meet,...item.make]:item.use).filter(x=>x.en!==p.en&&x.hu!==p.hu);
   if(type==="hear"){
-    const more=SENTENCES.filter(x=>!x.review&&x.en!==p.en&&!others.some(o=>o.en===x.en));
     const wrong=[...new Set(shuffle(others).map(x=>x.en))].slice(0,2);
-    return{type,s:id,options:shuffle([p.en,...wrong,...shuffle(more).map(x=>x.en).slice(0,2-wrong.length)])};
+    // Sentences from elsewhere only fill the places this step can't.
+    const more=wrong.length<2?shuffle(SENTENCES.filter(x=>!x.review&&x.en!==p.en&&!others.some(o=>o.en===x.en))).map(x=>x.en).slice(0,2-wrong.length):[];
+    return{type,s:id,options:shuffle([p.en,...wrong,...more])};
   }
   if(type==="gap"){const g=item.gaps.find(x=>x[0]===id);return{type,s:id,answer:g[1],options:shuffle([g[1],...g[2]])};}
   if(type==="make"){

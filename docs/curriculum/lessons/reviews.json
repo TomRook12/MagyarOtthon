@@ -155,61 +155,81 @@
   "fingerprint": "969745033c6f76f3",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "9f33e117da90fbb4"
  },
  "5.2": {
   "fingerprint": "b68618bfa0e23125",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none"
+  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "c676444c375437d3"
  },
  "5.3": {
   "fingerprint": "a37c5fbe02917102",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none"
+  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "f2e18f44bdbd9295"
  },
  "5.4": {
   "fingerprint": "9b0a9accd33d3302",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 7 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 7 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "c0655f0fc607b4d9"
  },
  "5.5": {
   "fingerprint": "55c53b35a36d6057",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 6 fixed; second reader: 6 of 6 planted (at a stronger setting; the first found 4), 5 fixed; doubts: none"
+  "what": "teacher: 6 fixed; second reader: 6 of 6 planted (at a stronger setting; the first found 4), 5 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "d0eeaf3485770439"
  },
  "5.6": {
   "fingerprint": "a4a87b0136d0117a",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none"
+  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "a86e8dde03420b1f"
  },
  "5.7": {
   "fingerprint": "73edfdc54d011e5e",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "31f35623e264931c"
  },
  "5.8": {
   "fingerprint": "bdfc3ec4378b76ce",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "eae66fd6d9818049"
  },
  "5.9": {
   "fingerprint": "af9f3b8ee70d07d3",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 5 fixed; second reader: 5 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 5 fixed; second reader: 5 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-30",
+  "read": "9851261644bd2a7c"
  },
  "5.10": {
   "fingerprint": "94bf39d2b1b979fc",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 1 line changed after; doubts: none"
+  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 1 line changed after; doubts: none",
+  "approved": "2026-12-30",
+  "read": "6928f14175810691"
  },
  "6.1": {
   "fingerprint": "3281ebde8e756907",
@@ -252,5 +272,11 @@
   "date": "2026-12-30",
   "by": "AI",
   "what": "teacher: 5 fixed; second reader: 6 of 6 planted, 3 fixed; doubts: none"
+ },
+ "6.8": {
+  "fingerprint": "569675d63d12b0b5",
+  "date": "2026-12-30",
+  "by": "AI",
+  "what": "teacher: 13 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none"
  }
 }

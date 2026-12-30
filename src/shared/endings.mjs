@@ -1,6 +1,6 @@
 // What each taught ending means, for "What does the ending do?". One entry per ending: the pattern that teaches
 // it (`by`), how it looks at the end of a word, its meaning, and `not`: the group whose meanings would also be
-// right, so they are never offered together. An ending with no entry is never asked about.
+// right, so they are never offered together (`also` adds more such groups). An ending with no entry is never asked about.
 const NOUN=[
   {by:"thing-you-want",  end:/t$/,          says:"It's the thing you want, eat or see",not:"thing"},
   {by:"my-your",         end:/m$/,          says:"It's mine",                          not:"mine"},
@@ -34,6 +34,15 @@ const NOUN=[
   {by:"for-the-purpose", end:/r[ae]$/,      says:"What it's for, or when it's for",    not:"for"},
   {by:"glad-of",         end:/n[ae]k$/,     says:"It's the thing you're pleased about",not:"to"},
   {by:"until-from",      end:/ig$/,         says:"Up to then or there, and no further",not:"until"},
+  {by:"many-things",     end:/[kai][ae]t$/, says:"More than one, and you want, eat or see them",not:"many",also:["thing"]},
+  {by:"many-things",     end:/k$/,          says:"There's more than one",              not:"many"},
+  {by:"tens",            end:/v[ae]n$/,     says:"Ten times as many",                  not:"tens"},
+  {by:"since-when",      end:/(ja|je|a|e)$/,says:"For that long, and still going",     not:"since",also:["his"]},
+  {by:"towards-me",      end:/[ae]m$/,      says:"It adds \"me\"",                         not:"by-me",also:["mine"]},
+  {by:"towards-me",      end:/[aeö]d$/,     says:"It adds \"you\"",                      not:"by-you",also:["yours"]},
+  {by:"instead-of",      end:/[aeö]d$/,     says:"It adds \"you\"",                    not:"by-you",also:["yours"]},
+  {by:"towards-me",      end:/nk$/,         says:"It adds \"us\"",                       not:"by-us",also:["ours"]},
+  {by:"towards-me",      end:/[ae]$/,       says:"It adds \"him\", \"her\" or \"it\"",             not:"by-him",also:["his"]},
 ];
 const VERB=[
   {by:"i-do-you-do",     end:/(ok|ek|ök)$/, says:"I do it",                            not:"i"},
@@ -63,6 +72,18 @@ const VERB=[
   {by:"could-you",       end:/n[ae]$/,      says:"Would you do it, said politely",     not:"they-would"},
   {by:"want-you-to",     end:/[oeö]n$/,     says:"What he or she should do",           not:"should"},
   {by:"politely-telling",end:/[oeö]n$/,     says:"Please do it, said politely",        not:"should"},
+  {by:"dont-do-it",      end:/[jls]$/,      says:"It tells you to do it, or not to",   not:"should"},
+  {by:"i-must-go",       end:/n[eoö]m$/,    says:"For me to do it",                    not:"for-me-to",also:["to-do"]},
+  {by:"i-must-go",       end:/n[eoö]d$/,    says:"For you to do it",                   not:"for-you-to",also:["to-do"]},
+  {by:"i-must-go",       end:/n[uü]nk$/,    says:"For us to do it",                    not:"for-us-to",also:["to-do"]},
+  {by:"may-i",           end:/h[ae](to|te)[km]$/,says:"I may or can do it",            not:"i-may"},
+  {by:"may-i",           end:/h[ae](tsz|to[dl]|te[dl])$/,says:"You may or can do it",  not:"you-may"},
+  {by:"may-i",           end:/h[ae]t[uü]nk$/,says:"We may or can do it",               not:"we-may"},
+  {by:"may-i",           end:/h[ae]t$/,     says:"He or she may or can do it",         not:"they-may"},
+  {by:"let-him",         end:/[aeá][km]$/,  says:"I should do it, or shall I?",        not:"should"},
+  {by:"let-him",         end:/([aeo]n|j[ae])$/,says:"He or she should do it",          not:"should"},
+  {by:"so-that",         end:/[aeo]n$/,     says:"So that he or she does it",          not:"should"},
+  {by:"so-that",         end:/(d|ss|zz)$/,  says:"So that you do it, or so you don't",        not:"should"},
 ];
 // Days and streets take the "on" ending without being on top of anything. The others here wear two endings, or an odd meaning.
 const SKIP=["hétfőn","kedden","szerdán","csütörtökön","pénteken","szombaton","vasárnap","hétvégén","utcán","játszótéren","reggelt","egymástól","voltál","barátodhoz","hétvégének","napnak","barátodnak","gyerekekért","térdemre","ujjamon","egymással","piacon","téren","mennyibe","napot","percet"];
@@ -74,7 +95,7 @@ export function endingOf(hu,by,base){
   if(SKIP.includes(hu))return null;
   for(const family of [NOUN,VERB]){
     const e=family.find(x=>x.by===by&&x.end.test(hu));
-    if(e)return{at:short(hu).startsWith(short(base))&&base.length<hu.length?base.length:hu.search(e.end),says:e.says,wrong:[...new Set(family.filter(x=>x.not!==e.not).map(x=>x.says))]};
+    if(e)return{at:short(hu).startsWith(short(base))&&base.length<hu.length?base.length:hu.search(e.end),says:e.says,wrong:[...new Set(family.filter(x=>x.not!==e.not&&!e.also?.includes(x.not)&&!x.also?.includes(e.not)).map(x=>x.says))]};
   }
   return null;
 }

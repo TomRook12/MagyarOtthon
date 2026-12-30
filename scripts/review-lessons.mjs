@@ -3,7 +3,7 @@
 //   node scripts/review-lessons.mjs spell 3.1          the spellchecker, over the lines (needs hunspell and hunspell-hu)
 //   node scripts/review-lessons.mjs plant 3.1 DIR      a copy with up to six wrong lines, and the answers beside it, to test a reader with
 //   node scripts/review-lessons.mjs pass 3.1 "teacher: 0 left; endings: 5 of 6 found, 0 left"     records the review
-//   node scripts/review-lessons.mjs approve 4.1        Tom has read a reviewed Level and said yes. Only then can it be built
+//   node scripts/review-lessons.mjs approve 4.1 4.2    Tom has read these reviewed Levels and said yes. Only then can they be built
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ function hunspell(words) {
 }
 // No Level is reviewed or approved before it passes the design rules, so a fault is found while it is still a draft.
 function designOk(n, full) {
-  const jobs = full ? [["design-check.mjs", n]] : [["check-lessons.mjs", n], ["check-lessons.mjs", "pace", n]];
+  const jobs = full ? [["design-check.mjs", ...n]] : [["check-lessons.mjs", n], ["check-lessons.mjs", "pace", n]];
   for (const [file, ...rest] of jobs) {
     const r = spawnSync(process.execPath, [fileURLToPath(new URL(file, import.meta.url)), ...rest], { encoding: "utf8", maxBuffer: 1 << 28 });
     if (r.status) { console.error(`${n} fails the design check, so it can't be recorded:\n${r.stdout}${r.stderr}`); process.exit(1); }
@@ -68,13 +68,13 @@ else if (cmd === "pass") {
   fs.writeFileSync(REVIEWS, JSON.stringify(Object.fromEntries(drafted().filter(n => all[n]).map(n => [n, all[n]])), null, 1) + "\n");
   console.log(`${no} recorded as reviewed`);
 } else if (cmd === "approve") {
-  if (!isReviewed(no)) { console.error(`${no} has not been reviewed since it was last changed`); process.exit(1); }
-  designOk(no, true);
+  const nos = [no, ...rest], late = nos.filter(n => !isReviewed(n));
+  if (late.length) { console.error(`${late.join(", ")}: not reviewed since the last change`); process.exit(1); }
+  designOk(nos, true);
   const all = reviews();
-  all[no].approved = new Date().toISOString().slice(0, 10);
-  all[no].read = englishOf(no);
+  for (const n of nos) Object.assign(all[n], { approved: new Date().toISOString().slice(0, 10), read: englishOf(n) });
   fs.writeFileSync(REVIEWS, JSON.stringify(all, null, 1) + "\n");
-  console.log(`${no} recorded as approved by Tom`);
+  console.log(`${nos.join(", ")} recorded as approved by Tom`);
 } else {
   const due = drafted().filter(n => !isReviewed(n));
   console.log(due.length ? `Need a review by the hungarian-teacher skill: ${due.join(", ")}` : "Every Level's Hungarian has been reviewed"); process.exit(due.length ? 1 : 0);
