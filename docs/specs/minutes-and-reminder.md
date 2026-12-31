@@ -162,11 +162,6 @@ with no agreed copy, take the higher number.
 - `docs/handoffs/gamification.md` warns against rewarding time in the app over Hungarian said at home. So
   minutes and the goal are shown plainly, with no points or prizes attached.
 
-### Release date
-
-The trial that began on 2026-12-28 asks whether the app is opened on four days **without a reminder**. A reminder
-released before it ends (2027-01-04) would spoil the answer. Build now, publish after.
-
 ## Implementation tasks
 
 - [x] ADR 0015: time tracking, a daily goal and a reminder, amending ADR 0004 and ADR 0010
