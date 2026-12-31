@@ -1,6 +1,6 @@
 # Spec: Report a Problem
 
-> **Status:** Done
+> **Status:** Done, then replaced on 2026-12-31: reports go to the database with **Send** (`accounts-and-sync.md`), and the two links below are gone
 > **Branch:** `claude/adoring-einstein-a53dy9`
 
 ## Goal
