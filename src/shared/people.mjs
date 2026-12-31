@@ -21,6 +21,6 @@ export const VOICES={
 // Which voice each named speaker has. The build stops at a name that is not here, so nobody is given a voice by accident.
 export const SPEAKERS={
   child:["Your child","The cat","The boy","The girl","The ghost"],
-  man:["Dad","Grandpa","The man","The stallholder","The waiter","The frog","The prince"],
-  woman:["Mum","Grandma","The lady","The teacher","The nurse","The doctor","The boss"],
+  man:["Dad","Grandpa","The man","The stallholder","The waiter","The frog","The prince","The neighbour"],
+  woman:["Mum","Grandma","The lady","The teacher","The nurse","The doctor","The boss","Kata","Eszter"],
 };
