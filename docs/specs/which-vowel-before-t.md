@@ -1,6 +1,6 @@
 # Spec: Which vowel before -t?
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Branch:** `claude/fervent-faraday-ot78ye`
 
 ## Goal
@@ -10,7 +10,13 @@ A pattern step that says why a word takes -t (it is the object of the sentence) 
 ## Background
 
 Tom's report on "The thing you want": the course uses about 40 words with -t, but no step explains how to choose the ending.
-The first step now names the object in one line. This step teaches the choice, once enough -t words are known to see the pattern.
+Tom wants each idea covered somewhere, not all at once. So the first step stays short, with only its grammar fixed, and the detail is spread over Level 3.3:
+
+| Where | What it says |
+|---|---|
+| 2.1 "The thing you want" | The thing you want takes a -t; sometimes a vowel slips in; -a becomes -á |
+| 3.3 "Which vowel before -t?" (new) | -t marks the object. The vowel is usually o or e |
+| 3.3 "The other one" (a note on the mix) | When -t goes straight on; -a and -e become -á and -é |
 
 ## Design
 
@@ -33,11 +39,11 @@ They do not offer a wrong vowel (`kabátet`), because the app never shows a form
 ```
 ## p which-vowel | Which vowel before -t? | table
 - sub: Straight on, or an o or e first
-- note: -t marks the object of the sentence: what someone wants, eats or can't find. After s, sz, n, l or r it usually goes straight on. After most other consonants a vowel comes first: o if the word has a, o or u, e if it only has e or i. Learn the odd ones by heart: vajat, könyvet, kenyeret
-- pair: szappan > szappant
+- note: -t marks the object of the sentence: what someone wants, eats or can't find. When a vowel comes first, it's usually o in words with a, o or u, and e in words with only e or i
 - pair: kulcs > kulcsot
 - pair: kabát > kabátot
 - pair: szék > széket
+- pair: szappan > szappant
 - built: szappant < szappan + thing-you-want
 - built: kulcsot < kulcs + thing-you-want
 - built: kabátot < kabát + thing-you-want
@@ -57,13 +63,14 @@ They do not offer a wrong vowel (`kabátet`), because the app never shows a form
 - also: ki kér lekvárt és ki kér tojást
 ```
 
-### Two small changes later in `3.3.md`
+### Three small changes later in `3.3.md`
 
+- `the-other-one`: add `- note: When does -t go straight on? After a vowel, and usually after s, sz, n, l or r: reggelit, tojást. If the word ends in a or e, that becomes á or é first: sonka, sonkát`.
 - `the-other-one`: remove `- built: sonkát < sonka + thing-you-want`, which the new step now brings in.
 - `this-that-t`: `Ki csinálta ezt?` becomes `Ki csinálta ezt a reggelit? = Who made this breakfast?`, with `also: ezt a reggelit ki csinálta`.
   The new step pushes `reggeli` one step too far from its next use, and this brings it back in time.
 
-## Checks so far, on a scratch copy with these changes
+## Checks on the draft, before it was built
 
 - [x] `course-map.mjs` (once built), `check-lessons.mjs` and the spellchecker pass
 - [x] The validator's only complaints are the 7 missing clips and the review not yet recorded
@@ -73,12 +80,13 @@ They do not offer a wrong vowel (`kabátet`), because the app never shows a form
 
 ## Implementation tasks
 
-- [ ] Tom approves the step and its place
-- [ ] Put the map line, the draft and the two changes in
-- [ ] Record the `hungarian-teacher` review of 3.3
-- [ ] Build, and make 7 clips with `hungarian-voice`
-- [ ] Play the step on a phone-sized screen
+- [x] Tom approves the step and its place, with simpler notes (2026-12-31)
+- [x] Put the map line, the draft and the three changes in
+- [x] Record the `hungarian-teacher` review of 3.3
+- [x] Build, and make 7 clips with `hungarian-voice`: 5 made; `Miért ettél szappant?` and `Ki kér tojást, és ki kér lekvárt?` failed 24 tries each, so they
+  are in `no-clip.txt` and use the phone's voice
+- [x] Play the step on a phone-sized screen
 
 ## Open questions
 
-- Is the rule on the first screen too much at once? *Tom*
+- None. Tom found the first draft of the note too long, and it was cut and split.
