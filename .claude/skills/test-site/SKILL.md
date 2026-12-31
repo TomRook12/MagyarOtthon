@@ -73,8 +73,13 @@ A push first makes a private build that needs a Vercel login. Using the Vercel t
 
 1. `list_deployments` with `branch: preview`, until the one for your commit is `READY`. Builds take about 30 seconds.
 2. `get_deployment` for `magyar-otthon-test.vercel.app`. If it already shows your commit, stop here.
-3. Otherwise `request_promote` that deployment, then repeat 2 to confirm. Never report the site as updated before it
+3. Otherwise `create_deployment` with `target: "production"`, `name` and `project` set to the project, and
+   `deploymentId` set to the deployment from 1. This builds it again on the test address and uses a second deployment.
+   (`request_promote` refuses preview builds.) Then repeat 2 to confirm. Never report the site as updated before it
    shows your commit.
+
+If Tom sets the project's production branch to `preview` in Vercel, a push updates the test address by itself, and
+2 will already show your commit.
 
 No Vercel tools in the session? Give Tom the commit and ask them to choose "Promote to Production" on it in Vercel.
 "Production" there means the test address, not the live app.
