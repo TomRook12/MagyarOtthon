@@ -54,6 +54,7 @@ const NOUN=[
   {by:"noun-from-verb",    end:/[áé]s$/, says:"The doing of it, as a thing", not:"doing"},
   {by:"with-a-feature",    end:/[uúüű]$/, says:"Having one like that", not:"having"},
   {by:"used-by-job",       end:/k[ée]nt$/, says:"As one, or working as one", not:"as"},
+  {by:"quality-nouns",     end:/s[áé]g$/, says:"The quality itself, as a thing", not:"quality",also:["doing"]},
 ];
 const VERB=[
   {by:"i-do-you-do",     end:/(ok|ek|ök)$/, says:"I do it",                            not:"i"},
@@ -119,6 +120,8 @@ const VERB=[
   {by:"to-have-it-done",   end:/t[uü]k$/, says:"We had someone else do it", not:"we-did"},
   {by:"to-have-it-done",   end:/j[uü]k$/, says:"We have someone else do it", not:"we"},
   {by:"to-have-it-done",   end:/d$/, says:"You have someone else do it", not:"you"},
+  {by:"having-somebody-do",end:/t[ae]t[oe]m$/, says:"I have someone else do it", not:"i"},
+  {by:"lets-be-friendly",  end:/j[uü]nk$/, says:"Let's do it", not:"we"},
 ];
 // Days and streets take the "on" ending without being on top of anything. The others here wear two endings, or an odd meaning.
 const SKIP=["hétfőn","kedden","szerdán","csütörtökön","pénteken","szombaton","vasárnap","hétvégén","utcán","játszótéren","reggelt","egymástól","voltál","barátodhoz","hétvégének","napnak","barátodnak","gyerekekért","térdemre","ujjamon","egymással","piacon","téren","mennyibe","napot","percet"];
