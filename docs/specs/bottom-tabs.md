@@ -21,7 +21,7 @@ Path starts a long way down.
 
 | Card | Today | Shows |
 |------|-------|-------|
-| Daily practice | "First, a few old friends" | Words and lines due for review, with Practise |
+| Daily practice | "First, a few old friends" | Words and lines due for review, with Start |
 | Next lesson | No name | The next unfinished Step, with Start |
 | Practice lesson | "Good for this morning" | A Scene already played that suits the time of day |
 | Progress | "Your Hungarian" | Days this week and items due; opens the progress page |

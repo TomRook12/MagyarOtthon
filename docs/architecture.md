@@ -110,7 +110,7 @@ screen away from the tabs (Report counts as one). A new screen that does not go 
 
 `HomeScreen` shows:
 
-- Daily practice: what is due (`getDuePractice`), with Practise. Always shown, even with nothing due.
+- Daily practice: what is due (`getDuePractice`), with Start. Always shown, even with nothing due.
 - Next lesson: a card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
   locked: any Step can be opened from its row.
 - Repeat a lesson: a row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`

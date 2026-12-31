@@ -3430,7 +3430,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
       <div style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:16}}>
         <h2 style={cardName}>Daily practice</h2>
         <div style={{fontSize:14,color:C.sub,marginTop:2}}>{due>0?`${due} to say again · ${about(2)}`:"Nothing due today. Words you learn come back here."}</div>
-        {due>0&&<button onClick={onPractise} style={{...bigBtn("teal"),marginTop:12}}>Practise</button>}
+        {due>0&&<button onClick={onPractise} style={{...bigBtn("teal"),marginTop:12}}>{BUTTON.start}</button>}
       </div>
 
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
