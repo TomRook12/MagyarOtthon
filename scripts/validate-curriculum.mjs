@@ -835,23 +835,29 @@ function validateStages() {
   const top = (() => { let rec, day = "2027-01-01", gap = 0; for (let i = 0; i < 12; i++) { rec = scheduleLine(rec, true, day); gap = (Date.parse(rec.due) - Date.parse(day)) / 864e5; day = rec.due; } return gap; })();
   const minutes = 500 / top * SECONDS_PER_ITEM / 60;
   if (minutes > REVIEW_MINUTES) note("review", "T10", `500 known items need ${minutes.toFixed(0)} minutes a day, ${REVIEW_MINUTES} at most`);
-  let words = Object.fromEntries(WORDS.map((w, i) => [w.id, { box: 1, due: addDays("2027-01-01", i % 3) }])), sentences = {}, wordLessons = Object.fromEntries(PATTERNS.map(x => [x.id, { runs: 1 }])), rounds = 0, asked = 0, alone = 0;
-  for (let d = 0; d < 14; d++) for (let day = addDays("2027-01-01", d), r = 0; ; r++) {
-    const due = getDuePractice({ lines: {}, words, sentences, wordLessons }, day);
-    if (!due.length) break;
-    if (r > 40) { note("review", "T10", "practice never runs out of items on one day"); break; }
-    rounds++;
-    for (const x of due) {
-      asked++;
-      if (x.kind === "word") { alone++; words = { ...words, [x.word.id]: scheduleLine(words[x.word.id], true, day) }; continue; }
-      const before = words;
-      words = creditWords(words, wordsIn(x.sentence), [], day);
-      sentences[x.sentence.id] = day;
-      if (x.words.some(id => words[id].due <= day)) note(`sentence ${x.sentence.id}`, "T10", "a due word it credits is still due");
-      if (Object.keys(before).length !== Object.keys(words).length) note(`sentence ${x.sentence.id}`, "T10", "review started a word that was never taught");
+  // Every word is tested, 500 at a time (Tom, 31 December 2026). The words taught before a group are known but not due, so its sentences can be used.
+  const GROUP = 500, wordLessons = Object.fromEntries(PATTERNS.map(x => [x.id, { runs: 1 }]));
+  let rounds = 0, asked = 0, alone = 0, most = 0;
+  for (let from = 0; from < WORDS.length; from += GROUP) {
+    const start = Math.max(0, Math.min(from, WORDS.length - GROUP));   // the last group is a full one too
+    let words = Object.fromEntries(WORDS.slice(0, start + GROUP).map((w, i) => [w.id, { box: 1, due: i < start ? "2028-01-01" : addDays("2027-01-01", i % 3) }])), sentences = {};
+    for (let d = 0; d < 14; d++) for (let day = addDays("2027-01-01", d), r = 0; ; r++) {
+      const due = getDuePractice({ lines: {}, words, sentences, wordLessons }, day);
+      if (!due.length) break;
+      if (r > 40) { note("review", "T10", "practice never runs out of items on one day"); break; }
+      rounds++; most = Math.max(most, r + 1);
+      for (const x of due) {
+        asked++;
+        if (x.kind === "word") { alone++; words = { ...words, [x.word.id]: scheduleLine(words[x.word.id], true, day) }; continue; }
+        const before = words;
+        words = creditWords(words, wordsIn(x.sentence), [], day);
+        sentences[x.sentence.id] = day;
+        if (x.words.some(id => words[id].due <= day)) note(`sentence ${x.sentence.id}`, "T10", "a due word it credits is still due");
+        if (Object.keys(before).length !== Object.keys(words).length) note(`sentence ${x.sentence.id}`, "T10", "review started a word that was never taught");
+      }
     }
   }
-  console.log(`  review: longest gap ${top} days, ${minutes.toFixed(1)} minutes a day for 500 known items. Two weeks from ${WORDS.length} words: ${asked} questions in ${rounds} rounds, ${asked - alone} of them sentences.`);
+  console.log(`  review: longest gap ${top} days, ${minutes.toFixed(1)} minutes a day for 500 known items. All ${WORDS.length} words in groups of ${GROUP}, two weeks each: ${asked} questions in ${rounds} rounds (${most} on the busiest day), ${asked - alone} of them sentences.`);
 }
 validateStages();
 
