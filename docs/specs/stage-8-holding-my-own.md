@@ -36,18 +36,19 @@ be honest about what finishing means. [The plan](path-to-b2.md) says the app alo
 | Change | Why |
 |---|---|
 | `érdekes`, `egyszerű` and `magyarul` leave for earlier Stages, if those changes are agreed | One home for each word |
-| Story title in 8.14, "sixteen hundred words later", becomes "two thousand words later" | The map now ends at about 1,990 words |
-| Hungarian review: three pattern lines (8.7, 8.9, 8.13); `tönkremegy` replaces `eldob` | One is bookish, two are not what people say. See [the review](../curriculum/stage-4-to-8-review.md) |
+| Story title in 8.16, "sixteen hundred words later", becomes "two thousand words later" | The map now ends at about 1,990 words |
+| Hungarian review: three pattern lines (8.7, 8.9, 8.15); `tönkremegy` replaces `eldob` | One is bookish, two are not what people say. See [the review](../curriculum/stage-4-to-8-review.md) |
+| Two revision Levels after 8.10: 8.11 The long weekend and 8.12 Everyone has an opinion. The old 8.11 to 8.14 become 8.13 to 8.16 (agreed 2026-12-31) | Four Levels could not bring every word back 8 times without forced lines: 1,559 returns were due, and natural lines carry about 240 a Level |
 
-Still 153 steps, now 408 words and 41 patterns, plus fourteen "Your own words" and the Look back: 168 in all.
+Now 16 Levels, 409 words and 41 patterns, and about 193 steps with the "Your own words" and the Look back.
 
 ### Bringing the last words back
 
 Rule T3 judges a word at the end of the *next* Stage. Stage 8 has none, so today its 408 words would never be judged at all.
 
 - Words from **8.1 to 8.10** must be in 8 later steps before the Stage ends, checked like any other.
-- Words from **8.11 to 8.14** must pass the "within 3 steps" and "within 10" parts, as far as there are steps left. Practice carries them on.
-- 8.12 teaches abstract nouns and 8.14 evening words. Between them, 8.13 and 8.14 are where most returns have to fit, so their chats and stories are planned first.
+- Words from **8.13 to 8.16** must pass the "within 3 steps" and "within 10" parts, as far as there are steps left. Practice carries them on.
+- **8.11 and 8.12** teach nothing new. They carry the largest share of returns, about 320 each; 8.13 to 8.16 carry about 230 each.
 
 ### What each Level must get right
 
@@ -63,10 +64,11 @@ Rule T3 judges a word at the end of the *next* Stage. Stage 8 has none, so today
 | 8.8 How we live now | Abstract words, easily dull | One village school, all the way through |
 | 8.9 The world they'll live in | `annyira… hogy`, `érdekében` | A child's question starts it |
 | 8.10 Say it like a Hungarian | Idioms go wrong easily | Few to say, more to recognise. Each checked in a printed or online source, not from memory |
-| 8.11 Formal and friendly | `te`, `maga`, `ön` | The moment someone offers to drop the formality |
-| 8.12 Big ideas | -ság/-ség nouns | From adjectives already known |
-| 8.13 Telling it well | Past told in the present | The learner's own story, polished over three steps |
-| 8.14 At home in it | Everything at once | Bedtime again, as in Stage 1, in full Hungarian |
+| 8.11 and 8.12, revision | Turning into word lists | Two long scenes with a plot. Every mix is one moment in it |
+| 8.13 Formal and friendly | `te`, `maga`, `ön` | The moment someone offers to drop the formality |
+| 8.14 Big ideas | -ság/-ség nouns | From adjectives already known |
+| 8.15 Telling it well | Past told in the present | The learner's own story, polished over three steps |
+| 8.16 At home in it | Everything at once | Bedtime again, as in Stage 1, in full Hungarian |
 
 **Decided by Tom:** the 8.7 story is gentler. Two sisters who fell out each kept a letter, and they meet again. Nobody dies in the story.
 
@@ -88,10 +90,11 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 - [x] Map changes
 - [ ] T3 for the last Stage, shown to fail first
-- [ ] Draft the chats and stories of 8.13 and 8.14 in outline
+- [ ] Draft the chats and stories of 8.15 and 8.16 in outline
 - [ ] Draft and review 8.1 to 8.5
 - [ ] Draft and review 8.6 to 8.10
-- [ ] Draft and review 8.11 to 8.14, and the last Look back
+- [ ] Draft and review 8.11 and 8.12, the revision Levels
+- [ ] Draft and review 8.13 to 8.16, and the last Look back
 - [ ] `owed` list for Stage 7 down to none
 - [ ] Normal-speed clips with a slow replay
 - [ ] New endings, build, clips, picture
@@ -100,7 +103,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 ## Open questions
 
-- AI review is weakest exactly here: idiom, tone and formality. Can any fluent speaker read just 8.7, 8.10 and 8.11? *Tom, before Stage 8 is built*
+- AI review is weakest exactly here: idiom, tone and formality. Can any fluent speaker read just 8.7, 8.10 and 8.13? *Tom, before Stage 8 is built*
 - What should happen after the last step: Practice only, or a new "Tonight" conversation each day? *Tom, can wait*
 
 ## Acceptance criteria

@@ -86,7 +86,7 @@ Level numbers follow the Stage specs, with the school gate at 4.2. New scenes ar
 | 5 | 5.1 dinner · 5.2 rain · 5.3 hide · 5.4 door · 5.5 park · 5.6 rain · 5.7 bed · 5.8 hide · 5.9 **birthday** · 5.10 **restaurant** |
 | 6 | 6.1 door · 6.2 school · 6.3 baking · 6.4 **suitcase** · 6.5 **tale** · 6.6 bed · 6.7 **birthday** · 6.8 **call** · 6.9 bus · 6.10 baking · 6.11 homework |
 | 7 | 7.1, 7.6 and 8.6 **phone** · 7.2, 7.3, 7.4 and 7.7 to 7.11 **night** · 7.5 school · 7.12 **call** |
-| 8 | 8.1, 8.3, 8.4, 8.8, 8.10, 8.11, 8.13 and 8.14 **friends** · 8.2, 8.5, 8.7, 8.9 and 8.12 **night** |
+| 8 | 8.1, 8.3, 8.4, 8.8, 8.10, 8.13, 8.15 and 8.16 **friends** · 8.2, 8.5, 8.7, 8.9 and 8.14 **night** |
 
 ### Rules learned from the concepts
 

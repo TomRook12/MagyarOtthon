@@ -36,7 +36,7 @@ Words and patterns are in the [course map](../curriculum/course-map/stage-4.md).
 | Add pattern **At someone's** (-nál/-nél): `Az orvosnál vagyunk.` to the doctor Level | Missing from all eight Stages. Stage 3 teaches to and from people, but not being there |
 | Add pattern **Going to fetch it** (-ért): `Elmegyek kenyérért.` to the shop Level | Also missing |
 | Add pattern **We do it, the one we mean**: `Felhívjuk nagymamát!` to the call Level | Stage 3 teaches I and you for this. We is never taught |
-| Bring `ért` (understand) forward from 5.3 and `magyarul` from 8.12, and add `angolul`, all to `Tudna segíteni?` | "I don't understand" and "in Hungarian" are needed on the first day out |
+| Bring `ért` (understand) forward from 5.3 and `magyarul` from 8.14, and add `angolul`, all to `Tudna segíteni?` | "I don't understand" and "in Hungarian" are needed on the first day out |
 | Bring `dolgozik` (work) from 7.4 to 4.1, and `lakik` (live) from 5.5 to the school gate | Two of the first things a stranger asks |
 | Add `vacsora` (supper) to 4.1, `negyed` and `háromnegyed` to 4.8, `vécé` and `fürdőszoba` to 4.8 | Everyday words in no Stage. Quarter hours were promised for Stage 3 and left out |
 | Hungarian review: `köszön` means "say hello, greet", not "thank" | `köszönöm` is the thank you. See [the review](../curriculum/stage-4-to-8-review.md) |

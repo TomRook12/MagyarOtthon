@@ -136,7 +136,19 @@ Can: use a few idioms at the right moment, and recognise many more
 - chat: A joke, explained
 - story: The owl and the sparrow
 
-## 8.11 formal-friendly | Formal and friendly | register
+## 8.11 long-weekend | The long weekend | friends
+Can: use the first half of this Stage without stopping to look for the words
+- revision
+- chat: Three generations, one lake house
+- story: The guest who said goodbye on Saturday
+
+## 8.12 village-meeting | Everyone has an opinion | society
+Can: follow a noisy discussion, say what I think, and bring it back round to a joke
+- revision
+- chat: The meeting about the lake
+- story: The Thing gets a vote
+
+## 8.13 formal-friendly | Formal and friendly | register
 Can: choose the right tone, and move from formal to friendly
 - w formality | Formal and informal | tegez=address as te; magáz=address as maga; megszólítás=form of address; hölgy=lady; uram=sir; asszonyom=madam; tisztelt=respected, Dear (in a letter)
 - p polite-requests | Would you be so kind | Lenne olyan kedves segíteni?=Would you be so kind as to help?
@@ -149,7 +161,7 @@ Can: choose the right tone, and move from formal to friendly
 - chat: Meeting the in-laws' friends
 - story: The toast that went on too long
 
-## 8.12 abstract | Big ideas | ideas
+## 8.14 abstract | Big ideas | ideas
 Can: talk about ideas and values, not just things
 - w values | Values | becsület=honour; tisztelet=respect; hit=faith, belief; remény=hope (noun); boldogság=happiness; isten=god; bátorság=courage
 - p quality-nouns | Turning a quality into a thing | A türelem fontosabb, mint a gyorsaság.=Patience matters more than speed.
@@ -164,7 +176,7 @@ Can: talk about ideas and values, not just things
 - chat: What matters most, at one in the morning
 - story: The philosopher at the school gate
 
-## 8.13 telling-it-well | Telling it well | storytelling
+## 8.15 telling-it-well | Telling it well | storytelling
 Can: hold a table with a story from my own life
 - w storytelling | Holding the room | hallgató=listener; részletez=go into detail; feszültség=tension; felidéz=recall; érzékeltet=convey, give a sense of; csattanó=punchline, twist; elhallgat=fall silent
 - p just-as-when | Just as, no sooner than | Alighogy leültem, csöngettek.=No sooner had I sat down than the bell rang.
@@ -177,7 +189,7 @@ Can: hold a table with a story from my own life
 - chat: You'll never guess what happened to me
 - story: The bear, the tent and the salami
 
-## 8.14 at-home-in-it | At home in it | everything
+## 8.16 at-home-in-it | At home in it | everything
 Can: spend a whole evening in Hungarian
 - w evening-talk | An evening's talk | kötetlen=informal, relaxed; felszabadult=carefree, relaxed; belemerül=get absorbed; visszaemlékezik=reminisce; összhang=harmony; elbeszélget=chat away; bensőséges=intimate, warm
 - p all-together | Everything at once | Szerintem azért jó így, mert mindenki itt van.=I think it's good like this because everyone's here.

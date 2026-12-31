@@ -1,20 +1,20 @@
 # Stage 8 outline: Holding my own
 
-> Plan only. No new Hungarian here; quoted words are from the course map. 8.13 and 8.14 were planned first, so the words of 8.1 to 8.12 have somewhere to come back.
+> Plan only. No new Hungarian here; quoted words are from the course map. 8.15 and 8.16 were planned first, so the words of 8.1 to 8.14 have somewhere to come back.
 
-**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `annyira` moved to 8.8, `várat` is in 8.6 and `csönget` in 6.1. The 8.7 story is gentler. 8.6 uses the `phone` picture. `Az a gond, hogy egyikünk sem ér rá.` belongs in 8.14 `own-voice`.
+**Approved by Tom, 2026-12-30.** Changes since it was written, all in the map: `annyira` moved to 8.8, `várat` is in 8.6 and `csönget` in 6.1. The 8.7 story is gentler. 8.6 uses the `phone` picture. `Az a gond, hogy egyikünk sem ér rá.` belongs in 8.16 `own-voice`.
 
 ## Across the Stage
 
 **Who appears.** Mum and Dad (the learner is the one being spoken to), the child, Grandma, Grandpa, two friends (long red hair; glasses and pink jumper), a neighbour who calls round in slippers, the teacher.
 
 **Running jokes.**
-- The Thing: a kitchen gadget from a drawer that nobody can name. Described in 8.2, debated in 8.10, finally used (wrongly) in 8.14.
-- The friend with glasses always has a per cent figure and never a source (8.4, 8.8, 8.9, 8.12).
-- The neighbour says goodbye long before leaving (8.1, 8.11, 8.14).
-- Grandpa's stories grow each telling (8.5, 8.13, 8.14).
+- The Thing: a kitchen gadget from a drawer that nobody can name. Described in 8.2, put to the vote in 8.12, finally used (wrongly) in 8.16.
+- The friend with glasses always has a per cent figure and never a source (8.4, 8.8, 8.9, 8.12, 8.14).
+- The neighbour says goodbye long before leaving (8.1, 8.11, 8.13, 8.16).
+- Grandpa's stories grow each telling (8.5, 8.15, 8.16).
 
-**Threads.** Dinner: 8.1, 8.3, 8.4. Bath: 8.9 (saving water) and the start of the 8.14 story. Bedtime: 8.9 (a child's question) and 8.14. The spec's three closing thread lines: the disagreeing one is in 8.3, the "still think" one in 8.14; the third is not in the map (see the end).
+**Threads.** Dinner: 8.1, 8.3, 8.4. Bath: 8.9 (saving water) and the start of the 8.16 story. Bedtime: 8.9 (a child's question) and 8.16. The spec's three closing thread lines: the disagreeing one is in 8.3, the "still think" one in 8.16; the third is not in the map (see the end).
 
 **Stuck moments.** Marked **STUCK** in every chat. One reply gets round it in Hungarian; the other is also a sensible answer and leads to the same next line.
 
@@ -325,7 +325,42 @@ Goes wrong: the child laughs hysterically at your explanation, not the joke. End
 
 **Watch out:** `micsoda` takes no article. Slang is to recognise more than to say.
 
-## 8.11 Formal and friendly
+## 8.11 The long weekend
+
+**Added 2026-12-31, agreed with Tom.** A revision Level: no new words or patterns. The words of 8.1 to 8.10 and of Stage 7 come back here, so no other Level has to force them.
+
+**Evening in one line:** Three generations share a small lake house for two nights, and it rains.
+
+**Steps in order:** x packing the car · x arriving, and who sleeps where · c · x cooking for nine · x a wet afternoon indoors · t · x the old quarrel nobody mentions · x mending what broke · x a walk between showers · x late talk on the terrace · x going home · o. A mix is one scene with one place and time; each has its own topic, from 8.1 to 8.7 or an earlier Stage.
+
+**Mostly brings back:** 8.1 joining in, 8.2 describing, 8.3 disagreeing, 8.4 persuading, 8.5 in short, 8.6 getting things done, 8.7 people and feelings; and Stage 7's body, home, money and growing-up words.
+
+**Chat** (Three generations, one lake house; 8 turns). Your partner's mother has already decided who sleeps where. You'd like the room with a door.
+Goes wrong: you win the room, and it's the one with the leak. **STUCK** turn: you don't know the word for the bucket; describe it.
+
+**Story** (The guest who said goodbye on Saturday). (1) The neighbour drops in on Friday to say hello. (2) Says goodbye on Saturday morning. (3) Stays for soup. (4) Says goodbye again, coat on. (5) Mends the tap in the coat. (6) On Sunday everyone else leaves, and the neighbour waves from the door.
+- Three questions, answered by the story in plain facts.
+
+**Your own words:** scene `friends`; "Tell somebody how the weekend went, the good and the bad."
+
+## 8.12 Everyone has an opinion
+
+**Added 2026-12-31, agreed with Tom.** A revision Level, as 8.11.
+
+**Evening in one line:** The village meets to decide about the lake, and everybody brings an opinion and a cake.
+
+**Steps in order:** x the notice on the door · x getting there late · c · x the friend with the per cent figure · x whose lake is it · t · x the cake table · x a joke that falls flat · x summing up · x walking home · x bedtime, explaining it to a child · o.
+
+**Mostly brings back:** 8.8 society, 8.9 the planet, 8.10 sayings and slang (all said to people, never listed), with 8.3 to 8.5 for the discussion; and Stage 7's work, school and online words.
+
+**Chat** (The meeting about the lake; 8 turns). Someone wants to build a car park beside the lake. You came for the cake and end up speaking.
+Goes wrong: everyone agrees with you, so now it's your job. No party is right or wrong; nobody is mocked for their view.
+
+**Story** (The Thing gets a vote). The gadget nobody can name (8.2) turns up on the cake table. Everyone has a theory; they vote; a child uses it to cut the cake.
+
+**Your own words:** scene `friends`; "Say what you'd do about the lake, and why."
+
+## 8.13 Formal and friendly
 
 **Evening in one line:** The partner's parents have old friends round, and nobody has said which "you" to use.
 
@@ -355,7 +390,7 @@ Goes wrong: step 9, three times. Ends with them threatening to call you "sir" un
 
 **Watch out:** polite "you" takes the he/she verb: `Lenne olyan kedves segíteni?` (politely-telling and you-would are taught). `Tegeződjünk` is an ordinary "let's".
 
-## 8.12 Big ideas
+## 8.14 Big ideas
 
 **Evening in one line:** The dishes are done, it's late, and nobody will go to bed.
 
@@ -384,7 +419,7 @@ Goes wrong: the deepest remark comes from someone talking in their sleep. Ends w
 
 **Watch out:** the new noun keeps the article: `A türelem`, `a gyorsaság`. `Ez azzal jár` is "with that": the ending melts into `az` (with-by).
 
-## 8.13 Telling it well
+## 8.15 Telling it well
 
 **Evening in one line:** Friends are round and it is the learner's turn to hold the table.
 
@@ -417,7 +452,7 @@ Goes wrong: the neighbour arrives and tells it better. Ends with laughter at you
 
 **Watch out:** the past told in the present needs `Egyszer csak` to signal the switch. `csöngettek` in the no-sooner pattern is `csönget`; the map only teaches `csöng` (6.1).
 
-## 8.14 At home in it
+## 8.16 At home in it
 
 **Evening in one line:** A whole evening, supper to lights out, with no English.
 
@@ -455,16 +490,16 @@ Goes wrong: the Thing turns out to be the only way to switch off a stuck night l
 ## Map changes I would ask for
 
 - `annyira` (8.9 `the-extent`): the 8.8 `instead-it-is` example already uses it. Move it to 8.8 as an extra.
-- 8.13 `just-as-when`: `csöngettek` needs `csönget`, which is not in the map. Add it as an extra, or use a verb already taught.
+- 8.15 `just-as-when`: `csöngettek` needs `csönget`, which is not in the map. Add it as an extra, or use a verb already taught.
 - 8.6 `have-someone-wait`: add `várat` as an extra.
-- 8.14 story title: the spec wants "two thousand words later"; the map still says sixteen hundred (kept here).
-- 8.14 `own-voice`: the spec's third thread line (beginning `Az a gond`) is in no step. Give it a home in 8.14 or 8.12.
+- 8.16 story title: the spec wants "two thousand words later"; the map still says sixteen hundred (kept here).
+- 8.16 `own-voice`: the spec's third thread line (beginning `Az a gond`) is in no step. Give it a home in 8.16 or 8.14.
 - 8.6 picture: the door scene (child and parent) does not fit a phone call or an office; the S7 `phone` scene may suit better (spec change).
 
 ## Not sure about
 
-- T3 for 8.1 to 8.10 needs 8 later steps for each word. The two lists in 8.13 and 8.14 carry only some; the mixes of 8.1 to 8.12 must carry the rest. Run the `owed` check from the first draft.
+- T3 for 8.1 to 8.10 needs 8 later steps for each word. The two lists in 8.15 and 8.16 carry only some; the mixes of 8.1 to 8.14 must carry the rest. Run the `owed` check from the first draft.
 - The "brought back" lists are targets. Some words may read stiffly and should be dropped rather than forced.
 - Whether stories of 10 to 18 heard lines can hold six beats and the listed words without feeling packed.
 - `tisztáztuk`, `kidobtuk`: whether Stage 6 and 7 drafts will have taught that ending; they are not written yet.
-- 8.7 and 8.11 phrasing needs a fluent reader, as the spec says.
+- 8.7 and 8.13 phrasing needs a fluent reader, as the spec says.

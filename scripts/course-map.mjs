@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = process.env.COURSE_MAP || path.join(ROOT, "docs/curriculum/course-map");
-const MAX_SET = 7, MAX_EXTRA = 3, NOTHING_NEW = 4;   // a Level has a Mix after two of its steps, a Chat and a Story
+const MAX_SET = 7, MAX_EXTRA = 3, NOTHING_NEW = 4, REVISION = 12;   // a Level has a Mix after two of its steps, a Chat and a Story
 const problems = [];
 const bad = (where, text) => problems.push(`${where}: ${text}`);
 
@@ -48,6 +48,7 @@ export function readMap(dir = DIR) {
         }
         else if (line.startsWith("- chat: ")) level.chats.push(line.slice(8));
         else if (line.startsWith("- story: ")) level.stories.push(line.slice(9));
+        else if (line === "- revision") level.revision = true;   // a Level that teaches nothing new and only brings words back
         else if (!line.startsWith("- sounds: ")) bad(at, `can't read "${line}"`);
       } else if (level && line.trim()) bad(at, `can't read "${line}"`);
     });
@@ -56,7 +57,7 @@ export function readMap(dir = DIR) {
 }
 export const wordsOf = level => level.steps.flatMap(s => s.words);
 // Built Levels are counted elsewhere, so this is for planning: the new steps, and four with nothing new.
-export const stepCount = level => level.steps.length + NOTHING_NEW;
+export const stepCount = level => level.revision ? REVISION : level.steps.length + NOTHING_NEW;
 
 function check(levels) {
   const seen = new Map(), ids = new Map();
@@ -66,7 +67,8 @@ function check(levels) {
     if (!l.can) bad(l.at, "no Can line");
     const planned = l.stage > 2;
     if (planned && (!l.chats.length || !l.stories.length)) bad(l.at, "needs a chat and a story");
-    if (planned && l.steps.filter(s => s.kind === "p").length < 2) bad(l.at, "needs two patterns or more");
+    if (l.revision && l.steps.length) bad(l.at, "a revision Level can't teach anything new");
+    if (planned && !l.revision && l.steps.filter(s => s.kind === "p").length < 2) bad(l.at, "needs two patterns or more");
     for (const s of l.steps) {
       if (ids.has(`step ${s.id}`)) bad(s.at, `step id "${s.id}" is used twice`);
       ids.set(`step ${s.id}`, l.no);

@@ -89,6 +89,7 @@ A chat or story names its picture with `- scene: <art folder>`. Look at `art/she
 can't use an ending before its pattern step. In a pattern step, show the ending on words the learner already knows well. At most 6 new shapes a step, both kinds together.
 
 A Level is about 11 or 12 steps. Take the words and patterns in the map's order, and place a chat, a story and two mixes between them.
+A revision Level (`- revision` in the map, as 8.11 and 8.12) teaches nothing new: mixes, a chat, a story and Your own words, all moments of one plot. Plan one when a Stage owes more returns than natural lines can carry, about 240 a Level. Work that out halfway through the Stage, not at its end.
 Never leave more than four new steps in a row. A chat or story works best once the words and patterns it needs are in.
 
 What makes a good Level:
