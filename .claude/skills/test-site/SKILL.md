@@ -48,12 +48,20 @@ request from it, merge it into anything, or commit on it directly.
 ```bash
 git fetch origin main preview
 # Prints nothing if the last test is finished (merged, or part of your branch)
-git log --oneline origin/preview --not origin/main HEAD
-git push --force-with-lease origin HEAD:preview
+git log --oneline origin/preview^ --not origin/main HEAD
 ```
 
+```bash
+# A new commit with the same files as HEAD. Your own branch is not changed.
+T=$(git commit-tree 'HEAD^{tree}' -p HEAD -m "Test site: $(git log -1 --format=%s)")
+git push --force-with-lease origin "$T:refs/heads/preview" && echo "$T"
+```
+
+The new commit matters: Vercel ignores a commit it has already seen on another branch, without any message. "Your commit"
+below means `$T`.
+
 If the log prints commits, stop before the push and find where they came from with
-`git branch -r --contains origin/preview`. A squash-merged pull request also prints commits; its work is safe if that
+`git branch -r --contains origin/preview^`. A squash-merged pull request also prints commits; its work is safe if that
 pull request is merged. If the work is not merged, someone may still be testing it: ask Tom before replacing it.
 
 Tom has agreed to pushes to `preview` under these rules. This covers no other branch.
@@ -87,5 +95,5 @@ Merge only after Tom says it works, unless they say otherwise.
 - **"Canceled by Ignored Build Step"**: the branch was not `preview`. The rule is in the Vercel project's settings, as a
   second guard. Cancelled builds still count towards the 100.
 - **Build failed**: read it with `list_deployment_events` (`builds: 1`), fix it on your branch, and push again.
-- **No deployment appears at all**: Vercel shows nothing, not even a refusal, when a push is not picked up. If
-  `list_deployments` has nothing for your commit after a minute, say so; do not assume the site updated.
+- **No deployment appears at all**: Vercel shows nothing, not even a refusal, when it ignores a push. The usual
+  cause is pushing `HEAD` itself instead of the new commit in step 3. Do not assume the site updated.
