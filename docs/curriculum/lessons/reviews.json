@@ -235,139 +235,185 @@
   "fingerprint": "3281ebde8e756907",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none"
+  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "5f54bf9d98f04ac1"
  },
  "6.2": {
   "fingerprint": "2922395d612cc14c",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 14 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 14 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "3c44373f360677eb"
  },
  "6.3": {
   "fingerprint": "503939f272006cc7",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 6 fixed; second reader: 5 of 6 planted, 3 fixed; doubts: none"
+  "what": "teacher: 6 fixed; second reader: 5 of 6 planted, 3 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "9fc07964871bf2f1"
  },
  "6.4": {
   "fingerprint": "af811c4a1cb04920",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 16 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none"
+  "what": "teacher: 16 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "cf44ec04f4ecffbe"
  },
  "6.5": {
   "fingerprint": "242f7035fd203a6d",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 3 fixed; doubts: none"
+  "what": "teacher: 10 fixed; second reader: 6 of 6 planted, 3 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "e74824bfdc4e3435"
  },
  "6.6": {
   "fingerprint": "89008aec1e3bb1a8",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 8 fixed; second reader: 6 of 6 planted, 4 fixed; doubts: none"
+  "what": "teacher: 8 fixed; second reader: 6 of 6 planted, 4 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "04e3ed22826dfec8"
  },
  "6.7": {
   "fingerprint": "afe40d05d45d064e",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 3 fixed; 1 line changed after it and read by the teacher only; doubts: none"
+  "what": "teacher: 6 fixed; second reader: 6 of 6 planted, 3 fixed; 1 line changed after it and read by the teacher only; doubts: none",
+  "approved": "2026-12-31",
+  "read": "5e19f4aa0cdfe4de"
  },
  "6.8": {
   "fingerprint": "b8e88a8b83dd02ed",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 13 fixed; second reader: 6 of 6 planted, 2 fixed; 2 lines changed after it and read by the teacher only; doubts: none"
+  "what": "teacher: 13 fixed; second reader: 6 of 6 planted, 2 fixed; 2 lines changed after it and read by the teacher only; doubts: none",
+  "approved": "2026-12-31",
+  "read": "a7e9955fc9c1dec7"
  },
  "6.9": {
   "fingerprint": "5808cbfbab1f6836",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 25 fixed; second reader: 4 of 6 planted, repeated with a stronger one, 6 of 6, 11 fixed; 3 lines changed after it and read by the teacher only; doubts: none"
+  "what": "teacher: 25 fixed; second reader: 4 of 6 planted, repeated with a stronger one, 6 of 6, 11 fixed; 3 lines changed after it and read by the teacher only; doubts: none",
+  "approved": "2026-12-31",
+  "read": "0df8db059c8700ba"
  },
  "6.10": {
   "fingerprint": "f03d4a1bc7012b6a",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 7 fixed; doubts: none"
+  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 7 fixed; doubts: none",
+  "approved": "2026-12-31",
+  "read": "11b7f0ef3c7e7c82"
  },
  "6.11": {
   "fingerprint": "273e57eaca050409",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 10 fixed; 1 line changed after it and read by the teacher only; doubts: none"
+  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 10 fixed; 1 line changed after it and read by the teacher only; doubts: none",
+  "approved": "2026-12-31",
+  "read": "98491db6a051dcd4"
  },
  "7.1": {
   "fingerprint": "5ca9f02388286545",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 14 fixed; second reader: 6 of 6 planted, 7 fixed, and 2 lines reworded afterwards read only by the teacher; doubts: none"
+  "what": "teacher: 14 fixed; second reader: 6 of 6 planted, 7 fixed, and 2 lines reworded afterwards read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "c99a031dc385fe4f"
  },
  "7.2": {
   "fingerprint": "a6ecb76d69dd5b95",
   "date": "2026-12-30",
   "by": "AI",
-  "what": "teacher: 35 fixed; second reader: 6 of 6 planted, 6 fixed and reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 35 fixed; second reader: 6 of 6 planted, 6 fixed and reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "80ef1d78ed08c47e"
  },
  "7.3": {
   "fingerprint": "ee3fad05378e6cdb",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 20 fixed; second reader: 6 of 6 planted, 12 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 20 fixed; second reader: 6 of 6 planted, 12 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "708c0a0656491f29"
  },
  "7.4": {
   "fingerprint": "6371775be9f6e296",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 20 fixed; second reader: 6 of 6 planted, 17 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 20 fixed; second reader: 6 of 6 planted, 17 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "4aff20d633dc4209"
  },
  "7.5": {
   "fingerprint": "31aa7e661436f62f",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 21 fixed; second reader: 6 of 6 planted, 10 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 21 fixed; second reader: 6 of 6 planted, 10 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "f047ae5cae84a2da"
  },
  "7.6": {
   "fingerprint": "73057338b992cd10",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 22 fixed; second reader: 6 of 6 planted, 14 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 22 fixed; second reader: 6 of 6 planted, 14 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "d5372c60e641bb57"
  },
  "7.7": {
   "fingerprint": "68f10bdceb2e0f5a",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 21 fixed; second reader: 5 of 6 planted, 7 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 21 fixed; second reader: 5 of 6 planted, 7 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "0c2740b2c7440c71"
  },
  "7.8": {
   "fingerprint": "0c9880fcf857f602",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 9 fixed; second reader: 6 of 6 planted, 7 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 9 fixed; second reader: 6 of 6 planted, 7 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "dd174856e18dfd31"
  },
  "7.9": {
   "fingerprint": "fd2745517152c820",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 17 fixed; second reader: 6 of 6 planted, 6 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 17 fixed; second reader: 6 of 6 planted, 6 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "d7ad00a21c1fdac1"
  },
  "7.10": {
   "fingerprint": "c879746cc63b5f70",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 17 fixed; second reader: 6 of 6 planted, 8 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 17 fixed; second reader: 6 of 6 planted, 8 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "39e350297647219b"
  },
  "7.11": {
   "fingerprint": "84f41d4ca3af94e0",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 19 fixed; second reader: 6 of 6 planted, 10 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 19 fixed; second reader: 6 of 6 planted, 10 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "860e070e03d2df0e"
  },
  "7.12": {
   "fingerprint": "59a176bc30386ec8",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 16 fixed; second reader: 6 of 6 planted, 9 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 16 fixed; second reader: 6 of 6 planted, 9 fixed and the reworded lines read only by the teacher; doubts: none",
+  "approved": "2026-12-31",
+  "read": "06a94f9096d44ece"
  },
  "8.1": {
   "fingerprint": "b2c21b27e831bf40",
