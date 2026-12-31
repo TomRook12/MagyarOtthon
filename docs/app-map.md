@@ -245,6 +245,10 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 | `isSceneComplete(stats, m)` | Every parent line is Known and every Ending is found |
 | `stampComplete(stats, today)` | Sets `moments[id].complete` the first time a scene completes. Never removed |
 | `addDay(stats, today)`, `weekDays(stats, today)` | Records a practised day; Monday to Sunday flags for the week strip |
+| `addSeconds(stats, seconds, date)`, `weekDates(today)` | Adds study time to a date; the seven dates of this week |
+| `goalOn(stats, date)`, `goalState(seconds, goal)` | The goal in minutes on a day (0 = none); minutes, whether reached, minutes left and the part done |
+| `useStudyTime(on, runKey, addTime)` | Counts while a screen in `TIMED_SCREENS` is open; pauses after 60 seconds with no tap, key or sound. Below `playLine()`, not a pure helper |
+| `LessonTime`, `GoalLine`, `GoalPicker` | Today's minutes on finish screens; the words and bar; the control that sets the goal |
 | `getStep([kind, id])`, `stepDone`, `levelDone`, `levelOf`, `nextStep` | A step is done after one run. `nextStep` is the first undone step on the path |
 | `getDuePractice(stats, today, max=8)` | Due lines and due words, oldest first, each as `kind` `"line"`, `"sentence"` or `"word"`. Due words are gathered into sentences (C4). Used by Practice |
 | `closestToComplete(stats)` | The played, unfinished scene with least left to do |
@@ -387,6 +391,8 @@ Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap
     "s2-milk-here": "2026-12-26",
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
+  time: { "2027-01-04": 754 },   // seconds with a lesson or practice on screen, by local date (ADR 0015)
+  goals: { "2027-01-04": 15 },   // daily goal in minutes from that date on, 0 = turned off. Read it with goalOn()
 
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 
@@ -432,6 +438,8 @@ const {
   markSentence,        // (p: sentence, slipped?: string[]) => void — a sentence said in Practice credits its due words; `slipped` ids go back to tomorrow
   finishStep,          // (kind, id, { well?, badly?, forms?, tonight? }) => void — ends a p, x, c or t step. `forms` (word ids) are scheduled; `well` sentences credit their words, `badly` ones credit none; `tonight` (chats) sets the Tonight line
   finishPractice,      // () => void — records the day as practised
+  addTime,             // (seconds, date, now?) => void — adds study time. `now` writes to the phone before returning
+  setGoal,             // (minutes: number) => void — the daily goal from today on; 0 turns it off
 } = useStats();
 ```
 

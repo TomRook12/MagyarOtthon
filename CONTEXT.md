@@ -146,18 +146,24 @@ The one thing the Speaking coach points out: a sound in a word that seemed to be
 The scene card on Home that suits the time of day. It shows only a Scene already played, beside the next Step and not instead of it. The hour (`hours`) narrows the scenes, and on weekends `weekdaysOnly` scenes drop out. Of those, the one whose lines were said at home least recently wins, never-said first. If none fit the time, any played Scene is used. Only when every Step is done does the card fall back to all scenes. Saved progress has no said-date, so "least recently" compares each scene's last run date.
 
 
+## Daily goal
+Minutes a day the learner chooses to aim for. Optional, and off until set. A change counts from that day, so earlier days keep the goal they had. A missed day is never marked.
+
+## Study time
+Minutes with a lesson or practice on screen, counted by themselves. Counting pauses after a minute with no tap, key press or sound. Not the same as a practised day, which needs something finished.
+
 ## Word practice
 The older quiz lessons (the 30 Bath Time lessons). They stay reachable from the Lessons tab during the one-week trial. The terms below (Lesson, Question, Remedial, Band Review and the rest) describe Word practice.
 
 ## v1 Scope (what is NOT in the new app)
 
-The main experience is the Path, on the Lessons tab: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, daily goals, percentages, accounts, sync between devices, time tracking, story/listen modes, flashcard browse, phrase browse, or time-of-day routing of Word practice. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak.
+The main experience is the Path, on the Lessons tab: Word lessons and Scenes, in five Levels, the first being The sounds (ADR 0010, which amends ADR 0004). Word practice, the old quiz lessons, stays reachable. A small progress page shows Scenes, Words and the days practised this week, and Practice runs the items that are due. Not in the app: streaks, points, percentages, accounts, sync between devices, story/listen modes, flashcard browse, phrase browse, or time-of-day routing of Word practice. Some of these existed in the previous app and may return post-v1. Lesson-score, phrase-score, Moment and Word data is still persisted; the display layer is cut, not the tracking. `days` records practised days for the week strip only. It is not a streak. Minutes studied and an optional daily goal are back (ADR 0015).
 
 ## Screen Inventory
 
 | Screen | Triggered by |
 |---|---|
-| Home | App launch, or the first tab. Four cards: Daily practice, Next lesson (the next Step), Repeat a lesson (a played Scene for this time of day) and Progress |
+| Home | App launch, or the first tab. Today (minutes and the daily goal), then four cards: Daily practice, Next lesson (the next Step), Repeat a lesson (a played Scene for this time of day) and Progress |
 | Lessons | The second tab. The Path: the Levels as lists of Steps, and a link to Word practice |
 | Sound lesson | Start, or a tap on a sound Step. Steps: meet the sound, fill its letter by ear, read a word's guide, tell two words apart, then finished |
 | Sounds | Progress, its sounds link. Every sound, to look up again |

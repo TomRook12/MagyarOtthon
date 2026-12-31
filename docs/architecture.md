@@ -46,6 +46,8 @@ banner. Nothing below that banner may be needed at import time. New course conte
 - Each scene also keeps `endings` (the Twist endings reached) and `complete` (the date it became complete; never removed).
 - The path keeps `words` (per word: schedule box and due date, as for `lines`) and `wordLessons` (runs and last date).
   `days` lists the dates practised, for the week strip only.
+- `time` holds seconds studied by date, and `goals` the daily goal from each date it was changed (ADR 0015). `useStudyTime`
+  counts while a lesson or practice is on screen and saves every 30 seconds, on leaving, and at once when the app is hidden.
 - `STORAGE_KEY` stays `magyar-otthon-stats-v3`. The new keys merge over the defaults (ADR 0010).
 - `loadStats()` merges the stored object over the defaults, so new keys need no version bump.
 
@@ -95,6 +97,7 @@ screen away from the tabs (Report counts as one). A new screen that does not go 
 
 `HomeScreen` shows:
 
+- Today: minutes studied, and how far along the daily goal is. Opens Progress, where the goal is set.
 - Daily practice: what is due (`getDuePractice`), with Practise. Always shown, even with nothing due.
 - Next lesson: a card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
   locked: any Step can be opened from its row.

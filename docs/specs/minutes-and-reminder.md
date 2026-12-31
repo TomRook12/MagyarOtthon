@@ -1,6 +1,6 @@
 # Spec: Minutes, a daily goal and a reminder
 
-> **Status:** Draft
+> **Status:** In Progress. Tom approved the minutes and daily goal on 2026-12-31. The reminder waits for accounts to merge
 > **Branch:** `claude/ecstatic-meitner-dkozln`
 
 ## Goal
@@ -22,13 +22,13 @@ It saves no time.
 ## Requirements
 
 ### Must have
-- [ ] Minutes are counted by themselves while a lesson or practice is on screen. No timer to start
-- [ ] Progress shows minutes for each day this week, the week's total and the total so far
-- [ ] A Today card at the top of Home shows today's minutes
-- [ ] Anyone can set a daily goal in minutes, change it or turn it off, signed in or not. It is off until set
-- [ ] With a goal, Home shows how far along today is: "9 of 15 minutes today, 6 to go", with a bar
-- [ ] The screen at the end of every lesson and practice shows the same, and says so when the goal is reached
-- [ ] Progress shows which days this week reached the goal
+- [x] Minutes are counted by themselves while a lesson or practice is on screen. No timer to start
+- [x] Progress shows minutes for each day this week, the week's total and the total so far
+- [x] A Today card at the top of Home shows today's minutes
+- [x] Anyone can set a daily goal in minutes, change it or turn it off, signed in or not. It is off until set
+- [x] With a goal, Home shows how far along today is: "9 of 15 minutes today, 6 to go", with a bar
+- [x] The screen at the end of every lesson shows the same, and says so when the goal is reached. Practice ends on Home or Progress, which show it
+- [x] Progress shows which days this week reached the goal
 - [ ] Settings has a **Daily reminder** row: pick a time and get a notification from the app, on or off at any time
 - [ ] Minutes work offline and signed out. Signed in, they are backed up with the rest. Existing progress is kept
 
@@ -169,23 +169,32 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 
 ## Implementation tasks
 
-- [ ] ADR 0014: time tracking, a daily goal and a reminder, amending ADR 0004 and ADR 0010
-- [ ] Pure helpers: add seconds to a date, week and overall totals, minutes as text
-- [ ] `useStats`: `time` with a check on load, and `addTime`, which saves at once when the app is hidden
-- [ ] `useStudyTime`: which screens count, the 60-second pause, sound counted as activity
-- [ ] `goals` in `useStats`, with a check on load, and helpers for a day's goal and what is left
-- [ ] Progress week card, and the Today card on Home
-- [ ] Daily goal row in Progress and Settings
-- [ ] Today's minutes and goal on every finish screen: scene, word, sound, the other steps, Practice and Word practice
+- [x] ADR 0015: time tracking, a daily goal and a reminder, amending ADR 0004 and ADR 0010
+- [x] Pure helpers: add seconds to a date, week and overall totals, minutes as text
+- [x] `useStats`: `time` with a check on load, and `addTime`, which saves at once when the app is hidden
+- [x] `useStudyTime`: which screens count, the 60-second pause, sound counted as activity
+- [x] `goals` in `useStats`, with a check on load, and helpers for a day's goal and what is left
+- [x] Progress week card, and the Today card on Home
+- [x] Daily goal row in Progress and Settings
+- [x] Today's minutes and goal on every finish screen: scene, word, sound, the other steps, Practice and Word practice
 - [ ] After accounts are merged: merge rules for `time` and `goals`, with tests
 - [ ] `reminders` table with access rules, covered by `npm run test:db`
 - [ ] `send-reminders` Edge Function, its signing keys and the every-minute job, on the test project first
 - [ ] Service worker: show the notification and open the app when tapped
 - [ ] Settings: Daily reminder
 - [ ] Privacy notice
-- [ ] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
-- [ ] Browser test against the criteria below
+- [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
+- [x] Browser test of the minutes and goal
+- [ ] Browser test of the reminder against the criteria below
 - [ ] Ask before merging to `main`, which publishes the app
+
+## Changes made while building
+
+- Practice has no finish screen of its own: it returns to Home or Progress, where the total is at the top.
+- On phones shorter than 700 px, and on the scene finish screen, the goal is a line and a bar without a card or the "added" line, so
+  the lines below still fit. The scene picture there went from 132 to 96 px.
+- On a 375 x 620 phone the seven words of "Your things" scrolled by 30 px at the end, and now scroll by 84 px. The buttons stay in place.
+- On Progress, the goal and the week moved above the sounds link and the word counts.
 
 ## Open questions
 
@@ -193,19 +202,19 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 
 ## Acceptance criteria
 
-- [ ] Three minutes in a lesson adds three minutes to today, give or take five seconds
-- [ ] Home, Settings, a locked phone and the Report sheet add nothing
-- [ ] A lesson left untouched for ten minutes adds about one
-- [ ] A story playing for longer than a minute without a tap is counted in full
-- [ ] Closing the app in the middle of a lesson loses no more than five seconds
-- [ ] A lesson across midnight is split between the two dates
-- [ ] With a goal of 15 and 9 minutes done, Home says 9 of 15 and 6 to go. At 15 it says the goal is reached
-- [ ] Raising the goal changes today, and leaves earlier days as they were
-- [ ] With no goal set, only minutes show, and nothing says a goal was missed
-- [ ] Progress saved by the live version loads with nothing lost
+- [x] Three minutes in a lesson adds three minutes to today, give or take five seconds
+- [x] Home, Settings, a locked phone and the Report sheet add nothing
+- [x] A lesson left untouched for ten minutes adds about one
+- [x] A story playing for longer than a minute without a tap is counted in full
+- [x] Closing the app in the middle of a lesson loses no more than five seconds
+- [x] A lesson across midnight is split between the two dates
+- [x] With a goal of 15 and 9 minutes done, Home says 9 of 15 and 6 to go. At 15 it says the goal is reached
+- [x] Raising the goal changes today, and leaves earlier days as they were
+- [x] With no goal set, only minutes show, and nothing says a goal was missed
+- [x] Progress saved by the live version loads with nothing lost
 - [ ] On Tom's phone, with the app closed, the reminder arrives at the chosen time on two days running
 - [ ] No reminder comes once the goal is reached and synced (or, with no goal, once practised), and none after it is turned off
 - [ ] One person cannot read or change another's reminder
 - [ ] Minutes from two phones on the same day are added together after both sync
 - [ ] New parts fit at 375 x 620, with 44 px targets, 4.5:1 text contrast and no console errors
-- [ ] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added
+- [x] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added
