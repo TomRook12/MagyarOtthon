@@ -6,7 +6,7 @@ import { mergeStats, forServer, needsSync } from "../src/account/merge.mjs";
 import { newId, queueReport, queueEvent, setSharing, waitingReports, sendOutbox } from "../src/account/outbox.mjs";
 import { syncOnce, signedIn, signedOut, forgotten, isSomeoneElses } from "../src/account/sync.mjs";
 
-const empty=()=>({lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{autoPlayAudio:true}});
+const empty=()=>({lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],time:{},goals:{},report:null,settings:{autoPlayAudio:true}});
 const st=o=>({...empty(),...o});
 const both=(a,b,base)=>[mergeStats(st(a),st(b),base&&st(base)),mergeStats(st(b),st(a),base&&st(base))];
 
@@ -38,6 +38,23 @@ test("tonight keeps the later choice",()=>{
 });
 test("sentences keep the later date",()=>{
   for(const m of both({sentences:{s:"2026-12-01"}},{sentences:{s:"2026-12-04"}}))assert.equal(m.sentences.s,"2026-12-04");
+});
+test("minutes from two phones are added up, and never counted twice",()=>{
+  const total=m=>Object.values(m.time["2027-01-01"]).reduce((a,b)=>a+b,0);
+  const was={time:{"2027-01-01":{a:60,b:30}}}, a={time:{"2027-01-01":{a:300,b:30}}}, b={time:{"2027-01-01":{a:60,b:200}}};
+  for(const base of[undefined,was])for(const m of both(a,b,base)){
+    assert.deepEqual(m.time["2027-01-01"],{a:300,b:200});
+    // The same copy again, as after an upload whose reply was lost.
+    assert.equal(total(mergeStats(m,st(b),base&&st(base))),500);
+  }
+});
+test("a daily goal: other dates are kept, and the higher one wins on the same date",()=>{
+  for(const m of both({goals:{"2027-01-01":15,"2027-01-03":20}},{goals:{"2027-01-02":10,"2027-01-03":0}}))
+    assert.deepEqual(m.goals,{"2027-01-01":15,"2027-01-02":10,"2027-01-03":20});
+});
+test("the phone's own id stays on the phone",()=>{
+  assert.equal("phoneId" in forServer(st({phoneId:"abc"})),false);
+  assert.equal(mergeStats(st({phoneId:"abc"}),st({phoneId:"xyz"})).phoneId,"abc");
 });
 test("words and lines: level and date come together from the sooner date",()=>{
   for(const k of["words","lines"])for(const m of both({[k]:{w:{box:4,due:"2027-01-10",said:1}}},{[k]:{w:{box:1,due:"2026-12-31",said:3}}}))
@@ -307,4 +324,11 @@ test("a deleted account leaves the progress and nothing about the account",async
   p.set(forgotten);
   assert.equal("sync" in p.stats,false);assert.deepEqual(p.stats.days,["2026-12-01"]);
   assert.equal(isSomeoneElses(p.stats,"b"),false);   // anyone can sign in here next without being asked whose it is
+});
+
+test("minutes studied after an upload whose reply was lost are counted once",async()=>{
+  const p=on({phoneId:"a",time:{"2027-01-01":{a:60}}}), s=makeServer();await sync(p,s);
+  learn(p,()=>({time:{"2027-01-01":{a:160}}}));s.loseReply=true;await assert.rejects(sync(p,s));
+  learn(p,()=>({time:{"2027-01-01":{a:190}}}));await sync(p,s);
+  assert.deepEqual(p.stats.time,{"2027-01-01":{a:190}});assert.deepEqual(s.row.data.time,{"2027-01-01":{a:190}});
 });
