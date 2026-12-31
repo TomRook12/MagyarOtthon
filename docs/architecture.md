@@ -3,8 +3,8 @@
 ## Overview
 
 A static React app, built with Vite and served from GitHub Pages at
-`https://tomrook.co.uk/MagyarOtthon`. There is no server, no accounts and no sync. All progress
-is in the phone's `localStorage`.
+`https://tomrook.co.uk/MagyarOtthon`. All progress is in the phone's `localStorage`. Optional
+accounts can back it up (see Accounts).
 
 ## Files
 
@@ -46,10 +46,25 @@ banner. Nothing below that banner may be needed at import time. New course conte
 - Each scene also keeps `endings` (the Twist endings reached) and `complete` (the date it became complete; never removed).
 - The path keeps `words` (per word: schedule box and due date, as for `lines`) and `wordLessons` (runs and last date).
   `days` lists the dates practised, for the week strip only.
-- `time` holds seconds studied by date, and `goals` the daily goal from each date it was changed (ADR 0015). `useStudyTime`
-  counts while a lesson or practice is on screen and saves every 30 seconds, on leaving, and at once when the app is hidden.
+- `time` holds seconds studied by date and phone, and `goals` the daily goal from each date it was changed (ADR 0015). `useStudyTime`
+  counts while a lesson or practice is on screen and saves every minute, on leaving, and at once when the app is hidden.
 - `STORAGE_KEY` stays `magyar-otthon-stats-v3`. The new keys merge over the defaults (ADR 0010).
 - `loadStats()` merges the stored object over the defaults, so new keys need no version bump.
+
+## Accounts
+
+Hidden unless the build names a Supabase project: `.env.production` names the live one for `npm run build`, and `.env.accounts-test` the test one for `npm run build -- --mode accounts-test`. `npm run dev` has none. Design:
+`docs/specs/accounts-and-sync.md`.
+
+- `useAccount()` in `App.jsx` decides when to sync and what to say. `AccountScreen` is sign-in and the signed-in view.
+- `src/account/sync.mjs` runs one sync; `merge.mjs` joins two copies of progress. Both are pure and tested in node.
+- `src/account/outbox.mjs` holds sent reports and shared usage until they reach the server. `useUsage()` in `App.jsx`
+  records Steps started, finished and left, without the lesson players knowing.
+- Deleting an account is the one job that needs the secret key, so it runs in `supabase/functions/delete-account/`. A
+  nightly database job deletes old usage and unused accounts. `PrivacyScreen` states both, so keep them in step.
+- `src/account/client.mjs` is the only file that calls Supabase. It is loaded when someone signs in. The library keeps the
+  session itself, under `magyar-otthon-auth`.
+- The phone keeps the main copy. `stats.sync` records what was last agreed with the server.
 
 ## Word practice
 
@@ -98,7 +113,7 @@ screen away from the tabs (Report counts as one). A new screen that does not go 
 `HomeScreen` shows:
 
 - Today: minutes studied, and how far along the daily goal is. Opens Progress, where the goal is set.
-- Daily practice: what is due (`getDuePractice`), with Practise. Always shown, even with nothing due.
+- Daily practice: what is due (`getDuePractice`), with Start. Always shown, even with nothing due.
 - Next lesson: a card for the next Step (`nextStep`), with a Start button. A Step is done once it has been run once. Nothing is
   locked: any Step can be opened from its row.
 - Repeat a lesson: a row for a played Scene that suits this time of day (`suggestPlayed`). It takes the played scenes whose `hours`

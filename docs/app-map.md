@@ -42,11 +42,11 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── SPEAKING COACH`                | "Record yourself" in Your turn (`SayCheck`): `useCoach()` hook (mic open/close, 6 s cap, page-hidden and pagehide handling, `prepare()`), `coachLoad()` (dynamic import of `src/speech/*` and `public/speech/model.bin` on the first record only), `coachClip()` (the app's clip loudness, memory only), `coachWav()` (cut to speech, raised toward clip loudness, 16-bit WAV), `COACH_PAIRS` (the only hint wordings), `coachSentence()`, `HuLine`, `CoachSentence`, plus the mic helpers `micDecode`, `micPlay`, `micResample`, `micMono` |
 | `// ─── MOMENT PLAYER`                         | `playLine()`, `useAutoPlay()` (a step's clip on arrival, after a gap), `Stage`, `LessonFrame` (stops the sound when its step is left), one component per step, `PracticeLabel` (the band over due lines before a scene), `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `fillSize()` (picture size that fills the free space), `playWord()`, `playPhrase()`; and the `// ── Asking:` block shared by all questions answered with Check: `CheckFooter`, `Ask`, `AskWord`, `Result`, `HuAnswer`, `answerStyle()` |
-| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
+| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `PrivacyScreen`, `AccountScreen`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
 | `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer` (Stage 2 steps, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
-| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
+| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards, and `offersBackup()` for the account offer), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
 | `// ─── APP`                            | `useBackButton()` (the phone's Back button) and `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
 
 ---
@@ -391,12 +391,15 @@ Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap
     "s2-milk-here": "2026-12-26",
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
-  time: { "2027-01-04": 754 },   // seconds with a lesson or practice on screen, by local date (ADR 0015)
+  time: { "2027-01-04": { "k3x9q2ab": 754 } },   // seconds with a lesson or practice on screen, by local date, then by phone (ADR 0015). Read it with secondsOn()
+  phoneId: "k3x9q2ab",        // this phone's name in `time`. Never leaves the phone as a field of its own
   goals: { "2027-01-04": 15 },   // daily goal in minutes from that date on, 0 = turned off. Read it with goalOn()
+
+  sync: undefined,  // only once someone has used Account: { userId, email, signedIn, version, base, at, pending, share, outbox }. See src/account/sync.mjs. Never uploaded
 
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 
-  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
+  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. backupCardGone: true once Home's offer to back up is turned down. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
 }
 ```
 

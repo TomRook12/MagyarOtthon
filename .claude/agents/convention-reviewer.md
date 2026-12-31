@@ -25,7 +25,7 @@ Load `CLAUDE.md` and `docs/conventions.md` once at the start of each run — the
 - Any addition needs a decision record in `docs/decisions/`. If one exists that justifies the new dep, note it and pass the check.
 
 ### 2. Single-file rule
-- No new `.jsx`, `.tsx`, `.js`, or `.ts` file under `src/` other than `src/App.jsx` and `src/main.jsx`. Splitting App.jsx requires an ADR in `docs/decisions/`. Data-only `.mjs` files in `src/content/` (one per Stage, plus `index.mjs`) are allowed.
+- No new `.jsx`, `.tsx`, `.js`, or `.ts` file under `src/` other than `src/App.jsx` and `src/main.jsx`. Splitting App.jsx requires an ADR in `docs/decisions/`. Data-only `.mjs` files in `src/content/` (one per Stage, plus `index.mjs`) are allowed, and so are `.mjs` files in `src/account/` (`docs/decisions/accounts-on-supabase.md`).
 - Flag any new `src/components/`, `src/hooks/`, `src/utils/`, etc.
 
 ### 3. Inline styles only

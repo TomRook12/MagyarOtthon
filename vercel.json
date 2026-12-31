@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build -- --mode accounts-test",
+  "outputDirectory": "dist",
+  "redirects": [{ "source": "/", "destination": "/MagyarOtthon/", "permanent": false }],
+  "rewrites": [{ "source": "/MagyarOtthon/", "destination": "/index.html" }, { "source": "/MagyarOtthon/:path*", "destination": "/:path*" }],
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}

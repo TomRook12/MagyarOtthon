@@ -12,6 +12,8 @@ studying is what helps him. The design is in [minutes-and-reminder](../specs/min
 
 - **Study time is counted by itself**, while a lesson or practice is on screen. It pauses after a minute without a tap,
   key press or sound.
+- **Seconds are kept per phone** for each date, and added up to show. Two phones can then be joined, however often, without
+  losing or repeating a minute.
 - **A daily goal in minutes is optional**, and off until set.
 - **A goal is saved with the date it starts.** Changing it never rewrites earlier days.
 - **Still cut:** streaks that reset, points, prizes, and any mark for a missed day.
@@ -23,9 +25,11 @@ studying is what helps him. The design is in [minutes-and-reminder](../specs/min
 |---|---|
 | A timer the learner starts | Easy to forget, so the numbers would be wrong |
 | Estimate from finished lessons ("about 4 minutes") | Misses unfinished lessons and is wrong for most people |
+| One number per date, adding what each phone has added since the last sync | Counts minutes twice if an upload arrives but its reply is lost |
 | One goal in `settings` | Raising it would undo days already reached, and accounts do not sync a change in settings |
 
 ## Consequences
 
-- Once accounts are merged, `time` and `goals` need their own merge rules, or one phone's minutes replace the other's.
+- Two phones that set a different goal on the same date keep the higher one.
+- A signed-in phone backs up its minutes, so the privacy notice names them.
 - A new screen that counts as study must be added to `TIMED_SCREENS`.

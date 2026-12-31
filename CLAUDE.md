@@ -7,11 +7,13 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 - Phrase-based lessons organised by daily-life situations (morning, outings, food, bedtime, etc.)
 - Quiz engine that reinforces weak phrases and adapts to time of day
 - Deployed as a mobile-first PWA to GitHub Pages; used offline
+- Optional accounts on Supabase are being added (`docs/specs/accounts-and-sync.md`). The phone keeps the main copy, and every lesson must work signed out and offline
 
 ## What this app is not
 
 - A general-purpose language course
-- Monetised
+- Dependent on a server or an account to teach a lesson
+- Monetised (planned as a later step; needs its own spec)
 
 ## Key files
 
@@ -20,6 +22,8 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | `src/App.jsx` | Screens, logic and old Word practice data (single file by design) |
 | `src/content/` | The Path's lessons, data only, joined by `index.mjs`. `stage-1.mjs` and `stage-2.mjs` are written by hand; `built/` is made from the drafts by `node scripts/build-lessons.mjs`, never by hand |
 | `src/shared/` | Parts every screen shares: colours, wording, people, endings |
+| `src/account/` | Progress merge rules, syncing, and the only file that calls Supabase. `npm run test:account` |
+| `supabase/` | Database tables and access rules. `npm run test:db` must pass before they go live. Never put a secret key in the repo |
 | `docs/curriculum/course-map/` | Every word and pattern of the eight Stages, and where it is taught. `node scripts/course-map.mjs` checks it |
 | `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/check-lessons.mjs` checks them. Use the `lesson-builder` skill |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
@@ -41,7 +45,7 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 1. **Before implementing a feature**, write a spec in `docs/specs/` using `_template.md` and get approval.
 2. **Reference the spec** throughout implementation; check off tasks as they complete.
 3. **Don't split `App.jsx`** into multiple files without a decision record in `docs/decisions/`.
-4. **Don't add dependencies** without discussing trade-offs first; the app is intentionally zero-dependency beyond React and Vite.
+4. **Don't add dependencies** without discussing trade-offs first; the app is intentionally zero-dependency beyond React and Vite. `@supabase/supabase-js` is the one approved exception (`docs/decisions/accounts-on-supabase.md`).
 5. **After writing or changing any Hungarian**, run the `hungarian-teacher` skill. Nobody fluent checks this app, so the skill is the only review. `npm run validate:curriculum` fails while a drafted Level is unreviewed.
 6. **Before reading `App.jsx`**, check `docs/app-map.md` for schemas, constants, and section banner names. To jump to a specific region, `Grep` the banner text listed there rather than reading the whole file.
 

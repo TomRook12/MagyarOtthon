@@ -1,6 +1,6 @@
 # Spec: Minutes, a daily goal and a reminder
 
-> **Status:** In Progress. Tom approved the minutes and daily goal on 2026-12-31. The reminder waits for accounts to merge
+> **Status:** In Progress. Tom approved the minutes and daily goal on 2026-12-31. The reminder is still to build
 > **Branch:** `claude/ecstatic-meitner-dkozln`
 
 ## Goal
@@ -30,7 +30,7 @@ It saves no time.
 - [x] The screen at the end of every lesson shows the same, and says so when the goal is reached. Practice ends on Home or Progress, which show it
 - [x] Progress shows which days this week reached the goal
 - [ ] Settings has a **Daily reminder** row: pick a time and get a notification from the app, on or off at any time
-- [ ] Minutes work offline and signed out. Signed in, they are backed up with the rest. Existing progress is kept
+- [x] Minutes work offline and signed out. Signed in, they are backed up with the rest. Existing progress is kept
 
 ### Nice to have
 - [ ] Totals for the last few weeks, to see the habit over a longer time
@@ -62,11 +62,11 @@ table adds a minute at most. Stories count while they play. An unfinished lesson
 One new key in the stats object. `STORAGE_KEY` does not change, as `loadStats()` merges over the defaults.
 
 ```js
-time: { "2027-01-04": 754 }   // seconds, by local date
+time: { "2027-01-04": { "k3x9q2ab": 754 } }   // seconds, by local date, then by phone
 ```
 
 A `useStudyTime` hook in `App` counts, from `screen`, `reportPlace` and page visibility. `useStats` gets
-`addTime(seconds)`. Time is saved every 30 seconds, on leaving the lesson, and when the app is hidden. The
+`addTime(seconds)`. Time is saved every minute, on leaving the lesson, and when the app is hidden. The
 last one must be written at once, because Android may close a hidden app. Damaged values are dropped on load.
 Minutes are rounded down for display; under a minute shows as "under 1".
 
@@ -120,7 +120,7 @@ The pictures are mock-ups drawn on the real screens. The scene finish screen has
 ### The reminder
 
 A web app cannot raise a notification at a set time by itself, so Supabase sends it. This builds on
-`accounts-and-sync` (branch `claude/laughing-wozniak-ciubg3`), and needs that work merged first.
+`accounts-and-sync`.
 
 1. In Settings, a signed-in person picks a time and allows notifications. The phone's push address, the time
    and the time zone are saved in a new `reminders` table, one row per phone, under the same access rules as `progress`.
@@ -147,9 +147,9 @@ change it, remove it or skip a day already practised.
 
 ### Minutes on two phones
 
-`time` needs its own rule in `src/account/merge.mjs`. With no rule, one phone's minutes would replace the other's
-when both have changed. For each date: add what each phone has added since the last agreed copy. On a first sign-in,
-with no agreed copy, take the higher number.
+Each phone keeps its own seconds for a date, under a random name that stays the same on that phone. Joining two copies takes
+the higher number for each phone, and the app shows the sum. Adding up what each phone has added since the last
+sync, the first plan, would count minutes twice when an upload arrives but its reply is lost.
 
 `goals` merges by date. If both phones set a different goal on the same date, the higher one is kept.
 
@@ -172,7 +172,7 @@ with no agreed copy, take the higher number.
 - [x] Progress week card, and the Today card on Home
 - [x] Daily goal row in Progress and Settings
 - [x] Today's minutes and goal on every finish screen: scene, word, sound, the other steps, Practice and Word practice
-- [ ] After accounts are merged: merge rules for `time` and `goals`, with tests
+- [x] After accounts are merged: merge rules for `time` and `goals`, with tests
 - [ ] `reminders` table with access rules, covered by `npm run test:db`
 - [ ] `send-reminders` Edge Function, its signing keys and the every-minute job, on the test project first
 - [ ] Service worker: show the notification and open the app when tapped
@@ -210,6 +210,6 @@ with no agreed copy, take the higher number.
 - [ ] On Tom's phone, with the app closed, the reminder arrives at the chosen time on two days running
 - [ ] No reminder comes once the goal is reached and synced (or, with no goal, once practised), and none after it is turned off
 - [ ] One person cannot read or change another's reminder
-- [ ] Minutes from two phones on the same day are added together after both sync
+- [x] Minutes from two phones on the same day are added together after both sync
 - [ ] New parts fit at 375 x 620, with 44 px targets, 4.5:1 text contrast and no console errors
 - [x] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added
