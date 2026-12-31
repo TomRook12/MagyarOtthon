@@ -139,6 +139,16 @@ all.forEach((s, i) => {
 });
 all.forEach((s, i) => { const five = all.slice(i, i + 5); if (five.length === 5 && five.every(x => "wp".includes(x.kind))) bad(s.level, s.at, "T5 five steps in a row bring something new"); });
 
+// Nothing comes after the last Stage, so its words must be back in 8 later steps before it ends. Its last four Levels are let off:
+// they have too few steps left, and Practice carries their words on.
+const lastStage = map.filter(l => l.stage === map.at(-1).stage), judged = new Set(lastStage.slice(0, -4).map(l => l.no));
+if (lastStage.every(l => read.has(l.no))) all.forEach((s, i) => {
+  if (!judged.has(s.level)) return;
+  const count = met => all.slice(i + 1).filter(met).length, tell = (name, n) => n < RETURNS && bad(s.level, s.at, `T3 ${name} is in ${n} later steps by the end of the last Stage, needs ${RETURNS}`);
+  s.words.forEach(w => tell(`"${w.hu}"`, count(x => x.uses.has(w.key))));
+  if (s.kind === "p" && !s.gaps.length && all.some(x => x.ends.has(s.id))) tell(`the ending "${s.id}"`, count(x => x.ends.has(s.id)));
+});
+
 // The pace of T3. Every word and ending of a Stage must be in 8 later steps by the end of the next Stage, so each Level of that
 // next Stage brings back an even share. A Level that falls behind fails here, while it is still a draft.
 function paceOf(no) {

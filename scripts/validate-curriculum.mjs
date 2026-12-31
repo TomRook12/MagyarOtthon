@@ -712,7 +712,9 @@ function validateStages() {
   // T3, T4 — a new item comes back soon, again within ten steps, and often. Each part is checked once the path is long enough.
   // "By the end of the next Stage" can only be judged when every Level the map plans for that Stage is built.
   const map = readMap(), built = new Set(LEVELS.map(l => l.id)), whole = n => map.filter(l => l.stage === n).every(l => built.has(l.id));
-  const lastOfNextStage = s => whole(s.stage + 1) ? steps.reduce((k, x, i) => x.stage === s.stage + 1 ? i : k, -1) : -1;
+  // The last Stage has no next one: its words must be back by its own end, all but those of its last four Levels, which Practice carries on.
+  const finalStage = map.at(-1).stage, late = new Set(map.filter(l => l.stage === finalStage).slice(-4).map(l => l.id));
+  const lastOfNextStage = s => { const n = Math.min(s.stage + 1, finalStage); return whole(n) && !late.has(s.level) ? steps.reduce((k, x, i) => x.stage === n ? i : k, -1) : -1; };
   let waiting = 0;
   const counts = [];
   steps.forEach((s, i) => {
