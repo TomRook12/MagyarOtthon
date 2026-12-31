@@ -1,6 +1,6 @@
 // RESTAURANT · "Eating out" (5.10). Characters come from cast.ts. One table with a checked cloth, a waiter, and a glass of water that doesn't last.
 import { film, mix, PAL as C, people, TEE, type Kit } from "./cast";
-import { chair, coins, pad, pendantLamp, plate, steam, table, tableCloth, tumbler } from "./props";
+import { chair, coins, pad, pendantLamp, dinnerPlate, steam, table, tableCloth, tumbler } from "./props";
 
 const KID = { ...TEE, shoes: C.tomato };
 
@@ -17,8 +17,8 @@ export const restaurantScene = film("Eating out", ["order", "hot", "spill", "bil
 
   // ── the table ──
   table(k, { x: 50, w: 640, top: TOP, foot: 910 }); tableCloth(k, 50, TOP, 640);
-  if (st === "order") { plate(k, 190, TOP, null); plate(k, 520, TOP, null); }
-  else { plate(k, 190, TOP, st === "bill" ? null : C.leaf); plate(k, 520, TOP, st === "bill" ? null : C.mustard); }
+  if (st === "order") { dinnerPlate(k, 190, TOP, null); dinnerPlate(k, 520, TOP, null); }
+  else { dinnerPlate(k, 190, TOP, st === "bill" ? null : C.leaf); dinnerPlate(k, 520, TOP, st === "bill" ? null : C.mustard); }
   if (st === "hot") steam(k, 520, TOP - 50);
   tumbler(k, st === "spill" ? 372 : 360, TOP, st === "spill");
   if (st === "bill") coins(k, 640, TOP - 8);

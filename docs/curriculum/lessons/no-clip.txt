@@ -3,7 +3,6 @@
 s2/c-alszol-anya Alszol, anya?
 s2/c-ez-nem-a-zoknim Ez nem a zoknim!
 s2/c-hol-van-a-macim Hol van a macim?
-s2/c-itt-ulsz-anya Itt ülsz, anya?
 s2/c-itt-vannak-a-zoknik Itt vannak a zoknik!
 s2/c-nincs-zoknim Nincs zoknim!
 s2/c-szomjas-vagyok-adsz-vizet Szomjas vagyok! Adsz vizet?
@@ -15,7 +14,6 @@ s2/p-ki-van-itt-a-cica Ki van itt? A cica!
 s2/p-megvagy-cica-mi-ez Megvagy, cica! Mi ez?
 s2/s2-adok-vizet-aztan-jo-ejt Adok vizet, aztán jó éjt!
 s2/s2-egy-keksz-aztan-az-agyba Egy keksz, aztán az ágyba!
-s2/s2-egy-ketto-csukd-be-a-szemed Egy, kettő, csukd be a szemed!
 s2/s2-hat-het-nyolc-kilenc-tiz Hat, hét, nyolc, kilenc, tíz!
 s2/s2-hat-zokni-van-itt Hat zokni van itt!
 s2/s2-hetkor-olvasok-aztan-jo-ejt Hétkor olvasok, aztán jó éjt!
@@ -417,3 +415,6 @@ s5/w-igaz-akkor-a-kutya-kap-egy-vastag-takarot-is Igaz! Akkor a kutya kap egy va
 s5/w-itt-a-torta-de-csak-egy-gyertyat-kaptam Itt a torta, de csak egy gyertyát kaptam!
 s5/zaj zaj
 s5/zsebpenz zsebpénz
+s3/s3-miert-ettel-szappant Miért ettél szappant?
+s3/s3-ki-ker-tojast-es-ki-ker-lekvart Ki kér tojást, és ki kér lekvárt?
+s4/s4-felakasztom-a-kis-kabatod-egyunk Felakasztom a kis kabátod, együnk!

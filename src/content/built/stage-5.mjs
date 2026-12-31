@@ -655,7 +655,6 @@ export const SHAPES=[
   {"hu":"tetőn","word":"teto","by":"on-the-table"},
   {"hu":"pókok","word":"pok","by":"many-things"},
   {"hu":"kölcsönkért","word":"kolcsonker","by":"past-they-did"},
-  {"hu":"széket","word":"szek","by":"thing-you-want"},
   {"hu":"visszaadja","word":"visszaad","by":"the-one-i-did"},
   {"hu":"lépcsőn","word":"lepcso","by":"on-the-table"},
   {"hu":"megosztják","word":"megoszt","by":"they-do"},

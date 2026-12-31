@@ -729,6 +729,44 @@ export const cake = (k: Kit, x = 500, y = 616, s = 1) => at(k, x, y, x, y, s, ()
   S(ell(x, y - 110, 13, 13, 0, 14), C.tomato); L(ell(x, y - 110, 13, 13, 0, 14), 1.4);                              // cherry
 });
 
+// ── KITCHEN FOOD ── all of it stands on a table: (x, y) is the middle of its foot, on the table top.
+
+// A white plate from the side, 150 wide.
+export const plate = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k; S(ell(x, y - 7, 75, 11, 0, 26), C.white); L(ell(x, y - 7, 75, 11, 0, 26), 1.8);
+});
+// A wedge of yellow cheese with holes, 120 wide and 72 tall.
+export const cheese = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, box } = k, SIDE = mix(C.mustard, C.white, 0.35), front: P[] = [[x - 60, y - 40], [x + 60, y - 40], [x + 60, y], [x - 60, y]], top: P[] = [[x - 60, y - 40], [x + 34, y - 72], [x + 60, y - 40]];
+  S(front, SIDE); S(top, C.mustard); box(front, 1.9); box(top, 1.9);
+  ([[-34, -20, 9], [2, -12, 7], [30, -24, 10]] as const).forEach(([a, b, r]) => S(ell(x + a, y + b, r, r * 0.9, 0, 14), mix(C.mustard, C.hairA, 0.25)));
+});
+// A round loaf with three cuts, 160 wide.
+export const loaf = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, CRUST = mix(C.floorD, C.hairA, 0.3), body = sm([[x - 78, y], [x - 80, y - 34], [x - 50, y - 66], [x, y - 74], [x + 50, y - 66], [x + 80, y - 34], [x + 78, y]]);
+  S(body, CRUST); L([...body, body[0]], 2); [-36, 0, 36].forEach((d) => L([[x + d - 10, y - 56], [x + d + 8, y - 34]], 5, mix(C.floor, C.white, 0.4)));
+});
+// A red apple, 62 wide.
+export const apple = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, body = sm([[x, y - 50], [x + 18, y - 56], [x + 31, y - 38], [x + 24, y - 8], [x + 8, y], [x, y - 3], [x - 8, y], [x - 24, y - 8], [x - 31, y - 38], [x - 18, y - 56]]);
+  S(body, C.tomato); L([...body, body[0]], 1.9); L([[x, y - 50], [x + 4, y - 68]], 3, C.hairA); S(ell(x + 15, y - 66, 12, 5, -0.4, 12), C.leaf);
+});
+// A round biscuit seen face on, 60 across. (x, y) is its middle, so it can be held.
+export const biscuit = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k; S(ell(x, y, 30, 29, 0, 22), mix(C.floorD, C.mustard, 0.35)); L(ell(x, y, 30, 29, 0, 22), 1.9);
+  ([[-11, -9], [9, -12], [0, 3], [-12, 11], [13, 9]] as const).forEach(([a, b]) => S(ell(x + a, y + b, 4, 4, 0, 10), C.hairA));
+});
+// A yellow banana lying on its back, 130 wide.
+export const banana = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, b = sm([[x - 64, y - 44], [x - 40, y - 12], [x, y], [x + 40, y - 12], [x + 64, y - 46], [x + 52, y - 50], [x + 28, y - 34], [x, y - 28], [x - 28, y - 34], [x - 54, y - 50]]);
+  S(b, C.mustard); L([...b, b[0]], 2); S(ell(x + 59, y - 49, 7, 6, 0, 10), C.hairA); S(ell(x - 60, y - 48, 6, 5, 0, 10), C.hairA);
+});
+// An open box of chocolate squares, 150 wide, teal.
+export const chocolateBox = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, box } = k, f: P[] = [[x - 75, y - 40], [x + 75, y - 40], [x + 75, y], [x - 75, y]], lid: P[] = [[x - 75, y - 40], [x - 66, y - 92], [x + 66, y - 92], [x + 75, y - 40]];
+  S(lid, mix(C.teal, C.white, 0.3)); box(lid, 1.8); [-48, -16, 16, 48].forEach((d) => { const q = rect(x + d - 13, y - 58, 26, 20); S(q, C.hairA); box(q, 1.4); }); S(f, C.teal); box(f, 2); S(rect(x - 75, y - 26, 150, 9), C.mustard);
+});
+
 // ── RAIN ──
 
 // A big window in a white frame, with a sill. weather: "rain" (grey glass, falling streaks) or "sun" (blue sky, a sun). (x, y): its top left glass corner.
@@ -867,7 +905,7 @@ export const tableCloth = (k: Kit, x: number, y: number, w: number) => {
   const q: P[] = [[x - 4, y - 2], [x + w + 4, y - 2], [x + w + 10, y + 76], [x - 10, y + 76]]; k.S(q, C.white); for (let i = 0; 6 + i * 58 + 22 < w; i++) k.S(rect(x + 6 + i * 58, y, 22, 74), C.tomato); k.box(q, 1.8);
 };
 // A plate seen from the side. (x, y): the middle of its foot. food: the colour of what is on it, null for empty.
-export const plate = (k: Kit, x: number, y: number, food: string | null = C.tomato) => {
+export const dinnerPlate = (k: Kit, x: number, y: number, food: string | null = C.tomato) => {
   if (food) { k.S(ell(x, y - 22, 44, 22), food); k.S(ell(x + 22, y - 24, 20, 14), C.leaf); }
   k.S([[x - 72, y - 16], [x + 72, y - 16], [x + 36, y], [x - 36, y]], C.white); k.L([[x - 72, y - 16], [x - 36, y], [x + 36, y], [x + 72, y - 16]], 1.8); k.L([[x - 72, y - 16], [x + 72, y - 16]], 1.4);
 };
@@ -962,13 +1000,13 @@ export const crossMarks = (k: Kit, x: number, y: number) => { const { L } = k; L
 type At = [k: Kit, x: number, y: number, s?: number];
 const own = (k: Kit, x: number, y: number, s: number, draw: () => void) => at(k, 0, 0, x, y, s, draw);
 
-export const apple = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+export const appleNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
   const b = sm([[0, -150], [44, -168], [88, -146], [98, -92], [76, -30], [34, -2], [0, -10], [-34, -2], [-76, -30], [-98, -92], [-88, -146], [-44, -168]]);
   k.S(b, C.tomato); k.S(sm([[60, -150], [90, -132], [96, -90], [76, -34], [44, -8], [70, -60], [76, -110]]), C.red); k.S(ell(-52, -118, 16, 26, 0.5), mix(C.tomato, C.white, 0.5)); k.L([...b, b[0]], 2);
   k.L(sm([[0, -148], [4, -172], [16, -194]], false), 7, C.hairA); const leaf = sm([[14, -178], [40, -204], [78, -198], [52, -174]]); k.S(leaf, C.leaf); k.L([...leaf, leaf[0]], 1.6);
 });
 // A wedge of yellow cheese with holes.
-export const cheese = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+export const cheeseNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
   const side: P[] = [[-104, -84], [104, -64], [104, 0], [-104, 0]], top: P[] = [[-104, -84], [24, -146], [104, -64]];
   k.S(top, mix(C.mustard, C.white, 0.45)); k.S(side, C.mustard); k.S([[-104, -18], [104, -14], [104, 0], [-104, 0]], mix(C.mustard, C.floorD, 0.45));
   const D = mix(C.mustard, C.dark, 0.28); [[-58, -46, 17, 14], [4, -30, 11, 9], [54, -42, 15, 12], [-14, -62, 8, 6]].forEach(([a, b, r, q]) => k.S(ell(a, b, r, q), D)); [[-8, -98, 17, 7], [46, -86, 12, 5]].forEach(([a, b, r, q]) => k.S(ell(a, b, r, q, -0.1), mix(C.mustard, C.dark, 0.12)));
@@ -983,13 +1021,13 @@ export const bread = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
   k.g.push(-82, 0, 1); k.S(sm([[-48, 0], [-34, -72], [-46, -100], [-22, -126], [20, -128], [50, -108], [44, -78], [36, -66], [28, 0]]), CRUST); k.S(sm([[-38, -10], [-24, -70], [-34, -98], [-16, -116], [16, -118], [38, -102], [34, -80], [26, -64], [18, -10]]), CRUMB);
   k.L([[-48, 0], [-34, -72], [-46, -100], [-22, -126], [20, -128], [50, -108], [44, -78], [36, -66], [28, 0], [-48, 0]], 1.8); [[-8, -40], [10, -76], [-12, -92], [6, -24]].forEach(([a, b]) => k.S(ell(a, b, 4, 3), mix(CRUMB, CRUST, 0.4))); k.g.pop();
 });
-export const banana = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+export const bananaNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
   const b = sm([[-118, -112], [-104, -122], [-88, -84], [-44, -46], [14, -38], [70, -62], [98, -98], [112, -92], [104, -48], [62, -10], [4, 4], [-54, -8], [-96, -46]]);
   k.S(b, C.mustard); k.S(sm([[-100, -52], [-50, -20], [6, -10], [62, -24], [104, -56], [96, -34], [58, -8], [4, 4], [-54, -8]]), mix(C.mustard, C.floorD, 0.55)); k.L([...b, b[0]], 2);
   k.S(sm([[-120, -110], [-124, -138], [-112, -142], [-102, -120]]), C.hairA); k.S(ell(106, -96, 9, 8), C.hairA); k.L(sm([[-98, -78], [-52, -32], [10, -22], [72, -44]], false), 1.6, mix(C.mustard, C.hairA, 0.6));
 });
 // A round chocolate-chip biscuit with a bite out of it.
-export const biscuit = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+export const biscuitNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
   const B = mix(C.floorD, C.floor, 0.4), rim: P[] = ell(0, -100, 100, 98, 0, 40).filter(([a, b]) => Math.hypot(a - 84, b + 172) > 46), bite: P[] = [[42, -166], [38, -148], [52, -140], [60, -124], [78, -124]];
   const at0 = rim.findIndex(([a, b], i) => i > 0 && Math.hypot(a - rim[i - 1][0], b - rim[i - 1][1]) > 40), shape = [...rim.slice(at0), ...rim.slice(0, at0), ...bite];
   k.S(shape, B); k.L([...shape, shape[0]], 2); [[-48, -138, 13], [-8, -160, 10], [-60, -78, 11], [-14, -98, 14], [30, -66, 12], [58, -96, 9], [-24, -40, 11], [20, -124, 9], [24, -26, 8]].forEach(([a, b, r]) => k.S(ell(a, b, r, r * 0.85), C.hairA));

@@ -64,6 +64,8 @@ For a word in no scene. Only words someone who can't read would name: not *but*,
 4. **Draw with `cast.ts` and `props.ts` only.** A new thing goes into `props.ts` with an anchor and a comment, and
    gets a cell in `propSheet.ts`. Never draw a thing, a face or a hand in a scene file.
 5. **Run the command, then open every full-size frame** and go through the checks below. Phone size hides mistakes.
+   A chat or story needs a picture that shows what its lines name. Borrow a scene only when that is true: Tom reported a
+   breakfast with no food in it. `kitchenScene.ts` holds the kitchen table for several lessons, each using its own frames.
 6. **Export.** Add the frames, `alt` text and tap `spots` to `MOMENTS[]` in `src/content/stage-1.mjs`. If a picture changed, check its spots and
    `alt` still fit. Run `npm run validate:curriculum` and `npm run build`, and look at the scene in the app at 375 px wide.
 7. If shipped pictures change, show the person the `<scene>-compare.png` files.

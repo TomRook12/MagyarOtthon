@@ -20,3 +20,5 @@ Apache-2.0. The brush helpers in `cast.ts` are adapted (modified) from its `midC
 anidoodle must never appear in `package.json`.
 
 The icon is the middle 1000 x 1000 pixels of `logo.ts`; the drawing command does not export it.
+When the icon changes, give the files in `public/` new names and update `manifest.json` and `index.html`.
+Phones can keep the old icon when the name stays the same.

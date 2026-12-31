@@ -1,11 +1,9 @@
 {
  "2.2": {
-  "fingerprint": "226db17c0561162a",
-  "date": "2026-12-29",
+  "fingerprint": "88b043745e21fe15",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher's read: done; second reader: 6 of 6 planted; other word orders added after that and read once more by the teacher only; doubts: none",
-  "approved": "2026-12-29",
-  "read": "1d4a56bc4ffeca40"
+  "what": "teacher's read: only the note and gaps of count-with-me changed; kettő in counting and két before a noun confirmed; spelling OK; earlier second read (6 of 6 planted) not repeated; doubts: none"
  },
  "2.3": {
   "fingerprint": "ef45bb1595c6fa74",
@@ -48,12 +46,10 @@
   "read": "0dd130548d493149"
  },
  "3.3": {
-  "fingerprint": "d1286a77911b055a",
-  "date": "2026-12-29",
+  "fingerprint": "74d2b794cc7c43dd",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "changed lines only since the last full review: teacher's read, 0 fixed; second reader on a sheet of all changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-29",
-  "read": "dbf7b6694129b48d"
+  "what": "step which-vowel added, one line and one note changed elsewhere: teacher's read, 0 lines fixed; second reader on the whole Level: 6 of 6 planted, 1 note fixed (z takes a vowel). Notes then shortened and split over two steps, and reread by the teacher only; doubts: none"
  },
  "3.4": {
   "fingerprint": "d550800fafc09bb4",

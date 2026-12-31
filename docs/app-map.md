@@ -32,22 +32,22 @@ Grep the exact banner text to jump to any region of App.jsx.
 |------------------------------------------|-------------------------------------------------------------|
 | `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice). The Path's data is not here: it is in `src/content/` (see below) |
 | `src/content/` (not `App.jsx`)           | The Path, joined by `index.mjs`. `stage-1.mjs`: `MOMENTS[]`, `WORDS[]`, `WORD_LESSONS[]`, `SOUND_WORDS[]`, `SOUND_LESSONS[]`, `LEVELS[]`. `stage-2.mjs`: `SENTENCES[]`, `PATTERNS[]`, `MIXES[]`, `CHATS[]`, `STORIES[]`, `THREADS[]`. `index.mjs` also exports `STAGES[]`. See C2–C4 |
-| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()`, `reportLinks()` (`// ── Reports:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `buildWordLesson()`), Stage 2 review helpers (`// ── Review by sentence:` block: `getSentence()`, `BANK`, `wordSpots()`, `wordsIn()`, `canUse()`, `getBank()`, `creditWords()`, `getDuePractice()`), and Stage 2 builders (`// ── Pattern lessons and Mixes:` block: `buildPattern()`, `buildMix()`, `saysIt()`, `replyTiles()`) |
+| `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()` (`// ── Reports:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `buildWordLesson()`), Stage 2 review helpers (`// ── Review by sentence:` block: `getSentence()`, `BANK`, `wordSpots()`, `wordsIn()`, `canUse()`, `getBank()`, `creditWords()`, `getDuePractice()`), and Stage 2 builders (`// ── Pattern lessons and Mixes:` block: `buildPattern()`, `buildMix()`, `saysIt()`, `replyTiles()`) |
 | `// ─── STATS HOOK`                            | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments` with `endings` and `complete`, `lines`, `words`, `wordLessons`, `days`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
-| `// ─── SPEECH UTILITY`                  | `speakHu(text, band, onEnd)` (`onEnd` runs when the phone's voice stops or fails), `SpeakBtn`, `useHuVoiceAvailable()` hook       |
+| `// ─── SPEECH UTILITY`                  | `speakHu(text, band, onEnd)` (`onEnd` runs when the phone's voice stops or fails; waits a moment after a cancel, or Chrome on Android can lose the line), `stopSpeech()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ReportBtn`, `ProgressBar`                        |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── SPEAKING COACH`                | "Record yourself" in Your turn (`SayCheck`): `useCoach()` hook (mic open/close, 6 s cap, page-hidden and pagehide handling, `prepare()`), `coachLoad()` (dynamic import of `src/speech/*` and `public/speech/model.bin` on the first record only), `coachClip()` (the app's clip loudness, memory only), `coachWav()` (cut to speech, raised toward clip loudness, 16-bit WAV), `COACH_PAIRS` (the only hint wordings), `coachSentence()`, `HuLine`, `CoachSentence`, plus the mic helpers `micDecode`, `micPlay`, `micResample`, `micMono` |
-| `// ─── MOMENT PLAYER`                         | `playLine()` (no clip: the phone's voice, and the next line waits for it to end), `useAutoPlay()` (a step's clip on arrival, after a gap), `Stage`, `LessonFrame` (stops the sound when its step is left), one component per step, `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `fillSize()` (picture size that fills the free space), `playWord()`, `playPhrase()`; and the `// ── Asking:` block shared by all questions answered with Check: `CheckFooter`, `Ask`, `AskWord`, `Result`, `HuAnswer`, `answerStyle()` |
-| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
+| `// ─── MOMENT PLAYER`                         | `playLine()` (no clip: the phone's voice, and the next line waits for it to end), `useAutoPlay()` (a step's clip on arrival, after a gap), `Stage`, `LessonFrame` (stops the sound when its step is left), one component per step, `PracticeLabel` (the band over due lines before a scene), `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `fillSize()` (picture size that fills the free space), `playWord()`, `playPhrase()`; and the `// ── Asking:` block shared by all questions answered with Check: `CheckFooter`, `Ask`, `AskWord`, `Result`, `HuAnswer`, `answerStyle()` |
+| `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `PrivacyScreen`, `AccountScreen`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
 | `// ─── STEP PLAYERS`                      | `PatternPlayer`, `ChatPlayer`, `StoryPlayer`, `TalkPlayer` (steps from Stage 2, one screen per question, a miss comes back once), `StepIntro`, `IdeaStep`, `NoteStep`, `PhraseBlock`, `PhraseList`, `ChatTurn`, the sentence questions `SentenceMeet`, `SentenceHear`, `SentenceGap`, `SentenceSay`, and `StepFinish`; `KIND_NAMES`, `STEP_NOTES` |
-| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
-| `// ─── APP`                            | `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
+| `// ─── PATH SCREENS`                    | `TABS`, `TabBar`, `TabTop`, `CogIcon`, `HomeScreen` (the four cards, and `offersBackup()` for the account offer), `LessonsScreen` (the Path), `PathStep`, `PathThumb`, `suggestPlayed()`, `ProgressScreen`, `SceneFinished` (after Tonight), `PracticeSession` (Practice; `PracticeWord` and `PracticeSentence` are its questions) |
+| `// ─── APP`                            | `useBackButton()` (the phone's Back button) and `App()` — navigation state (`screen`, `trackId`, `lessonId`, `momentId`, `wordLessonId`, `soundLessonId`, `step`, `practiceFrom`, `remedialPhrases`, `reviewBand`, `practice`, `runId`, `reportPlace`), screen routing. Screens: `home`, `moment`, `words`, `sound`, `step` (a Pattern, Mix, Chat or Story, shown by `StepPlayer`), `progress`, `practise`, `settings`, `track`, `bandreview`, `quiz`. `practiceFrom` is where Practice goes back to |
 
 ---
 
@@ -190,7 +190,7 @@ spot is never inside another spot in the same picture.
 | `getMoment(id)`, `getLine(moment, id)`, `sayLines(moment)` | Lookup. `sayLines` returns the parent lines |
 | `lineKey(moment, line)` | `"<moment>.<line>"`, the key in `stats.lines` |
 | `scheduleLine(prev, gotIt, today)` | Seven boxes (`BOX_DAYS`): 1, 3, 7, 16, 35, 90, 180 days. Got it climbs a box when due; Nearly returns it tomorrow. See ADR 0009 |
-| `getDueLines(stats, today, max=2)` | Lines due today, soonest first. Used by the warm-up |
+| `getDueLines(stats, today, max=2)` | Lines due today, soonest first. Used by the practice before a scene |
 | `getPendingTonight(stats, now)` | The Tonight question waiting for an answer, after 60 minutes |
 | `suggestMoment(stats, now)` | Home's suggestion. The hour of `now` narrows the scenes; on weekends `weekdaysOnly` scenes drop out. Of those, the one whose lines were said at home least recently wins, never-said first (ties keep `MOMENTS` order). Always one result. Saved progress has no said-date, so "least recently" compares each scene's `moments[id].last` run date |
 | `saidAtHome(stats, m)` | Times this scene's parent lines were said at home (sum of `lines[key].said`) |
@@ -246,6 +246,10 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 | `isSceneComplete(stats, m)` | Every parent line is Known and every Ending is found |
 | `stampComplete(stats, today)` | Sets `moments[id].complete` the first time a scene completes. Never removed |
 | `addDay(stats, today)`, `weekDays(stats, today)` | Records a practised day; Monday to Sunday flags for the week strip |
+| `addSeconds(stats, seconds, date)`, `weekDates(today)` | Adds study time to a date; the seven dates of this week |
+| `goalOn(stats, date)`, `goalState(seconds, goal)` | The goal in minutes on a day (0 = none); minutes, whether reached, minutes left and the part done |
+| `useStudyTime(on, runKey, addTime)` | Counts while a screen in `TIMED_SCREENS` is open; pauses after 60 seconds with no tap, key or sound. Below `playLine()`, not a pure helper |
+| `LessonTime`, `GoalLine`, `GoalPicker` | Today's minutes on finish screens; the words and bar; the control that sets the goal |
 | `getStep([kind, id])`, `stepDone`, `levelDone`, `levelOf`, `nextStep` | A step is done after one run. `nextStep` is the first undone step on the path |
 | `getDuePractice(stats, today, max=8)` | Due lines and due words, oldest first, each as `kind` `"line"`, `"sentence"` or `"word"`. Due words are gathered into sentences (C4). Used by Practice |
 | `closestToComplete(stats)` | The played, unfinished scene with least left to do |
@@ -356,6 +360,8 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 | `getDuePractice(stats, today, max=8)` | Due lines, and due words oldest first, cut to `max`. Each due word goes into one usable `BANK` sentence, so due words share sentences: unseen sentences first, then the one holding most other due words, then the one seen longest ago. A sentence is used once. A word with none is asked alone (`kind: "word"`) |
 | `buildPattern(item)` | Steps: `idea`, a `meet` for each meet sentence, then shuffled `hear`, `gap`, `make` (3 of `make`) and `say` (2 of `make`) steps, joined by `joinSteps` so one sentence is not asked twice in a row |
 | `buildMix(item)` | An optional `note` step, then `hear` for each `use` sentence without a gap, `gap` for each gap, `make` for up to 4 `use` sentences longer than two words, and `say` for 2, joined as above |
+| `otherOrder(p, said)` | True when it is right, but in one of its `accept` orders. The screen then says "That works too" and shows the usual order |
+| `playTile(hu)` | Plays the word on a tile or gap choice when it has a recording. Never the phone's voice, which would sound like someone else |
 | `saysIt(p, said)` | True when the words said, joined by spaces, equal the sentence's own words or one of its `accept` entries |
 | `replyTiles(chat, id)` | Tiles for a chat reply: the reply's own words plus one word from another reply that does not belong, shuffled |
 
@@ -395,10 +401,15 @@ Step builders use `sentenceStep(type, id, item)` for each question (`hear`, `gap
     "s2-milk-here": "2026-12-26",
   },
   days: ["2026-12-26"],       // dates practised; feeds the week strip only, no streaks
+  time: { "2027-01-04": { "k3x9q2ab": 754 } },   // seconds with a lesson or practice on screen, by local date, then by phone (ADR 0015). Read it with secondsOn()
+  phoneId: "k3x9q2ab",        // this phone's name in `time`. Never leaves the phone as a field of its own
+  goals: { "2027-01-04": 15 },   // daily goal in minutes from that date on, 0 = turned off. Read it with goalOn()
+
+  sync: undefined,  // only once someone has used Account: { userId, email, signedIn, version, base, at, pending, share, outbox }. See src/account/sync.mjs. Never uploaded
 
   report: null,   // or { kind, text, context: string[] } — the report being written, kept until Clear
 
-  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
+  settings: { autoPlayAudio: true, speakingCoach: true },   // see DEFAULT_SETTINGS. backupCardGone: true once Home's offer to back up is turned down. speakingCoach: "Record yourself" in Your turn; old data without it loads as true
 }
 ```
 
@@ -440,6 +451,8 @@ const {
   markSentence,        // (p: sentence, slipped?: string[]) => void — a sentence said in Practice credits its due words; `slipped` ids go back to tomorrow
   finishStep,          // (kind, id, { well?, badly?, forms?, tonight?, mark? }) => void — ends a p, x, c, t or o step. `forms` (word ids) are scheduled; `well` sentences credit their words, `badly` ones credit none; `tonight` (chats) sets the Tonight line
   finishPractice,      // () => void — records the day as practised
+  addTime,             // (seconds, date, now?) => void — adds study time. `now` writes to the phone before returning
+  setGoal,             // (minutes: number) => void — the daily goal from today on; 0 turns it off
 } = useStats();
 ```
 

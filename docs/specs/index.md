@@ -1,6 +1,6 @@
 # Spec Index
 
-_Updated: 2026-12-30_
+_Updated: 2026-12-31_
 
 ## Current architecture (Track → Band → Lesson)
 
@@ -24,7 +24,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [learning-path](learning-path.md) | In Progress | 9/9 | Five levels, from the sounds to whole sentences, with a word lesson before every scene | Live; Tom to try it |
 | [sound-lessons](sound-lessons.md) | In Progress | 7/7 | Five pronunciation lessons before First words, with a sounds page: the Hungarian letters an English reader gets wrong | Live; Tom to try it and listen to the clips |
 | [speech-evaluation](speech-evaluation.md) | In Progress | 7/7 | Record yourself in "Your turn", hear it beside the clip, and get at most one hint from our own Hungarian scorer on the phone | Live as a trial; a fluent speaker to check it, then a week of use |
-| [report-a-problem](report-a-problem.md) | Done | 7/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Tom to try both links on his phone |
+| [report-a-problem](report-a-problem.md) | Done | 7/7 | Report a bug, wrong Hungarian or an idea from inside the app, into Claude Code or GitHub Issues | Replaced by Send in accounts-and-sync; the two links are gone |
 | [check-answers](check-answers.md) | In Progress | 6/6 | Hear and change an answer before tapping Check; bigger, centred questions | Built; Tom to merge and try it |
 | [scene-art-pool](scene-art-pool.md) | Done | 7/7 | One shared pool of scene props, a guard against missing legs, and a skill for drawing new scenes in the same style | Tom to look at the new pictures on his phone |
 | [path-to-b2](path-to-b2.md) | In Progress | 8/8 (part A) | Eight Stages from today's Path to B2 speaking, with threads that build each idea up gradually. Based on the [CEFR assessment](../curriculum/cefr-assessment.md) | Live; a week's trial at home. Fluent speaker check before part B |
@@ -39,7 +39,13 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md) | In Progress | 4/9 | Ten new scenes and nine new people for the grown-up conversations, each with a concept picture | Stage 4 scenes drawn. Stage 5 next: `restaurant`, `birthday` |
 | [word-pictures-stages-2-to-4](word-pictures-stages-2-to-4.md) | In Progress | 3/6 | A picture for each word a child could name, and scenes for mixes and patterns | Scenes and Stage 2's 51 words are in. Waiting for Tom to look at the Stage 2 sheet before Stage 3 |
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
+| [accounts-and-sync](accounts-and-sync.md) | In Progress | 15/19 | Optional sign-in that backs up progress and carries it between phones, with usage and feedback, on Supabase | Sign-in, sync, sending reports and usage sharing built, on in live builds once merged. Privacy notice, Delete my account and Home's backup card built too. Next: merge, then a week with the family |
+| [closed-alpha](closed-alpha.md) | Draft | 0/13 | Let 5 to 10 invited families try the app, on its own domain behind an email allowlist, with no accounts or payments | Parked; accounts come first |
+| [warm-up-label](warm-up-label.md) | In Progress | 9/9 | Label the due lines before a scene as Practice, with where they come from and what is next; Home's "Practice lesson" becomes "Repeat a lesson" | Built; Tom to merge and try it |
 | [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
+| [back-button](back-button.md) | In Progress | 3/3 | The phone's Back button or swipe goes back one screen instead of leaving the app | Built; Tom to merge and try it on his phone |
+| [minutes-and-reminder](minutes-and-reminder.md) | In Progress | 11/18 | Minutes studied each day, counted by themselves, a daily goal to aim for, and a notification at a time you choose | Minutes and goal built; Tom to try them. The reminder is still to build |
+| [which-vowel-before-t](which-vowel-before-t.md) | In Progress | 5/5 | A pattern step in Level 3.3 on what the object is and which vowel comes before -t | Built; Tom to merge and try it |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
@@ -97,7 +103,6 @@ All eight scenes are live since 2026-12-26 and now need a week of real use.
   It came from [the hand-off](../handoffs/gamification.md).
 - **Speech:** [speech-evaluation](speech-evaluation.md) is built as a trial. It still needs a fluent speaker to check
   its pronunciations and hints.
-- **Known fault:** the browser's Back button in the middle of a scene leaves the app.
 
 ## Pre-rewrite (historical record)
 

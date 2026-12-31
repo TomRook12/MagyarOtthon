@@ -21,7 +21,7 @@ Path starts a long way down.
 
 | Card | Today | Shows |
 |------|-------|-------|
-| Daily practice | "First, a few old friends" | Words and lines due for review, with Practise |
+| Daily practice | "First, a few old friends" | Words and lines due for review, with Start |
 | Next lesson | No name | The next unfinished Step, with Start |
 | Practice lesson | "Good for this morning" | A Scene already played that suits the time of day |
 | Progress | "Your Hungarian" | Days this week and items due; opens the progress page |
@@ -58,7 +58,7 @@ Path starts a long way down.
 
 ## Open questions
 
-None left. Tom named the third card "Practice lesson" and asked for a greyed-out placeholder (2026-12-29).
+None left. Tom named the third card "Practice lesson" and asked for a greyed-out placeholder (2026-12-29). The card was renamed "Repeat a lesson" on 2026-12-30: see [warm-up-label](warm-up-label.md).
 
 ## Idea for the secret tab
 

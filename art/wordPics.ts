@@ -22,12 +22,12 @@ export const wordPics = film("Word pictures", ["alma", "tej", "sajt", "kenyer", 
   }
   switch (w) {
     // food and drink
-    case "alma": paper(); ground(540, 800, 380); return at(540, 810, 3.2, () => p.apple(k, 0, 0));
+    case "alma": paper(); ground(540, 800, 380); return at(540, 810, 3.2, () => p.appleNear(k, 0, 0));
     case "tej": paper(COOL); ground(530, 850, 760); return at(520, 850, 3.4, () => p.milkAndBottle(k, 0, 0));
-    case "sajt": paper(COOL); ground(540, 760, 780); return at(540, 760, 3.5, () => p.cheese(k, 0, 0));
+    case "sajt": paper(COOL); ground(540, 760, 780); return at(540, 760, 3.5, () => p.cheeseNear(k, 0, 0));
     case "kenyer": paper(COOL); ground(540, 770, 760); return at(520, 770, 3.5, () => p.bread(k, 0, 0));
-    case "banan": paper(COOL); ground(540, 740, 560); return at(550, 740, 3.4, () => p.banana(k, 0, 0));
-    case "keksz": paper(COOL); return at(530, 850, 3.5, () => p.biscuit(k, 0, 0));
+    case "banan": paper(COOL); ground(540, 740, 560); return at(550, 740, 3.4, () => p.bananaNear(k, 0, 0));
+    case "keksz": paper(COOL); return at(530, 850, 3.5, () => p.biscuitNear(k, 0, 0));
     case "csoki": paper(); return at(540, 900, 3.8, () => p.chocolate(k, 0, 0));
     // people
     case "anya-2": case "apa": { const as = w === "apa" ? who.partner : undefined; paper(WARM);
@@ -53,7 +53,7 @@ export const wordPics = film("Word pictures", ["alma", "tej", "sajt", "kenyer", 
     // how the child feels
     case "ehes": paper(); p.thought(k, 770, 270, 225, 200, [440, 470]); at(770, 385, 1.6, () => p.soupBowl(k, 0, 0, 0.95));
       k.clip(rect(0, 0, W, 832), () => at(330, 520, 1.8, () => k.child({ x: 0, y: 0, mood: "oh", legs: hid("the table"), outfit: KID })));
-      p.table(k, { x: 20, w: 1040, top: 830, foot: 1300 }); at(330, 842, 1.9, () => p.plate(k, 0, 0, null)); return at(330, 520, 1.8, () => ([-1, 1] as const).forEach((d) => k.childArm({ x: 0, y: 0, outfit: KID }, d, { to: [d * 104, 168], hand: "fist" })));
+      p.table(k, { x: 20, w: 1040, top: 830, foot: 1300 }); at(330, 842, 1.9, () => p.dinnerPlate(k, 0, 0, null)); return at(330, 520, 1.8, () => ([-1, 1] as const).forEach((d) => k.childArm({ x: 0, y: 0, outfit: KID }, d, { to: [d * 104, 168], hand: "fist" })));
     case "szomjas": paper(mix(C.board, C.mustard, 0.35)); p.thought(k, 760, 270, 200, 190, [390, 500]); at(760, 390, 3.4, () => p.tumbler(k, 0, 0));
       return big(1.9, 620, 585, () => k.child({ x: 450, y: 610, mood: "oh", legs: hid("the picture's edge"), outfit: KID, ...{ left: { to: [382, 800] }, right: { to: [494, 712], hand: "flat", elbow: "down" } } }));
     case "almos": paper(mix(C.board, C.night, 0.3)); k.window(720, 60, "night"); return big(1.55, 540, 690, () => { k.child({ x: 470, y: 560, mood: "yawn", legs: "stand", outfit: PYJAMAS, left: { to: [392, 764] }, right: { to: [586, 742], hand: "fist" } }); p.teddy(k, 610, 880, 0.75); });

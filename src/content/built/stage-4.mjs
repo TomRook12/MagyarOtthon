@@ -731,7 +731,7 @@ export const SENTENCES=[
   {"id":"s4-maradjunk-meg-egy-kicsit-olyan-szep-itt","act":"tell","hu":"Maradjunk még egy kicsit, olyan szép itt!","pr":"MO-ro-dyunk még edy KI-chit, O-yon sép itt","en":"Let's stay a bit longer, it's so lovely here!","audio":"s4"},
   {"id":"s4-leteszed-a-telefont-nezzunk-egy-meset","act":"ask","hu":"Leteszed a telefont? Nézzünk egy mesét!","pr":"LE-te-sed o TE-le-font, NÉZ-zünk edy ME-shét","en":"Will you put the phone down? Let's watch a cartoon!","audio":"s4"},
   {"id":"s4-jatsszunk-a-kertben-nem-esik","act":"tell","hu":"Játsszunk a kertben, nem esik!","pr":"YÁTS-sunk o KERT-ben, nem E-shik","en":"Let's play in the garden, it isn't raining!","audio":"s4"},
-  {"id":"s4-felakasztom-a-kis-kabatod-egyunk","act":"tell","hu":"Felakasztom a kis kabátod, együnk!","pr":"FE-lo-kos-tom o kish KO-bá-tod, E-dyünk","en":"I'll hang up your little coat, let's eat!","audio":"s4"},
+  {"id":"s4-felakasztom-a-kis-kabatod-egyunk","act":"tell","hu":"Felakasztom a kis kabátod, együnk!","pr":"FE-lo-kos-tom o kish KO-bá-tod, E-dyünk","en":"I'll hang up your little coat, let's eat!","audio":"s4","noClip":true},
   {"id":"s4-ne-kiabaljunk-most-alszik-a-baba","act":"tell","hu":"Ne kiabáljunk, most alszik a baba!","pr":"ne KI-o-báy-yunk, mosht OL-sik o BO-bo","en":"Let's not shout, the baby's asleep now!","audio":"s4"},
   {"id":"s4-minden-tanyer-piszkos-ki-mosogat","act":"ask","hu":"Minden tányér piszkos, ki mosogat?","pr":"MIN-den TÁ-nyér PIS-kosh, ki MO-sho-got","en":"Every plate's dirty, who's washing up?","audio":"s4","noClip":true},
   {"id":"s4-semmi-baj-van-masik-bogre","act":"say","hu":"Semmi baj, van másik bögre!","pr":"SHEM-mi boy, von MÁ-shik BÖG-re","en":"No harm done, there's another mug!","audio":"s4"},

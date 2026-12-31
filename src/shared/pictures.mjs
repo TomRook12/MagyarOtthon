@@ -261,4 +261,40 @@ export const PICTURES={
       bye:"It is night outside. The child waves with eyes shut, and both grandparents wave goodbye on the screen.",
     },
   },
+  // One kitchen (art/kitchenScene.ts) for two chats and two stories. Each names only the frames that fit what it says.
+  breakfast:{
+    art:"kitchen", frames:["hungry","milk","cross","cheese","apple"],
+    alt:{
+      hungry:"A child at the kitchen table holds out an open hand. A parent sits beside them, smiling. There is a loaf and a piece of cheese on the table.",
+      milk:"A glass of milk stands in front of the child, who waves an arm in the air. The parent laughs.",
+      cross:"The child folds their arms with a cross face. The parent looks unsure.",
+      cheese:"The child holds out a piece of cheese. The plate beside them is empty.",
+      apple:"The child holds up a red apple and laughs. The parent laughs too.",
+    },
+  },
+  snack:{
+    art:"kitchen", frames:["biscuits","biscuit","snack"],
+    alt:{
+      biscuits:"Two biscuits lie on a plate on the kitchen table. The child holds out an open hand, and the parent looks unsure.",
+      biscuit:"The child holds up a biscuit and laughs. One is left on the plate.",
+      snack:"There is a banana and a glass of milk on the table. The child waves an arm in the air, and the parent laughs.",
+    },
+  },
+  "cat-breakfast":{
+    art:"kitchen", frames:["guest","offer","choose","gone","thief"],
+    alt:{
+      guest:"The grey cat sits on a stool at the kitchen table. The parent holds out a hand towards it. There is cheese on a plate.",
+      offer:"The parent slides a glass of milk towards the cat.",
+      choose:"The parent has an apple in one hand and shows the cat a bowl of soup with the other.",
+      gone:"The cat's stool is empty, and only crumbs are left on the cheese plate. The parent looks surprised.",
+      thief:"The cat is back at the table with the cheese in front of it. The parent points at it and laughs.",
+    },
+  },
+  "late-kitchen":{
+    art:"kitchen", frames:["night","caught"],
+    alt:{
+      night:"The kitchen at night, with the lamp on. An open box of chocolates is on the table, and the parent looks surprised.",
+      caught:"The grey cat sits on the kitchen table next to the box of chocolates. The parent points at it.",
+    },
+  },
 };

@@ -926,7 +926,6 @@ export const SHAPES=[
   {"hu":"eldöntjük","word":"eldont","by":"we-do-the-one"},
   {"hu":"pincébe","word":"pince","by":"into"},
   {"hu":"lámpát","word":"lampa","by":"thing-you-want"},
-  {"hu":"kabátot","word":"kabatod","by":"thing-you-want"},
   {"hu":"szekrénybe","word":"szekreny","by":"into"},
   {"hu":"árnyéka","word":"arnyek","by":"his-her"},
   {"hu":"eldönteni","word":"eldont","by":"want-to"},

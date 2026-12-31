@@ -83,4 +83,4 @@ Maintain this order: DATA → UTILITIES → ENGINES → HOOKS → QUESTION GENER
 
 ## Dependencies
 
-Zero production dependencies beyond `react` and `react-dom`. Adding a dependency requires a decision record explaining why the bundle cost is justified. Tools used to make artwork or audio are not dependencies.
+Zero production dependencies beyond `react` and `react-dom`, with one approved exception: `@supabase/supabase-js`, loaded only when needed (`docs/decisions/accounts-on-supabase.md`). Adding a dependency requires a decision record explaining why the bundle cost is justified. Tools used to make artwork or audio are not dependencies.

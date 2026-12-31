@@ -1,6 +1,6 @@
 // FRIENDS · dinner with friends, late (Stage 8). Characters come from cast.ts. Four at the table; in the last frame one has gone home.
 import { film, mix, PAL as C, people, rect, W, type Kit } from "./cast";
-import { chair, glass, pendantLamp, plate, soupBowl, table, tableUnder } from "./props";
+import { chair, glass, pendantLamp, dinnerPlate, soupBowl, table, tableUnder } from "./props";
 
 export const friendsScene = film("Dinner with friends", ["talking", "toast", "quarrel", "late"], (k: Kit, st) => {
   const who = people(k), TOP = 650, late = st === "late", toast = st === "toast", row = st === "quarrel";
@@ -15,8 +15,8 @@ export const friendsScene = film("Dinner with friends", ["talking", "toast", "qu
     else k.parent({ ...p, legs: "sit" }); });
 
   table(k, { x: 30, w: 1020, top: TOP, foot: 910 });
-  if (late) { plate(k, 300, TOP, null); plate(k, 860, TOP, null); glass(k, 960, TOP - 2, C.white); }
-  else { plate(k, 330, TOP); plate(k, 850, TOP, C.mustard); soupBowl(k, 560, TOP, 0.7); if (!toast) [168, 700, 966].forEach((x) => glass(k, x, TOP - 2)); }
+  if (late) { dinnerPlate(k, 300, TOP, null); dinnerPlate(k, 860, TOP, null); glass(k, 960, TOP - 2, C.white); }
+  else { dinnerPlate(k, 330, TOP); dinnerPlate(k, 850, TOP, C.mustard); soupBowl(k, 560, TOP, 0.7); if (!toast) [168, 700, 966].forEach((x) => glass(k, x, TOP - 2)); }
 
   // ── the arms ──
   const arm = (i: number, side: 1 | -1, to: [number, number], hand: "open" | "rest" | "point" | "fist" | "flat", y?: number) => k.parentArm(y ? { ...P[i], y } : P[i], side, { to, hand, ...(hand === "rest" || hand === "flat" ? {} : { elbow: "down" as const }) });

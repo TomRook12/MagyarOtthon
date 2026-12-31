@@ -1,10 +1,14 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { flushSync } from "react-dom";
 import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, STAGES, LEVELS } from "./content/index.mjs";
+import { syncOnce, signedIn, signedOut, forgotten, isSomeoneElses } from "./account/sync.mjs";
+import { needsSync } from "./account/merge.mjs";
+import { newId, queueReport, queueEvent, setSharing, waitingReports, sendOutbox } from "./account/outbox.mjs";
 import { PEOPLE, NORMAL_SPEED, SLOWED } from "./shared/people.mjs";
 import { PICTURES } from "./shared/pictures.mjs";
 import { endingOf } from "./shared/endings.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
-import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, STAGE_DONE, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES } from "./shared/wording.mjs";
+import { PRAISE, NOT_QUITE, OTHER_ORDER, BUTTON, LESSON_FINISHED, STAGE_DONE, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES, minutesText, durationText } from "./shared/wording.mjs";
 
 // ─── LESSON DATA ──────────────────────────────────────────────────────────
 const BANDS=["A1","A2","B1","B2","C1"];
@@ -652,8 +656,30 @@ function stampComplete(stats,today=localDate()){
 function addDay(stats,today=localDate()){return stats.days.includes(today)?stats:{...stats,days:[...stats.days,today]};}
 // Monday to Sunday of this week: was each day practised?
 function weekDays(stats,today=localDate()){
+  return weekDates(today).map(d=>stats.days.includes(d));
+}
+// ── Minutes and the daily goal (docs/specs/minutes-and-reminder.md). `time` is seconds by local
+// date, then by phone. Each phone only ever raises its own number, so joining two copies can't count a minute twice.
+function addSeconds(stats,seconds,date=localDate()){
+  if(!(seconds>0))return stats;
+  const day=stats.time[date]||{};
+  return{...stats,time:{...stats.time,[date]:{...day,[stats.phoneId]:Math.round((day[stats.phoneId]||0)+seconds)}}};
+}
+function secondsOn(stats,date=localDate()){return Object.values(stats.time[date]||{}).reduce((a,b)=>a+b,0);}
+function weekDates(today=localDate()){
   const [y,m,d]=today.split("-").map(Number), back=(new Date(y,m-1,d).getDay()+6)%7;
-  return Array.from({length:7},(_,i)=>stats.days.includes(addDays(today,i-back)));
+  return Array.from({length:7},(_,i)=>addDays(today,i-back));
+}
+// The goal in minutes on a day: the last one set on or before it. 0 = none, or turned off.
+function goalOn(stats,date=localDate()){
+  const at=Object.keys(stats.goals).filter(d=>d<=date).sort().pop();
+  return at?stats.goals[at]:0;
+}
+const GOAL={first:15,step:5,min:5,max:60};
+// Where a day stands. Minutes are rounded down, so a goal is never called reached early.
+function goalState(seconds,goal){
+  const minutes=Math.floor(seconds/60);
+  return{minutes,reached:goal>0&&minutes>=goal,left:Math.max(0,goal-minutes),part:goal>0?Math.min(1,seconds/(goal*60)):0};
 }
 // Where each kind of step lives. s sound, w word, m scene, p pattern, x mix, c chat, t story, o your own words.
 const STEP_KINDS={s:SOUND_LESSONS,w:WORD_LESSONS,m:MOMENTS,p:PATTERNS,x:MIXES,c:CHATS,t:STORIES,o:TALKS};
@@ -834,6 +860,8 @@ function buildMix(item){
 }
 // Is this what the sentence says, in its own order or another that is as good?
 function saysIt(p,said){const t=said.join(" ");return[plainTokens(p.hu).join(" "),...(p.accept||[])].includes(t);}
+// Said right, but in one of its other orders. The screen has to say so, or it looks as if a mistake was let through.
+function otherOrder(p,said){return saysIt(p,said)&&said.join(" ")!==plainTokens(p.hu).join(" ");}
 // One reply in a chat: its tiles, with one that does not belong.
 function replyTiles(chat,id){
   const own=plainTokens(getSentence(id).hu), all=chat.turns.flatMap(t=>t.replies).flatMap(x=>plainTokens(getSentence(x.s).hu));
@@ -860,7 +888,7 @@ function cutWord(sound){
 }
 function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,:;]/g,"").split(" ");}
 
-// ── Reports: turning "something's wrong here" into two links. Pure, and no secret in the app.
+// ── Reports: what someone noticed, with where they were. Pure.
 // Phone, system version and browser name only, from the user agent.
 function deviceInfo(ua){
   let phone="Unknown",ver="";
@@ -880,12 +908,11 @@ function deviceInfo(ua){
   return {phone:ver?`${phone}, ${ver}`:phone,browser};
 }
 
-const REPORT_REPO="TomRook12/MagyarOtthon";
-const REPORT_MAX=1000;   // keeps the links short enough even if every letter has an accent
+const REPORT_MAX=1000;   // the database refuses more
 const REPORT_KINDS=[
-  {id:"bug",label:"Something's broken",gh:"bug"},
-  {id:"hungarian",label:"Wrong Hungarian",gh:"wrong-translation"},
-  {id:"idea",label:"Idea",gh:"suggestion"},
+  {id:"bug",label:"Something's broken"},
+  {id:"hungarian",label:"Wrong Hungarian"},
+  {id:"idea",label:"Idea"},
 ];
 // `place` is a list of plain lines saying what was on screen. The rest is the build and the phone.
 function reportContext(place,ua,installed){
@@ -895,42 +922,42 @@ function reportContext(place,ua,installed){
 function reportText({kind,text,context}){
   return [`${REPORT_KINDS.find(k=>k.id===kind).label}:`,text.trim(),"","Where it happened:",...context.map(l=>`- ${l}`)].join("\n");
 }
-function reportLinks(report){
-  const kind=REPORT_KINDS.find(k=>k.id===report.kind);
-  const enc=v=>encodeURIComponent(v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g,""));   // half an emoji would throw
-  const body=reportText(report), line=report.text.trim().replace(/\s+/g," ");
-  const title=`[Feedback] ${kind.label}: ${line.length>60?`${line.slice(0,59)}…`:line}`;
-  const prompt=`I found this while using the Magyar Otthon app. Please look into it, following CLAUDE.md.\n\n${body}`;
-  return {
-    claude:`https://claude.ai/code?prompt=${enc(prompt)}&repositories=${enc(REPORT_REPO)}`,
-    github:`https://github.com/${REPORT_REPO}/issues/new?title=${enc(title)}&body=${enc(body)}&labels=${enc(kind.gh)}`,
-  };
-}
 
 // ─── STATS HOOK ───────────────────────────────────────────────────────────
 const STORAGE_KEY="magyar-otthon-stats-v3";
 const DEFAULT_SETTINGS={autoPlayAudio:true,speakingCoach:true};
-function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],report:null,settings:{...DEFAULT_SETTINGS}};}
+function defaultStats(){return{lastActiveLessonId:null,lessonScores:{},phraseScores:{},moments:{},lines:{},words:{},wordLessons:{},sentences:{},days:[],time:{},goals:{},phoneId:newPhoneId(),report:null,settings:{...DEFAULT_SETTINGS}};}
+// Names this phone in `time`, so minutes from two phones can be added up. It stays on the phone (src/account/merge.mjs).
+const newPhoneId=()=>Math.random().toString(36).slice(2,10).padEnd(8,"0");
+// Makes a saved copy safe to use, whether it came from this phone or the server.
+// Merges over defaults so objects saved before `settings` existed still load.
+function cleanStats(saved){
+  const base=defaultStats(), p=saved&&typeof saved==="object"?{...saved}:{};
+  // A damaged part falls back to empty on its own, so the rest of the progress is kept.
+  for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","sentences","settings","time","goals"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
+  p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
+  const byDate=(o,read)=>Object.fromEntries(Object.entries(o).filter(([d])=>/^\d{4}-\d{2}-\d{2}$/.test(d)).map(([d,v])=>[d,read(v)]).filter(([,v])=>v!=null));
+  p.time=byDate(p.time,v=>{const ok=Object.entries(v&&typeof v==="object"?v:{}).filter(([,n])=>n>0&&n<=86400);return ok.length?Object.fromEntries(ok):null;});
+  p.goals=byDate(p.goals,v=>v===0||v>=GOAL.min&&v<=GOAL.max?v:null);
+  if(typeof p.phoneId!=="string"||!p.phoneId)p.phoneId=base.phoneId;
+  for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
+  if(typeof p.sync!=="object"||Array.isArray(p.sync))delete p.sync;
+  if(p.sync?.outbox)p.sync={...p.sync,outbox:Array.isArray(p.sync.outbox)?p.sync.outbox.filter(x=>x?.id&&x.table):[]};
+  if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
+  return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};
+}
 function loadStats(){
-  const base=defaultStats();
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    // Merge over defaults so objects saved before `settings` existed still load.
-    if(raw){const p=JSON.parse(raw)||{};
-      // A damaged part falls back to empty on its own, so the rest of the progress is kept.
-      for(const k of["lessonScores","phraseScores","moments","lines","words","wordLessons","sentences","settings"])if(!p[k]||typeof p[k]!=="object"||Array.isArray(p[k]))p[k]={};
-      p.days=(Array.isArray(p.days)?p.days:[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d));
-      for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
-      if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
-      return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};}
-  }catch(e){}
-  return base;
+  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)return cleanStats(JSON.parse(raw));}catch(e){}
+  return defaultStats();
 }
 function saveStats(s){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(s));}catch(e){}}
 
 function useStats(){
   const [stats,setStats]=useState(()=>loadStats());
   useEffect(()=>{saveStats(stats);},[stats]);
+  // For syncing, which works outside a render: read the live stats, and change them at once.
+  const live=useRef(stats);live.current=stats;
+  const phone=useRef({get:()=>live.current,set:fn=>flushSync(()=>setStats(fn))}).current;
 
   const recordPhrase=useCallback((hu,correct)=>{
     const today=new Date().toISOString().slice(0,10);
@@ -974,6 +1001,12 @@ function useStats(){
 
   // The report being written: {kind, text, context}, or null. Kept until cleared, so one written offline survives.
   const setReport=useCallback((report)=>{setStats(s=>({...s,report}));},[]);
+
+  // Usage, for someone who has chosen to share it. Otherwise it does nothing.
+  const recordUsage=useCallback((name,stepId)=>{
+    const event={id:newId(),name,step_id:stepId,build:__BUILD_SHA__,happened_at:new Date().toISOString()};
+    setStats(s=>queueEvent(s,event));
+  },[]);
 
   // Moments. `key` is lineKey(): progress hangs on ids, so correcting a phrase loses nothing.
   const markLine=useCallback((key,gotIt)=>{
@@ -1030,11 +1063,159 @@ function useStats(){
     });
   },[]);
 
+  // `now` writes to the phone before returning: Android may close a hidden app without another chance to save.
+  const addTime=useCallback((seconds,date,now=false)=>{
+    const add=s=>addSeconds(s,seconds,date);
+    if(now)phone.set(add);else setStats(add);
+  },[phone]);
+  // Counts from today, so earlier days keep the goal they had. 0 turns it off.
+  const setGoal=useCallback(minutes=>{setStats(s=>({...s,goals:{...s.goals,[localDate()]:minutes}}));},[]);
+
   const getWeakItems=useCallback((phrases)=>{
     return phrases.filter(p=>{const sc=stats.phraseScores[p.hu];return sc&&sc.wrong>0&&sc.wrong>=sc.right;});
   },[stats]);
 
-  return{stats,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,markSentence,finishStep,finishWordLesson,finishPractice};
+  return{stats,phone,recordPhrase,recordLesson,markGrammarSeen,markLessonPassed,setLastActiveLesson,setSetting,setReport,recordUsage,getWeakItems,markLine,finishMoment,answerTonight,recordEnding,markWord,markSentence,finishStep,finishWordLesson,finishPractice,addTime,setGoal};
+}
+
+// ─── ACCOUNT HOOK ─────────────────────────────────────────────────────────
+// Optional sign-in and backup (docs/specs/accounts-and-sync.md). The rules are in src/account/; this decides when to
+// sync and what to say. Accounts are off unless the build names a Supabase project, and nothing is loaded or
+// contacted until someone signs in.
+const accountsOn=()=>!!import.meta.env.VITE_SUPABASE_URL;
+const accountClient=()=>import.meta.env.VITE_SUPABASE_URL?import("./account/client.mjs"):null;   // left out of a build with no accounts
+const SYNC_WAIT_MS=5000;           // after a change, so one lesson is a few uploads and not a hundred
+const CODE_WAIT_MS=60*60*1000;     // how long a sent code is worth asking for
+const ACCOUNT_ERRORS={
+  offline:"Can't reach the server. Check your connection and try again.",
+  wait:"Too many tries. Wait a minute, then try again.",
+  notInvited:"That address can't sign in yet.",
+  badCode:"That code didn't work. Check it, or send a new one.",
+  badEmail:"That doesn't look like an email address.",
+  signedOut:"Sign in again first.",
+  other:"Something went wrong. Try again in a minute.",
+};
+// `state` is what the last sync came to: null (not tried), "busy", "saved", "waiting" (no connection) or "again"
+// (sign in again). `other` is a signed-in person whose account is not the one this phone's progress belongs to.
+function useAccount({stats,phone}){
+  const [state,setState]=useState(null);
+  const [other,setOther]=useState(null);
+  const running=useRef(null), again=useRef(false);
+  const on=accountsOn()&&!!stats.sync?.signedIn;
+
+  const sync=useCallback(()=>{
+    if(!phone.get().sync?.signedIn)return Promise.resolve();
+    // One at a time. A change made during a sync gets its own turn afterwards.
+    if(running.current){again.current=true;return running.current;}
+    setState("busy");
+    running.current=(async()=>{
+      try{
+        do{
+          again.current=false;
+          const c=await accountClient(), user=await c.currentUser();
+          const {userId,signedIn:wanted}=phone.get().sync||{};
+          if(!wanted){setState(null);return;}
+          if(!user||user.id!==userId){setState("again");return;}
+          // A report that can't be sent now stays queued, and is no reason to hold up the backup.
+          await sendOutbox({phone,server:c.serverFor(userId),userId}).catch(()=>{});
+          const r=await syncOnce({phone,server:c.serverFor(userId),userId,clean:cleanStats});
+          setState(r==="saved"?"saved":r==="stopped"?null:"waiting");
+        }while(again.current);
+      }catch(e){setState(e.reason==="signedOut"?"again":"waiting");}
+    })().finally(()=>{running.current=null;});
+    return running.current;
+  },[phone]);
+
+  // When the app opens, comes back to the front, is put away, or gets its connection back.
+  useEffect(()=>{
+    if(!on)return;
+    sync();
+    const seen=()=>{const s=phone.get();if(document.visibilityState==="visible"||s.sync?.outbox?.length||needsSync(s,s.sync?.base))sync();};
+    window.addEventListener("online",sync);document.addEventListener("visibilitychange",seen);
+    return()=>{window.removeEventListener("online",sync);document.removeEventListener("visibilitychange",seen);};
+  },[on,sync,phone]);
+  // Shortly after progress changes.
+  const dirty=on&&needsSync(stats,stats.sync?.base);
+  useEffect(()=>{if(!dirty)return;const t=setTimeout(sync,SYNC_WAIT_MS);return()=>clearTimeout(t);},[dirty,stats,sync]);
+
+  // Shortly after something is queued. Watches the queue alone: a sync that leaves it as it was must not start another.
+  const outbox=on?stats.sync.outbox:null;
+  useEffect(()=>{if(!outbox?.length)return;const t=setTimeout(sync,SYNC_WAIT_MS);return()=>clearTimeout(t);},[outbox,sync]);
+  // True if it has gone, false if it is waiting for a connection.
+  const sendReport=useCallback(async report=>{
+    const id=newId();
+    phone.set(s=>queueReport(s,{...report,id}));
+    await sync();
+    return!phone.get().sync?.outbox?.some(x=>x.id===id);
+  },[phone,sync]);
+  const share=useCallback(yes=>phone.set(s=>setSharing(s,yes)),[phone]);
+
+  const sendCode=useCallback(async email=>{
+    await (await accountClient()).sendCode(email);
+    // Kept in case the phone closes the app while the person is reading their email.
+    phone.set(s=>({...s,sync:{...s.sync,pending:{email,at:Date.now()}}}));
+  },[phone]);
+  const cancelCode=useCallback(()=>phone.set(s=>({...s,sync:s.sync?.userId?{...s.sync,pending:undefined}:undefined})),[phone]);
+  const join=useCallback((user,choice)=>{
+    setOther(null);
+    phone.set(s=>signedIn(s,user,{choice,blank:defaultStats()}));
+    return sync();
+  },[phone,sync]);
+  const checkCode=useCallback(async(email,code)=>{
+    const user=await (await accountClient()).checkCode(email,code);
+    if(isSomeoneElses(phone.get(),user.id))setOther(user);
+    else join(user);
+  },[phone,join]);
+  const signOut=useCallback(async()=>{
+    setOther(null);setState(null);
+    phone.set(signedOut);
+    await (await accountClient()).signOut();
+  },[phone]);
+
+  const deleteAccount=useCallback(async()=>{
+    const c=await accountClient(), user=await c.currentUser();
+    if(!user||user.id!==phone.get().sync?.userId){setState("again");return;}
+    try{await c.deleteAccount();}catch(e){if(e.reason==="signedOut")setState("again");throw e;}
+    setState(null);
+    phone.set(s=>forgotten({...s,settings:{...s.settings,backupCardGone:true}}));   // they have had an account, so don't offer one
+    await c.signOut();
+  },[phone]);
+
+  const p=stats.sync?.pending;
+  return{on,state,dirty,other,email:on?stats.sync.email:null,at:stats.sync?.at||null,
+    pending:p&&Date.now()-p.at<CODE_WAIT_MS?p.email:null,
+    sharing:on&&!!stats.sync.share,waiting:on?waitingReports(stats):0,
+    sync,sendCode,cancelCode,checkCode,join,signOut,deleteAccount,sendReport,share};
+}
+// Records Steps started, finished and left. `at` is the Step on screen, or null; `runId` changes when one is started
+// again. Returns statsApi with the finishing calls watched, so the lesson players know nothing about usage.
+// Closing the app in the middle records no "left", only a start with no finish.
+const FINISHING={finishMoment:0,finishWordLesson:0,finishStep:1};   // which argument is the Step's id
+function useUsage(statsApi,at,runId){
+  const run=useRef(null);
+  const {recordUsage}=statsApi;
+  useEffect(()=>{
+    if(!at)return;
+    const mine=run.current={at,finished:false};
+    recordUsage("step_started",at);
+    return()=>{if(!mine.finished)recordUsage("step_left",at);};
+  },[at,runId,recordUsage]);
+  const watched={...statsApi};
+  for(const k in FINISHING)watched[k]=(...args)=>{
+    const now=run.current;
+    if(now&&!now.finished&&now.at===args[FINISHING[k]]){now.finished=true;recordUsage("step_finished",now.at);}
+    statsApi[k](...args);
+  };
+  return watched;
+}
+// "Backed up today at 14:05", for Settings.
+function backupLine({state,dirty,at}){
+  if(state==="again")return "Sign in again to carry on backing up.";
+  if(state==="busy")return "Backing up…";
+  if(!at)return state==="waiting"?"Not backed up yet. It will try again when you're online.":"Not backed up yet.";
+  const d=new Date(at), day=localDate(d)===localDate()?"today":d.toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+  const when=`Backed up ${day} at ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}.`;
+  return dirty||state==="waiting"?`${when} Anything newer is waiting for a connection.`:when;
 }
 
 // ─── QUESTION GENERATORS ──────────────────────────────────────────────────
@@ -1255,17 +1436,29 @@ function Icon({name, color, size = 48}) {
 }
 
 // ─── SPEECH UTILITY ──────────────────────────────────────────────────────
+let speakSoon=0, speaking=null, cancelledAt=0;
+const SPEAK_GAP_MS=120;
 // `onEnd` runs when the voice has finished, or can't speak.
 function speakHu(text,band="A1",onEnd){
   if(!window.speechSynthesis)return;
-  window.speechSynthesis.cancel();
+  stopSpeech();
+  const synth=window.speechSynthesis;
   const u=new SpeechSynthesisUtterance(text);
   u.lang="hu-HU";
   const early=band==="A1"||band==="A2";
   u.rate=early?0.85:1.0;
   if(early){const vs=window.speechSynthesis.getVoices();const f=vs.find(v=>v.lang.startsWith("hu")&&/female|woman|nő/i.test(v.name));if(f)u.voice=f;}
   if(onEnd)u.onend=u.onerror=onEnd;
-  window.speechSynthesis.speak(u);
+  // Chrome on Android can lose a line spoken straight after a cancel, or stay paused, and then says nothing more.
+  // So wait a moment after a cancel, and wake the voice up. `speaking` holds the line, which Chrome can drop half way.
+  const say=()=>{speaking=u;synth.resume();synth.speak(u);}, wait=cancelledAt+SPEAK_GAP_MS-Date.now();
+  if(wait>0)speakSoon=setTimeout(say,wait);else say();
+}
+// Cancels only when there is something to stop.
+function stopSpeech(){
+  clearTimeout(speakSoon);
+  const synth=window.speechSynthesis;
+  if(synth&&(synth.speaking||synth.pending)){synth.cancel();cancelledAt=Date.now();}
 }
 function SpeakBtn({text,band="A1",color,size=18}){
   return <button onClick={e=>{e.stopPropagation();speakHu(text,band);}} title="Hear pronunciation"
@@ -1404,6 +1597,7 @@ function QuizEngine({lesson,track,onFinish,statsApi,huVoiceAvail,mode="lesson",p
       {trackDone&&<div style={{textAlign:"center",fontSize:14,fontWeight:700,color:C.sub,marginTop:24}}>
         🏆 {track.title} complete — every lesson passed.
       </div>}
+      <div style={{marginTop:16}}><LessonTime stats={statsApi.stats}/></div>
       <div style={{display:"flex",gap:10,marginTop:offerRemedial||offerBandReview||canGoNext||trackDone?10:24}}>
         <button onClick={onFinish} style={{flex:1,padding:"13px",borderRadius:12,background:`${color}18`,border:`1px solid ${color}35`,color,fontSize:14,fontWeight:700,cursor:"pointer"}}>Back to lessons</button>
         {mode==="lesson"&&<button onClick={()=>{setQi(0);setScore(0);setAns(null);setTyped("");setPlaced([]);setMs({sel:null,matched:[],wrong:null});setMissed([]);}}
@@ -1940,7 +2134,7 @@ let audioRun=0;            // bumped on every play and stop, so a superseded cli
 function stopAudio(){
   audioRun++;
   if(sharedAudio)sharedAudio.pause();
-  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  stopSpeech();
 }
 const atNormalSpeed=item=>NORMAL_SPEED.includes(item.audio);
 // Plays the clip. If it can't, the phone's Hungarian voice says it and `onFail` is told.
@@ -1976,6 +2170,102 @@ function useAutoPlay(on,play){
   },[]);
 }
 
+// ── Study time: counts while a lesson is on screen (`on`), and pauses after a minute with no tap, key or sound.
+// `studyClock` is outside React so the end of a lesson can read it to the second. waiting: seconds by date that are
+// not in `stats` yet. run: seconds in the lesson on screen, by date.
+const IDLE_MS=60000, SAVE_MS=60000;
+const studyClock={waiting:{},run:{}};
+function useStudyTime(on,runKey,addTime){
+  useEffect(()=>{studyClock.run={};},[runKey]);   // must come before the counting below, so a new lesson starts from 0
+  useEffect(()=>{
+    if(!on)return;
+    let last=Date.now(), active=last, saved=last, open=!document.hidden;
+    const count=()=>{
+      const t=Date.now(), gap=t-last;last=t;
+      if((sharedAudio&&!sharedAudio.paused&&!sharedAudio.ended)||window.speechSynthesis?.speaking)active=t;
+      // A long gap means the phone slept or its clock was changed, so it is not study.
+      if(!open||t-active>=IDLE_MS||gap<=0||gap>5000)return;
+      const d=localDate();
+      for(const m of[studyClock.waiting,studyClock.run])m[d]=(m[d]||0)+gap/1000;
+    };
+    const save=now=>{
+      const w=studyClock.waiting;studyClock.waiting={};saved=Date.now();
+      for(const d in w){
+        const whole=Math.floor(w[d]);
+        if(w[d]>whole)studyClock.waiting[d]=w[d]-whole;   // part of a second waits for the next save
+        if(whole)addTime(whole,d,now);
+      }
+    };
+    const timer=setInterval(()=>{count();if(Date.now()-saved>=SAVE_MS)save(false);},1000);
+    const touch=()=>{count();active=Date.now();};
+    const hide=()=>{if(document.hidden){count();open=false;save(true);}else{open=true;last=active=Date.now();}};
+    const gone=()=>{count();save(true);};
+    window.addEventListener("pointerdown",touch,true);
+    window.addEventListener("keydown",touch,true);
+    document.addEventListener("visibilitychange",hide,true);   // before the backup, which listens for this too
+    window.addEventListener("pagehide",gone);
+    return()=>{
+      clearInterval(timer);count();save(false);
+      window.removeEventListener("pointerdown",touch,true);
+      window.removeEventListener("keydown",touch,true);
+      document.removeEventListener("visibilitychange",hide,true);
+      window.removeEventListener("pagehide",gone);
+    };
+  },[on,runKey]);
+}
+const upFirst=t=>t[0].toUpperCase()+t.slice(1);
+const secondsToday=stats=>secondsOn(stats)+(studyClock.waiting[localDate()]||0);
+
+// The bar towards the goal. `from` is where it stood before this lesson; the part since then is yellow and grows once.
+function GoalBar({part,from=part}){
+  const [grown,setGrown]=useState(from>=part);
+  useEffect(()=>{const f=requestAnimationFrame(()=>setGrown(true));return()=>cancelAnimationFrame(f);},[]);
+  const still=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const fill=(w,background)=><span style={{position:"absolute",top:0,bottom:0,left:0,width:`${w*100}%`,background,transition:still?"none":"width 0.7s ease-out"}}/>;
+  return <span aria-hidden style={{display:"block",position:"relative",height:12,borderRadius:7,background:C.line,border:`1.5px solid ${C.border}`,overflow:"hidden",marginTop:8}}>
+    {from<part&&fill(grown||still?part:from,C.mustard)}
+    {fill(from,C.teal)}
+  </span>;
+}
+// Today's minutes against the goal, in words and a bar. Without a goal, the minutes alone.
+function GoalLine({seconds,goal,before}){
+  const g=goalState(seconds,goal);
+  return <>
+    <span style={{display:"flex",alignItems:"baseline",gap:8,fontSize:18,fontWeight:800,color:C.text}}>
+      <span style={{flex:1}}>{g.reached?"Goal reached":goal?`${g.minutes} of ${goal} minutes today`:`${upFirst(minutesText(seconds))} today`}</span>
+      {goal>0&&<span style={{fontSize:14,fontWeight:700,color:C.sub}}>{g.reached?`${minutesText(seconds)} today`:`${g.left} to go`}</span>}
+    </span>
+    {goal>0&&<GoalBar part={g.part} from={before===undefined?undefined:goalState(before,goal).part}/>}
+  </>;
+}
+const goalCard={display:"block",width:"100%",boxSizing:"border-box",flexShrink:0,textAlign:"left",fontFamily:"inherit",color:C.text,background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:"12px 16px"};
+// At the end of a lesson. Read once, so it doesn't tick while it is being looked at. `plain` has no card, for the scene's full
+// screen. A short phone gets the same, so that the words below still fit.
+function LessonTime({stats,plain=window.innerHeight<700}){
+  const [{seconds,run}]=useState(()=>({seconds:secondsToday(stats),run:studyClock.run[localDate()]||0}));
+  const goal=goalOn(stats), before=Math.max(0,seconds-run);
+  const added=Math.floor(seconds/60)-Math.floor(before/60);   // matches the totals shown before and after
+  if(!goal)return <div style={{fontSize:15,fontWeight:700,color:C.text}}>{upFirst(minutesText(seconds))} today</div>;
+  if(plain)return <div style={{flexShrink:0}}><GoalLine seconds={seconds} goal={goal} before={before}/></div>;
+  return <div style={goalCard}>
+    <GoalLine seconds={seconds} goal={goal} before={before}/>
+    {added>0&&<span style={{display:"block",fontSize:14,color:C.sub,marginTop:6}}>This lesson added {minutesText(added*60)}</span>}
+  </div>;
+}
+// Sets, changes or turns off the goal. Used on Progress and in Settings.
+function GoalPicker({statsApi}){
+  const goal=goalOn(statsApi.stats);
+  if(!goal)return <button onClick={()=>statsApi.setGoal(GOAL.first)} style={{...bigBtn("card"),marginTop:10}}>Set a daily goal</button>;
+  const step=(by,label,sign)=>{const to=goal+by,off=to<GOAL.min||to>GOAL.max;
+    return <button aria-label={label} disabled={off} onClick={()=>statsApi.setGoal(to)} style={{...iconBtn,border:`2px solid ${C.border}`,borderRadius:12,background:C.card,fontWeight:800,opacity:off?0.4:1,cursor:off?"default":"pointer"}}>{sign}</button>;};
+  return <div style={{display:"flex",alignItems:"center",gap:8,marginTop:10}}>
+    {step(-GOAL.step,"5 minutes less","−")}
+    <span aria-live="polite" style={{minWidth:88,textAlign:"center",fontSize:16,fontWeight:800,color:C.text}}>{goal} minutes</span>
+    {step(GOAL.step,"5 minutes more","+")}
+    <button onClick={()=>statsApi.setGoal(0)} style={{marginLeft:"auto",minHeight:44,padding:"0 8px",border:"none",background:"none",color:C.sub,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"inherit"}}>Turn off</button>
+  </div>;
+}
+
 function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
@@ -2006,6 +2296,10 @@ function useSettled(){
   return fn=>(...a)=>{if(Date.now()-at.current>=400)fn(...a);};
 }
 function playWord(word,opts){playLine({audio:word.audio||"words"},word,opts);}
+// The recording of one word in a sentence, or null. Only recordings: the phone's voice would sound like someone else.
+const CLIPS=new Map();
+WORDS.forEach(w=>{const k=plainTokens(w.hu).join(" ");if(!w.noClip&&!CLIPS.has(k))CLIPS.set(k,w);});
+function playTile(hu){const w=CLIPS.get(hu.toLowerCase());if(w)playWord(w);else stopAudio();}
 function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:p.audio||"words"},p,opts);}
 
 // The conversation sits under the picture, never over it: the child on the left, the parent on the right.
@@ -2037,8 +2331,8 @@ function Stage({moment,frame,targets=[],onSpot,below}){
   </div>;
 }
 // Every step sits in this frame: progress row, stage, controls, and the main button at the bottom.
-// `at` says what is on screen beyond the step, for a report: usually the line's key.
-function LessonFrame({ctx,at,stage,footer,children}){
+// `at` says what is on screen beyond the step, for a report: usually the line's key. `label` is a band above the stage.
+function LessonFrame({ctx,at,label,stage,footer,children}){
   useEffect(()=>()=>stopAudio(),[]);   // each step has its own frame, so leaving a step ends its sound
   return <div style={{height:"100dvh",background:C.bg,display:"flex",justifyContent:"center"}}>
     <div style={{width:"100%",maxWidth:480,height:"100%",display:"flex",flexDirection:"column",overflow:"hidden"}}>
@@ -2049,6 +2343,7 @@ function LessonFrame({ctx,at,stage,footer,children}){
         </div>
         <ReportBtn onClick={()=>ctx.onReport(at)}/>
       </div>
+      {label}
       {stage}
       <div style={{flex:1,minHeight:0,display:"flex",flexDirection:"column",gap:10,padding:"12px 16px 0",overflowY:"auto"}}>{children}</div>
       <div style={{flexShrink:0,padding:"10px 16px 16px"}}>{footer}</div>
@@ -2105,6 +2400,8 @@ function HuAnswer({id,hu,en,res,sel,rightId,onTap,minHeight=56}){
     {!res&&<SpeakerIcon/>}
   </button>;
 }
+// How to say the answer, in Result's note. Labelled, or it reads as a misspelling of the line above it.
+function SayIt({pr}){return <>Say it: <span style={{whiteSpace:"nowrap"}}>{pr}</span></>;}
 const lineAt=(moment,line)=>`${lineKey(moment,line)}, "${line.hu}" (${line.en})`;
 function LineBlock({line}){
   return <div>
@@ -2113,8 +2410,8 @@ function LineBlock({line}){
   </div>;
 }
 
-// ── Warm-up and Your turn: say it, reveal it, mark it. Your turn (`coach`) can also record the parent.
-function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=BUTTON.showMe,coach=false}){
+// ── Practice before a scene, and Your turn: say it, reveal it, mark it. Your turn (`coach`) can also record the parent.
+function SayCheck({moment,line,frame,prompt,label,ctx,onAnswer,answeredAt,buttonLabel=BUTTON.showMe,coach=false}){
   const cv=useCoach(moment,line,coach);
   // A second tap on "Got it" lands on the next line's "Show me" button: ignore it for 400 ms.
   const reveal=()=>{if(Date.now()-answeredAt.current<400)return;cv.showMe();};
@@ -2148,7 +2445,7 @@ function SayCheck({moment,line,frame,prompt,ctx,onAnswer,answeredAt,buttonLabel=
   </div>;
   else footer=nearlyGot;
   const frameCtx={...ctx,onReport:at=>{cv.leave("");ctx.onReport(at);}};   // Report closes the microphone
-  return <LessonFrame ctx={frameCtx} at={lineAt(moment,line)}
+  return <LessonFrame ctx={frameCtx} at={lineAt(moment,line)} label={label}
     stage={<Stage moment={moment} frame={frame||line.frame}/>}
     footer={footer}>
     <div style={{fontSize:20,fontWeight:700,color:C.text,lineHeight:1.3}}>{line.cue}</div>
@@ -2221,7 +2518,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
 
   const tapSpot=name=>{if(answered)return;judge(checkAnswer(moment,q,name),name);playLine(moment,line);};
   const full=placed.length===lineTokens(line.hu).length;
-  const tapTile=i=>{if(!answered&&!full)setPlaced([...placed,i]);};
+  const tapTile=i=>{if(!answered&&!full){setPlaced([...placed,i]);playTile(q.tiles[i]);}};
   const untap=k=>{if(!answered)setPlaced(placed.filter((_,x)=>x!==k));};
   const check=()=>{
     const a=q.type==="make"?placed.map(j=>q.tiles[j]):sel;
@@ -2236,6 +2533,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
       :chosen?`${NOT_QUITE} "${chosen.hu}" means "${chosen.en}".`
       :`${NOT_QUITE} This is the line:`;
   }
+  if(answered&&res.ok&&q.type==="make"&&placed.map(j=>q.tiles[j]).join(" ")!==plainTokens(line.hu).join(" "))verdict=OTHER_ORDER;
   const cue=<div style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.25,textAlign:"center"}}>{line.cue}</div>;
 
   if(q.type==="find"){
@@ -2370,11 +2668,19 @@ function TonightStep({moment,ctx,statsApi,onDone}){
   </LessonFrame>;
 }
 
+// ── The band over each due line before a scene, so its picture is not taken for the wrong lesson.
+function PracticeLabel({n,of,from,next}){
+  return <div style={{flexShrink:0,background:C.mustard,color:C.text,padding:"8px 16px",lineHeight:1.3}}>
+    <div style={{fontSize:17,fontWeight:800}}>Practice{of>1&&` · ${n} of ${of}`}</div>
+    <div style={{fontSize:15}}>{from.id===next.id?"A line you know":`A line from ${from.title}`}, to keep it fresh. Next: {next.title}</div>
+  </div>;
+}
+
 // ── The lesson: one step after another.
 function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAgain,onNext,onReport}){
   const [phase,setPhase]=useState(warmup.length?"warm":"scene");
   const [idx,setIdx]=useState(0);
-  const answeredAt=useRef(0);   // when the last warm-up or Your turn answer was given
+  const answeredAt=useRef(0);   // when the last practice or Your turn answer was given
   useEffect(()=>()=>stopAudio(),[]);
   const [before]=useState(()=>lineLevels(statsApi.stats,moment));   // levels at the start, to show what moved up
   const [nearly,setNearly]=useState([]);   // lines marked "Nearly" in Your turn
@@ -2386,13 +2692,14 @@ function MomentPlayer({moment,warmup=[],statsApi,huVoiceAvail,onDone,onExit,onAg
   const says=sayLines(moment);
   const go=(p,i=0)=>{setPhase(p);setIdx(i);};
   const filled={warm:0,scene:1,meet:2,build:3,turn:4,twistIntro:5,twist:5,tonight:6,done:6}[phase];
-  const step={warm:"Warm-up",scene:"Scene",meet:"Meet",build:"Build",turn:"Your turn",twistIntro:"Twist introduction",twist:"Twist",tonight:"Tonight",done:"Finished"}[phase];
+  const step={warm:"Practice",scene:"Scene",meet:"Meet",build:"Build",turn:"Your turn",twistIntro:"Twist introduction",twist:"Twist",tonight:"Tonight",done:"Finished"}[phase];
   const report=at=>onReport([`Scene: ${moment.title} (${moment.id})`,`Step: ${step}`,...(at?[`Line: ${at}`]:[])]);
   const ctx={onExit,onReport:report,filled,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false,coach:statsApi.stats.settings.speakingCoach!==false};
   const k=`${phase}-${idx}`;
   if(phase==="warm"){
     const item=warmup[idx];
     return <SayCheck key={k} moment={item.moment} line={item.line} prompt="Say it out loud" ctx={ctx} answeredAt={answeredAt}
+      label={<PracticeLabel n={idx+1} of={warmup.length} from={item.moment} next={moment}/>}
       onAnswer={g=>{answeredAt.current=Date.now();statsApi.markLine(lineKey(item.moment,item.line),g);idx+1<warmup.length?go("warm",idx+1):go("scene");}}/>;
   }
   if(phase==="scene")return <SceneStep key={k} moment={moment} ctx={ctx} onNext={()=>go("meet")}/>;
@@ -2481,14 +2788,14 @@ function WordPick({word,options,ctx,res,answer,next}){
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
       {options.map(getWord).map(w=><HuAnswer key={w.id} id={w.id} hu={w.hu} res={res} sel={sel} rightId={word.id} onTap={()=>{setSel(w.id);playWord(w);}}/>)}
     </div>
-    <Result res={res} note={word.pr}>{word.hu}</Result>
+    <Result res={res} note={<SayIt pr={word.pr}/>}>{word.hu}</Result>
   </LessonFrame>;
 }
 function WordPhrase({phrase,step,ctx,res,answer,next}){
   const [placed,setPlaced]=useState([]);   // indices into step.tiles, in order
-  const want=plainTokens(phrase.hu), full=placed.length===want.length;
+  const want=plainTokens(phrase.hu), full=placed.length===want.length, said=placed.map(j=>step.tiles[j]);
+  const other=!!res?.ok&&otherOrder(phrase,said);
   const check=()=>{
-    const said=placed.map(j=>step.tiles[j]);
     answer(saysIt(phrase,said),said);
     playPhrase(phrase);
   };
@@ -2497,8 +2804,8 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
   return <LessonFrame ctx={ctx} footer={<CheckFooter ready={full} res={res} onCheck={check} onNext={next}/>}>
     <Ask q={step.first?"Listen, then build it:":"How do you say:"}>{step.first&&<PlayBtn size={56} label="Play the phrase" onClick={()=>playPhrase(phrase)}/>}<AskWord text={phrase.en}/></Ask>
     <TileAnswer tiles={step.tiles} n={want.length} placed={placed} done={!!res}
-      onTap={i=>{if(!full)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
-    <Result res={res} note={phrase.pr}>{phrase.hu}</Result>
+      onTap={i=>{if(!full){setPlaced([...placed,i]);playTile(step.tiles[i]);}}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
+    <Result res={res} text={other?OTHER_ORDER:null} note={<SayIt pr={phrase.pr}/>}>{phrase.hu}</Result>
     {res&&phrase.note&&<div style={{fontSize:16,color:C.text,lineHeight:1.35,textAlign:"center",paddingBottom:6}}>{phrase.note}</div>}
   </LessonFrame>;
 }
@@ -2515,6 +2822,7 @@ function WordFinish({lesson,stats,missed,ctx,onDone,onNext}){
       </div>
       :<button onClick={settled(onDone)} style={bigBtn("primary")}>{BUTTON.done}</button>}>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{LESSON_FINISHED}</div>
+    <LessonTime stats={stats}/>
     {level&&<StageDone stats={stats} level={level}/>}
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
       {lesson.words.map(id=>{const w=getWord(id);return <div key={id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
@@ -2655,7 +2963,7 @@ function SoundSpell({sound,options,ctx,res,answer,next}){
       {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)}
         style={{...answerStyle(res,opt,sound.letter,sel),flex:1,minWidth:0,padding:"4px 6px",fontSize:24,fontWeight:800}}>{opt}</button>)}
     </div>
-    <Result res={res} text={res&&!res.ok?`${NOT_QUITE} It's ${sound.letter}.`:null} note={w.pr}><HuWord word={w} sound={sound}/></Result>
+    <Result res={res} text={res&&!res.ok?`${NOT_QUITE} It's ${sound.letter}.`:null} note={<SayIt pr={w.pr}/>}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
 // Read the word and pick its guide. Nothing plays before Check: two of the guides are not real words.
@@ -2671,7 +2979,7 @@ function SoundRead({sound,options,ctx,res,answer,next}){
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
       {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)} style={{...answerStyle(res,opt,w.pr,sel),textAlign:"left",fontSize:20}}>{opt}</button>)}
     </div>
-    <Result res={res} note={w.pr}><HuWord word={w} sound={sound}/></Result>
+    <Result res={res} note={<SayIt pr={w.pr}/>}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
 // Hear one word of a pair and say which it was. `word` is a SOUND_WORDS id; `options` the pair's ids.
@@ -2690,7 +2998,7 @@ function SoundPair({word,options,ctx,res,answer,next}){
       {order.map(id=>{const o=getSoundWord(id);return <HuAnswer key={id} id={id} hu={o.hu} en={o.en} res={res} sel={sel} rightId={word}
         onTap={()=>{setSel(id);playWord(o,{onFail:()=>setSilent(true)});}}/>;})}
     </div>
-    <Result res={res} note={target.pr}>{target.hu}</Result>
+    <Result res={res} note={<SayIt pr={target.pr}/>}>{target.hu}</Result>
   </LessonFrame>;
 }
 function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
@@ -2707,6 +3015,7 @@ function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
       </div>
       :<button onClick={settled(onDone)} style={bigBtn("primary")}>{BUTTON.done}</button>}>
     <div style={{fontSize:26,fontWeight:800,color:C.text,lineHeight:1.2}}>{LESSON_FINISHED}</div>
+    <LessonTime stats={stats}/>
     <div style={{display:"flex",flexDirection:"column",gap:4}}>
       {lesson.sounds.map(x=>{const w=getSoundWord(x.word);return <div key={x.id} style={{display:"flex",alignItems:"center",gap:12,minHeight:42}}>
         <div lang="hu" style={{fontSize:20,fontWeight:900,color:C.text,width:72,flexShrink:0}}>{x.letter}</div>
@@ -2868,9 +3177,9 @@ function SentenceGap({p,step,ctx,res,answer,next}){
       </div>
     </Ask>
     <div style={{display:"flex",gap:8}}>
-      {step.options.map(o=><button key={o} lang="hu" aria-pressed={sel===o} disabled={!!res} onClick={()=>setSel(o)} style={{...answerStyle(res,o,step.answer,sel),flex:1,fontSize:20}}>{o}</button>)}
+      {step.options.map(o=><button key={o} lang="hu" aria-pressed={sel===o} disabled={!!res} onClick={()=>{setSel(o);playTile(o);}} style={{...answerStyle(res,o,step.answer,sel),flex:1,fontSize:20}}>{o}</button>)}
     </div>
-    <Result res={res} note={p.pr}>{p.hu}</Result>
+    <Result res={res} note={<SayIt pr={p.pr}/>}>{p.hu}</Result>
   </LessonFrame>;
 }
 // A word with an ending: find the word you know in it, or say what the ending does. The sentence plays after the answer.
@@ -2927,6 +3236,7 @@ function StepFinish({kind,item,stats,ctx,onDone,onNext,children}){
       <button onClick={settled(onDone)} style={bigBtn(step?"card":"primary")}>{BUTTON.done}</button>
     </div>}>
     <div style={heading}>{`${KIND_NAMES[kind]} finished`}</div>
+    <LessonTime stats={stats}/>
     {level&&<StageDone stats={stats} level={level}/>}
     {children}
     {level&&<div style={{fontSize:17,fontWeight:700,color:C.text,marginTop:"auto",paddingBottom:6}}>
@@ -2997,6 +3307,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
   const p=reply&&getSentence(reply.s), n=p?plainTokens(p.hu).length:0;
   // Long lines need the room more than the picture does.
   const long=child.hu.length+turn.replies.reduce((sum,r)=>sum+getSentence(r.s).en.length,0)>130;
+  const other=!!res?.ok&&otherOrder(p,placed.map(j=>tiles[j]));
   const choose=r=>{setReply(r);setTiles(replyTiles(chat,r.s));setPlaced([]);};
   const check=()=>{const ok=saysIt(p,placed.map(j=>tiles[j]));setRes({ok});onSaid(p,ok);playPhrase(p);};
   return <LessonFrame ctx={ctx} at={`${turn.says}, "${child.hu}"${p?` / ${p.id}, "${p.hu}"`:""}`}
@@ -3005,7 +3316,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
     {res
       ?<>
         <Talk child={child.hu} parent={p.hu} labels={false}/>
-        <Verdict ok={res.ok} text={res.ok?PRAISE:`${NOT_QUITE} It goes like this.`}/>
+        <Verdict ok={res.ok} text={other?OTHER_ORDER:res.ok?PRAISE:`${NOT_QUITE} It goes like this.`}/>
         <div aria-live="polite" style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{reply.note}</div>
       </>
       :<>
@@ -3021,7 +3332,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
         </>:<>
           <button onClick={()=>setReply(null)} style={{alignSelf:"center",minHeight:44,flexShrink:0,border:"none",background:"none",fontFamily:"inherit",fontSize:18,fontWeight:800,color:C.text,cursor:"pointer"}}>{p.en} <span style={{fontSize:14,fontWeight:700,color:C.teal,textDecoration:"underline"}}>Change</span></button>
           <TileAnswer tiles={tiles} n={n} placed={placed} done={false}
-            onTap={i=>{if(placed.length<n)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
+            onTap={i=>{if(placed.length<n){setPlaced([...placed,i]);playTile(tiles[i]);}}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
         </>}
       </>}
   </LessonFrame>;
@@ -3245,17 +3556,18 @@ function stepWords({kind,item}){
   return[...new Set(item.gaps.map(g=>g[1]))].map(hu=>({id:hu,hu}));
 }
 // The big card's picture: a scene's first picture, or up to three word pictures, or three words on mustard.
+const NEXT_PIC=132;   // short enough that Start stays on screen under the Today card at 390 x 760
 function NextPic({step}){
-  if(step.kind==="m")return <ScenePicture moment={step.item} style={{height:200}}/>;
-  if(step.kind==="s")return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
+  if(step.kind==="m")return <ScenePicture moment={step.item} style={{height:NEXT_PIC}}/>;
+  if(step.kind==="s")return <div style={{height:NEXT_PIC,display:"flex",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
     {step.item.sounds.slice(0,3).map(x=><span key={x.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{x.letter}</span>)}
   </div>;
-  if(step.item.picture)return <ScenePicture moment={chatPicture(step.item)} style={{height:200}}/>;
+  if(step.item.picture)return <ScenePicture moment={chatPicture(step.item)} style={{height:NEXT_PIC}}/>;
   const words=stepWords(step), pics=words.filter(w=>w.pic).slice(0,3);
-  if(pics.length)return <div style={{height:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
-    {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:176,height:176}:{width:96,height:96}}/>)}
+  if(pics.length)return <div style={{height:NEXT_PIC,display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:12,boxSizing:"border-box",background:C.line}}>
+    {pics.map(w=><WordPic key={w.id} word={w} style={pics.length===1?{width:112,height:112}:{width:96,height:96}}/>)}
   </div>;
-  return <div style={{height:200,display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
+  return <div style={{height:NEXT_PIC,display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"center",gap:10,padding:12,boxSizing:"border-box",background:C.bg}}>
     {words.slice(0,3).map(w=><span key={w.id} lang="hu" style={{background:C.mustard,color:C.text,borderRadius:14,padding:"10px 14px",fontSize:26,fontWeight:800}}>{w.hu}</span>)}
   </div>;
 }
@@ -3348,8 +3660,13 @@ function TabBar({tab,onTab}){
 const TAB_BAR=60;
 const tabBody={padding:`4px 16px calc(${TAB_BAR+24}px + env(safe-area-inset-bottom))`};
 
-function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractise}){
-  const {stats,answerTonight}=statsApi;
+// Offers an account once, after a few finished Steps. Gone for good when turned down, and never for someone who has signed in.
+const BACKUP_CARD_AFTER=3;
+const offersBackup=stats=>accountsOn()&&!stats.sync?.userId&&!stats.settings.backupCardGone
+  &&LEVELS.reduce((n,l)=>n+levelDone(stats,l),0)>=BACKUP_CARD_AFTER;
+
+function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractise,onAccount}){
+  const {stats,answerTonight,setSetting}=statsApi;
   const now=new Date();
   const [answered,setAnswered]=useState(null);   // moment id once a tonight question is answered
   const pending=getPendingTonight(stats);
@@ -3361,12 +3678,17 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
   const goodNow=!!good&&(good.hours||[]).some(([a,b])=>hour>=a&&hour<b);
   const when=hour<12?"this morning":hour<18?"this afternoon":"this evening";
   const daysWeek=weekDays(stats).filter(Boolean).length, due=getDuePractice(stats).length;
+  const goal=goalOn(stats);
   const cardName={fontSize:18,fontWeight:800,color:C.text};
   const startBtn={width:"100%",minHeight:48,marginTop:14,padding:13,borderRadius:14,border:"none",background:C.red,color:C.white,fontSize:16,fontWeight:800,cursor:"pointer",fontFamily:"inherit"};
 
   return <div>
     <TabTop title={greet[0]} sub={greet[1]} lang="hu" onOpenSettings={onOpenSettings}/>
     <div style={tabBody}>
+      <button onClick={onOpenProgress} style={{...goalCard,cursor:"pointer",marginBottom:16}}>
+        <GoalLine seconds={secondsToday(stats)} goal={goal}/>
+        {!Object.keys(stats.goals).length&&<span style={{display:"block",fontSize:14,color:C.sub,marginTop:2}}>Set a daily goal</span>}
+      </button>
       {pending&&answered!==pending.moment.id&&<div style={{background:C.mustard,borderRadius:16,padding:"16px",marginBottom:16}}>
         <div style={{fontSize:14,color:C.text}}>Last time you picked</div>
         <div lang="hu" style={{fontSize:20,fontWeight:800,color:C.text,marginTop:2}}>{pending.line.hu}</div>
@@ -3381,7 +3703,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
       <div style={{background:C.card,border:`2px solid ${C.border}`,borderRadius:16,padding:16,marginBottom:16}}>
         <h2 style={cardName}>Daily practice</h2>
         <div style={{fontSize:14,color:C.sub,marginTop:2}}>{due>0?`${due} to say again · ${about(2)}`:"Nothing due today. Words you learn come back here."}</div>
-        {due>0&&<button onClick={onPractise} style={{...bigBtn("teal"),marginTop:12}}>Practise</button>}
+        {due>0&&<button onClick={onPractise} style={{...bigBtn("teal"),marginTop:12}}>{BUTTON.start}</button>}
       </div>
 
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:18,overflow:"hidden"}}>
@@ -3407,7 +3729,7 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
       {good&&!(next?.kind==="m"&&next.id===good.id)&&<button onClick={()=>onOpenStep(getStep(["m",good.id]))} style={{...rowBtn,marginTop:12}}>
         <span aria-hidden style={{display:"flex",flexShrink:0}}><ScenePicture moment={good} style={{width:48,height:48,borderRadius:10}}/></span>
         <span style={{flex:1,minWidth:0}}>
-          <span style={{display:"block",...cardName}}>Practice lesson</span>
+          <span style={{display:"block",...cardName}}>Repeat a lesson</span>
           <span style={{display:"block",fontSize:14,color:C.sub}}>{good.title}{goodNow&&` · good for ${when}`}</span>
         </span>
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
@@ -3421,6 +3743,14 @@ function HomeScreen({statsApi,onOpenStep,onOpenProgress,onOpenSettings,onPractis
         <span aria-hidden style={{fontSize:18,color:C.dim}}>›</span>
       </button>
 
+      {offersBackup(stats)&&<section style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:16,padding:16,marginTop:12}}>
+        <h2 style={cardName}>Back up your progress</h2>
+        <div style={{fontSize:14,color:C.sub,marginTop:2,lineHeight:1.45}}>Sign in with your email to keep it safe and use it on another phone.</div>
+        <div style={{display:"flex",gap:8,marginTop:12}}>
+          <button onClick={onAccount} style={{...bigBtn("card"),flex:1}}>Back up</button>
+          <button onClick={()=>setSetting("backupCardGone",true)} style={{...bigBtn("card"),flex:1,border:"none",background:"none",color:C.sub}}>No thanks</button>
+        </div>
+      </section>}
     </div>
   </div>;
 }
@@ -3476,6 +3806,7 @@ function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
   const segs=[3,2,1,0].map(n=>({n,name:LEVEL_NAMES[n],count:levels.filter(x=>x===n).length}));
   const started=total-segs[3].count;
   const week=weekDays(stats), weekN=week.filter(Boolean).length;
+  const times=weekDates().map(d=>{const seconds=secondsOn(stats,d),goal=goalOn(stats,d);return{seconds,goal,...goalState(seconds,goal)};});
   const endingsTotal=MOMENTS.reduce((n,m)=>n+sceneEndings(m).length,0);
   const endingsFound=MOMENTS.reduce((n,m)=>n+foundEndings(stats,m).length,0);
   const complete=MOMENTS.filter(m=>stats.moments[m.id]?.complete).length;
@@ -3490,6 +3821,24 @@ function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
     <Header title="Progress" onBack={onBack}/>
     <div style={{padding:"14px 16px 80px"}}>
       {due.length>0&&<button onClick={onPractise} style={{...bigBtn("primary"),marginBottom:12}}>{`Practise ${plural(due.length,"item")} due today`}</button>}
+      <div style={card}>
+        <h2 style={head}>Daily goal</h2>
+        <GoalLine seconds={secondsToday(stats)} goal={goalOn(stats)}/>
+        <GoalPicker statsApi={statsApi}/>
+      </div>
+      <div style={card}>
+        <h2 style={head}>{plural(weekN,"day")} this week</h2>
+        <div style={{display:"flex",justifyContent:"space-between",gap:4}}>
+          {week.map((on,i)=>{const t=times[i];return <div key={i} role="img" aria-label={`${DAY_NAMES[i]}, ${on?"practised":"not practised"}${t.seconds?`, ${minutesText(t.seconds)}`:""}${t.reached?", goal reached":""}`}
+            style={{width:40,textAlign:"center"}}>
+            <div style={{width:40,height:40,borderRadius:"50%",boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:800,background:on?C.teal:C.card,color:on?C.white:C.text,border:`2px solid ${on?C.teal:C.line}`}}>{DAY_NAMES[i][0]}</div>
+            <div style={{fontSize:14,fontWeight:t.reached?800:400,color:t.reached?C.text:C.sub,marginTop:4,minHeight:20,whiteSpace:"nowrap"}}>{t.seconds>0&&`${t.reached?"✓ ":""}${t.seconds<60?"<1":t.minutes}`}</div>
+          </div>;})}
+        </div>
+        <div style={{fontSize:16,fontWeight:800,color:C.text,marginTop:8}}>{upFirst(durationText(times.reduce((n,t)=>n+t.seconds,0)))} this week</div>
+        {times.some(t=>t.goal>0)&&<div style={{fontSize:14,color:C.sub,marginTop:4}}>✓ Goal reached on {plural(times.filter(t=>t.reached).length,"day")}</div>}
+        <div style={{fontSize:14,color:C.sub,marginTop:4}}>{upFirst(durationText(Object.keys(stats.time).reduce((n,d)=>n+secondsOn(stats,d),0)))} and {plural(stats.days.length,"day")} in total</div>
+      </div>
       <button onClick={onOpenSounds} style={{...rowBtn,marginBottom:12,padding:"8px 12px"}}>
         <span style={{flex:1,minWidth:0}}>
           <span style={{display:"block",fontSize:16,fontWeight:800}}>Hungarian sounds</span>
@@ -3514,15 +3863,6 @@ function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
             <span style={{color:C.sub}}>{s.count}</span>
           </div>)}
         </div>
-      </div>
-
-      <div style={card}>
-        <h2 style={head}>{plural(weekN,"day")} this week</h2>
-        <div style={{display:"flex",justifyContent:"space-between",gap:4}}>
-          {week.map((on,i)=><span key={i} role="img" aria-label={`${DAY_NAMES[i]}, ${on?"practised":"not practised"}`}
-            style={{width:40,height:40,borderRadius:"50%",boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:800,background:on?C.teal:C.card,color:on?C.white:C.text,border:`2px solid ${on?C.teal:C.border}`}}>{"MTWTFSS"[i]}</span>)}
-        </div>
-        <div style={{fontSize:14,color:C.sub,marginTop:10}}>{plural(stats.days.length,"day")} in total</div>
       </div>
 
       <div style={card}>
@@ -3556,10 +3896,10 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
   const total=sceneEndings(moment).length, found=foundEndings(stats,moment).length;
   const next=nextStep(stats);
   const lvl=levelOf("m",moment.id);
-  // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Play again.
+  // Primary is Next, or Done when the path is finished; the row holds Done (only beside Next) and Repeat.
   const row=[
     next&&<button key="done" onClick={settled(onDone)} style={{...bigBtn("card"),flex:1}}>{BUTTON.done}</button>,
-    found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Play again</button>,
+    found<total&&<button key="again" onClick={settled(onAgain)} style={{...bigBtn("card"),flex:1}}>Repeat</button>,
   ].filter(Boolean);
 
   return <LessonFrame ctx={{onExit:onDone,onReport,filled:6}}
@@ -3571,12 +3911,13 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
     </div>}>
     {/* The picture sits beside the text, so all four lines fit on a small phone. */}
     <div style={{display:"flex",gap:12,alignItems:"flex-start"}}>
-      <img src={`${B}art/${moment.art}/${ending.frame}.webp`} alt={moment.alt?.[ending.frame]||""} style={{width:132,height:132,objectFit:"cover",borderRadius:14,flexShrink:0}}/>
+      <img src={`${B}art/${moment.art}/${ending.frame}.webp`} alt={moment.alt?.[ending.frame]||""} style={{width:96,height:96,objectFit:"cover",borderRadius:14,flexShrink:0}}/>
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontSize:22,fontWeight:900,color:C.text,lineHeight:1.15}}>{stats.moments[moment.id]?.complete===today?"Scene complete":"Scene finished"}</div>
         <div style={{fontSize:15,color:C.text,lineHeight:1.3,marginTop:6}}>{ending.note}</div>
       </div>
     </div>
+    <LessonTime stats={stats} plain/>
     <div style={{display:"flex",alignItems:"center",gap:8,fontSize:15,fontWeight:700,color:C.text}}>
       {ending.isNew&&<span style={{background:C.mustard,borderRadius:8,padding:"2px 8px",fontWeight:800}}>New ending</span>}
       <span>{found} of {total} {total===1?"ending":"endings"} found</span>
@@ -3597,7 +3938,7 @@ function SceneFinished({moment,ending,before,nearly=[],statsApi,onDone,onAgain,o
   </LessonFrame>;
 }
 
-// ── Practice: due lines (warm-up screen) and due words, oldest first. `items` is frozen by the caller.
+// ── Practice: due lines (`SayCheck`) and due words, oldest first. `items` is frozen by the caller.
 function PracticeWord({word,ctx,answeredAt,onAnswer}){
   const [shown,setShown]=useState(false);
   const reveal=()=>{if(Date.now()-answeredAt.current<400)return;setShown(true);playWord(word);};
@@ -3717,32 +4058,160 @@ function BandReview({trackId,band,statsApi,huVoiceAvail,onDone,onReport,placeRef
   </div>;
 }
 
-function SettingsScreen({statsApi,huVoiceAvail,onBack,onReport}){
+function SettingSwitch({title,sub,on,onChange}){
+  return <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",display:"flex",alignItems:"center",gap:14}}>
+    <div style={{flex:1}}>
+      <div style={{fontSize:15,fontWeight:700,color:C.text}}>{title}</div>
+      <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>{sub}</div>
+    </div>
+    <button onClick={()=>onChange(!on)} role="switch" aria-checked={on} aria-label={title}
+      style={{width:72,height:44,borderRadius:22,border:"none",background:on?C.green:C.line,cursor:"pointer",padding:4,flexShrink:0,transition:"background 0.2s"}}>
+      <div style={{width:36,height:36,borderRadius:18,background:C.card,transform:`translateX(${on?28:0}px)`,transition:"transform 0.2s"}}/>
+    </button>
+  </div>;
+}
+
+const textLink={background:"none",border:"none",padding:0,minHeight:44,alignSelf:"flex-start",textAlign:"left",fontFamily:"inherit",fontSize:15,fontWeight:700,color:C.text,textDecoration:"underline",cursor:"pointer"};
+
+// What this says must stay true: src/account/ decides what is sent, and the tidy_up migration how long it is kept.
+const PRIVACY_EMAIL="privacy@tomrook.co.uk";
+const PRIVACY_CHANGED="31 December 2026";
+const PRIVACY=[
+  ["The short version",["You don't need an account. Without one, everything you do stays on your phone and we never see it.","With one, we keep your email address and a copy of your progress, so you don't lose it.","We don't sell your data, show adverts or track you across other apps and websites."]],
+  ["Who we are",["Magyar Otthon is made by Thomas Rook, who is responsible for your data. \"We\" means Thomas Rook."]],
+  ["What we keep if you sign in, and why",[
+    "Your email address, to sign you in. We only email you sign-in codes.",
+    "Your progress and settings, including the minutes you study and your daily goal, to back them up and carry them to your other phones. We also look at progress to see what helps people learn, such as how many days they practise.",
+    "When you sign in, and the internet address and type of browser you used, to keep accounts secure.",
+    "Reports you send, with the lesson you were on, the app's version and your type of phone, so we can fix things.",
+    "Which lessons you start, finish and leave, only if you turn on \"Share how I use the app\". You can turn it off at any time.",
+  ]],
+  ["If you email us",["We keep your message and email address so we can answer you, and delete them once we no longer need them."]],
+  ["What never leaves your phone",["Recordings of your voice. The app doesn't save them at all.","Reports you haven't sent."]],
+  ["Children",["Accounts are for people aged 18 or over. We ask you to confirm that before you sign in. We don't save your answer, but having an account means you said yes. Please don't put children's names in reports."]],
+  ["Our legal reasons",["Your email and backup: we need them to give you the account you asked for.","Sharing how you use the app: your consent.","Security, reading reports, answering emails and learning from progress: our legitimate interest in running a safe app and making it better."]],
+  ["Who else handles it",["Supabase stores accounts and progress, in London. Resend sends the sign-in emails and holds the emails you send us. GitHub and Vercel host the app and, like any web host, see the internet address of everyone who opens it, signed in or not.","Some of these companies work from outside the UK, including the United States. Their contracts with us include the data protection terms that UK law asks for."]],
+  ["How long we keep it",["Your account, progress and reports: until you delete your account, or until it hasn't been used for 24 months. Then we delete them.","What you share about using the app: 12 months.","Copies in those companies' own logs and backups can last a little longer. Resend keeps a record of emails it sends for about 30 days."]],
+  ["Your choices",["Delete everything at any time in Settings, under Account.","You can also ask us for a copy of your data, to correct it, to delete it, to limit how we use it, or to stop using it to improve the app.",`Email ${PRIVACY_EMAIL} and we'll answer within a month.`,"If you're not happy with our answer, you can complain to the Information Commissioner's Office at ico.org.uk."]],
+];
+function PrivacyScreen({onBack}){
+  return <div>
+    <Header title="Privacy" onBack={onBack}/>
+    <div style={{padding:"18px 16px 80px",display:"flex",flexDirection:"column",gap:22}}>
+      <h1 style={heading}>Privacy notice</h1>
+      {PRIVACY.map(([title,lines])=><section key={title}>
+        <h2 style={{fontSize:18,fontWeight:800,marginBottom:6}}>{title}</h2>
+        <ul style={{paddingLeft:20,display:"flex",flexDirection:"column",gap:6}}>
+          {lines.map(l=><li key={l} style={{fontSize:16,lineHeight:1.5,overflowWrap:"anywhere"}}>{l}</li>)}
+        </ul>
+      </section>)}
+      <p style={{fontSize:14,color:C.sub}}>Last changed {PRIVACY_CHANGED}.</p>
+    </div>
+  </div>;
+}
+
+// Signing in, and what a signed-in person sees. Three screens in one: email, code, and account.
+function AccountScreen({account,statsApi,onBack,onPrivacy}){
+  const [email,setEmail]=useState(account.pending||"");
+  const [adult,setAdult]=useState(false);
+  const [code,setCode]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [note,setNote]=useState("");
+  const [leaving,setLeaving]=useState(false);   // asked to delete the account, and not yet confirmed
+  const small={fontSize:14,color:C.sub,lineHeight:1.5};
+  const field={width:"100%",boxSizing:"border-box",minHeight:52,padding:"10px 14px",borderRadius:12,border:`2.5px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontFamily:"inherit"};
+  const label={display:"block",fontSize:15,fontWeight:700,marginBottom:6};
+  const run=async(job,done="")=>{
+    setBusy(true);setNote("");
+    try{await job();setNote(done);}catch(e){setNote(ACCOUNT_ERRORS[e.reason]||ACCOUNT_ERRORS.other);}
+    setBusy(false);
+  };
+  const send=to=>run(()=>account.sendCode(to),"Code sent.");
+  const okEmail=/^\S+@\S+\.\S+$/.test(email.trim()), okCode=/^\d{6,10}$/.test(code);
+  const again=account.state==="again";
+
+  let body;
+  if(account.other)body=<>
+    <h1 style={heading}>Whose progress is this?</h1>
+    <p style={small}>The progress on this phone belongs to a different account. You've signed in as <b style={{color:C.text}}>{account.other.email}</b>.</p>
+    <button style={bigBtn("primary")} onClick={()=>account.join(account.other,"account")}>Use my account's progress</button>
+    <p style={small}>Replaces what is on this phone.{needsSync(statsApi.stats,statsApi.stats.sync?.base)?" Some of it was never backed up, and would be lost.":" It is backed up in the other account."}</p>
+    <button style={bigBtn("card")} onClick={()=>account.join(account.other,"add")}>Add this phone's progress to my account</button>
+    <p style={small}>Joins the two together.</p>
+    <button style={bigBtn("card")} onClick={account.signOut}>Cancel and sign out</button>
+  </>;
+  else if(account.on&&!again&&leaving)body=<>
+    <h1 style={heading}>Delete your account?</h1>
+    <p style={{...small,overflowWrap:"anywhere"}}>This deletes <b style={{color:C.text}}>{account.email}</b> from our server, with your backed-up progress, what you shared about using the app, and the reports you sent. It can't be undone.</p>
+    <p style={small}>The progress on this phone stays, but it won't be backed up any more. To remove that too, clear the app's site data in your browser.</p>
+    <button disabled={busy} style={bigBtn("primary",busy)} onClick={()=>run(async()=>{await account.deleteAccount();setLeaving(false);setEmail("");setAdult(false);setCode("");},"Your account has been deleted.")}>Delete my account</button>
+    <button disabled={busy} style={bigBtn("card",busy)} onClick={()=>{setLeaving(false);setNote("");}}>Keep my account</button>
+  </>;
+  else if(account.on&&!again)body=<>
+    <h1 style={heading}>You're signed in</h1>
+    <p style={{fontSize:16,overflowWrap:"anywhere"}}>{account.email}</p>
+    <p style={small} aria-live="polite">{backupLine(account)}</p>
+    <button disabled={account.state==="busy"} style={bigBtn("teal",account.state==="busy")} onClick={account.sync}>Back up now</button>
+    <SettingSwitch title="Share how I use the app" sub="Tells us which lessons you start, finish and leave, so we can fix the ones that don't work. It covers this phone only, and you can turn it off at any time." on={account.sharing} onChange={account.share}/>
+    <button style={bigBtn("card")} onClick={account.signOut}>Sign out</button>
+    <p style={small}>Signing out leaves your progress on this phone. It stops being backed up until you sign in again.</p>
+    <button style={{...textLink,color:C.red}} onClick={()=>{setLeaving(true);setNote("");window.scrollTo(0,0);}}>Delete my account</button>
+    <button style={textLink} onClick={onPrivacy}>Privacy notice</button>
+  </>;
+  else if(account.pending)body=<form onSubmit={e=>{e.preventDefault();if(okCode&&!busy)run(()=>account.checkCode(account.pending,code));}} style={{display:"contents"}}>
+    <h1 style={heading}>Check your email</h1>
+    <p style={{...small,overflowWrap:"anywhere"}}>We sent a code to <b style={{color:C.text}}>{account.pending}</b>. It can take a minute, and may be in your junk folder.</p>
+    <div><label htmlFor="code" style={label}>Code</label>
+      <input id="code" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,10))} inputMode="numeric" autoComplete="one-time-code" style={{...field,fontSize:26,letterSpacing:6}}/></div>
+    <button type="submit" disabled={!okCode||busy} style={bigBtn("primary",!okCode||busy)}>Sign in</button>
+    <button type="button" disabled={busy} style={bigBtn("card",busy)} onClick={()=>send(account.pending)}>Send a new code</button>
+    <button type="button" disabled={busy} style={bigBtn("card",busy)} onClick={()=>{account.cancelCode();setCode("");setNote("");}}>Use a different email</button>
+  </form>;
+  else body=<form onSubmit={e=>{e.preventDefault();if(okEmail&&adult&&!busy)send(email.trim());}} style={{display:"contents"}}>
+    <h1 style={heading}>{again?"Sign in again":"Back up your progress"}</h1>
+    <p style={small}>{again?"This phone was signed out. Your progress is still here.":"Sign in to keep your progress safe and use it on another phone. You don't need an account: everything works without one."}</p>
+    <div style={{...small,background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"12px 14px"}}>
+      <b style={{color:C.text}}>What we keep:</b> your email address, to sign you in, and your progress and settings, to back them up. We also look at progress to improve the app. Your voice recordings and unsent reports never leave this phone.
+      <button type="button" style={{...textLink,display:"block"}} onClick={onPrivacy}>Read the privacy notice</button>
+    </div>
+    <div><label htmlFor="email" style={label}>Email address</label>
+      <input id="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" autoCapitalize="none" style={field}/></div>
+    <label style={{display:"flex",alignItems:"center",gap:12,minHeight:44,fontSize:16,cursor:"pointer"}}>
+      <input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)} style={{width:24,height:24,flexShrink:0,accentColor:C.teal}}/>I am 18 or over</label>
+    <button type="submit" disabled={!okEmail||!adult||busy} style={bigBtn("primary",!okEmail||!adult||busy)}>Email me a code</button>
+  </form>;
+  return <div>
+    <Header title="Account" onBack={onBack}/>
+    <div style={{padding:"18px 16px 80px",display:"flex",flexDirection:"column",gap:14}}>
+      {body}
+      <div aria-live="polite" style={{fontSize:15,fontWeight:700,minHeight:22}}>{note}</div>
+    </div>
+  </div>;
+}
+
+function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount,onPrivacy}){
   const {stats,setSetting}=statsApi;
   const on=stats.settings.autoPlayAudio;
   const coachOn=stats.settings.speakingCoach!==false;
   return <div>
     <Header title="Settings" onBack={onBack}/>
     <div style={{padding:"14px 16px 80px"}}>
-      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",display:"flex",alignItems:"center",gap:14}}>
-        <div style={{flex:1}}>
-          <div style={{fontSize:15,fontWeight:700,color:C.text}}>Auto-play audio</div>
-          <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>Speak Hungarian automatically when a question appears. The 🔊 button always works either way.</div>
-        </div>
-        <button onClick={()=>setSetting("autoPlayAudio",!on)} role="switch" aria-checked={on} aria-label="Auto-play audio"
-          style={{width:72,height:44,borderRadius:22,border:"none",background:on?C.green:C.line,cursor:"pointer",padding:4,flexShrink:0,transition:"background 0.2s"}}>
-          <div style={{width:36,height:36,borderRadius:18,background:C.card,transform:`translateX(${on?28:0}px)`,transition:"transform 0.2s"}}/>
+      {accountsOn()&&<>
+        <button onClick={onAccount} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",fontFamily:"inherit",cursor:"pointer"}}>
+          <div style={{fontSize:15,fontWeight:700,color:C.text}}>Account</div>
+          <div style={{fontSize:12,color:account.state==="again"?C.amber:C.sub,marginTop:2,lineHeight:1.45,overflowWrap:"anywhere"}}>{account.on?`${account.email}. ${backupLine(account)}`:"Sign in to back up your progress and use it on another phone."}</div>
         </button>
+        <div style={{padding:"4px 16px 0"}}><button style={textLink} onClick={onPrivacy}>Privacy notice</button></div>
+        <h2 style={{fontSize:18,fontWeight:800,color:C.text,margin:"16px 0 10px"}}>App settings</h2>
+      </>}
+      <SettingSwitch title="Auto-play audio" sub="Speak Hungarian automatically when a question appears. The 🔊 button always works either way." on={on} onChange={v=>setSetting("autoPlayAudio",v)}/>
+      <div style={{marginTop:8}}>
+        <SettingSwitch title="Speaking coach" sub="Record yourself in Your turn. Your voice stays on this phone and is not saved." on={coachOn} onChange={v=>setSetting("speakingCoach",v)}/>
       </div>
-      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",display:"flex",alignItems:"center",gap:14,marginTop:8}}>
-        <div style={{flex:1}}>
-          <div style={{fontSize:15,fontWeight:700,color:C.text}}>Speaking coach</div>
-          <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>Record yourself in Your turn. Your voice stays on this phone and is not saved.</div>
-        </div>
-        <button onClick={()=>setSetting("speakingCoach",!coachOn)} role="switch" aria-checked={coachOn} aria-label="Speaking coach"
-          style={{width:72,height:44,borderRadius:22,border:"none",background:coachOn?C.green:C.line,cursor:"pointer",padding:4,flexShrink:0,transition:"background 0.2s"}}>
-          <div style={{width:36,height:36,borderRadius:18,background:C.card,transform:`translateX(${coachOn?28:0}px)`,transition:"transform 0.2s"}}/>
-        </button>
+      <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8}}>
+        <div style={{fontSize:15,fontWeight:700,color:C.text}}>Daily goal</div>
+        <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>Minutes in lessons and practice. A change counts from today.</div>
+        <GoalPicker statsApi={statsApi}/>
       </div>
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8}}>
         <div style={{fontSize:15,fontWeight:700,color:C.text}}>Hungarian voice</div>
@@ -3825,31 +4294,34 @@ function TrackDetail({track,statsApi,onOpenLesson,onBack}){
 }
 
 // ── Report: opens over any screen, which stays mounted underneath so no place is lost.
-// Nothing is sent from here. Each link opens a page with the report filled in, to send from there.
-function ReportSheet({place,statsApi,onClose}){
+// Someone signed in can send it from here. Anyone else can copy it.
+function ReportSheet({place,statsApi,account,onClose}){
   const ref=useRef(null);
   const saved=statsApi.stats.report;
   const [here]=useState(()=>reportContext(place,navigator.userAgent,!!(window.matchMedia?.("(display-mode: standalone)").matches||navigator.standalone)));
   const [fromBefore,setFromBefore]=useState(!!saved);
   const [kind,setKind]=useState(saved?.kind||"bug");
   const [note,setNote]=useState("");
+  const [sending,setSending]=useState(false);
   // A saved report keeps the place it was written about, not the place it was reopened from.
   const text=saved?.text||"", context=saved?.context||here;
   const ready=!!text.trim();
-  const links=ready?reportLinks({kind,text,context}):null;
   const save=(t,k)=>statsApi.setReport(t?{kind:k,text:t,context}:null);
   useEffect(()=>{stopAudio();const d=ref.current;d.showModal();return()=>d.close();},[]);
 
-  const opened=()=>setNote("Once you've sent it there, tap Clear so the next report starts empty.");
   const copy=()=>{
     const failed=()=>setNote("Couldn't copy. Select the text in the box and copy it.");
     if(!navigator.clipboard){failed();return;}
     navigator.clipboard.writeText(reportText({kind,text,context})).then(()=>setNote("Copied. Paste it wherever you like."),failed);
   };
   const clear=()=>{statsApi.setReport(null);setFromBefore(false);setNote("");};
-  const send=(href,label,look)=>ready
-    ?<a href={href} target="_blank" rel="noopener noreferrer" onClick={opened} style={{...bigBtn(look),boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>{label}</a>
-    :<button disabled style={bigBtn(look,true)}>{label}</button>;
+  // Queued before it is sent, so closing this or losing the connection does not lose it.
+  const send=async()=>{
+    setSending(true);setFromBefore(false);setNote("Sending…");
+    const gone=await account.sendReport({kind,text,context});
+    setNote(gone?"Sent. Thank you.":"Saved. It will be sent when it can be, and you don't need to do anything.");
+    setSending(false);
+  };
   const small={fontSize:13,color:C.sub,lineHeight:1.45};
 
   return <dialog ref={ref} aria-label="Report" onCancel={e=>{e.preventDefault();onClose();}}
@@ -3867,21 +4339,52 @@ function ReportSheet({place,statsApi,onClose}){
         <div style={{fontWeight:700}}>Added for you</div>
         {context.map(l=><div key={l}>{l}</div>)}
       </div>
-      {send(links?.claude,"Work on it now","primary")}
-      <div style={small}>Opens Claude Code with this filled in. Private to you.</div>
-      {send(links?.github,"Save for later","card")}
-      <div style={small}>Opens a GitHub issue with this filled in. Anyone can read those, so leave out names and private details.</div>
+      {account.on&&<>
+        <button disabled={!ready||sending} onClick={send} style={bigBtn("primary",!ready||sending)}>Send</button>
+        <div style={small}>Goes to the people who make this app, along with your account. Leave out names and private details.</div>
+        {account.waiting>0&&!sending&&<div style={{...small,fontWeight:700}}>{account.waiting===1?"1 report is":`${account.waiting} reports are`} waiting to be sent.</div>}
+      </>}
+      {!account.on&&<div style={small}>Copy this and send it to whoever showed you the app.{accountsOn()&&" If you sign in, under Settings, you can send it from here."}</div>}
       <div style={{display:"flex",gap:10}}>
         <button disabled={!ready} onClick={copy} style={{...bigBtn("card",!ready),flex:1}}>Copy</button>
         <button disabled={!text} onClick={clear} style={{...bigBtn("card",!text),flex:1}}>Clear</button>
       </div>
       <div aria-live="polite" style={{fontSize:15,fontWeight:700,minHeight:22}}>{note}</div>
-      <div style={small}>Your text stays on this phone until you tap Clear, so you can write it offline and send it later.</div>
+      <div style={small}>{account.on?"Your text stays on this phone until you tap Send. You can write and send it offline: it goes when you're back online.":"Your text stays on this phone until you tap Clear, so you can write it offline and send it later."}</div>
     </div>
   </dialog>;
 }
 
 // ─── APP ──────────────────────────────────────────────────────────────────
+// ── The phone's Back button. `depth` is how many screens deep the app is; the browser's history is kept to the same
+// number of entries, so Back always has one to use up before it leaves the app. `onBack(home)` goes up one screen, or
+// all the way when `home`. Entries are added as screens open, never while going back: Chrome skips those added without a tap.
+function useBackButton(depth,onBack){
+  const at=useRef(null);   // the entry the browser is on, or on its way to
+  if(at.current===null)at.current=window.history.state?.depth||0;   // above 0 after a reload in the middle of a lesson
+  useEffect(()=>{
+    window.history.scrollRestoration="manual";
+    const by=depth-at.current;
+    if(by<0)window.history.go(by);
+    for(let d=at.current+1;d<=depth;d++)window.history.pushState({depth:d},"");
+    at.current=depth;
+  },[depth]);
+  useEffect(()=>{
+    const pop=e=>{
+      const to=e.state?.depth||0;
+      if(to===at.current)return;   // our own history.go, from an arrow or ✕ in the app
+      if(to>at.current){window.history.go(at.current-to);return;}   // Forward: that screen is gone, so stay here
+      at.current=to;
+      onBack(to===0);
+    };
+    window.addEventListener("popstate",pop);
+    return()=>window.removeEventListener("popstate",pop);
+  });
+}
+
+// The screens whose minutes count as study.
+const TIMED_SCREENS=["moment","words","sound","step","practise","quiz","bandreview"];
+
 export default function App(){
   const [screen,setScreen]=useState("tab");
   const [tab,setTab]=useState("home");   // the tab on show, and where lessons and Settings go back to
@@ -3892,18 +4395,23 @@ export default function App(){
   const [remedialPhrases,setRemedialPhrases]=useState(null);
   const [reviewBand,setReviewBand]=useState(null);
   const [momentId,setMomentId]=useState(null);
-  // Captured once when Start is tapped, so the warm-up does not reshuffle as answers change stats.
+  // Captured once when Start is tapped, so the practice before a scene does not reshuffle as answers change stats.
   const [warmup,setWarmup]=useState([]);
   const [wordLessonId,setWordLessonId]=useState(null);
   const [soundLessonId,setSoundLessonId]=useState(null);
   const [step,setStep]=useState(null);   // the pattern, mix, chat or story on screen
   const [practiceFrom,setPracticeFrom]=useState("progress");   // where Practice goes back to
-  const [practice,setPractice]=useState([]);   // captured on tap, like the warm-up
+  const [accountFrom,setAccountFrom]=useState("settings");   // and where Account does: Settings or Home
+  const [privacyFrom,setPrivacyFrom]=useState("settings");   // and where the privacy notice does
+  const [practice,setPractice]=useState([]);   // captured on tap, like `warmup`
   const [runId,setRunId]=useState(0);   // remounts a lesson so it starts afresh
   const [reportPlace,setReportPlace]=useState(null);   // what was on screen when Report was tapped; null = closed
   const quizPlace=useRef(null);   // the question on screen, kept up to date by QuizEngine
-  const statsApi=useStats();
+  const bareStats=useStats();
+  const account=useAccount(bareStats);
+  const statsApi=useUsage(bareStats,{moment:momentId,words:wordLessonId,sound:soundLessonId,step:step?.item?.id}[screen]||null,runId);
   const huVoiceAvail=useHuVoiceAvailable();
+  useStudyTime(TIMED_SCREENS.includes(screen)&&!reportPlace,`${screen}.${runId}`,statsApi.addTime);
   // Keeps the sound of this Stage and the next on the phone (ADR 0013). Asked again whenever the phone comes back online.
   const next=nextStep(statsApi.stats), stageAt=next?STAGES.findIndex(x=>x.levels.includes(next.level)):STAGES.length-1;
   useEffect(()=>{
@@ -3937,15 +4445,29 @@ export default function App(){
     setStep(step);setRunId(r=>r+1);setScreen("step");
   }
   function startPractice(from){setPractice(withEnding(getDuePractice(statsApi.stats)));setPracticeFrom(from);setScreen("practise");}
+  function openAccount(from){setAccountFrom(from);setScreen("account");window.scrollTo(0,0);}
+  function openPrivacy(from){setPrivacyFrom(from);setScreen("privacy");window.scrollTo(0,0);}
   const StepPlayer=step&&{p:PatternPlayer,x:PatternPlayer,c:ChatPlayer,t:StoryPlayer,o:TalkPlayer}[step.kind];
   function reportLesson(){
     setReportPlace([`Word practice lesson ${lesson.id}: ${lesson.title} (${lesson.trackId}, ${lesson.band}.${lesson.seq})${remedialPhrases?", Remedial":""}`,quizPlace.current||"Grammar card"]);
   }
   function openPractice(){setTrackId("bath-time");setScreen("track");}
 
+  // The screen each one goes back to, for the phone's Back button. Anything not listed goes back to the tab it was opened from.
+  const parentOf=s=>({soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track",account:accountFrom,privacy:privacyFrom})[s]||"tab";
+  const parent=parentOf(screen);
+  let depth=reportPlace?1:0;
+  for(let s=screen;s!=="tab";s=parentOf(s))depth++;
+  useBackButton(depth,home=>{
+    if(reportPlace){setReportPlace(null);if(!home)return;}
+    if(home||parent==="tab")backToTab();
+    else if(parent==="track")backToTrack();
+    else setScreen(parent);
+  });
+
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
-    {screen==="tab"&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")}/>}
+    {screen==="tab"&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")} onAccount={()=>openAccount("tab")}/>}
     {screen==="tab"&&tab==="lessons"&&<LessonsScreen statsApi={statsApi} onOpenStep={openStep} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
     {screen==="tab"&&<TabBar tab={tab} onTab={openTab}/>}
     {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToTab} onExit={backToTab} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
@@ -3955,7 +4477,9 @@ export default function App(){
     {screen==="soundlist"&&<SoundsScreen onBack={()=>setScreen("progress")}/>}
     {screen==="progress"&&<ProgressScreen statsApi={statsApi} onBack={backToTab} onPractise={()=>startPractice("progress")} onOpenSounds={()=>setScreen("soundlist")}/>}
     {screen==="practise"&&<PracticeSession items={practice} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={()=>setScreen(practiceFrom)} onExit={()=>setScreen(practiceFrom)} onReport={setReportPlace}/>}
-    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])}/>}
+    {screen==="settings"&&<SettingsScreen statsApi={statsApi} huVoiceAvail={huVoiceAvail} account={account} onBack={backToTab} onReport={()=>setReportPlace(["Opened from Settings"])} onAccount={()=>openAccount("settings")} onPrivacy={()=>openPrivacy("settings")}/>}
+    {screen==="account"&&<AccountScreen account={account} statsApi={statsApi} onBack={()=>accountFrom==="tab"?backToTab():setScreen(accountFrom)} onPrivacy={()=>openPrivacy("account")}/>}
+    {screen==="privacy"&&<PrivacyScreen onBack={()=>setScreen(privacyFrom)}/>}
     {screen==="track"&&activeTrack&&<TrackDetail track={activeTrack} statsApi={statsApi} onOpenLesson={openLesson} onBack={backToTab}/>}
     {screen==="bandreview"&&reviewBand&&<BandReview trackId={reviewBand.trackId} band={reviewBand.band} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTrack} placeRef={quizPlace}
       onReport={()=>setReportPlace([`Band Review: ${reviewBand.trackId}, ${reviewBand.band}`,...(quizPlace.current?[quizPlace.current]:[])])}/>}
@@ -3985,6 +4509,6 @@ export default function App(){
           onRemedial={startRemedial} onBandReview={startBandReview} onNextLesson={openLesson} placeRef={quizPlace}/>
       </div>
     )}
-    {reportPlace&&<ReportSheet place={reportPlace} statsApi={statsApi} onClose={()=>setReportPlace(null)}/>}
+    {reportPlace&&<ReportSheet place={reportPlace} statsApi={statsApi} account={account} onClose={()=>setReportPlace(null)}/>}
   </div>;
 }

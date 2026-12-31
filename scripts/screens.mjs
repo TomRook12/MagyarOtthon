@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screen check. Opens the built app (dist/, so run `npm run build` first) and saves what each screen looks
-// like: a PNG and the visible text. Covers every path step, Home, Your Hungarian, Practice and Settings.
+// like: a PNG and the visible text. Covers every path step, Home, Progress, Practice and Settings.
 //
 //   node scripts/screens.mjs <outDir> [--only <regex>]   save screens into a new folder
 //   node scripts/screens.mjs --compare <dirA> <dirB>     list every PNG or text file that differs
@@ -143,7 +143,7 @@ function pressLabel(label) {
   return true;
 }
 
-function pageHasHome() { return document.body.innerText.includes("Daily practice"); }
+function pageHasHome() { return !!document.querySelector('nav[aria-label="Main"]'); }
 function pageText() { return document.body.innerText; }
 
 // ── Driving one page.
@@ -216,6 +216,8 @@ async function runJob(browser, job, out) {
     const page = await ctx.newPage();
     await page.clock.install({ time: CLOCK });
     await page.clock.pauseAt(CLOCK + 1000);
+    // Only the app itself: a blocked outside request could hold up the page.
+    await page.route(u => u.hostname !== "127.0.0.1", r => r.abort());
     await page.goto(`http://127.0.0.1:${PORT}${BASE}`);
     await waitFor(page, job.name);
     await job.run(page, dir);
