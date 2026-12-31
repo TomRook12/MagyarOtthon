@@ -3,7 +3,7 @@
 import { COAT, film, mix, PAL as C, people, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
 import * as p from "./props";
 
-export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant", "holiday and tale", "evening", "word pictures", "word pictures, 2", "kitchen"], (k: Kit, page) => {
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant", "holiday and tale", "evening", "word pictures", "word pictures, 2", "word pictures, 3", "word pictures, 4", "word pictures, 5", "word pictures, 6", "kitchen"], (k: Kit, page) => {
   k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
   // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
   const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
@@ -108,6 +108,24 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
     cell("splash", 150, 610, 0.9, 0, 110, () => p.splash(k, 0, 0, 1, C.tomato)); cell("easel", 420, 640, 0.6, 0, 0, () => p.easel(k, 0, 0)); cell('"crying"', 660, 610, 1, 0, 80, () => k.childHead(0, 0, "crying")); cell('"yawn"', 870, 610, 1, 0, 80, () => k.childHead(0, 0, "yawn"));
     cell('legs: "floor"', 160, 950, 0.7, 0, 310, () => k.child({ x: 0, y: 0, mood: "happy", legs: "floor", left: { to: [-74, 190] }, right: { to: [74, 190] } }));
     cell('outside "morning"', 480, 950, 0.25, 540, 1000, () => k.clip(rect(0, 0, W, H), () => p.outside(k, "morning"))); cell('outside "evening"', 800, 950, 0.25, 540, 1000, () => k.clip(rect(0, 0, W, H), () => p.outside(k, "evening")));
+  }
+  if (page === "word pictures, 3") {
+    ([["notes", () => p.notes(k, 0, -90)], ["tooth", () => p.tooth(k, 0, 0)], ["toothbrush", () => p.toothbrush(k, 0, 0)], ["soapBar", () => p.soapBar(k, 0, 0)], ["comb", () => p.comb(k, 0, -90)], ["pyjamas", () => p.pyjamas(k, 0, -140)], ["pillowBig", () => p.pillowBig(k, 0, 0)], ["blanket", () => p.blanket(k, 0, 0)], ["eggs", () => p.eggs(k, 0, 0)], ["butter", () => p.butter(k, 0, 0)], ["honey", () => p.honey(k, 0, 0)], ["jam", () => p.jam(k, 0, 0)], ["ham", () => p.ham(k, 0, 0)], ["spoonUp", () => p.spoonUp(k, 0, 0)], ["fork", () => p.fork(k, 0, 0)], ["knife", () => p.knife(k, 0, 0)], ["plateTop", () => p.plateTop(k, 0, -90)], ["coffee", () => p.coffee(k, 0, 0)], ["pouring", () => p.pouring(k, 0, 0)], ["mugNear", () => p.mugNear(k, 0, 0)]] as [string, () => void][])
+      .forEach(([n, d], i) => cell(n, 120 + (i % 5) * 205, 240 + Math.floor(i / 5) * 230, 0.62, 0, 0, d));
+  }
+  if (page === "word pictures, 4") {
+    ([["shop", () => p.shop(k, 0, 0)], ["slide", () => p.slide(k, 0, 0)], ["busSide", () => p.busSide(k, 0, 0)], ["train", () => p.train(k, 0, 0)], ["bicycle", () => p.bicycle(k, 0, 0)], ["busStop", () => p.busStop(k, 0, 0)], ["pot", () => p.pot(k, 0, 0)], ["sink", () => p.sink(k, 0, 0)], ["sugar", () => p.sugar(k, 0, 0)], ["salt", () => p.salt(k, 0, 0)], ["bigCake", () => p.bigCake(k, 0, 0)], ["wideBowl", () => p.wideBowl(k, 0, 0)], ["tv", () => p.tv(k, 0, 0)], ["cloud", () => p.cloud(k, 0, 0)], ["snowman", () => p.snowman(k, 0, 0)], ["openUmbrella", () => p.openUmbrella(k, 0, 0)], ["babySitting", () => p.babySitting(k, 0, 0)]] as [string, () => void][])
+      .forEach(([n, d], i) => cell(n, 120 + (i % 5) * 205, 230 + Math.floor(i / 5) * 230, 0.34, 0, 0, d));
+    cell("flower", 570, 920, 0.9, 0, 0, () => p.flower(k, 0, 0, C.tomato)); cell("fence", 680, 920, 0.9, 0, 0, () => p.fence(k, 0, 0, 150)); cell("heart, drop", 900, 890, 0.9, 0, 0, () => { p.heart(k, 0, -40); p.drop(k, 70, -36, 2); });
+  }
+  if (page === "word pictures, 5") {
+    (["clean", "dirty", "wet"] as const).forEach((h, i) => cell(`tee "${h}"`, 170 + i * 260, 270, 0.6, 0, 0, () => p.tee(k, 0, h === "wet" ? -220 : -110, h))); cell("towelRail", 930, 270, 0.6, 0, 0, () => p.towelRail(k, 0, -230));
+    (["sad", "scared", "shout"] as const).forEach((m, i) => cell(`"${m}"`, 130 + i * 190, 560, 0.9, 0, 80, () => k.childHead(0, 0, m))); cell("girl", 720, 560, 0.9, 0, 80, () => k.childHead(0, 0, "smile", true)); cell("broom", 880, 560, 0.5, 0, 0, () => p.broom(k, [120, -20], [0, -330]));
+    (["run", "jump"] as const).forEach((g, i) => cell(`legs: "${g}"`, 220 + i * 320, 950, 0.7, 0, 390, () => k.child({ x: 0, y: 0, mood: "happy", legs: g, left: { to: [-74, 190] }, right: { to: [74, 190] } }))); cell("water, thermometer", 850, 880, 0.2, 540, 1000, () => { k.clip(rect(0, 0, W, H), () => p.water(k, 500)); p.thermometer(k, [200, 300], [800, 200]); });
+  }
+  if (page === "word pictures, 6") {
+    cell("earNear", 170, 300, 0.8, 0, 130, () => p.earNear(k, 0, 0)); cell("quilt", 480, 300, 0.9, 0, 100, () => p.quilt(k, 0, 0)); cell("handbag", 740, 300, 1.4, 0, 100, () => p.handbag(k, 0, 0)); cell("wheat", 930, 300, 1.3, 0, 60, () => p.wheat(k, 0, 0));
+    cell("flourHeap", 170, 560, 1, 0, 0, () => p.flourHeap(k, 0, 0));
   }
   if (page === "kitchen") {
     cell("plate", 160, 260, 1, 0, 0, () => p.plate(k, 0, 0)); cell("cheese", 420, 260, 1, 0, 0, () => p.cheese(k, 0, 0)); cell("loaf", 680, 260, 1, 0, 0, () => p.loaf(k, 0, 0)); cell("apple", 920, 260, 1, 0, 0, () => p.apple(k, 0, 0));
