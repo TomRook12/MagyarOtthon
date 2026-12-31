@@ -36,10 +36,10 @@
   "what": "changed lines only since the last full review: teacher's read, 0 fixed; second reader on a sheet of all changed lines: 5 of 5 planted, 0 fixed; doubts: none"
  },
  "3.3": {
-  "fingerprint": "d1286a77911b055a",
-  "date": "2026-12-29",
+  "fingerprint": "74d2b794cc7c43dd",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "changed lines only since the last full review: teacher's read, 0 fixed; second reader on a sheet of all changed lines: 5 of 5 planted, 0 fixed; doubts: none"
+  "what": "step which-vowel added, one line and one note changed elsewhere: teacher's read, 0 lines fixed; second reader on the whole Level: 6 of 6 planted, 1 note fixed (z takes a vowel). Notes then shortened and split over two steps, and reread by the teacher only; doubts: none"
  },
  "3.4": {
   "fingerprint": "dcffe4dfc941fffd",
