@@ -5,9 +5,9 @@ What this is for: [accounts-and-sync](../docs/specs/accounts-and-sync.md).
 | Project | Ref | Region | State |
 |---|---|---|---|
 | `magyar-otthon-test` | `lxjxkneqkhicmsgfylnk` | London | All migrations and `delete-account` in place |
-| `magyar-otthon` (live) | `yqhqbdwrdlsusrpregpi` | London | Empty. Gets the migrations once sign-in and sync work on the test project |
+| `magyar-otthon` (live) | `yqhqbdwrdlsusrpregpi` | London | All migrations and `delete-account` in place. The migrations have later version numbers there. The app uses it through `.env.production` |
 
-- `migrations/`: every table and access rule. File names match the versions recorded in the project. Never change one that
+- `migrations/`: every table and access rule. File names match the versions recorded in the test project. Never change one that
   has been applied; add a new file.
 - `queries/`: what to paste into the SQL editor to see who comes back, where people stop, and what they report.
 - `functions/delete-account/`: deletes the account of whoever asks. Deployed with the sign-in check (`verify_jwt`) on.

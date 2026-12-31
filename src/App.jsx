@@ -3912,6 +3912,14 @@ function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount
   return <div>
     <Header title="Settings" onBack={onBack}/>
     <div style={{padding:"14px 16px 80px"}}>
+      {accountsOn()&&<>
+        <button onClick={onAccount} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",fontFamily:"inherit",cursor:"pointer"}}>
+          <div style={{fontSize:15,fontWeight:700,color:C.text}}>Account</div>
+          <div style={{fontSize:12,color:account.state==="again"?C.amber:C.sub,marginTop:2,lineHeight:1.45,overflowWrap:"anywhere"}}>{account.on?`${account.email}. ${backupLine(account)}`:"Sign in to back up your progress and use it on another phone."}</div>
+        </button>
+        <div style={{padding:"4px 16px 0"}}><button style={textLink} onClick={onPrivacy}>Privacy notice</button></div>
+        <h2 style={{fontSize:18,fontWeight:800,color:C.text,margin:"16px 0 10px"}}>App settings</h2>
+      </>}
       <SettingSwitch title="Auto-play audio" sub="Speak Hungarian automatically when a question appears. The 🔊 button always works either way." on={on} onChange={v=>setSetting("autoPlayAudio",v)}/>
       <div style={{marginTop:8}}>
         <SettingSwitch title="Speaking coach" sub="Record yourself in Your turn. Your voice stays on this phone and is not saved." on={coachOn} onChange={v=>setSetting("speakingCoach",v)}/>
@@ -3922,15 +3930,10 @@ function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount
           {huVoiceAvail===null?"Checking…":huVoiceAvail?"Available on this device.":"Not available on this device — listening questions are replaced with written ones."}
         </div>
       </div>
-      {accountsOn()&&<button onClick={onAccount} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,fontFamily:"inherit",cursor:"pointer"}}>
-        <div style={{fontSize:15,fontWeight:700,color:C.text}}>Account</div>
-        <div style={{fontSize:12,color:account.state==="again"?C.amber:C.sub,marginTop:2,lineHeight:1.45,overflowWrap:"anywhere"}}>{account.on?`${account.email}. ${backupLine(account)}`:"Sign in to back up your progress and use it on another phone."}</div>
-      </button>}
       <button onClick={onReport} style={{display:"block",width:"100%",boxSizing:"border-box",textAlign:"left",background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8,minHeight:44,cursor:"pointer",fontFamily:"inherit",color:C.text}}>
         <div style={{fontSize:15,fontWeight:700,color:C.text}}>Report a problem or an idea</div>
         <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>{stats.report?"You have a report saved on this phone.":"Every lesson has a Report button too. It notes where you were."}</div>
       </button>
-      {accountsOn()&&<div style={{padding:"8px 16px 0"}}><button style={textLink} onClick={onPrivacy}>Privacy notice</button></div>}
       {/* Build stamp. The service worker serves the cached bundle until every tab is closed, so
           an old client is possible — this is how you tell a missing feature from a stale
           client. Compare it against the latest commit on main. */}

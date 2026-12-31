@@ -174,8 +174,8 @@ People who never sign in are not counted, so these numbers describe keen users, 
 | `supabase/` | Migrations, the account deletion function and queries |
 
 **Turning it on.** Accounts show only in a build that names a Supabase project. `npm run build -- --mode accounts-test`
-uses the test project (`.env.accounts-test`). An ordinary build, which is what merging to `main` deploys, shows no
-Account card and leaves the library out. Going live means giving the deployed build the live project's address and key.
+uses the test project (`.env.accounts-test`). `npm run build`, which is what merging to `main` deploys, uses the
+live project (`.env.production`). A build with neither shows no Account card and leaves the library out.
 
 **Size, measured 2026-12-30.** The library is a separate file of 62 kB compressed, only in builds with accounts. The
 app's own file grows by about 2 kB. The service worker keeps the library with the rest of the app on the first visit.
@@ -241,6 +241,8 @@ The service worker needs no change: it already ignores requests to other address
 
 **Part 5: try it**
 - [ ] Test on one iPhone and one Android phone, installed, against the test project
+- [x] Set up the live project and point the live build at it. Merging to `main` turns it on
+- [ ] Tom: email settings on the live project (SMTP, templates, site address, six-digit codes)
 - [ ] Tom's family uses it for a week on the live project before anyone else signs in
 - [ ] Update `docs/architecture.md` and `docs/app-map.md`
 

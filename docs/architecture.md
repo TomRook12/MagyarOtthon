@@ -4,7 +4,7 @@
 
 A static React app, built with Vite and served from GitHub Pages at
 `https://tomrook.co.uk/MagyarOtthon`. All progress is in the phone's `localStorage`. Optional
-accounts that back it up are being built and are hidden in ordinary builds (see Accounts).
+accounts can back it up (see Accounts).
 
 ## Files
 
@@ -51,7 +51,7 @@ banner. Nothing below that banner may be needed at import time. New course conte
 
 ## Accounts
 
-Hidden unless the build names a Supabase project (`npm run build -- --mode accounts-test`). Design:
+Hidden unless the build names a Supabase project: `.env.production` names the live one for `npm run build`, and `.env.accounts-test` the test one for `npm run build -- --mode accounts-test`. `npm run dev` has none. Design:
 `docs/specs/accounts-and-sync.md`.
 
 - `useAccount()` in `App.jsx` decides when to sync and what to say. `AccountScreen` is sign-in and the signed-in view.
