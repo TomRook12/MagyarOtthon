@@ -187,7 +187,7 @@ Can: hold a table with a story from my own life
 - p what-if-had | If it hadn't been for | Ha nem lett volna ott a szomszéd, bajba kerültünk volna.=If it hadn't been for the neighbour, we'd have been in trouble.
 - w endings | Ending it | végződik=end (in); azóta is=ever since; eltúloz=exaggerate; kiszínez=embellish; hihető=believable; emleget=keep bringing up; nevetés=laughter
 - chat: You'll never guess what happened to me
-- story: The bear, the tent and the salami
+- story: The bear, the hut and the ham
 
 ## 8.16 at-home-in-it | At home in it | everything
 Can: spend a whole evening in Hungarian
