@@ -244,3 +244,182 @@ s4/w-nem-kell-lista-tej-kenyer-tojas-konnyu Nem kell lista! Tej, kenyér, tojás
 s4/w-szia-latlak-minden-rendben Szia! Látlak! Minden rendben?
 s4/w-szuper-megmosom-a-kezem-es-eszunk Szuper! Megmosom a kezem, és eszünk.
 s4/zoldseg zöldség
+s5/befejez befejez
+s5/borravalo borravaló
+s5/c-a-zold-ceruza-az-enyem-nem-az-ove A zöld ceruza az enyém, nem az övé!
+s5/c-akkor-menjunk-esernyovel Akkor menjünk esernyővel!
+s5/c-cica-ez-buntetes-nincs-sonka Cica, ez büntetés! Nincs sonka!
+s5/c-ha-nem-ugrasz-az-asztalra-kapsz-sonkat Ha nem ugrasz az asztalra, kapsz sonkát!
+s5/c-hol-a-ceruza-keresem-de-nincs-meg Hol a ceruza? Keresem, de nincs meg!
+s5/c-igen-apa-nem-sutunk-tortat Igen, apa! Nem sütünk tortát!
+s5/c-jo-akkor-ot-epret-ultetek Jó, akkor öt epret ültetek!
+s5/c-jo-egy-repa-ket-csoki Jó, egy répa, két csoki!
+s5/c-keresem-az-epret-ki-a-hibas Keresem az epret! Ki a hibás?
+s5/c-makacs-cica-zsebpenzt-sem-kapsz Makacs cica! Zsebpénzt sem kapsz!
+s5/c-mar-nem-esik-menjunk Már nem esik! Menjünk!
+s5/c-megettem-kerek-meg-egy-repat Megettem! Kérek még egy répát!
+s5/c-nagypapa-mondta-de-ez-titok Nagypapa mondta! De ez titok!
+s5/c-nem-tudom-miert-valoszinuleg-oreg Nem tudom, miért! Valószínűleg öreg!
+s5/c-semmit-de-megegyeztunk Semmit, de megegyeztünk!
+s5/csakhogy csakhogy
+s5/ferj férj
+s5/figyelmeztet figyelmeztet
+s5/fiok fiók
+s5/gomb gomb
+s5/gondor göndör
+s5/helyett helyett
+s5/helyette helyette
+s5/homerseklet hőmérséklet
+s5/kerdes kérdés
+s5/keresztanya keresztanya
+s5/kesztyu kesztyű
+s5/kivisz kivisz
+s5/locsolas locsolás
+s5/lufi lufi
+s5/lusta lusta
+s5/megerdemel megérdemel
+s5/megerdemled megérdemled
+s5/megvigasztal megvigasztal
+s5/nagyszulo nagyszülő
+s5/orom öröm
+s5/orul-2 örül
+s5/ove övé
+s5/p-a-gyerek-hoz-meg-valamit-egy-esernyot A gyerek hoz még valamit. Egy esernyőt!
+s5/padlo padló
+s5/rizs rizs
+s5/rokon rokon
+s5/s5-a-barataim-leszallnak-az-allomason-ezert-apa-vezet A barátaim leszállnak az állomáson, ezért apa vezet!
+s5/s5-a-barna-kutyatok-az-ajtonk-elott-ul A barna kutyátok az ajtónk előtt ül!
+s5/s5-a-batyam-feltekeny-mert-otszaz-forintot-kaptam A bátyám féltékeny, mert ötszáz forintot kaptam!
+s5/s5-a-fiatal-szomszed-kolcsonkert-egy-szeket A fiatal szomszéd kölcsönkért egy széket!
+s5/s5-a-lepcson-vannak-a-jatekaid-a-vece-elott A lépcsőn vannak a játékaid, a vécé előtt!
+s5/s5-a-lufi-a-lampa-mellett-van-vigyazz A lufi a lámpa mellett van, vigyázz!
+s5/s5-a-parna-puha-a-konyokod-kemeny-az-orrod-hideg A párna puha, a könyököd kemény, az orrod hideg!
+s5/s5-a-pincer-orul-a-borravalonak-mert-szaz-forint A pincér örül a borravalónak, mert száz forint!
+s5/s5-a-polc-es-a-szonyeg-kozos-mert-a-szoba-kozos A polc és a szőnyeg közös, mert a szoba közös!
+s5/s5-a-szamla-az-enyem-de-a-borravalo-a-tied A számla az enyém, de a borravaló a tiéd!
+s5/s5-a-szomszed-kolcsonker-egy-porszivot-mert-rend-kell A szomszéd kölcsönkér egy porszívót, mert rend kell!
+s5/s5-a-tanteremben-tilos-fogocskazni A tanteremben tilos fogócskázni!
+s5/s5-a-ti-zold-esernyotok-van-az-allomason A ti zöld esernyőtök van az állomáson?
+s5/s5-a-vece-egyenesen-aztan-balra-aztan-megint-jobbra A vécé? Egyenesen, aztán balra, aztán megint jobbra!
+s5/s5-akkor-csereljunk-ove-a-zold-tied-a-barna Akkor cseréljünk: övé a zöld, tiéd a barna!
+s5/s5-ami-a-padlon-van-az-az-ove-en-osszeszedem Ami a padlón van, az az övé, én összeszedem!
+s5/s5-azert-futok-mert-lent-van-a-vece Azért futok, mert lent van a vécé!
+s5/s5-azt-akarom-hogy-aludj-haromnegyed-kilenc-van Azt akarom, hogy aludj, háromnegyed kilenc van!
+s5/s5-azt-javaslom-hogy-negyven-perc-utan-menjunk-egyenesen-haza Azt javaslom, hogy negyven perc után menjünk egyenesen haza!
+s5/s5-beagyaztal-miert-van-egy-lo-a-takaro-alatt Beágyaztál? Miért van egy ló a takaró alatt?
+s5/s5-beagyaztam-soportem-es-most-pihenek Beágyaztam, söpörtem, és most pihenek!
+s5/s5-csak-harminc-perc-a-video-megis-unalmas Csak harminc perc a videó, mégis unalmas!
+s5/s5-csirket-kerek-rizzsel-hagyma-nelkul Csirkét kérek rizzsel, hagyma nélkül!
+s5/s5-csirket-kerek-rizzsel-mert-a-nyul-tul-gyors Csirkét kérek rizzsel, mert a nyúl túl gyors!
+s5/s5-csuszik-a-gyogyszertar-elott-vigyazz-hogy-ne-ess-el Csúszik a gyógyszertár előtt, vigyázz, hogy ne ess el!
+s5/s5-csuszik-az-allomason-vigyazz-ha-leszallunk Csúszik az állomáson, vigyázz, ha leszállunk!
+s5/s5-eddig-mindig-veszitettem-de-a-jutalom-egy-puszi Eddig mindig veszítettem, de a jutalom egy puszi!
+s5/s5-edes-a-bor-nem-ez-udito Édes a bor? Nem, ez üdítő!
+s5/s5-eleg-a-borravalo-kedves-volt-a-pincer Elég a borravaló? Kedves volt a pincér!
+s5/s5-elromlott-a-kepernyo-ezert-fuzet-es-toll-kell Elromlott a képernyő, ezért füzet és toll kell!
+s5/s5-emlekszel-a-kincs-lent-volt-a-toll-is Emlékszel? A kincs lent volt, a toll is!
+s5/s5-eszrevettem-elfogyott-a-paradicsom-kuldj-egy-uzenetet Észrevettem, elfogyott a paradicsom, küldj egy üzenetet!
+s5/s5-eszrevettem-hogy-szandekosan-veszitettel Észrevettem, hogy szándékosan veszítettél!
+s5/s5-eszrevettem-seb-van-az-ujjamon-es-faj-a-konyokom Észrevettem: seb van az ujjamon, és fáj a könyököm!
+s5/s5-ez-a-fuzet-a-tied-a-lepcson-volt Ez a füzet a tiéd? A lépcsőn volt!
+s5/s5-ez-a-villa-fem-a-babanak-muanyag-kanal-kell Ez a villa fém, a babának műanyag kanál kell!
+s5/s5-faj-a-vallam-az-ujjam-a-karom-megis-jatszom Fáj a vállam, az ujjam, a karom, mégis játszom!
+s5/s5-farsang-van-palacsinta-a-vacsora Farsang van, palacsinta a vacsora!
+s5/s5-felakasztom-a-tornazsakod-es-utana-epitunk Felakasztom a tornazsákod, és utána építünk!
+s5/s5-fem-ollo-a-gyerekeknek-muanyag-kell Fém olló? A gyerekeknek műanyag kell!
+s5/s5-gyere-adj-egy-tapaszt-seb-van-az-ujjamon Gyere, adj egy tapaszt, seb van az ujjamon!
+s5/s5-ha-anya-vezet-en-az-autoban-alszom Ha anya vezet, én az autóban alszom!
+s5/s5-ha-ez-az-allomas-itt-leszallunk Ha ez az állomás, itt leszállunk!
+s5/s5-ha-kidobod-a-szemetet-kapsz-zsebpenzt Ha kidobod a szemetet, kapsz zsebpénzt!
+s5/s5-ha-unoka-lennek-mindig-csokit-kernek Ha unoka lennék, mindig csokit kérnék!
+s5/s5-hadd-nezzem-meg-az-orrod-lehet-hogy-eltort Hadd nézzem meg az orrod, lehet, hogy eltört!
+s5/s5-hagyd-abba-a-munkat-kesz-a-vacsora Hagyd abba a munkát, kész a vacsora!
+s5/s5-hany-gyertya-van-a-tortan Hány gyertya van a tortán?
+s5/s5-haromnegyed-nyolc-van-megint-elkesunk Háromnegyed nyolc van, megint elkésünk!
+s5/s5-haromnegyed-oraja-eszel-es-te-meg-mindig-ragsz Háromnegyed órája eszel, és te még mindig rágsz?
+s5/s5-hiba-van-az-uzenetben-haromnegyed-ketto Hiba van az üzenetben? Háromnegyed kettő?
+s5/s5-hideg-van-ezert-kell-a-sal-es-a-pulover Hideg van, ezért kell a sál és a pulóver!
+s5/s5-hiv-az-unokatestverem-meghiv-mert-nevnapja-van Hív az unokatestvérem: meghív, mert névnapja van!
+s5/s5-hol-a-tapasz-ami-itt-volt-faj-az-ujjam Hol a tapasz, ami itt volt? Fáj az ujjam!
+s5/s5-holnap-urhajot-epitunk-jo Holnap űrhajót építünk, jó?
+s5/s5-hozna-egy-rozsaszin-uditot-is-az-unoka-azt-keri Hozna egy rózsaszín üdítőt is? Az unoka azt kéri!
+s5/s5-hozna-meg-rizst-ez-a-padlon-van Hozna még rizst? Ez a padlón van!
+s5/s5-igen-ha-beagyaztal-es-kesz-a-lecke Igen, ha beágyaztál, és kész a lecke!
+s5/s5-igerem-a-konyvtar-utan-meglatogatjuk-nagymamat Ígérem, a könyvtár után meglátogatjuk nagymamát!
+s5/s5-ismeros-szakalla-is-van-es-most-bemutatkozik Ismerős, szakálla is van, és most bemutatkozik!
+s5/s5-itt-a-szalveta-ne-a-polodba Itt a szalvéta, ne a pólódba!
+s5/s5-karacsonykor-otven-rokon-jon-es-nincs-hely Karácsonykor ötven rokon jön, és nincs hely!
+s5/s5-kepzeld-cica-es-madar-a-teton-hol-a-letra Képzeld, cica és madár a tetőn! Hol a létra?
+s5/s5-keresztanyam-negyed-nyolckor-jon-repulovel Keresztanyám negyed nyolckor jön, repülővel!
+s5/s5-kesz-a-vacsora-csakhogy-mindenki-a-kepernyonel-van Kész a vacsora, csakhogy mindenki a képernyőnél van!
+s5/s5-ket-napja-fekszik-megfazott-de-meggyogyul Két napja fekszik, megfázott, de meggyógyul!
+s5/s5-keves-a-hus-de-sok-a-rizs Kevés a hús, de sok a rizs!
+s5/s5-ki-az-aki-itt-hagyta-a-kalapacsot Ki az, aki itt hagyta a kalapácsot?
+s5/s5-kiderult-hogy-a-fuzet-csak-negyven-forint Kiderült, hogy a füzet csak negyven forint!
+s5/s5-kivagok-egy-rozsaszin-not-papirbol Kivágok egy rózsaszín nőt papírból!
+s5/s5-ko-papir-ollo-nyertem Kő, papír, olló! Nyertem!
+s5/s5-kolcsonadod-a-kalapacsot-felakasztom-a-kepet Kölcsönadod a kalapácsot? Felakasztom a képet!
+s5/s5-kolcsonadod-az-ollot-es-a-tollat-rogton-visszaadom Kölcsönadod az ollót és a tollat? Rögtön visszaadom!
+s5/s5-kolcsonadod-rogton-visszaadja Kölcsönadod? Rögtön visszaadja!
+s5/s5-lehet-hogy-esni-fog-hol-az-esernyo Lehet, hogy esni fog, hol az esernyő?
+s5/s5-lehet-hogy-otven-vagy-hatvan-forint-is-eleg Lehet, hogy ötven vagy hatvan forint is elég!
+s5/s5-maganyos-vagy-itt-a-szam-kuldj-uzenetet Magányos vagy? Itt a szám, küldj üzenetet!
+s5/s5-megegyeztunk-elobb-fuzet-es-toll-utana-jatek-a-teren Megegyeztünk! Előbb füzet és toll, utána játék a téren!
+s5/s5-megnyugszik-csakhogy-a-masik-mindjart-felebred Megnyugszik, csakhogy a másik mindjárt felébred!
+s5/s5-megnyugszik-ha-hall-egy-meset Megnyugszik, ha hall egy mesét!
+s5/s5-megsem-kell-orvos-nem-verzik Mégsem kell orvos, nem vérzik!
+s5/s5-megvigasztalom-viszont-nincs-tapasz-csak-gyogyszer Megvigasztalom, viszont nincs tapasz, csak gyógyszer!
+s5/s5-mely-lelegzet-es-mindjart-megnyugszol Mély lélegzet, és mindjárt megnyugszol!
+s5/s5-mennyi-a-homerseklet-hideg-a-furdoszoba Mennyi a hőmérséklet? Hideg a fürdőszoba!
+s5/s5-mennyi-zsebpenzt-kapsz Mennyi zsebpénzt kapsz?
+s5/s5-miert-integet-az-idos-szomszed-elromlott-valami Miért integet az idős szomszéd? Elromlott valami?
+s5/s5-minden-rendben-elvezem-a-tuzijatekot Minden rendben, élvezem a tűzijátékot!
+s5/s5-mire-kell-szaz-lufi-csak-ket-karom-van Mire kell száz lufi? Csak két karom van!
+s5/s5-nagypapa-szakalla-hosszu-es-mar-nem-fekete Nagypapa szakálla hosszú, és már nem fekete!
+s5/s5-negy-fagylaltot-mert-hosszu-volt-a-nap Négy fagylaltot, mert hosszú volt a nap!
+s5/s5-negyven-gyertya-a-tortan-ez-mar-nagy-szam Negyven gyertya a tortán? Ez már nagy szám!
+s5/s5-neha-a-kutya-is-fel-ha-tuzijatek-van Néha a kutya is fél, ha tűzijáték van!
+s5/s5-neked-a-vastag-fuzet-nekem-a-toll-jo-csere Neked a vastag füzet, nekem a toll, jó csere!
+s5/s5-nem-jon-mert-a-maci-nem-enged-ide-semmit Nem jön, mert a maci nem enged ide semmit!
+s5/s5-nincs-itt-semmi-kiveve-egy-jatek-es-a-zoknid Nincs itt semmi, kivéve egy játék és a zoknid!
+s5/s5-nincs-szorny-az-agy-alatt-csak-egy-fekete-tornazsak Nincs szörny az ágy alatt, csak egy fekete tornazsák!
+s5/s5-o-az-akit-a-varoban-lattunk Ő az, akit a váróban láttunk!
+s5/s5-olvassunk-inkabb-teve-helyett Olvassunk inkább tévé helyett!
+s5/s5-oreg-nagyszulo-vagyok-megis-fogocskazom Öreg nagyszülő vagyok, mégis fogócskázom!
+s5/s5-orulok-a-vendegnek-csakhogy-sokaig-itt-marad Örülök a vendégnek, csakhogy sokáig itt marad!
+s5/s5-orulsz-az-ajandeknak-ez-a-disz-otszaz-forint-volt Örülsz az ajándéknak? Ez a dísz ötszáz forint volt!
+s5/s5-otven-szerszam-van-itt-de-melyik-kell Ötven szerszám van itt, de melyik kell?
+s5/s5-piszkos-a-szoknya-amit-vasaltam-mosd-ki Piszkos a szoknya, amit vasaltam, mosd ki!
+s5/s5-rajzoltal-a-falra-gyonyoru-rajz-de-tilos Rajzoltál a falra? Gyönyörű rajz, de tilos!
+s5/s5-se-nem-faj-se-nem-verzik Se nem fáj, se nem vérzik!
+s5/s5-se-szunet-se-gyumolcs-es-meg-negyven-perc Se szünet, se gyümölcs, és még negyven perc!
+s5/s5-szalveta-nelkul-nem-adok-fagylaltot Szalvéta nélkül nem adok fagylaltot!
+s5/s5-szaz-forint-a-belepo-csakhogy-nincs-tobb-hely Száz forint a belépő, csakhogy nincs több hely!
+s5/s5-szaz-forint-zsebpenz-az-nagyon-keves Száz forint zsebpénz? Az nagyon kevés!
+s5/s5-szolok-hogy-a-tanteremben-van-a-fuzet-es-a-tornazsakod Szólok, hogy a tanteremben van a füzet és a tornazsákod!
+s5/s5-szolok-hogy-ma-este-minden-szulo-bemutatkozik Szólok, hogy ma este minden szülő bemutatkozik!
+s5/s5-telen-rovid-a-nap-lusta-vagyok Télen rövid a nap, lusta vagyok!
+s5/s5-tiszta-a-furdoszoba-itt-a-jutalom-megerdemled Tiszta a fürdőszoba! Itt a jutalom, megérdemled!
+s5/s5-tudnal-segiteni-faj-a-vallam-es-a-karom Tudnál segíteni? Fáj a vállam és a karom!
+s5/s5-tul-forro-ahhoz-hogy-megigyam Túl forró ahhoz, hogy megigyam!
+s5/s5-tuzijatek-helyett-gyertya-lesz-a-tortan Tűzijáték helyett gyertya lesz a tortán!
+s5/s5-tuzijatek-helyett-ma-egy-csillag-es-egy-film-eleg Tűzijáték helyett ma egy csillag és egy film elég!
+s5/s5-tuzijatek-van-a-hid-felett-ki-nezi-a-tesztat Tűzijáték van a híd felett, ki nézi a tésztát?
+s5/s5-van-egy-kovetkezmeny-nem-akasztom-fel-a-tornazsakot Van egy következmény: nem akasztom fel a tornazsákot!
+s5/s5-van-kedved-meglatogatjuk-a-nagymamat-a-faluban Van kedved? Meglátogatjuk a nagymamát a faluban!
+s5/s5-varazslo-vagyok-es-a-tornazsakod-most-rozsaszin-eger Varázsló vagyok, és a tornazsákod most rózsaszín egér!
+s5/s5-vigyazz-eles-kes-van-melletted Vigyázz, éles kés van melletted!
+s5/s5-visszaadja-csakhogy-eltort Visszaadja, csakhogy eltört!
+s5/sal sál
+s5/segitseg segítség
+s5/tuzijatek tűzijáték
+s5/unokatestver unokatestvér
+s5/urhajo űrhajó
+s5/varazslo varázsló
+s5/verzik vérzik
+s5/w-ez-nem-gyertya-ez-tuzijatek Ez nem gyertya, ez tűzijáték!
+s5/w-igaz-akkor-a-kutya-kap-egy-vastag-takarot-is Igaz! Akkor a kutya kap egy vastag takarót is!
+s5/w-itt-a-torta-de-csak-egy-gyertyat-kaptam Itt a torta, de csak egy gyertyát kaptam!
+s5/zaj zaj
+s5/zsebpenz zsebpénz
