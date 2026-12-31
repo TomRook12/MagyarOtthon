@@ -8,7 +8,7 @@ import { PEOPLE } from "./shared/people.mjs";
 import { PICTURES } from "./shared/pictures.mjs";
 import { endingOf } from "./shared/endings.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
-import { PRAISE, NOT_QUITE, BUTTON, LESSON_FINISHED, STAGE_DONE, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES, minutesText, durationText } from "./shared/wording.mjs";
+import { PRAISE, NOT_QUITE, OTHER_ORDER, BUTTON, LESSON_FINISHED, STAGE_DONE, NEEDS_ANOTHER_GO, about, levelLine, LEVEL_NAMES, KIND_NAMES, STEP_NOTES, minutesText, durationText } from "./shared/wording.mjs";
 
 // ─── LESSON DATA ──────────────────────────────────────────────────────────
 const BANDS=["A1","A2","B1","B2","C1"];
@@ -858,6 +858,8 @@ function buildMix(item){
 }
 // Is this what the sentence says, in its own order or another that is as good?
 function saysIt(p,said){const t=said.join(" ");return[plainTokens(p.hu).join(" "),...(p.accept||[])].includes(t);}
+// Said right, but in one of its other orders. The screen has to say so, or it looks as if a mistake was let through.
+function otherOrder(p,said){return saysIt(p,said)&&said.join(" ")!==plainTokens(p.hu).join(" ");}
 // One reply in a chat: its tiles, with one that does not belong.
 function replyTiles(chat,id){
   const own=plainTokens(getSentence(id).hu), all=chat.turns.flatMap(t=>t.replies).flatMap(x=>plainTokens(getSentence(x.s).hu));
@@ -1432,15 +1434,27 @@ function Icon({name, color, size = 48}) {
 }
 
 // ─── SPEECH UTILITY ──────────────────────────────────────────────────────
+let speakSoon=0, speaking=null, cancelledAt=0;
+const SPEAK_GAP_MS=120;
 function speakHu(text,band="A1"){
   if(!window.speechSynthesis)return;
-  window.speechSynthesis.cancel();
+  stopSpeech();
+  const synth=window.speechSynthesis;
   const u=new SpeechSynthesisUtterance(text);
   u.lang="hu-HU";
   const early=band==="A1"||band==="A2";
   u.rate=early?0.85:1.0;
   if(early){const vs=window.speechSynthesis.getVoices();const f=vs.find(v=>v.lang.startsWith("hu")&&/female|woman|nő/i.test(v.name));if(f)u.voice=f;}
-  window.speechSynthesis.speak(u);
+  // Chrome on Android can lose a line spoken straight after a cancel, or stay paused, and then says nothing more.
+  // So wait a moment after a cancel, and wake the voice up. `speaking` holds the line, which Chrome can drop half way.
+  const say=()=>{speaking=u;synth.resume();synth.speak(u);}, wait=cancelledAt+SPEAK_GAP_MS-Date.now();
+  if(wait>0)speakSoon=setTimeout(say,wait);else say();
+}
+// Cancels only when there is something to stop.
+function stopSpeech(){
+  clearTimeout(speakSoon);
+  const synth=window.speechSynthesis;
+  if(synth&&(synth.speaking||synth.pending)){synth.cancel();cancelledAt=Date.now();}
 }
 function SpeakBtn({text,band="A1",color,size=18}){
   return <button onClick={e=>{e.stopPropagation();speakHu(text,band);}} title="Hear pronunciation"
@@ -2116,7 +2130,7 @@ let audioRun=0;            // bumped on every play and stop, so a superseded cli
 function stopAudio(){
   audioRun++;
   if(sharedAudio)sharedAudio.pause();
-  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  stopSpeech();
 }
 // Plays the clip. If it can't, the phone's Hungarian voice says it and `onFail` is told.
 // `onEnd` runs once when the line is over, however it was played.
@@ -2273,6 +2287,10 @@ function useSettled(){
   return fn=>(...a)=>{if(Date.now()-at.current>=400)fn(...a);};
 }
 function playWord(word,opts){playLine({audio:word.audio||"words"},word,opts);}
+// The recording of one word in a sentence, or null. Only recordings: the phone's voice would sound like someone else.
+const CLIPS=new Map();
+WORDS.forEach(w=>{const k=plainTokens(w.hu).join(" ");if(!w.noClip&&!CLIPS.has(k))CLIPS.set(k,w);});
+function playTile(hu){const w=CLIPS.get(hu.toLowerCase());if(w)playWord(w);else stopAudio();}
 function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:p.audio||"words"},p,opts);}
 
 // The conversation sits under the picture, never over it: the child on the left, the parent on the right.
@@ -2372,6 +2390,8 @@ function HuAnswer({id,hu,en,res,sel,rightId,onTap,minHeight=56}){
     {!res&&<SpeakerIcon/>}
   </button>;
 }
+// How to say the answer, in Result's note. Labelled, or it reads as a misspelling of the line above it.
+function SayIt({pr}){return <>Say it: <span style={{whiteSpace:"nowrap"}}>{pr}</span></>;}
 const lineAt=(moment,line)=>`${lineKey(moment,line)}, "${line.hu}" (${line.en})`;
 function LineBlock({line}){
   return <div>
@@ -2488,7 +2508,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
 
   const tapSpot=name=>{if(answered)return;judge(checkAnswer(moment,q,name),name);playLine(moment,line);};
   const full=placed.length===lineTokens(line.hu).length;
-  const tapTile=i=>{if(!answered&&!full)setPlaced([...placed,i]);};
+  const tapTile=i=>{if(!answered&&!full){setPlaced([...placed,i]);playTile(q.tiles[i]);}};
   const untap=k=>{if(!answered)setPlaced(placed.filter((_,x)=>x!==k));};
   const check=()=>{
     const a=q.type==="make"?placed.map(j=>q.tiles[j]):sel;
@@ -2503,6 +2523,7 @@ function Question({moment,q,ctx,res,judge,onNext}){
       :chosen?`${NOT_QUITE} "${chosen.hu}" means "${chosen.en}".`
       :`${NOT_QUITE} This is the line:`;
   }
+  if(answered&&res.ok&&q.type==="make"&&placed.map(j=>q.tiles[j]).join(" ")!==plainTokens(line.hu).join(" "))verdict=OTHER_ORDER;
   const cue=<div style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.25,textAlign:"center"}}>{line.cue}</div>;
 
   if(q.type==="find"){
@@ -2756,14 +2777,14 @@ function WordPick({word,options,ctx,res,answer,next}){
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
       {options.map(getWord).map(w=><HuAnswer key={w.id} id={w.id} hu={w.hu} res={res} sel={sel} rightId={word.id} onTap={()=>{setSel(w.id);playWord(w);}}/>)}
     </div>
-    <Result res={res} note={word.pr}>{word.hu}</Result>
+    <Result res={res} note={<SayIt pr={word.pr}/>}>{word.hu}</Result>
   </LessonFrame>;
 }
 function WordPhrase({phrase,step,ctx,res,answer,next}){
   const [placed,setPlaced]=useState([]);   // indices into step.tiles, in order
-  const want=plainTokens(phrase.hu), full=placed.length===want.length;
+  const want=plainTokens(phrase.hu), full=placed.length===want.length, said=placed.map(j=>step.tiles[j]);
+  const other=!!res?.ok&&otherOrder(phrase,said);
   const check=()=>{
-    const said=placed.map(j=>step.tiles[j]);
     answer(saysIt(phrase,said),said);
     playPhrase(phrase);
   };
@@ -2772,8 +2793,8 @@ function WordPhrase({phrase,step,ctx,res,answer,next}){
   return <LessonFrame ctx={ctx} footer={<CheckFooter ready={full} res={res} onCheck={check} onNext={next}/>}>
     <Ask q={step.first?"Listen, then build it:":"How do you say:"}>{step.first&&<PlayBtn size={56} label="Play the phrase" onClick={()=>playPhrase(phrase)}/>}<AskWord text={phrase.en}/></Ask>
     <TileAnswer tiles={step.tiles} n={want.length} placed={placed} done={!!res}
-      onTap={i=>{if(!full)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
-    <Result res={res} note={phrase.pr}>{phrase.hu}</Result>
+      onTap={i=>{if(!full){setPlaced([...placed,i]);playTile(step.tiles[i]);}}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
+    <Result res={res} text={other?OTHER_ORDER:null} note={<SayIt pr={phrase.pr}/>}>{phrase.hu}</Result>
     {res&&phrase.note&&<div style={{fontSize:16,color:C.text,lineHeight:1.35,textAlign:"center",paddingBottom:6}}>{phrase.note}</div>}
   </LessonFrame>;
 }
@@ -2931,7 +2952,7 @@ function SoundSpell({sound,options,ctx,res,answer,next}){
       {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)}
         style={{...answerStyle(res,opt,sound.letter,sel),flex:1,minWidth:0,padding:"4px 6px",fontSize:24,fontWeight:800}}>{opt}</button>)}
     </div>
-    <Result res={res} text={res&&!res.ok?`${NOT_QUITE} It's ${sound.letter}.`:null} note={w.pr}><HuWord word={w} sound={sound}/></Result>
+    <Result res={res} text={res&&!res.ok?`${NOT_QUITE} It's ${sound.letter}.`:null} note={<SayIt pr={w.pr}/>}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
 // Read the word and pick its guide. Nothing plays before Check: two of the guides are not real words.
@@ -2947,7 +2968,7 @@ function SoundRead({sound,options,ctx,res,answer,next}){
     <div style={{display:"flex",flexDirection:"column",gap:8}}>
       {options.map(opt=><button key={opt} lang="hu" aria-pressed={sel===opt} disabled={!!res} onClick={()=>setSel(opt)} style={{...answerStyle(res,opt,w.pr,sel),textAlign:"left",fontSize:20}}>{opt}</button>)}
     </div>
-    <Result res={res} note={w.pr}><HuWord word={w} sound={sound}/></Result>
+    <Result res={res} note={<SayIt pr={w.pr}/>}><HuWord word={w} sound={sound}/></Result>
   </LessonFrame>;
 }
 // Hear one word of a pair and say which it was. `word` is a SOUND_WORDS id; `options` the pair's ids.
@@ -2966,7 +2987,7 @@ function SoundPair({word,options,ctx,res,answer,next}){
       {order.map(id=>{const o=getSoundWord(id);return <HuAnswer key={id} id={id} hu={o.hu} en={o.en} res={res} sel={sel} rightId={word}
         onTap={()=>{setSel(id);playWord(o,{onFail:()=>setSilent(true)});}}/>;})}
     </div>
-    <Result res={res} note={target.pr}>{target.hu}</Result>
+    <Result res={res} note={<SayIt pr={target.pr}/>}>{target.hu}</Result>
   </LessonFrame>;
 }
 function SoundFinish({lesson,stats,missed,ctx,onDone,onNext}){
@@ -3145,9 +3166,9 @@ function SentenceGap({p,step,ctx,res,answer,next}){
       </div>
     </Ask>
     <div style={{display:"flex",gap:8}}>
-      {step.options.map(o=><button key={o} lang="hu" aria-pressed={sel===o} disabled={!!res} onClick={()=>setSel(o)} style={{...answerStyle(res,o,step.answer,sel),flex:1,fontSize:20}}>{o}</button>)}
+      {step.options.map(o=><button key={o} lang="hu" aria-pressed={sel===o} disabled={!!res} onClick={()=>{setSel(o);playTile(o);}} style={{...answerStyle(res,o,step.answer,sel),flex:1,fontSize:20}}>{o}</button>)}
     </div>
-    <Result res={res} note={p.pr}>{p.hu}</Result>
+    <Result res={res} note={<SayIt pr={p.pr}/>}>{p.hu}</Result>
   </LessonFrame>;
 }
 // A word with an ending: find the word you know in it, or say what the ending does. The sentence plays after the answer.
@@ -3272,6 +3293,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
   const hear=()=>playLine(chat,child);
   useAutoPlay(ctx.auto,hear);
   const p=reply&&getSentence(reply.s), n=p?plainTokens(p.hu).length:0;
+  const other=!!res?.ok&&otherOrder(p,placed.map(j=>tiles[j]));
   const choose=r=>{setReply(r);setTiles(replyTiles(chat,r.s));setPlaced([]);};
   const check=()=>{const ok=saysIt(p,placed.map(j=>tiles[j]));setRes({ok});onSaid(p,ok);playPhrase(p);};
   return <LessonFrame ctx={ctx} at={`${turn.says}, "${child.hu}"${p?` / ${p.id}, "${p.hu}"`:""}`}
@@ -3280,7 +3302,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
     {res
       ?<>
         <Talk child={child.hu} parent={p.hu} labels={false}/>
-        <Verdict ok={res.ok} text={res.ok?PRAISE:`${NOT_QUITE} It goes like this.`}/>
+        <Verdict ok={res.ok} text={other?OTHER_ORDER:res.ok?PRAISE:`${NOT_QUITE} It goes like this.`}/>
         <div aria-live="polite" style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3}}>{reply.note}</div>
       </>
       :<>
@@ -3295,7 +3317,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
         </>:<>
           <button onClick={()=>setReply(null)} style={{alignSelf:"center",minHeight:44,border:"none",background:"none",fontFamily:"inherit",fontSize:18,fontWeight:800,color:C.text,cursor:"pointer"}}>{p.en} <span style={{fontSize:14,fontWeight:700,color:C.teal,textDecoration:"underline"}}>Change</span></button>
           <TileAnswer tiles={tiles} n={n} placed={placed} done={false}
-            onTap={i=>{if(placed.length<n)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
+            onTap={i=>{if(placed.length<n){setPlaced([...placed,i]);playTile(tiles[i]);}}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
         </>}
       </>}
   </LessonFrame>;

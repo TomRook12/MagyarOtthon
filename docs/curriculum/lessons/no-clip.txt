@@ -3,7 +3,6 @@
 s2/c-alszol-anya Alszol, anya?
 s2/c-ez-nem-a-zoknim Ez nem a zoknim!
 s2/c-hol-van-a-macim Hol van a macim?
-s2/c-itt-ulsz-anya Itt ülsz, anya?
 s2/c-itt-vannak-a-zoknik Itt vannak a zoknik!
 s2/c-nincs-zoknim Nincs zoknim!
 s2/c-szomjas-vagyok-adsz-vizet Szomjas vagyok! Adsz vizet?
@@ -15,7 +14,6 @@ s2/p-ki-van-itt-a-cica Ki van itt? A cica!
 s2/p-megvagy-cica-mi-ez Megvagy, cica! Mi ez?
 s2/s2-adok-vizet-aztan-jo-ejt Adok vizet, aztán jó éjt!
 s2/s2-egy-keksz-aztan-az-agyba Egy keksz, aztán az ágyba!
-s2/s2-egy-ketto-csukd-be-a-szemed Egy, kettő, csukd be a szemed!
 s2/s2-hat-het-nyolc-kilenc-tiz Hat, hét, nyolc, kilenc, tíz!
 s2/s2-hat-zokni-van-itt Hat zokni van itt!
 s2/s2-hetkor-olvasok-aztan-jo-ejt Hétkor olvasok, aztán jó éjt!

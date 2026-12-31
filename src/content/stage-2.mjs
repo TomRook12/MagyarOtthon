@@ -138,7 +138,7 @@ export const MIXES=[
 // The other person speaks, you choose what you want to say, then build it. What you say decides what comes next.
 // `next` is an index into `turns`; `end` finishes. `tonight` are the lines offered to say at home.
 export const CHATS=[
-  { id:"breakfast", audio:"s2", title:"Breakfast", sub:"They ask. You answer.", topic:"table", picture:"homework", intro:"Morning. Someone's hungry, and in charge.",
+  { id:"breakfast", audio:"s2", title:"Breakfast", sub:"They ask. You answer.", topic:"table", picture:"breakfast", intro:"Morning. Someone's hungry, and in charge.",
     lines:[
       {id:"c-milk",who:"child",hu:"Kérek tejet!",pr:"KÉ-rek TE-yet",en:"I'd like some milk!"},
       {id:"c-found",who:"child",hu:"Itt a tej!",pr:"itt o tey",en:"Here's the milk!"},
@@ -149,28 +149,28 @@ export const CHATS=[
       {id:"c-offer",who:"child",hu:"Kérsz sajtot?",pr:"kérs SHOY-tot",en:"Do you want some cheese?"},
     ],
     turns:[
-      {says:"c-milk",frame:"look",replies:[{s:"s2-milk-here",frame:"done",next:2,note:"Half of it goes down in one go."},{s:"s2-milk-none",frame:"look",next:1,note:"They look at the glass. They look at you."}]},
-      {says:"c-found",frame:"done",replies:[{s:"s2-milk-yes",frame:"done",next:2,note:"So it is. They drink it, watching you."},{s:"s2-well-done",frame:"done",next:2,note:"They take a bow, and then a big gulp."}]},
-      {says:"c-more",frame:"done",replies:[{s:"s2-cheese-q",frame:"look",next:3,note:"They hadn't thought of cheese."},{s:"s2-bread-here",frame:"look",next:3,note:"That isn't milk. They were clear about the milk."}]},
-      {says:"c-no",frame:"slump",replies:[{s:"s2-taste",frame:"look",next:4,note:"One tiny corner goes in."},{s:"s2-apple-q",frame:"look",next:5,note:"A long think."}]},
-      {says:"c-good",frame:"done",replies:[{s:"s2-eat-more",frame:"done",next:6,note:"No need to say it twice."},{s:"s2-well-done",frame:"done",next:6,note:"They knew that already."}]},
-      {says:"c-apple",frame:"done",replies:[{s:"s2-apple-here",frame:"done",next:6,note:"Crunch."},{s:"s2-apple-none",frame:"slump",next:6,note:"You did offer. They'll remember this."}]},
-      {says:"c-offer",frame:"look",replies:[{s:"s2-want-yes",frame:"done",end:true,note:"They hand you a piece. It has a bite in it."},{s:"s2-want-no",frame:"done",end:true,note:"Good. More for them."}]},
+      {says:"c-milk",frame:"hungry",replies:[{s:"s2-milk-here",frame:"milk",next:2,note:"Half of it goes down in one go."},{s:"s2-milk-none",frame:"hungry",next:1,note:"They look at the glass. They look at you."}]},
+      {says:"c-found",frame:"milk",replies:[{s:"s2-milk-yes",frame:"milk",next:2,note:"So it is. They drink it, watching you."},{s:"s2-well-done",frame:"milk",next:2,note:"They take a bow, and then a big gulp."}]},
+      {says:"c-more",frame:"milk",replies:[{s:"s2-cheese-q",frame:"hungry",next:3,note:"They hadn't thought of cheese."},{s:"s2-bread-here",frame:"hungry",next:3,note:"That isn't milk. They were clear about the milk."}]},
+      {says:"c-no",frame:"cross",replies:[{s:"s2-taste",frame:"cheese",next:4,note:"One tiny corner goes in."},{s:"s2-apple-q",frame:"hungry",next:5,note:"A long think."}]},
+      {says:"c-good",frame:"cheese",replies:[{s:"s2-eat-more",frame:"cheese",next:6,note:"No need to say it twice."},{s:"s2-well-done",frame:"cheese",next:6,note:"They knew that already."}]},
+      {says:"c-apple",frame:"hungry",replies:[{s:"s2-apple-here",frame:"apple",next:6,note:"Crunch."},{s:"s2-apple-none",frame:"cross",next:6,note:"You did offer. They'll remember this."}]},
+      {says:"c-offer",frame:"cheese",replies:[{s:"s2-want-yes",frame:"cheese",end:true,note:"They hand you a piece. It has a bite in it."},{s:"s2-want-no",frame:"cheese",end:true,note:"Good. More for them."}]},
     ],
     tonight:["s2-cheese-q","s2-apple-q","s2-milk-here","s2-taste"] },
 ];
 
 // Listen first, answer after. Only known words.
 export const STORIES=[
-  { id:"cat-breakfast", audio:"s2", title:"The cat's breakfast", sub:"Listen, then see what you caught", topic:"cat", picture:"hide-seek",
+  { id:"cat-breakfast", audio:"s2", title:"The cat's breakfast", sub:"Listen, then see what you caught", topic:"cat", picture:"cat-breakfast",
     lines:[
-      {id:"t-1",who:"parent",frame:"found",hu:"Itt a cica!",pr:"itt o TSI-tso",en:"Here's the cat!"},
-      {id:"t-2",who:"parent",frame:"found",hu:"Kérsz tejet, cica?",pr:"kérs TE-yet, TSI-tso",en:"Do you want some milk, cat?"},
-      {id:"t-3",who:"child",name:"The cat",frame:"found",hu:"Nem kérek!",pr:"nem KÉ-rek",en:"I don't want any!"},
-      {id:"t-4",who:"parent",frame:"found",hu:"Kérsz almát vagy levest?",pr:"kérs OL-mát vody LE-vesht",en:"Do you want apple or soup?"},
-      {id:"t-5",who:"child",name:"The cat",frame:"found",hu:"Nem kérek levest!",pr:"nem KÉ-rek LE-vesht",en:"I don't want any soup!"},
-      {id:"t-6",who:"parent",frame:"behind",hu:"Hol a sajt? Nem találom!",pr:"hol o shoyt, nem TO-lá-lom",en:"Where's the cheese? I can't find it!"},
-      {id:"t-7",who:"child",name:"The cat",frame:"happy",hu:"Jó a sajt! Kérek még!",pr:"yó o shoyt, KÉ-rek még",en:"The cheese is good! I'd like some more!"},
+      {id:"t-1",who:"parent",frame:"guest",hu:"Itt a cica!",pr:"itt o TSI-tso",en:"Here's the cat!"},
+      {id:"t-2",who:"parent",frame:"offer",hu:"Kérsz tejet, cica?",pr:"kérs TE-yet, TSI-tso",en:"Do you want some milk, cat?"},
+      {id:"t-3",who:"child",name:"The cat",frame:"offer",hu:"Nem kérek!",pr:"nem KÉ-rek",en:"I don't want any!"},
+      {id:"t-4",who:"parent",frame:"choose",hu:"Kérsz almát vagy levest?",pr:"kérs OL-mát vody LE-vesht",en:"Do you want apple or soup?"},
+      {id:"t-5",who:"child",name:"The cat",frame:"choose",hu:"Nem kérek levest!",pr:"nem KÉ-rek LE-vesht",en:"I don't want any soup!"},
+      {id:"t-6",who:"parent",frame:"gone",hu:"Hol a sajt? Nem találom!",pr:"hol o shoyt, nem TO-lá-lom",en:"Where's the cheese? I can't find it!"},
+      {id:"t-7",who:"child",name:"The cat",frame:"thief",hu:"Jó a sajt! Kérek még!",pr:"yó o shoyt, KÉ-rek még",en:"The cheese is good! I'd like some more!"},
     ],
     ask:[
       {q:"What is the cat offered first?",right:"Milk",wrong:["Cheese","Soup"]},

@@ -37,7 +37,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
-| `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
+| `// ─── SPEECH UTILITY`                  | `speakHu()` (waits a moment after a cancel, or Chrome on Android can lose the line), `stopSpeech()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ReportBtn`, `ProgressBar`                        |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── SPEAKING COACH`                | "Record yourself" in Your turn (`SayCheck`): `useCoach()` hook (mic open/close, 6 s cap, page-hidden and pagehide handling, `prepare()`), `coachLoad()` (dynamic import of `src/speech/*` and `public/speech/model.bin` on the first record only), `coachClip()` (the app's clip loudness, memory only), `coachWav()` (cut to speech, raised toward clip loudness, 16-bit WAV), `COACH_PAIRS` (the only hint wordings), `coachSentence()`, `HuLine`, `CoachSentence`, plus the mic helpers `micDecode`, `micPlay`, `micResample`, `micMono` |
@@ -352,6 +352,8 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 | `getDuePractice(stats, today, max=8)` | Due lines, and due words oldest first, cut to `max`. Each due word goes into one usable `BANK` sentence, so due words share sentences: unseen sentences first, then the one holding most other due words, then the one seen longest ago. A sentence is used once. A word with none is asked alone (`kind: "word"`) |
 | `buildPattern(item)` | Steps: `idea`, a `meet` for each meet sentence, then shuffled `hear`, `gap`, `make` (3 of `make`) and `say` (2 of `make`) steps, joined by `joinSteps` so one sentence is not asked twice in a row |
 | `buildMix(item)` | An optional `note` step, then `hear` for each `use` sentence without a gap, `gap` for each gap, `make` for up to 4 `use` sentences longer than two words, and `say` for 2, joined as above |
+| `otherOrder(p, said)` | True when it is right, but in one of its `accept` orders. The screen then says "That works too" and shows the usual order |
+| `playTile(hu)` | Plays the word on a tile or gap choice when it has a recording. Never the phone's voice, which would sound like someone else |
 | `saysIt(p, said)` | True when the words said, joined by spaces, equal the sentence's own words or one of its `accept` entries |
 | `replyTiles(chat, id)` | Tiles for a chat reply: the reply's own words plus one word from another reply that does not belong, shuffled |
 
