@@ -22,5 +22,5 @@ export const VOICES={
 export const SPEAKERS={
   child:["Your child","The cat","The boy","The girl","The ghost"],
   man:["Dad","Grandpa","The man","The stallholder","The waiter","The frog","The prince"],
-  woman:["Mum","Grandma","The lady","The teacher","The nurse","The doctor"],
+  woman:["Mum","Grandma","The lady","The teacher","The nurse","The doctor","The boss"],
 };
