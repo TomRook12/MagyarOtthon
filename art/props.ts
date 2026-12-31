@@ -661,11 +661,11 @@ export const dog = (k: Kit, x: number, y: number, s = 1, d: 1 | -1 = 1) => {
 };
 
 // A small house with a red roof, a teal door and one window, for outside a bus window. (x, y): the middle of its base.
-export const house = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+export const house = (k: Kit, x: number, y: number, s = 1, lit = false) => at(k, x, y, x, y, s, () => {
   const { S, L, box } = k, WALL = mix(C.pink, C.white, 0.2);
   S(rect(x - 70, y - 150, 140, 150), WALL); box([[x - 70, y - 150], [x + 70, y - 150], [x + 70, y], [x - 70, y]], 1.8, false);
   S(sm([[x - 86, y - 146], [x, y - 228], [x + 86, y - 146]], false), C.tomato); L([[x - 86, y - 146], [x, y - 228], [x + 86, y - 146]], 1.8);
-  S(rect(x - 16, y - 80, 32, 80), C.teal); S(rect(x + 24, y - 120, 34, 34), C.tile); box([[x + 24, y - 120], [x + 58, y - 120], [x + 58, y - 86], [x + 24, y - 86]], 1.4);
+  S(rect(x - 16, y - 80, 32, 80), C.teal); S(rect(x + 24, y - 120, 34, 34), lit ? C.moon : C.tile); box([[x + 24, y - 120], [x + 58, y - 120], [x + 58, y - 86], [x + 24, y - 86]], 1.4);
 });
 
 // ── BAKING ──
@@ -957,3 +957,132 @@ export const boardGame = (k: Kit, x: number, y: number) => {
 
 // The three short lines by a cross child's head. (x, y): the child's face.
 export const crossMarks = (k: Kit, x: number, y: number) => { const { L } = k; L([[x + 92, y - 58], [x + 112, y - 72]], 3); L([[x + 98, y - 36], [x + 122, y - 38]], 3); L([[x + 80, y - 76], [x + 88, y - 96]], 3); };
+
+// ── THINGS FOR THE WORD PICTURES (art/wordPics.ts) ── about 200 across at s = 1, so they can be drawn large. (x, y): the middle of the foot.
+type At = [k: Kit, x: number, y: number, s?: number];
+const own = (k: Kit, x: number, y: number, s: number, draw: () => void) => at(k, 0, 0, x, y, s, draw);
+
+export const apple = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const b = sm([[0, -150], [44, -168], [88, -146], [98, -92], [76, -30], [34, -2], [0, -10], [-34, -2], [-76, -30], [-98, -92], [-88, -146], [-44, -168]]);
+  k.S(b, C.tomato); k.S(sm([[60, -150], [90, -132], [96, -90], [76, -34], [44, -8], [70, -60], [76, -110]]), C.red); k.S(ell(-52, -118, 16, 26, 0.5), mix(C.tomato, C.white, 0.5)); k.L([...b, b[0]], 2);
+  k.L(sm([[0, -148], [4, -172], [16, -194]], false), 7, C.hairA); const leaf = sm([[14, -178], [40, -204], [78, -198], [52, -174]]); k.S(leaf, C.leaf); k.L([...leaf, leaf[0]], 1.6);
+});
+// A wedge of yellow cheese with holes.
+export const cheese = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const side: P[] = [[-104, -84], [104, -64], [104, 0], [-104, 0]], top: P[] = [[-104, -84], [24, -146], [104, -64]];
+  k.S(top, mix(C.mustard, C.white, 0.45)); k.S(side, C.mustard); k.S([[-104, -18], [104, -14], [104, 0], [-104, 0]], mix(C.mustard, C.floorD, 0.45));
+  const D = mix(C.mustard, C.dark, 0.28); [[-58, -46, 17, 14], [4, -30, 11, 9], [54, -42, 15, 12], [-14, -62, 8, 6]].forEach(([a, b, r, q]) => k.S(ell(a, b, r, q), D)); [[-8, -98, 17, 7], [46, -86, 12, 5]].forEach(([a, b, r, q]) => k.S(ell(a, b, r, q, -0.1), mix(C.mustard, C.dark, 0.12)));
+  k.box(side, 2); k.L([[-104, -84], [24, -146], [104, -64]], 2);
+});
+// A round-topped loaf with one slice cut off and leaning on it.
+export const bread = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const CRUST = mix(C.floorD, C.hairA, 0.3), CRUMB = mix(C.floor, C.white, 0.6), slice = (a: number, sx: number): P[] => sm([[a - 42 * sx, 0], [a - 44 * sx, -72], [a - 58 * sx, -96], [a - 38 * sx, -128], [a, -134], [a + 38 * sx, -128], [a + 58 * sx, -96], [a + 44 * sx, -72], [a + 42 * sx, 0]]);
+  const loaf = sm([[-20, 0], [-22, -76], [-32, -104], [-10, -132], [70, -134], [122, -122], [132, -92], [120, -70], [118, 0]]); k.S(loaf, CRUST); k.L([...loaf, loaf[0]], 2);
+  [34, 68, 100].forEach((a) => k.L([[a - 8, -126], [a + 6, -100]], 2.6, mix(CRUST, C.white, 0.35)));
+  const one = slice(-18, 0.86); k.S(one, CRUST); k.place(-18, -8, 0.86, () => k.S(slice(0, 0.98), CRUMB)); k.L([...one, one[0]], 1.8);
+  k.g.push(-82, 0, 1); k.S(sm([[-48, 0], [-34, -72], [-46, -100], [-22, -126], [20, -128], [50, -108], [44, -78], [36, -66], [28, 0]]), CRUST); k.S(sm([[-38, -10], [-24, -70], [-34, -98], [-16, -116], [16, -118], [38, -102], [34, -80], [26, -64], [18, -10]]), CRUMB);
+  k.L([[-48, 0], [-34, -72], [-46, -100], [-22, -126], [20, -128], [50, -108], [44, -78], [36, -66], [28, 0], [-48, 0]], 1.8); [[-8, -40], [10, -76], [-12, -92], [6, -24]].forEach(([a, b]) => k.S(ell(a, b, 4, 3), mix(CRUMB, CRUST, 0.4))); k.g.pop();
+});
+export const banana = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const b = sm([[-118, -112], [-104, -122], [-88, -84], [-44, -46], [14, -38], [70, -62], [98, -98], [112, -92], [104, -48], [62, -10], [4, 4], [-54, -8], [-96, -46]]);
+  k.S(b, C.mustard); k.S(sm([[-100, -52], [-50, -20], [6, -10], [62, -24], [104, -56], [96, -34], [58, -8], [4, 4], [-54, -8]]), mix(C.mustard, C.floorD, 0.55)); k.L([...b, b[0]], 2);
+  k.S(sm([[-120, -110], [-124, -138], [-112, -142], [-102, -120]]), C.hairA); k.S(ell(106, -96, 9, 8), C.hairA); k.L(sm([[-98, -78], [-52, -32], [10, -22], [72, -44]], false), 1.6, mix(C.mustard, C.hairA, 0.6));
+});
+// A round chocolate-chip biscuit with a bite out of it.
+export const biscuit = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const B = mix(C.floorD, C.floor, 0.4), rim: P[] = ell(0, -100, 100, 98, 0, 40).filter(([a, b]) => Math.hypot(a - 84, b + 172) > 46), bite: P[] = [[42, -166], [38, -148], [52, -140], [60, -124], [78, -124]];
+  const at0 = rim.findIndex(([a, b], i) => i > 0 && Math.hypot(a - rim[i - 1][0], b - rim[i - 1][1]) > 40), shape = [...rim.slice(at0), ...rim.slice(0, at0), ...bite];
+  k.S(shape, B); k.L([...shape, shape[0]], 2); [[-48, -138, 13], [-8, -160, 10], [-60, -78, 11], [-14, -98, 14], [30, -66, 12], [58, -96, 9], [-24, -40, 11], [20, -124, 9], [24, -26, 8]].forEach(([a, b, r]) => k.S(ell(a, b, r, r * 0.85), C.hairA));
+  [[104, -178], [116, -154], [92, -200]].forEach(([a, b], i) => k.S(ell(a, b, 5 - i, 4 - i * 0.6), B));
+});
+// A small car from the side, going right.
+export const car = (k: Kit, x: number, y: number, s = 1, col: string = C.tomato) => own(k, x, y, s, () => {
+  const body = sm([[-150, -34], [-152, -72], [-108, -88], [-72, -138], [36, -140], [78, -90], [138, -78], [152, -52], [150, -30], [0, -26]]);
+  k.S(body, col); k.S([[-86, -90], [-60, -126], [-18, -127], [-18, -90]], C.tile); k.S([[-4, -90], [-4, -127], [30, -128], [58, -90]], C.tile); k.L([...body, body[0]], 2);
+  k.box([[-86, -90], [-60, -126], [-18, -127], [-18, -90]], 1.6); k.box([[-4, -90], [-4, -127], [30, -128], [58, -90]], 1.6); k.L([[-12, -88], [-12, -34]], 1.5); k.L([[4, -72], [22, -72]], 3);
+  k.S(ell(142, -62, 9, 11), C.moon); k.S(ell(-148, -62, 6, 9), C.red); [-86, 88].forEach((a) => { k.S(ell(a, -28, 32, 32), C.dark); k.S(ell(a, -28, 14, 14), C.shade); });
+});
+// A knitted hat with a pompom.
+export const woollyHat = (k: Kit, x: number, y: number, s = 1, col: string = C.jumper) => own(k, x, y, s, () => {
+  const dome = sm([[-92, -40], [-88, -108], [-48, -156], [0, -168], [48, -156], [88, -108], [92, -40]]); k.S(dome, col); k.clip(dome, () => k.S(rect(-110, -104, 220, 24), C.white)); k.L(sm([[-92, -40], [-88, -108], [-48, -156], [0, -168], [48, -156], [88, -108], [92, -40]], false), 2);
+  k.S(ell(0, -184, 34, 32), C.white); k.L(ell(0, -184, 34, 32), 1.8); const band = sm([[-102, -46], [0, -36], [102, -46], [104, -4], [0, 6], [-104, -4]]); k.S(band, mix(col, C.white, 0.35)); k.L([...band, band[0]], 1.8);
+  for (let i = -4; i < 5; i++) k.L([[i * 21, -38], [i * 21, 0]], 1.4);
+});
+export const key = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const G = C.mustard; k.S(ell(-78, -52, 52, 50), G); k.S(ell(-80, -52, 24, 23), C.board); k.S(rect(-32, -62, 160, 20), G); k.S(rect(74, -44, 16, 34), G); k.S(rect(106, -44, 18, 44), G);
+  k.L([[-30, -62], [128, -62], [128, -42], [124, -42], [124, 0], [106, 0], [106, -42], [90, -42], [90, -10], [74, -10], [74, -42], [-30, -42]], 1.9); k.L(ell(-78, -52, 52, 50, 0, 30).slice(2, 29), 2); const r = ell(-80, -52, 24, 23); k.L([...r, r[0]], 1.7);
+});
+// An empty cardboard box with its flaps open.
+export const cardboardBox = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const A = mix(C.floorD, C.shade, 0.3), B = mix(A, C.hairA, 0.35), D = mix(A, C.dark, 0.55); k.S([[-100, -124], [-54, -156], [130, -156], [92, -124]], D);
+  k.S([[-54, -156], [130, -156], [150, -196], [-40, -196]], A); k.box([[-54, -156], [130, -156], [150, -196], [-40, -196]], 1.7); k.S([[92, -124], [130, -156], [130, -34], [92, 0]], B); k.box([[92, -124], [130, -156], [130, -34], [92, 0]], 1.8);
+  k.S(rect(-100, -124, 192, 124), A); k.box([[-100, -124], [92, -124], [92, 0], [-100, 0]], 2); k.S([[-100, -124], [92, -124], [74, -82], [-122, -82]], mix(A, C.white, 0.25)); k.box([[-100, -124], [92, -124], [74, -82], [-122, -82]], 1.7);
+  k.S([[-54, -156], [-100, -124], [-146, -140], [-98, -174]], mix(A, C.white, 0.12)); k.box([[-54, -156], [-100, -124], [-146, -140], [-98, -174]], 1.6);
+});
+// A chocolate bar half out of its red wrapper.
+export const chocolate = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const H1 = mix(C.hairA, C.dark, 0.15), H2 = mix(C.hairA, C.floorD, 0.25); k.S(rect(-70, -210, 140, 130), H1); k.box([[-70, -210], [70, -210], [70, -80], [-70, -80]], 2);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const a = -60 + i * 64, b = -200 + j * 60; k.S(rect(a, b, 54, 48), H2); k.L([[a, b + 48], [a, b], [a + 54, b]], 1.5, mix(H2, C.white, 0.4)); }
+  const foil: P[] = [[-82, -82], [-60, -98], [-40, -82], [-18, -100], [4, -84], [26, -100], [46, -82], [64, -98], [82, -82], [82, -62], [-82, -62]]; k.S(foil, C.shade); k.L(foil.slice(0, 9), 1.6);
+  k.S(rect(-80, -70, 160, 70), C.tomato); k.S(rect(-80, -46, 160, 22), C.mustard); k.box([[-80, -70], [80, -70], [80, 0], [-80, 0]], 2);
+});
+// Where a thought goes. (x, y): its middle. Two bubbles lead to (tx, ty), the head.
+export const thought = (k: Kit, x: number, y: number, w: number, h: number, to: P) => {
+  const n = 11, puff: P[] = Array.from({ length: n * 6 }, (_, i) => { const a = (i / (n * 6)) * Math.PI * 2, r = 1 + 0.07 * Math.abs(Math.sin((a * n) / 2)); return [x + Math.cos(a) * w * r, y + Math.sin(a) * h * r]; });
+  k.S(puff, C.white); k.L([...puff, puff[0]], 2.2); [[0.42, 17], [0.72, 11]].forEach(([t, r]) => { const e = ell(x + (to[0] - x) * (0.5 + t / 2), y + (to[1] - y) * (0.5 + t / 2), r, r * 0.9); k.S(e, C.white); k.L([...e, e[0]], 2); });
+};
+// Toy bricks: four of them, the top one balanced.
+export const bricks = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => ([[-62, 0, C.tomato], [2, 0, C.teal], [-32, -62, C.mustard], [-26, -124, C.jumper]] as const).forEach(([a, b, c]) => { k.S(rect(a, b - 60, 60, 60), c); k.box([[a, b - 60], [a + 60, b - 60], [a + 60, b], [a, b]], 1.9); }));
+export const snowflake = (k: Kit, x: number, y: number, r: number) => [0, 1, 2].forEach((i) => { const a = (i * Math.PI) / 3 + 0.2; k.L([[x - Math.cos(a) * r, y - Math.sin(a) * r], [x + Math.cos(a) * r, y + Math.sin(a) * r]], 4, C.white); });
+// One splash of paint, 200 across: for a colour word. (x, y): its middle.
+export const splash = (k: Kit, x: number, y: number, s: number, col: string) => own(k, x, y, s, () => {
+  const b = sm([[-60, -74], [-20, -96], [14, -70], [58, -98], [74, -52], [112, -30], [82, 8], [98, 52], [48, 60], [22, 98], [-14, 68], [-62, 86], [-74, 38], [-112, 14], [-80, -20], [-96, -56]]);
+  k.S(b, col); k.S(ell(-32, -34, 24, 12, -0.5), mix(col, C.white, 0.5)); k.L([...b, b[0]], 2); [[-108, -86, 11], [116, -78, 9], [104, 92, 12], [-92, 98, 8]].forEach(([a, c, r]) => { k.S(ell(a, c, r, r), col); k.L([...ell(a, c, r, r), [a + r, c]], 1.5); });
+});
+// An easel with a big sheet on it. (x, y): the middle of its foot. The sheet is 300 by 260, its middle 330 above the foot.
+export const easel = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  k.tube([[-20, -500], [-150, 0]], [9, 9], C.hairA, 1.6); k.tube([[20, -500], [150, 0]], [9, 9], C.hairA, 1.6); k.S(rect(-170, -196, 340, 20), C.floorD); k.box([[-170, -196], [170, -196], [170, -176], [-170, -176]], 1.8);
+  k.S(rect(-150, -456, 300, 260), C.white); k.box([[-150, -456], [150, -456], [150, -196], [-150, -196]], 2);
+});
+// Outside at the start or the end of the day: a hill, a low sun, or a moon and stars. Fills the whole picture.
+export const outside = (k: Kit, time: "morning" | "evening") => {
+  const up = time === "morning", sky = up ? mix(C.moon, C.pink, 0.35) : C.night; k.S(rect(-10, -10, 1100, 1020), sky);
+  if (up) { for (let i = 0; i < 9; i++) { const a = Math.PI + ((i + 0.5) * Math.PI) / 9; k.L([[330 + Math.cos(a) * 200, 620 + Math.sin(a) * 200], [330 + Math.cos(a) * 262, 620 + Math.sin(a) * 262]], 9, C.mustard); } k.S(ell(330, 620, 160, 160, 0, 40), C.mustard); k.L(ell(330, 620, 160, 160, 0, 40).slice(20, 40), 2.4); }
+  else { k.S(ell(300, 230, 96, 96, 0, 36), C.moon); k.S(ell(346, 204, 82, 82, 0, 36), sky); [[560, 130], [720, 260], [900, 120], [150, 420], [480, 330], [960, 360]].forEach(([a, b], i) => k.S(ell(a, b, 7 + (i % 3), 7 + (i % 3), 0, 10), C.moon)); }
+  const hill = sm([[-60, 700], [240, 640], [620, 690], [1140, 620], [1140, 1100], [-60, 1100]]); k.S(hill, up ? GRASS : mix(GRASS_D, C.night, 0.45)); k.L([[-20, 692], [240, 640], [620, 690], [1100, 626]], 2.4);
+};
+// An open book held up in front of a reader: its two red covers, seen from the back. (x, y): the foot of its spine; 280 wide, 170 tall.
+export const bookHeld = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => ([-1, 1] as const).forEach((d) => {
+  k.S([[0, -158], [d * 134, -174], [d * 134, -12], [0, 4]], C.white); const c: P[] = [[0, -150], [d * 140, -168], [d * 140, 0], [0, 14]]; k.S(c, d < 0 ? C.tomato : C.red); k.box(c, 2);
+  if (d < 0) { k.S(rect(-104, -118, 70, 60), C.mustard); k.box([[-104, -118], [-34, -118], [-34, -58], [-104, -58]], 1.6); }
+}));
+// A brown dog sitting, facing us, with floppy ears and a red collar; 330 tall. The running one is `dog`.
+export const dogSitting = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const { S, L } = k, DOG = mix(C.hairA, C.floorD, 0.55), DARK = mix(DOG, C.dark, 0.35), PALE = mix(DOG, C.white, 0.6);
+  k.tube([[74, -30], [124, -52], [142, -104]], [15, 13, 9], DOG, 1.8);
+  const body = sm([[-44, -190], [44, -190], [74, -110], [92, -40], [84, -4], [-84, -4], [-92, -40], [-74, -110]]); S(body, DOG); L([...body, body[0]], 2); S(sm([[-30, -176], [30, -176], [36, -110], [0, -76], [-36, -110]]), PALE);
+  ([-1, 1] as const).forEach((d) => { S(ell(d * 72, -34, 34, 36), DOG); L(ell(d * 72, -34, 34, 36, 0, 26).slice(d < 0 ? 5 : 0, d < 0 ? 22 : 8), 1.8); k.tube([[d * 26, -110], [d * 28, -50], [d * 28, -14]], [18, 17, 17], DOG, 1.8); const paw = ell(d * 32, -8, 27, 14); S(paw, PALE); L([...paw, paw[0]], 1.8); [-7, 5].forEach((q) => L([[d * 32 + q, -14], [d * 32 + q, -4]], 1.4)); });
+  S(sm([[-52, -196], [0, -184], [52, -196], [50, -178], [0, -166], [-50, -178]]), C.tomato); S(ell(0, -162, 11, 11), C.mustard); L([...ell(0, -162, 11, 11), [11, -162]], 1.5);
+  const head = sm([[-62, -262], [-48, -314], [0, -330], [48, -314], [62, -262], [50, -212], [0, -192], [-50, -212]]); S(head, DOG); L([...head, head[0]], 2);
+  S(ell(0, -226, 38, 29), PALE); ([-1, 1] as const).forEach((d) => { const ear = sm([[d * 40, -318], [d * 72, -318], [d * 92, -258], [d * 78, -222], [d * 58, -250]]); S(ear, DARK); L([...ear, ear[0]], 1.8); S(ell(d * 24, -268, 6.5, 8), C.dark); });
+  S(ell(0, -240, 13, 9), C.dark); L(sm([[-20, -222], [-8, -214], [0, -224], [8, -214], [20, -222]], false), 2.2); S(sm([[-8, -214], [8, -214], [7, -196], [0, -190], [-7, -196]]), C.pink); L(sm([[-8, -214], [-7, -196], [0, -190], [7, -196], [8, -214]], false), 1.5);
+});
+// A closed book standing up, turned a little, with a sun on its red cover.
+export const bookClosed = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  k.S([[-86, -10], [70, 4], [104, -14], [104, -216], [70, -204], [-86, -218]], C.white); k.S([[70, -204], [104, -216], [104, -14], [70, 4]], C.shade); [78, 86, 95].forEach((a, i) => k.L([[a, -204 - i * 3], [a, 0 - i * 5]], 1.1, C.floorD));
+  const back: P[] = [[70, -210], [112, -224], [112, -14], [104, -10], [104, -214], [76, -204]]; k.S(back, C.red); const c: P[] = [[-92, -222], [74, -210], [74, 8], [-92, -6]]; k.S(c, C.tomato); k.S([[-92, -222], [-66, -220], [-66, -4], [-92, -6]], C.red); k.box(c, 2); k.L([[-66, -220], [-66, -4]], 1.7); k.box([[74, -210], [112, -224], [112, -14], [74, 8]], 1.8);
+  k.S(ell(6, -128, 34, 34), C.mustard); k.L([...ell(6, -128, 34, 34), [40, -128]], 1.7); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.L([[6 + Math.cos(a) * 42, -128 + Math.sin(a) * 42], [6 + Math.cos(a) * 54, -128 + Math.sin(a) * 54]], 4, C.mustard); } k.L([[-26, -46], [40, -41]], 5, C.white); k.L([[-12, -28], [26, -25]], 5, C.white);
+});
+// A phone near enough to see what is on it: coloured squares, a camera and a round button. (x, y): the middle of its foot; 210 tall.
+export const phoneNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const shell = sm([[-56, -196], [-46, -208], [46, -208], [56, -196], [56, -12], [46, 0], [-46, 0], [-56, -12]]); k.S(shell, C.dark); k.S(rect(-46, -184, 92, 150), C.night); k.S(ell(0, -196, 4, 4), C.grey); k.S(ell(0, -16, 9, 9), C.shade);
+  [C.tomato, C.mustard, C.tile, C.leaf, C.pink, C.white, C.mustard, C.tile, C.tomato].forEach((c, i) => { const a = -38 + (i % 3) * 27, b = -172 + Math.floor(i / 3) * 30; k.S(rect(a, b, 21, 21), c); }); k.S(ell(-20, -56, 11, 11), C.leaf); k.S(ell(20, -56, 11, 11), C.tomato); k.L([...shell, shell[0]], 1.8);
+});
+// A full glass of milk, round at the rim, beside a milk bottle. (x, y): the middle of the foot; 230 wide.
+export const milkAndBottle = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const MILK = C.white, GLASS = mix(C.tile, C.white, 0.55), low = mix(C.white, C.shade, 0.55);
+  const bottle = sm([[-94, 0], [-98, -110], [-88, -146], [-66, -172], [-64, -204], [-24, -204], [-22, -172], [0, -146], [10, -110], [6, 0]]); k.S(bottle, GLASS); k.S(sm([[-90, -4], [-94, -108], [-84, -142], [-62, -168], [-26, -168], [-4, -142], [6, -108], [2, -4]]), MILK); k.S(rect(-88, -20, 88, 16), low);
+  k.L([...bottle, bottle[0]], 2); k.S(sm([[-70, -222], [-18, -222], [-14, -200], [-74, -200]]), C.tomato); k.L([[-70, -222], [-18, -222], [-14, -200], [-74, -200], [-70, -222]], 1.8); k.S(rect(-94, -96, 100, 40), C.jumper); k.S(ell(-44, -76, 13, 13), C.white);
+  k.S([[20, -124], [34, -2], [96, -2], [112, -124]], GLASS); k.S([[23, -102], [34, -4], [96, -4], [109, -102]], MILK); k.S([[32, -20], [34, -4], [96, -4], [98, -20]], low); k.S(ell(66, -102, 43, 9), mix(C.white, "#ffffff", 0.6)); k.L(ell(66, -102, 43, 9), 1.4);
+  k.L([[20, -124], [34, -2]], 2); k.L([[112, -124], [96, -2]], 2); k.L([[34, -2], [96, -2]], 2); k.L([...ell(66, -124, 46, 10), [112, -124]], 1.8);
+});

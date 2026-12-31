@@ -210,6 +210,7 @@ Stage 2 Pattern, Mix, Chat or Story (section C4). Nothing is locked; the Path on
 
 ```js
 // WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a close-up of that picture, drawn as public/art/words/<id>.webp.
+// `pic: true` is a word drawn alone, from art/wordPics.ts. It is not written here: src/content/index.mjs adds it for each id in src/shared/word-pictures.mjs.
 // WORDS may also carry `also`, `unless`, `only`, `form` and `audio` (its clip folder; default words). See C4.
 { id:"kacsa", hu:"kacsa", pr:"KO-cho", en:"duck", pic:["bath-in","curious","duck"] },
 

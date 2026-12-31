@@ -57,18 +57,18 @@ The Stage 7 and 8 drafts already name a scene for nearly every lesson, but `buil
 Each part ends with a sheet of pictures for Tom to look at before the next begins.
 
 - [x] Part 1: scenes for the mixes and patterns of Stages 2 to 4, and switch on the ones Stages 6 to 8 already name. 117 lessons, each photographed at 375 x 620; `check-lessons.mjs` now asks for a scene. Tom has yet to look
-- [ ] Part 2: the draw-alone way, and Stage 2's 51 words. The smallest Stage, and the one that settles the style
+- [x] Part 2: the draw-alone way, and Stage 2's 51 words. All checked at full size and at 84 pixels, and the 13 word lessons played at 375 x 620. *asztal* is a bare table and *konyha* a cooker, cupboard and shelf, so they don't look alike. Tom has yet to look
 - [ ] Part 3: Stage 3's 101 words
 - [ ] Part 4: Stage 4's 123 words
 - [ ] For each part: every picture checked at full size and at 84 pixels, the smallest size the lessons use, then the lessons played at 375 px wide
-- [ ] `scene-art` skill, `docs/app-map.md` and an ADR note for the second kind of word picture
+- [x] `scene-art` skill, `docs/app-map.md` and an ADR note for the second kind of word picture
 
 ## Open questions
 
-- Pictures for words where two would look alike, such as *asztal* and *konyha*: drop one, or show the whole room? Settle on the Stage 2 sheet. *Tom*
+- Two that would look alike, *asztal* and *konyha*, are drawn as one bare thing and as a whole room. Is that clear enough? Settle on the Stage 2 sheet. *Tom*
 
 ## Acceptance criteria
 
-- [ ] A second reader, shown each picture without its word and given the lesson's other words, names at least 9 in 10. The rest are redrawn or dropped
+- [ ] (Stage 2 done: 51 of 51. Two were unsure, *tej* and *iskola*, and were redrawn until a new reader was sure) A second reader, shown each picture without its word and given the lesson's other words, names at least 9 in 10. The rest are redrawn or dropped
 - [ ] Tom has seen each part's sheet and said yes
 - [ ] No lesson text, review or approval changed

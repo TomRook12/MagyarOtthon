@@ -3,7 +3,7 @@
 import { COAT, film, mix, PAL as C, people, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
 import * as p from "./props";
 
-export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant", "holiday and tale", "evening"], (k: Kit, page) => {
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "grown-ups", "market", "doctor and call", "party and restaurant", "holiday and tale", "evening", "word pictures", "word pictures, 2"], (k: Kit, page) => {
   k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
   // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
   const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
@@ -97,5 +97,16 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
   if (page === "evening") {
     cell("mug", 110, 340, 1.4, 0, 0, () => p.mug(k, 0, 0)); cell("phone", 280, 340, 1.4, 0, 38, () => p.phone(k, 0, 0)); cell("glass", 430, 340, 1.4, 0, 0, () => p.glass(k, 0, 0)); cell("boardGame", 720, 340, 1.4, 0, 0, () => p.boardGame(k, 0, 0));
     cell("drawers", 270, 860, 1, 100, 890, () => p.drawers(k, 0, 650, 200)); cell("drawers, open", 720, 860, 1, 100, 890, () => p.drawers(k, 0, 650, 200, 890, true));
+  }
+  // Drawn for art/wordPics.ts, about 200 across at s = 1
+  if (page === "word pictures") {
+    ([["apple", () => p.apple(k, 0, 0)], ["cheese", () => p.cheese(k, 0, 0)], ["bread", () => p.bread(k, 0, 0)], ["banana", () => p.banana(k, 0, 0)], ["biscuit", () => p.biscuit(k, 0, 0)], ["chocolate", () => p.chocolate(k, 0, 0)], ["car", () => p.car(k, 0, 0)], ["key", () => p.key(k, 0, 0)], ["woollyHat", () => p.woollyHat(k, 0, 0)], ["cardboardBox", () => p.cardboardBox(k, 0, 0)], ["bricks", () => p.bricks(k, 0, 0)], ["milkAndBottle", () => k.place(0, 0, 0.95, () => p.milkAndBottle(k, 0, 0))], ["dogSitting", () => k.place(0, 0, 0.7, () => p.dogSitting(k, 0, 0))]] as [string, () => void][])
+      .forEach(([n, d], i) => cell(n, 130 + (i % 5) * 205, 280 + Math.floor(i / 5) * 310, 0.78, 0, 0, d));
+  }
+  if (page === "word pictures, 2") {
+    cell("bookClosed", 130, 300, 0.95, 0, 0, () => p.bookClosed(k, 0, 0)); cell("bookHeld", 400, 300, 0.85, 0, 0, () => p.bookHeld(k, 0, 0)); cell("phoneNear", 660, 300, 0.95, 0, 0, () => p.phoneNear(k, 0, 0)); cell("thought", 910, 300, 0.8, 0, 130, () => p.thought(k, 0, 0, 120, 90, [-130, 130]));
+    cell("splash", 150, 610, 0.9, 0, 110, () => p.splash(k, 0, 0, 1, C.tomato)); cell("easel", 420, 640, 0.6, 0, 0, () => p.easel(k, 0, 0)); cell('"crying"', 660, 610, 1, 0, 80, () => k.childHead(0, 0, "crying")); cell('"yawn"', 870, 610, 1, 0, 80, () => k.childHead(0, 0, "yawn"));
+    cell('legs: "floor"', 160, 950, 0.7, 0, 310, () => k.child({ x: 0, y: 0, mood: "happy", legs: "floor", left: { to: [-74, 190] }, right: { to: [74, 190] } }));
+    cell('outside "morning"', 480, 950, 0.25, 540, 1000, () => k.clip(rect(0, 0, W, H), () => p.outside(k, "morning"))); cell('outside "evening"', 800, 950, 0.25, 540, 1000, () => k.clip(rect(0, 0, W, H), () => p.outside(k, "evening")));
   }
 });

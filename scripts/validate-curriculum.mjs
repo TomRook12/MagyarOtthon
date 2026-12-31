@@ -13,6 +13,7 @@ import path from "path";
 import os from "os";
 import { spawnSync } from "child_process";
 import { PICTURES } from "../src/shared/pictures.mjs";
+import { WORD_PICTURES } from "../src/shared/word-pictures.mjs";
 import { readMap } from "./course-map.mjs";
 import { figures } from "./lesson-format.mjs";
 import { fileURLToPath, pathToFileURL } from "url";
@@ -513,6 +514,8 @@ function validatePath() {
   // P2 — a pic is [moment, frame, spot]; the spot must exist and be visible in that frame, and its close-up must be drawn
   for (const w of WORDS) {
     if (!w.pic) continue;
+    if (!fs.existsSync(path.join(ROOT, "public/art/words", `${w.id}.webp`))) note(`word ${w.id}`, "P2", `missing public/art/words/${w.id}.webp; the scene-art draw command with --export writes it`);
+    if (w.pic === true) continue;   // drawn alone: src/shared/word-pictures.mjs
     const [mid, frame, spot] = w.pic, where = `word ${w.id}`;
     const m = MOMENTS.find(x => x.id === mid);
     if (!m) { note(where, "P2", `pic names moment "${mid}", which does not exist`); continue; }
@@ -520,8 +523,9 @@ function validatePath() {
     const s = (m.spots || {})[spot];
     if (!s) note(where, "P2", `pic names spot "${spot}", not in moment "${mid}"`);
     else if (s.frames && !s.frames.includes(frame)) note(where, "P2", `spot "${spot}" is not visible in frame "${frame}"`);
-    if (!fs.existsSync(path.join(ROOT, "public/art/words", `${w.id}.webp`))) note(where, "P2", `missing public/art/words/${w.id}.webp; the scene-art draw command with --export writes it`);
   }
+
+  for (const id of WORD_PICTURES) if (!WORDS.some(w => w.id === id)) note(`word ${id}`, "P2", "src/shared/word-pictures.mjs lists it, but there is no such word");
 
   // P3 — every LEVELS step exists; every word lesson and moment is on the path exactly once
   const steps = LEVELS.flatMap(l => l.steps.map(s => ({ level: l.id, kind: s[0], id: s[1] })));

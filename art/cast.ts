@@ -43,7 +43,7 @@ export type Hand = "open" | "flat" | "grip" | "fist" | "point" | "rest";
 // elbow: which way it points, default "out" from the body. turn: degrees added to the hand's direction.
 export type Arm = { to: P; hand?: Hand; elbow?: "out" | "in" | "up" | "down"; turn?: number; thumb?: 1 | -1 };
 export type ParentMood = "smile" | "happy" | "surprised" | "closed" | "unsure";
-export type ChildMood = "cross" | "happy" | "oh" | "hidden" | "asleep" | "smile";
+export type ChildMood = "cross" | "happy" | "oh" | "hidden" | "asleep" | "smile" | "crying" | "yawn";
 export type Outfit = { top: string; stripe?: string; long?: boolean; legs: string; longLegs?: boolean; shoes?: string };
 // Every person says where their legs are. If the floor shows below what hides them, the legs must show too.
 export type Legs = "stand" | "sit" | { hiddenBy: string };
@@ -75,6 +75,8 @@ export const kit = (ctx: Ctx, env: Env) => {
 
   // Small shapes need a calmer pen: fewer points, less wobble, and less of the off-register shift.
   const Q = (pts: P[], w: number, shift = 0.35, step = 3) => { const sd = 300 + seed++, a = pts.length > 6 ? pts.filter((_, i) => i % step === 0 || i === pts.length - 1) : pts; g.push(REG[0] * shift, REG[1] * shift, 1); g.group("plain", () => g.pen(a, { w, color: C.ink, seed: sd, wobble: 0.12, opacity: 0.92, progress: 1 })); g.pop(); };
+  // Fades what is already drawn inside `shape` towards the paper, so that what is drawn next, or left out, is the point of the picture.
+  const veil = (shape: P[], amount = 0.72) => { ctx.save(); ctx.globalAlpha = amount; ctx.fillStyle = C.board; ctx.beginPath(); shape.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.fill(); ctx.restore(); };
   // Straight-sided outline: every side its own stroke, so corners stay corners. L and Q round them off into loops.
   const box = (pts: P[], w = 1.8, closed = true) => (closed ? [...pts, pts[0]] : pts).slice(1).forEach((b, i) => { const a = pts[i]; Q([a, lerp(a, b, 0.5), b], w, 0.7); });
   // A hand, drawn once per pose. Local axes: wrist at 0,0, fingers towards -y, thumb on -x.
@@ -138,10 +140,17 @@ export const kit = (ctx: Ctx, env: Env) => {
     else if (mood === "oh") { S(ell(x - 20, y + 1, 5, 6.4), C.dark); S(ell(x + 23, y + 1, 5, 6.4), C.dark); L(sm([[x - 33, y - 16], [x - 21, y - 23], [x - 9, y - 17]], false), 3, C.hairC); L(sm([[x + 11, y - 17], [x + 23, y - 23], [x + 34, y - 16]], false), 3, C.hairC); S(ell(x + 1, y + 37, 8, 9), C.red); L(ell(x + 1, y + 37, 8, 9, 0, 14).concat([[x + 9, y + 37]]), 1.8); }
     else if (mood === "asleep") { L(sm([[x - 32, y - 1], [x - 22, y + 6], [x - 12, y - 1]], false), 3); L(sm([[x + 12, y - 1], [x + 22, y + 6], [x + 32, y - 1]], false), 3); L(sm([[x - 10, y + 34], [x + 1, y + 40], [x + 12, y + 34]], false), 2.8); }
     else if (mood === "smile") { S(ell(x - 20, y + 1, 4.6, 5.8), C.dark); S(ell(x + 21, y + 1, 4.6, 5.8), C.dark); L(sm([[x - 32, y - 16], [x - 21, y - 20], [x - 10, y - 15]], false), 3, C.hairC); L(sm([[x + 10, y - 15], [x + 21, y - 20], [x + 32, y - 16]], false), 3, C.hairC); L(sm([[x - 20, y + 30], [x, y + 41], [x + 20, y + 30]], false), 3); }
+    else if (mood === "yawn") { L(sm([[x - 32, y - 1], [x - 22, y + 6], [x - 12, y - 1]], false), 3); L(sm([[x + 12, y - 1], [x + 22, y + 6], [x + 32, y - 1]], false), 3); S(ell(x + 1, y + 35, 14, 17), C.red); L(ell(x + 1, y + 35, 14, 17, 0, 18).concat([[x + 15, y + 35]]), 1.8); }
+    else if (mood === "crying") { // eyes screwed up, brows up in the middle, a wide open mouth and two tears
+      L(sm([[x - 32, y - 1], [x - 22, y + 6], [x - 12, y - 1]], false), 3); L(sm([[x + 12, y - 1], [x + 22, y + 6], [x + 32, y - 1]], false), 3);
+      L([[x - 34, y - 13], [x - 22, y - 19], [x - 11, y - 26]], 3.2, C.hairC); L([[x + 11, y - 26], [x + 22, y - 19], [x + 34, y - 13]], 3.2, C.hairC);
+      S(sm([[x - 16, y + 45], [x - 10, y + 30], [x, y + 26], [x + 10, y + 30], [x + 16, y + 45], [x, y + 41]]), C.red); L(sm([[x - 17, y + 46], [x - 10, y + 30], [x, y + 26], [x + 10, y + 30], [x + 17, y + 46]], false), 2);
+      ([-1, 1] as const).forEach((d) => { const t = sm([[x + d * 27, y + 9], [x + d * 35, y + 26], [x + d * 28, y + 35], [x + d * 20, y + 26]]); S(t, C.tile); Q(t, 1.2); });
+    }
     else if (mood === "hidden") L(sm([[x - 11, y + 38], [x, y + 41], [x + 12, y + 37]], false), 3);
     else { S(ell(x - 24, y + 1, 4.6, 5.6), C.dark); S(ell(x + 16, y + 1, 4.6, 5.6), C.dark); L([[x - 38, y - 19], [x - 24, y - 14], [x - 12, y - 7]], 3.4, C.hairC); L([[x + 4, y - 7], [x + 16, y - 14], [x + 31, y - 19]], 3.4, C.hairC); L(sm([[x - 16, y + 41], [x - 2, y + 32], [x + 13, y + 40]], false), 3); }
   };
-  type ChildO = { x: number; y: number; mood: ChildMood; outfit?: Outfit; legs: Legs; left?: Arm | null; right?: Arm | null; armsFirst?: boolean };
+  type ChildO = { x: number; y: number; mood: ChildMood; outfit?: Outfit; legs: Legs | "floor"; left?: Arm | null; right?: Arm | null; armsFirst?: boolean };
   type ArmsO = { x: number; y: number; outfit?: Outfit };
   const CH = { u: 62, f: 56, r: [15.5, 13.5, 11] as [number, number, number], size: 0.92 };
   // `left` and `right` are the picture's left and right. Arms go over the body and under the head.
@@ -152,6 +161,10 @@ export const kit = (ctx: Ctx, env: Env) => {
       const col = f.longLegs ? f.legs : C.skin; tube(X([[s * 28, 780], [s * 30, 846], [s * 30, 886]]), f.longLegs ? [27, 22, 19] : [21, 17, 13], col, 1.9);
       if (f.shoes) { S(sm(X([[s * 30 - 19, 878], [s * 30 + 19, 878], [s * 34 + 25, 898], [s * 34 + 20, 908], [s * 34 - 20, 908], [s * 34 - 25, 898]])), f.shoes); L(sm(X([[s * 30 - 19, 880], [s * 34 - 25, 898], [s * 34 - 20, 908], [s * 34 + 20, 908], [s * 34 + 25, 898], [s * 30 + 19, 880]]), false), 1.9); }
       else { S(sm(X([[s * 31 - 14, 876], [s * 31 + 14, 876], [s * 37 + 19, 897], [s * 35, 905], [s * 37 - 19, 897]])), C.skin); L(sm(X([[s * 31 - 14, 880], [s * 37 - 19, 897], [s * 35, 905], [s * 37 + 19, 897], [s * 31 + 14, 880]]), false), 1.9); [-6, 1, 8].forEach((d) => L(X([[s * 36 + d, 895], [s * 36 + d, 902]]), 1.2)); }
+    });
+    if (legs === "floor") [-1, 1].forEach((s) => { // sitting on the floor, legs out towards us and apart. The floor is 300 below the face
+      const col = f.longLegs ? f.legs : C.skin, shoe = f.shoes ?? C.skin; tube(X([[s * 40, 772], [s * 82, 792], [s * 118, 800]]), f.longLegs ? [27, 22, 18] : [22, 18, 14], col, 1.9);
+      const sole = X(ell(s * 128, 794, 17, 25, s * 0.25)); S(sole, shoe); L([...sole, sole[0]], 1.9); const lap = X(ell(s * 38, 768, 42, 27, s * 0.2)); S(lap, f.legs); L(lap.slice(s < 0 ? 4 : 0, s < 0 ? 16 : 11), 1.8);
     });
     if (legs === "sit") [-1, 1].forEach((s) => { // facing us: short thighs, shins straight down
       const col = f.longLegs ? f.legs : C.skin; tube(X([[s * 36, 776], [s * 38, 830], [s * 36, 852]]), f.longLegs ? [23, 21, 18] : [19, 16, 13], col, 1.9); const shoe = f.shoes ?? C.skin; S(sm(X([[s * 36 - 15, 846], [s * 36 + 15, 846], [s * 40 + 18, 866], [s * 38, 874], [s * 40 - 18, 866]])), shoe); L(sm(X([[s * 36 - 15, 850], [s * 40 - 18, 866], [s * 38, 874], [s * 40 + 18, 866], [s * 36 + 15, 850]]), false), 1.9);
@@ -230,7 +243,7 @@ export const kit = (ctx: Ctx, env: Env) => {
   const rug = (cx: number, cy: number, w: number, h: number, col: string = C.teal) => { S(ell(cx, cy, w / 2, h / 2, 0, 30), col); S(ell(cx, cy, w / 2 - 38, h / 2 - 16, 0, 30), mix(col, C.tile, 0.55)); L(ell(cx, cy, w / 2, h / 2, 0, 30).slice(14, 30), 1.8); };
   const shadow = (cx: number, cy: number, w: number, col: string) => S(ell(cx, cy, w / 2, 11), mix(col, C.dark, 0.35));
   const finish = () => g.paper("coldpress", 0.14);
-  return { g, S, L, Q, box, D, tube, clip, place, label, hand, child, childHead, childArm, foldedArms, childHand, chinOnArms, crossChild, parent, parentArm, wall, floor, window, rug, shadow, finish };
+  return { g, S, L, Q, box, D, tube, clip, veil, place, label, hand, child, childHead, childArm, foldedArms, childHand, chinOnArms, crossChild, parent, parentArm, wall, floor, window, rug, shadow, finish };
 };
 export type Kit = ReturnType<typeof kit>;
 export const film = (title: string, states: string[], paint: (k: Kit, st: string) => void): Film => ({

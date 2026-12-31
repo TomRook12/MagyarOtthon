@@ -40,3 +40,9 @@ cached too.
 - The build output now contains `sw.js`. A cached old version can be replaced on the next open,
   so the service worker must delete only its own caches.
 - Old word lessons keep inline icons. Two icon systems exist until the word lessons are retired.
+
+## Note, 2026-12-31: words drawn alone
+
+A word picture used to be a close-up of a scene. Most words of Stages 2 to 4 are in no scene, so there is now a second kind: one thing
+alone on a plain background, one entry a word in `art/wordPics.ts`. Same people, props, colours and tool, and the same kind of file in
+`public/art/words/`, so nothing changes for the app or for offline use.

@@ -22,6 +22,7 @@ Pictures are drawn by code in `art/` and shipped as `public/art/<scene>/<frame>.
 | `people(k)` in `cast.ts` | The other grown-ups: partner, grandma, grandpa, doctor, seller. Each is the parent with `as:` for hair, clothes and extras |
 | `art/props.ts` | Every other thing. Each has a comment saying what its position means |
 | `art/<name>Scene.ts` | One scene: which people and props, where, in which frame |
+| `art/wordPics.ts` | Words drawn alone, one short entry each. Listed in the same order in `src/shared/word-pictures.mjs` |
 | `art/propSheet.ts` | Draws the sheet |
 
 ## Drawing command
@@ -30,6 +31,7 @@ Pictures are drawn by code in `art/` and shipped as `public/art/<scene>/<frame>.
 node .claude/skills/scene-art/draw.mjs dinner            # check, draw, compare with what is shipped
 node .claude/skills/scene-art/draw.mjs --export dinner   # the same, then write the .webp files
 node .claude/skills/scene-art/draw.mjs --export sheet    # redraw art/sheet.webp
+node .claude/skills/scene-art/draw.mjs --export words --only alma,tej    # words drawn alone; no --only draws them all
 ```
 
 `--export` also writes `public/art/words/<word>.webp`, a close-up for every word whose `pic` is in that scene. Export the
@@ -38,6 +40,19 @@ scene again after changing a word's `pic` or its spot.
 No name draws everything, in about two minutes. The first run fetches anidoodle into a folder outside the
 repo; it must never appear in `package.json` (ADR 0008). It needs Chromium: if none is found, run
 `npx playwright-core install chromium` in the `stage` folder it prints, or set `CHROME_PATH`.
+
+Memory short, because clips are being recorded? Put `SCENE_ART_JOBS=2` before the command.
+
+## Making a word picture
+
+For a word in no scene. Only words someone who can't read would name: not *but*, *maybe* or *Thursday*.
+
+1. Add the word's id to `src/shared/word-pictures.mjs`, and to the list and the `switch` in `art/wordPics.ts`, in the same order.
+2. The picture is the middle square, x 40 to 1040. One thing, large. No letters or numbers: a number is that many ducks.
+3. A pair (*big, small*) shows the same two things twice, with the other one faded by `k.veil`. A feeling or an action is the child, doing it.
+4. Draw, then look at `words-sheet.png`, which shows each at 84 pixels too, the size on the answer buttons. Then look full size.
+5. Test it: give someone the pictures by number, without the words, then the lesson's other words to pick from. Redraw or drop any they miss or doubt.
+6. `--export`, then `npm run validate:curriculum`, and play the lesson at 375 px wide.
 
 ## Making a scene
 
