@@ -94,7 +94,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 - [x] Draft and review 8.1 to 8.5
 - [x] Draft and review 8.6 to 8.10
 - [x] Draft and review 8.11 and 8.12, the revision Levels
-- [ ] Draft and review 8.13 to 8.16, and the last Look back
+- [x] Draft and review 8.13 to 8.16, and the last Look back
 - [x] `owed` list for Stage 7 down to none
 - [ ] Normal-speed clips with a slow replay
 - [ ] New endings, build, clips, picture
