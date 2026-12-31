@@ -55,6 +55,9 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 # Merging to main deploys, via .github/workflows/deploy.yml
 ```
 
+Vercel is for testing only: it builds the `preview` branch against the test database. Use the `test-site` skill to decide
+when a change needs it, and to push there. Don't push there otherwise.
+
 ## Sub-agents
 
 Specialised read-only sub-agents live in `.claude/agents/`. Launch them via the `Agent` tool (`subagent_type: "<name>"`) when you need focused work without bloating the main context. They complement the existing skills in `.claude/skills/`.
