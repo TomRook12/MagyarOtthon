@@ -90,12 +90,12 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 
 - [x] Map changes
 - [ ] T3 for the last Stage, shown to fail first
-- [ ] Draft the chats and stories of 8.15 and 8.16 in outline
-- [ ] Draft and review 8.1 to 8.5
-- [ ] Draft and review 8.6 to 8.10
-- [ ] Draft and review 8.11 and 8.12, the revision Levels
+- [x] Draft the chats and stories of 8.15 and 8.16 in outline
+- [x] Draft and review 8.1 to 8.5
+- [x] Draft and review 8.6 to 8.10
+- [x] Draft and review 8.11 and 8.12, the revision Levels
 - [ ] Draft and review 8.13 to 8.16, and the last Look back
-- [ ] `owed` list for Stage 7 down to none
+- [x] `owed` list for Stage 7 down to none
 - [ ] Normal-speed clips with a slow replay
 - [ ] New endings, build, clips, picture
 - [ ] Every new step played at 375 x 620, with right and wrong answers

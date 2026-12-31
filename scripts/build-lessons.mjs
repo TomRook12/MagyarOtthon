@@ -123,7 +123,9 @@ for (const no of live) {
         const id = newId(hu, twin), e = { id, hu, pr: pronounce(hu), en: w.formEn[i] || w.en, audio };
         if (base) e.form = base; else { base = id; entry.set(w.key, id); }
         if (twin && hu === w.hu) e.twin = twin;
-        if (twin && hu === w.hu) spell(hu, base, twin); else spell(hu, base);
+        // An ending may have made the same spelling already: megbán gave megbánt (was sorry) before megbánt (hurt) was taught.
+        // The word itself wins from here on, so megbántani is a form of the right one.
+        if (twin && hu === w.hu) spell(hu, base, twin); else if (shapeOf.get(hu.toLowerCase())?.by) spelled.set(hu.toLowerCase(), base); else spell(hu, base);
         addWord(st, e); fresh.push(id);
       });
       if (!forms.includes(w.hu)) { spell(w.hu, base, twin); if (!twin) addShape(st, w.hu, base, ""); }

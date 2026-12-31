@@ -130,9 +130,12 @@ all.forEach((s, i) => s.words.forEach(w => {
   if (left >= 10 && !at.some(a => a > 3 && a <= 10)) bad(s.level, s.at, `T3 "${w.hu}" does not come back in steps 4 to 10`);
   if (at.length < RETURNS) owes.push({ w, level: s.level, more: RETURNS - at.length });
 }));
+// A pattern with a missing-word question is about a small word (már, kell), counted as a word. If it also puts its own ending on words
+// (szólhattál volna: could-have), the app counts that ending too.
+const smallWord = s => s.gaps.length > 0 && !s.built.some(b => b.by === s.id);
 // The same for a pattern's ending, on any word. The app counts it, so the draft has to.
 all.forEach((s, i) => {
-  if (s.kind !== "p" || s.gaps.length || +s.level.split(".")[0] < 3 || !all.some(x => x.ends.has(s.id))) return;
+  if (s.kind !== "p" || smallWord(s) || +s.level.split(".")[0] < 3 || !all.some(x => x.ends.has(s.id))) return;
   const at = all.map((x, k) => k > i && x.ends.has(s.id) ? k - i : 0).filter(Boolean), left = all.length - 1 - i;
   if (left >= 3 && !at.some(a => a <= 3)) bad(s.level, s.at, `T3 the ending "${s.id}" does not come back within 3 steps`);
   if (left >= 10 && !at.some(a => a > 3 && a <= 10)) bad(s.level, s.at, `T3 the ending "${s.id}" does not come back in steps 4 to 10`);
@@ -146,7 +149,7 @@ if (lastStage.every(l => read.has(l.no))) all.forEach((s, i) => {
   if (!judged.has(s.level)) return;
   const count = met => all.slice(i + 1).filter(met).length, tell = (name, n) => n < RETURNS && bad(s.level, s.at, `T3 ${name} is in ${n} later steps by the end of the last Stage, needs ${RETURNS}`);
   s.words.forEach(w => tell(`"${w.hu}"`, count(x => x.uses.has(w.key))));
-  if (s.kind === "p" && !s.gaps.length && all.some(x => x.ends.has(s.id))) tell(`the ending "${s.id}"`, count(x => x.ends.has(s.id)));
+  if (s.kind === "p" && !smallWord(s) && all.some(x => x.ends.has(s.id))) tell(`the ending "${s.id}"`, count(x => x.ends.has(s.id)));
 });
 
 // The pace of T3. Every word and ending of a Stage must be in 8 later steps by the end of the next Stage, so each Level of that
@@ -156,7 +159,7 @@ function paceOf(no) {
   const from = all.findIndex(s => s.level === stage[0].no), end = all.findLastIndex(s => s.level === no);
   const items = all.flatMap((s, i) => map.find(l => l.no === s.level).stage !== level.stage - 1 ? [] : [
     ...s.words.map(w => ({ name: w.hu, i, met: x => x.uses.has(w.key) })),
-    ...(s.kind === "p" && !s.gaps.length && all.some(x => x.ends.has(s.id)) ? [{ name: `the ending "${s.id}"`, i, met: x => x.ends.has(s.id) }] : [])]);
+    ...(s.kind === "p" && !smallWord(s) && all.some(x => x.ends.has(s.id)) ? [{ name: `the ending "${s.id}"`, i, met: x => x.ends.has(s.id) }] : [])]);
   const due = (it, upTo) => Math.max(0, RETURNS - all.slice(it.i + 1, upTo).filter(it.met).length);
   const start = items.reduce((a, it) => a + due(it, from), 0), before = all.findIndex(s => s.level === no);
   return { start, left: items.reduce((a, it) => a + due(it, end + 1), 0), allowed: Math.floor(start * (1 - k / stage.length)),
