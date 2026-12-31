@@ -10,7 +10,7 @@ Can: say what we and they do, and share the jobs out
 - extra: dolgozik=work
 - w sort-it-out | Sorting it out | elpakol=put away; kidob=throw out; összeszed=gather up; keres=look for; letesz=put down; felakaszt=hang up
 - p we-did | We did, they did | Együtt elpakoltunk.=We tidied up together.
-- extra: kicsit=a bit, a little; vacsora=supper, dinner
+- extra: kicsit=a bit, a little; kis=small, little (before a noun); vacsora=supper, dinner
 - p lets-do-it | Let's do it | Pakoljunk el együtt!=Let's tidy up together!
 - w all-nothing | All, nothing, some | minden=everything, every; semmi=nothing; valami=something; néhány=a few; kevés=little, few; elég=enough; túl=too (much)
 - chat: Whose turn is it?
