@@ -5,4 +5,14 @@ export const WORD_PICTURES=[
   "alma","tej","sajt","kenyer","anya-2","apa","egy","ketto","harom","negy","ot","kutya-2","konyv","auto","banan","keksz","nagy","kicsi","piros","kek","sarga",
   "ehes","szomjas","almos","hideg","rajzolok","ulok","sirok","iszom","alszom","jatszom","olvasok","reggel","este",
   "hat","het","nyolc","kilenc","tiz","ora","sapka","kulcs","telefon","gyerek","iskola","csoki","asztal","szek","konyha","szoba","doboz",
+  // Stage 3
+  "tanar","ebed","nap","ir","enekel","fut","uszik","tancol","ugrik","unalmas","ejszaka","fog",
+  "arc","haj","ful","szappan","torulkozo","fogkefe","megmos","megfesul","tiszta","piszkos","vizes","felebred",
+  "elalszik","pizsama","parna","takaro","tojas","vaj","mez","lekvar","sonka","reggeli","kave","pohar",
+  "tanyer","kanal","villa","kes","bogre","vag","ont","bolt","park","jatszoter","utca","kert",
+  "haz","busz","vonat","bicikli","megallo","kocsi","nagymama","nagypapa","messze","setal","foz",
+  "sut","takarit","mosogat","cukor","so-2","liszt","torta","tal","kever","teve","zene",
+  "ajto","fel","eso","ho","szel","esernyo","ablak","baba","fiu","lany",
+  "neni","bacsi","csalad","boldog","szomoru","merges","beteg","fel2","faj","nevet","kiabal","siet",
+  "elesik","olel","puszi",
 ];

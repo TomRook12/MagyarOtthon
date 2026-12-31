@@ -43,7 +43,7 @@ export type Hand = "open" | "flat" | "grip" | "fist" | "point" | "rest";
 // elbow: which way it points, default "out" from the body. turn: degrees added to the hand's direction.
 export type Arm = { to: P; hand?: Hand; elbow?: "out" | "in" | "up" | "down"; turn?: number; thumb?: 1 | -1 };
 export type ParentMood = "smile" | "happy" | "surprised" | "closed" | "unsure";
-export type ChildMood = "cross" | "happy" | "oh" | "hidden" | "asleep" | "smile" | "crying" | "yawn";
+export type ChildMood = "cross" | "happy" | "oh" | "hidden" | "asleep" | "smile" | "crying" | "yawn" | "sad" | "scared" | "shout";
 export type Outfit = { top: string; stripe?: string; long?: boolean; legs: string; longLegs?: boolean; shoes?: string };
 // Every person says where their legs are. If the floor shows below what hides them, the legs must show too.
 export type Legs = "stand" | "sit" | { hiddenBy: string };
@@ -130,10 +130,13 @@ export const kit = (ctx: Ctx, env: Env) => {
   };
 
   // ── THE CHILD ── (x, y) is the middle of the FACE. Standing, the feet are 384 below it.
-  const childHead = (x: number, y: number, mood: ChildMood) => {
+  // girl: the same child with red-brown hair in two bunches.
+  const childHead = (x: number, y: number, mood: ChildMood, girl = false) => {
+    const HAIR = girl ? mix(C.tomato, C.hairA, 0.55) : C.hairC;
+    if (girl) ([-1, 1] as const).forEach((d) => { const b = sm([[x + d * 56, y - 34], [x + d * 92, y - 40], [x + d * 106, y + 4], [x + d * 92, y + 52], [x + d * 74, y + 28], [x + d * 60, y - 6]]); S(b, HAIR); L([...b, b[0]], 1.8); S(ell(x + d * 62, y - 26, 10, 12), C.mustard); });
     S(ell(x - 57, y + 8, 11, 14), C.skin); S(ell(x + 57, y + 8, 11, 14), C.skin); L([[x - 60, y - 4], [x - 69, y + 8], [x - 60, y + 21]], 1.7); L([[x + 60, y - 4], [x + 69, y + 8], [x + 60, y + 21]], 1.7);
     S(sm([[x - 56, y - 16], [x - 40, y - 54], [x, y - 64], [x + 40, y - 54], [x + 56, y - 16], [x + 54, y + 22], [x + 30, y + 52], [x, y + 60], [x - 30, y + 52], [x - 54, y + 22]]), C.skin);
-    S(sm([[x - 62, y - 2], [x - 62, y - 42], [x - 38, y - 72], [x - 8, y - 80], [x - 2, y - 98], [x + 14, y - 82], [x + 42, y - 70], [x + 62, y - 40], [x + 61, y - 2], [x + 48, y - 26], [x + 22, y - 40], [x + 6, y - 28], [x - 14, y - 42], [x - 34, y - 28], [x - 50, y - 24]]), C.hairC);
+    S(sm([[x - 62, y - 2], [x - 62, y - 42], [x - 38, y - 72], [x - 8, y - 80], [x - 2, y - 98], [x + 14, y - 82], [x + 42, y - 70], [x + 62, y - 40], [x + 61, y - 2], [x + 48, y - 26], [x + 22, y - 40], [x + 6, y - 28], [x - 14, y - 42], [x - 34, y - 28], [x - 50, y - 24]]), HAIR);
     L([[x - 62, y - 2], [x - 62, y - 42], [x - 38, y - 72], [x - 8, y - 80], [x - 2, y - 98], [x + 14, y - 82], [x + 42, y - 70], [x + 62, y - 40], [x + 61, y - 2]], 1.9); L([[x - 54, y + 22], [x - 30, y + 52], [x, y + 60], [x + 30, y + 52], [x + 54, y + 22]], 2);
     S(ell(x - 34, y + 22, 12, 8), C.blush); S(ell(x + 34, y + 22, 12, 8), C.blush); L([[x - 5, y + 13], [x + 1, y + 17], [x + 6, y + 13]], 1.8);
     if (mood === "happy") { L(sm([[x - 32, y + 5], [x - 22, y - 6], [x - 12, y + 5]], false), 3); L(sm([[x + 12, y + 5], [x + 22, y - 6], [x + 32, y + 5]], false), 3); S(sm([[x - 20, y + 25], [x, y + 29], [x + 20, y + 25], [x + 12, y + 43], [x, y + 48], [x - 12, y + 43]]), C.red); S(sm([[x - 17, y + 26], [x, y + 30], [x + 17, y + 26], [x, y + 35]]), C.white); L([[x - 23, y + 24], [x, y + 29], [x + 23, y + 24]], 1.8); }
@@ -147,10 +150,15 @@ export const kit = (ctx: Ctx, env: Env) => {
       S(sm([[x - 16, y + 45], [x - 10, y + 30], [x, y + 26], [x + 10, y + 30], [x + 16, y + 45], [x, y + 41]]), C.red); L(sm([[x - 17, y + 46], [x - 10, y + 30], [x, y + 26], [x + 10, y + 30], [x + 17, y + 46]], false), 2);
       ([-1, 1] as const).forEach((d) => { const t = sm([[x + d * 27, y + 9], [x + d * 35, y + 26], [x + d * 28, y + 35], [x + d * 20, y + 26]]); S(t, C.tile); Q(t, 1.2); });
     }
+    else if (mood === "sad" || mood === "scared") { // brows up in the middle; sad looks down with a turned-down mouth, scared has wide eyes and a wavy one
+      const wide = mood === "scared"; ([-1, 1] as const).forEach((d) => { if (wide) { S(ell(x + d * 21, y + 1, 11, 13), C.white); L(ell(x + d * 21, y + 1, 11, 13, 0, 16).concat([[x + d * 21 + 11, y + 1]]), 1.5); } S(ell(x + d * 21, y + (wide ? 1 : 4), 4.8, 5.8), C.dark); L([[x + d * 34, y - 14], [x + d * 22, y - 21], [x + d * 11, y - 29]], 3.2, C.hairC); });
+      L(wide ? [[x - 18, y + 36], [x - 9, y + 31], [x, y + 37], [x + 9, y + 31], [x + 18, y + 36]] : sm([[x - 17, y + 43], [x, y + 32], [x + 17, y + 43]], false), 3); }
+    else if (mood === "shout") { ([-1, 1] as const).forEach((d) => { S(ell(x + d * 21, y - 2, 4.8, 5.6), C.dark); L([[x + d * 36, y - 24], [x + d * 22, y - 18], [x + d * 9, y - 12]], 3.4, C.hairC); });
+      const m = ell(x, y + 35, 21, 19); S(m, C.red); S(ell(x, y + 46, 12, 6), C.pink); S(rect(x - 13, y + 18, 26, 6), C.white); L([...m, m[0]], 1.9); }
     else if (mood === "hidden") L(sm([[x - 11, y + 38], [x, y + 41], [x + 12, y + 37]], false), 3);
     else { S(ell(x - 24, y + 1, 4.6, 5.6), C.dark); S(ell(x + 16, y + 1, 4.6, 5.6), C.dark); L([[x - 38, y - 19], [x - 24, y - 14], [x - 12, y - 7]], 3.4, C.hairC); L([[x + 4, y - 7], [x + 16, y - 14], [x + 31, y - 19]], 3.4, C.hairC); L(sm([[x - 16, y + 41], [x - 2, y + 32], [x + 13, y + 40]], false), 3); }
   };
-  type ChildO = { x: number; y: number; mood: ChildMood; outfit?: Outfit; legs: Legs | "floor"; left?: Arm | null; right?: Arm | null; armsFirst?: boolean };
+  type ChildO = { x: number; y: number; mood: ChildMood; outfit?: Outfit; girl?: boolean; legs: Legs | "floor" | "run" | "jump"; left?: Arm | null; right?: Arm | null; armsFirst?: boolean };
   type ArmsO = { x: number; y: number; outfit?: Outfit };
   const CH = { u: 62, f: 56, r: [15.5, 13.5, 11] as [number, number, number], size: 0.92 };
   // `left` and `right` are the picture's left and right. Arms go over the body and under the head.
@@ -161,6 +169,11 @@ export const kit = (ctx: Ctx, env: Env) => {
       const col = f.longLegs ? f.legs : C.skin; tube(X([[s * 28, 780], [s * 30, 846], [s * 30, 886]]), f.longLegs ? [27, 22, 19] : [21, 17, 13], col, 1.9);
       if (f.shoes) { S(sm(X([[s * 30 - 19, 878], [s * 30 + 19, 878], [s * 34 + 25, 898], [s * 34 + 20, 908], [s * 34 - 20, 908], [s * 34 - 25, 898]])), f.shoes); L(sm(X([[s * 30 - 19, 880], [s * 34 - 25, 898], [s * 34 - 20, 908], [s * 34 + 20, 908], [s * 34 + 25, 898], [s * 30 + 19, 880]]), false), 1.9); }
       else { S(sm(X([[s * 31 - 14, 876], [s * 31 + 14, 876], [s * 37 + 19, 897], [s * 35, 905], [s * 37 - 19, 897]])), C.skin); L(sm(X([[s * 31 - 14, 880], [s * 37 - 19, 897], [s * 35, 905], [s * 37 + 19, 897], [s * 31 + 14, 880]]), false), 1.9); [-6, 1, 8].forEach((d) => L(X([[s * 36 + d, 895], [s * 36 + d, 902]]), 1.2)); }
+    });
+    if (legs === "run" || legs === "jump") [-1, 1].forEach((s) => { // run: to the right, one knee up and one foot off the ground behind. jump: both feet tucked up
+      const col = f.longLegs ? f.legs : C.skin, line: P[] = legs === "jump" ? [[s * 28, 780], [s * 74, 806], [s * 52, 856]] : s > 0 ? [[28, 776], [92, 796], [96, 858]] : [[-28, 780], [-46, 836], [-112, 846]], to = X([line[2]])[0];
+      tube(X(line), f.longLegs ? [27, 22, 18] : [22, 18, 13], col, 1.9); const back = legs === "run" && s < 0, shoe = back ? ell(to[0] - 14, to[1] + 6, 14, 28, 0.12) : ell(to[0] + (legs === "run" ? 14 : s * 8), to[1] + 14, 29, 15, 0); S(shoe, f.shoes ?? C.skin); L([...shoe, shoe[0]], 1.9);
+      const lap = X(ell(s * 34, 768, 40, 34, s * 0.4)); S(lap, f.legs); L(lap.slice(s < 0 ? 4 : 0, s < 0 ? 18 : 11), 1.8);
     });
     if (legs === "floor") [-1, 1].forEach((s) => { // sitting on the floor, legs out towards us and apart. The floor is 300 below the face
       const col = f.longLegs ? f.legs : C.skin, shoe = f.shoes ?? C.skin; tube(X([[s * 40, 772], [s * 82, 792], [s * 118, 800]]), f.longLegs ? [27, 22, 18] : [22, 18, 14], col, 1.9);
@@ -176,7 +189,7 @@ export const kit = (ctx: Ctx, env: Env) => {
     S(tee, f.top); if (f.stripe) clip(tee, () => [622, 654, 686, 718, 748].forEach((q) => S(X([[-90, q], [0, q + 5], [90, q], [90, q + 14], [0, q + 19], [-90, q + 14]]), f.stripe!)));
     L(X([[-61, 690], [-61, 700], [-64, 752], [0, 760], [64, 752], [61, 700], [61, 690]]), 2.1); L(X([[-24, 592], [0, 602], [24, 592]]), 1.8); L(X([[-24, 592], [-50, 603]]), 2); L(X([[24, 592], [50, 603]]), 2);
     if (o.left && !o.armsFirst) childArm(o, -1, o.left); if (o.right && !o.armsFirst) childArm(o, 1, o.right);
-    childHead(x, o.y, o.mood);
+    childHead(x, o.y, o.mood, o.girl);
     if (o.left && o.armsFirst) childArm(o, -1, o.left); if (o.right && o.armsFirst) childArm(o, 1, o.right); // armsFirst: hands in FRONT of the face
   };
   // Arms folded tight across the chest: the one pose that is two arms at once.
