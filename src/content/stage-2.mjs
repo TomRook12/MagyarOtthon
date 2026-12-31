@@ -112,7 +112,7 @@ export const PATTERNS=[
     meet:S("cheese-want","milk-q","teddy-see"),
     gaps:[["s2-cheese-want","sajtot",["sajt"]],["s2-milk-here","tej",["tejet"]],["s2-teddy-see","macit",["maci"]],["s2-apple-want","almát",["alma"]]],
     make:S("milk-q","soup-no","apple-want","cat-lost") },
-  { id:"this-or-that", title:"This or that?", sub:"The other vagy", topic:"table", forms:["or"], find:/[^\s,.!?] vagy [^\s]/i,
+  { id:"this-or-that", title:"This or that?", sub:"The other vagy", topic:"table", forms:["or"], find:/[^\s.!?] vagy [^\s]/i,
     idea:"You know vagy as you are. Between two things, the very same word means or.",
     pairs:[["Itt vagy!","Igen vagy nem?"]],
     meet:S("yes-or-no","cheese-or","milk-or-soup"),
@@ -185,7 +185,7 @@ export const THREADS=[
   {id:"finish",hu:"meg",en:"doing a thing properly",find:/(^|\s)meg(?=\s|$|[?!.,])/i,at:[["m","dinner"],["m","park-home"],["x","meg-or-more"],["x","some-more"],["x","bed-again"]],next:{stage:3,hu:"Megmostad a kezed?"}},
   {id:"want",hu:"kérek, kérsz",en:"asking and offering",find:/(^|\s)kér(ek|sz)(?=\s|$|[?!.,])/i,at:[["w","dinner-words"],["p","do-you-want"],["p","thing-you-want"],["x","some-more"],["c","breakfast"],["p","this-or-that"],["t","cat-breakfast"],["x","bed-again"]],next:{stage:3,hu:"Kérem a tejet!"}},
   {id:"object",hu:"-t",en:"the thing you want, see or look for",find:/(^|\s)(macit|sajtot|tejet|levest|almát|cicát)(?=\s|$|[?!.,])/i,at:[["p","thing-you-want"],["x","some-more"],["c","breakfast"],["p","this-or-that"],["t","cat-breakfast"],["x","bed-again"]],next:{stage:3,hu:"Megettem az almát."}},
-  {id:"or",hu:"vagy",en:"or",find:/[^\s,.!?] vagy [^\s]/i,at:[["p","this-or-that"],["t","cat-breakfast"],["x","bed-again"]],next:{stage:3,hu:"Ma vagy holnap?"}},
+  {id:"or",hu:"vagy",en:"or",find:/[^\s.!?] vagy [^\s]/i,at:[["p","this-or-that"],["t","cat-breakfast"],["x","bed-again"]],next:{stage:3,hu:"Ma vagy holnap?"}},
 ];
 
 export const LEVELS=[

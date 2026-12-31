@@ -77,8 +77,8 @@ for (const level of map) {
       for (const w of s.lean || []) if (!known.has(w.toLowerCase())) bad(no, s.at, `"${w}" is not known yet, so it can't be leaned on`);
     } else if (s.lines.some(l => l.act === "short" || l.act === "full")) bad(no, s.at, "short and full belong to Your own words");
     for (const l of s.said) if (tok(l.hu).length > fig.line) bad(no, l.at, `${tok(l.hu).length} words to build, ${fig.line} at most in Stage ${level.stage}: "${l.hu}"`);
-    // vagy is "or" between two things and "you are" elsewhere. The app tells them apart by a word after it.
-    for (const l of s.lines) if (/[^\s,.!?] vagy [^\s]/i.test(l.hu) !== / or /i.test(l.en) && /vagy/i.test(l.hu)) bad(no, l.at, `"vagy" would be read the wrong way in "${l.hu}": put a comma or the end after "you are"`);
+    // vagy is "or" between two things and "you are" elsewhere. The app tells them apart by a word after it: two clauses take a comma before it.
+    for (const l of s.lines) if (/[^\s.!?] vagy [^\s]/i.test(l.hu) !== / or /i.test(l.en) && /vagy/i.test(l.hu)) bad(no, l.at, `"vagy" would be read the wrong way in "${l.hu}": put a comma or the end after "you are"`);
     const lines = [...s.said, ...s.heard];
     if (!lines.length) bad(no, s.at, "has no lines");
     if (s.scene && !PICTURES[s.scene]) bad(no, s.at, `there is no picture "${s.scene}" in src/shared/pictures.mjs`);
