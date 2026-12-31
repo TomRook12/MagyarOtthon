@@ -248,6 +248,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 | `addSeconds(stats, seconds, date)`, `weekDates(today)` | Adds study time to a date; the seven dates of this week |
 | `goalOn(stats, date)`, `goalState(seconds, goal)` | The goal in minutes on a day (0 = none); minutes, whether reached, minutes left and the part done |
 | `useStudyTime(on, runKey, addTime)` | Counts while a screen in `TIMED_SCREENS` is open; pauses after 60 seconds with no tap, key or sound. Below `playLine()`, not a pure helper |
+| `ReminderCard` | The daily reminder in Settings. `keepReminder()`, by `useAccount()`, tells the server |
 | `LessonTime`, `GoalLine`, `GoalPicker` | Today's minutes on finish screens; the words and bar; the control that sets the goal |
 | `getStep([kind, id])`, `stepDone`, `levelDone`, `levelOf`, `nextStep` | A step is done after one run. `nextStep` is the first undone step on the path |
 | `getDuePractice(stats, today, max=8)` | Due lines and due words, oldest first, each as `kind` `"line"`, `"sentence"` or `"word"`. Due words are gathered into sentences (C4). Used by Practice |

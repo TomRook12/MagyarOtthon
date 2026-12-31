@@ -1,6 +1,6 @@
 # Spec: Minutes, a daily goal and a reminder
 
-> **Status:** In Progress. Tom approved the minutes and daily goal on 2026-12-31. The reminder is still to build
+> **Status:** In Progress. Tom approved the minutes and daily goal on 2026-12-31. He approved the reminder the same day. It is built and running on the test project, and is not live
 > **Branch:** `claude/ecstatic-meitner-dkozln`
 
 ## Goal
@@ -29,7 +29,7 @@ It saves no time.
 - [x] With a goal, Home shows how far along today is: "9 of 15 minutes today, 6 to go", with a bar
 - [x] The screen at the end of every lesson shows the same, and says so when the goal is reached. Practice ends on Home or Progress, which show it
 - [x] Progress shows which days this week reached the goal
-- [ ] Settings has a **Daily reminder** row: pick a time and get a notification from the app, on or off at any time
+- [x] Settings has a **Daily reminder** row: pick a time and get a notification from the app, on or off at any time
 - [x] Minutes work offline and signed out. Signed in, they are backed up with the rest. Existing progress is kept
 
 ### Nice to have
@@ -133,12 +133,20 @@ A web app cannot raise a notification at a set time by itself, so Supabase sends
 - The time follows the saved time zone, including clock changes. Opening the app updates the time zone.
 - Each reminder is sent once a day at most. A push address that has stopped working is deleted.
 - Turning it off, signing out or deleting the account removes the row.
-- The app writes the push address but the person's other phones never need to read it. The signing key lives in
+- The database lets a person read only their own rows, and the app never asks for them. The signing key lives in
   Supabase's secrets, never in the repo.
 - Signed out, Settings says that reminders need an account. Lessons never do.
 - The message says only that it is time for Hungarian. The privacy notice must list the new data, and that the
   message passes through the phone maker's push service (Google or Apple).
 - An iPhone needs the app installed on its home screen, with iOS 16.4 or later.
+
+Agreed on 2026-12-31:
+
+- The words are "Time for some Hungarian", with no minutes.
+- A phone that is offline at the time gets it if it comes back within two hours. After that it is dropped.
+- Each phone has its own reminder, so it only comes where it was turned on.
+- If notifications are blocked, Settings says so and explains how to allow them.
+- It is tried on the Vercel test site before it goes live.
 
 Limits: the phone must be online to receive it, battery saving can delay it, and it stops if Supabase pauses the free project.
 
@@ -173,14 +181,16 @@ sync, the first plan, would count minutes twice when an upload arrives but its r
 - [x] Daily goal row in Progress and Settings
 - [x] Today's minutes and goal on every finish screen: scene, word, sound, the other steps, Practice and Word practice
 - [x] After accounts are merged: merge rules for `time` and `goals`, with tests
-- [ ] `reminders` table with access rules, covered by `npm run test:db`
-- [ ] `send-reminders` Edge Function, its signing keys and the every-minute job, on the test project first
-- [ ] Service worker: show the notification and open the app when tapped
-- [ ] Settings: Daily reminder
-- [ ] Privacy notice
+- [x] `reminders` table with access rules, covered by `npm run test:db`
+- [x] `send-reminders` Edge Function, its signing keys and the every-minute job, on the test project first
+- [x] Service worker: show the notification and open the app when tapped
+- [x] Settings: Daily reminder
+- [x] Privacy notice
 - [x] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
 - [x] Browser test of the minutes and goal
-- [ ] Browser test of the reminder against the criteria below
+- [x] Browser test of the reminder against the criteria below
+- [ ] Tom tries it on the Vercel test site, once its build limit clears
+- [ ] With Tom's agreement, set up the live project (`supabase/README.md`) before merging
 - [ ] Ask before merging to `main`, which publishes the app
 
 ## Changes made while building
@@ -189,6 +199,11 @@ sync, the first plan, would count minutes twice when an upload arrives but its r
 - On phones shorter than 700 px, and on the scene finish screen, the goal is a line and a bar without a card or the "added" line, so
   the lines below still fit. The scene picture there went from 132 to 96 px.
 - On a 375 x 620 phone the seven words of "Your things" scrolled by 30 px at the end, and now scroll by 84 px. The buttons stay in place.
+- The push message is empty, and the words are in the service worker. `send-reminders` makes its own signing key and keeps it
+  in Supabase's Vault (ADR 0016).
+- Tested against the real test project with a throwaway account: turning on, changing the time, offline, a new push address,
+  turning off and signing out. The every-minute job reached Google's push service, which said the made-up address was
+  gone, and the row was deleted. Not tested: a real phone, which the first unticked criterion covers.
 - On Progress, the goal and the week moved above the sounds link and the word counts.
 
 ## Open questions
@@ -208,8 +223,8 @@ sync, the first plan, would count minutes twice when an upload arrives but its r
 - [x] With no goal set, only minutes show, and nothing says a goal was missed
 - [x] Progress saved by the live version loads with nothing lost
 - [ ] On Tom's phone, with the app closed, the reminder arrives at the chosen time on two days running
-- [ ] No reminder comes once the goal is reached and synced (or, with no goal, once practised), and none after it is turned off
-- [ ] One person cannot read or change another's reminder
+- [x] No reminder comes once the goal is reached and synced (or, with no goal, once practised), and none after it is turned off
+- [x] One person cannot read or change another's reminder
 - [x] Minutes from two phones on the same day are added together after both sync
-- [ ] New parts fit at 375 x 620, with 44 px targets, 4.5:1 text contrast and no console errors
+- [x] New parts fit at 375 x 620, with 44 px targets, 4.5:1 text contrast and no console errors
 - [x] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added

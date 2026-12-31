@@ -62,6 +62,9 @@ Hidden unless the build names a Supabase project: `.env.production` names the li
   records Steps started, finished and left, without the lesson players knowing.
 - Deleting an account is the one job that needs the secret key, so it runs in `supabase/functions/delete-account/`. A
   nightly database job deletes old usage and unused accounts. `PrivacyScreen` states both, so keep them in step.
+- The daily reminder (ADR 0016): `sync.reminder` is the time chosen on this phone and `reminders` is the server's copy, kept in
+  step by `keepReminder()`. A job every minute calls `supabase/functions/send-reminders/`, and the service worker in
+  `vite.config.js` shows the notification.
 - `src/account/client.mjs` is the only file that calls Supabase. It is loaded when someone signs in. The library keeps the
   session itself, under `magyar-otthon-auth`.
 - The phone keeps the main copy. `stats.sync` records what was last agreed with the server.

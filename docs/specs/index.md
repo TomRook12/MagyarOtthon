@@ -36,7 +36,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [warm-up-label](warm-up-label.md) | In Progress | 9/9 | Label the due lines before a scene as Practice, with where they come from and what is next; Home's "Practice lesson" becomes "Repeat a lesson" | Built; Tom to merge and try it |
 | [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
 | [back-button](back-button.md) | In Progress | 3/3 | The phone's Back button or swipe goes back one screen instead of leaving the app | Built; Tom to merge and try it on his phone |
-| [minutes-and-reminder](minutes-and-reminder.md) | In Progress | 11/18 | Minutes studied each day, counted by themselves, a daily goal to aim for, and a notification at a time you choose | Minutes and goal built; Tom to try them. The reminder is still to build |
+| [minutes-and-reminder](minutes-and-reminder.md) | In Progress | 17/20 | Minutes studied each day, counted by themselves, a daily goal to aim for, and a notification at a time you choose | Minutes and goal are live. The reminder runs on the test project; Tom to try it on his phone |
 | [which-vowel-before-t](which-vowel-before-t.md) | In Progress | 5/5 | A pattern step in Level 3.3 on what the object is and which vowel comes before -t | Built; Tom to merge and try it |
 
 All requirements and acceptance criteria on the first six specs above were verified against
