@@ -1255,7 +1255,8 @@ function Icon({name, color, size = 48}) {
 }
 
 // ─── SPEECH UTILITY ──────────────────────────────────────────────────────
-function speakHu(text,band="A1"){
+// `onEnd` runs when the voice has finished, or can't speak.
+function speakHu(text,band="A1",onEnd){
   if(!window.speechSynthesis)return;
   window.speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
@@ -1263,6 +1264,7 @@ function speakHu(text,band="A1"){
   const early=band==="A1"||band==="A2";
   u.rate=early?0.85:1.0;
   if(early){const vs=window.speechSynthesis.getVoices();const f=vs.find(v=>v.lang.startsWith("hu")&&/female|woman|nő/i.test(v.name));if(f)u.voice=f;}
+  if(onEnd)u.onend=u.onerror=onEnd;
   window.speechSynthesis.speak(u);
 }
 function SpeakBtn({text,band="A1",color,size=18}){
@@ -1946,7 +1948,8 @@ function playLine(moment,line,{onEnd,onFail}={}){
   stopAudio();
   const run=audioRun;
   const once=fn=>{let done=false;return()=>{if(done||run!==audioRun)return;done=true;fn();};};
-  const fallback=once(()=>{speakHu(line.hu);onFail?.();if(onEnd)setTimeout(once(onEnd),1600);});
+  // The next line waits until the voice is done. Some phones never say so, so a long enough wait ends it too.
+  const fallback=once(()=>{const done=onEnd&&once(onEnd);speakHu(line.hu,"A1",done);onFail?.();if(done)setTimeout(done,2000+130*line.hu.length);});
   if(line.noClip){fallback();return;} // no recording that says the words clearly: use the phone's voice
   if(!sharedAudio)sharedAudio=new Audio();
   const a=sharedAudio;
