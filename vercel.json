@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "**": false, "preview": true } },
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build -- --mode accounts-test",

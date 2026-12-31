@@ -21,3 +21,6 @@ What this is for: [accounts-and-sync](../docs/specs/accounts-and-sync.md).
 Vercel project `magyar-otthon-test` serves the app with accounts on, against the test database. `vercel.json` is its
 configuration and is for the test site only: GitHub Pages, which serves the real app, ignores it. It must be replaced
 before Vercel ever serves the live app.
+
+Only the `preview` branch builds. `git.deploymentEnabled` in `vercel.json` stops the others, and the project's Ignored Build
+Step is a second guard. The `test-site` skill says when to push there and how.
