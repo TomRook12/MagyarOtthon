@@ -87,3 +87,5 @@ Merge only after Tom says it works, unless they say otherwise.
 - **"Canceled by Ignored Build Step"**: the branch was not `preview`. The rule is in the Vercel project's settings, as a
   second guard. Cancelled builds still count towards the 100.
 - **Build failed**: read it with `list_deployment_events` (`builds: 1`), fix it on your branch, and push again.
+- **No deployment appears at all**: Vercel shows nothing, not even a refusal, when a push is not picked up. If
+  `list_deployments` has nothing for your commit after a minute, say so; do not assume the site updated.
