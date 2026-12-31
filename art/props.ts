@@ -729,6 +729,44 @@ export const cake = (k: Kit, x = 500, y = 616, s = 1) => at(k, x, y, x, y, s, ()
   S(ell(x, y - 110, 13, 13, 0, 14), C.tomato); L(ell(x, y - 110, 13, 13, 0, 14), 1.4);                              // cherry
 });
 
+// ── KITCHEN FOOD ── all of it stands on a table: (x, y) is the middle of its foot, on the table top.
+
+// A white plate from the side, 150 wide.
+export const plate = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k; S(ell(x, y - 7, 75, 11, 0, 26), C.white); L(ell(x, y - 7, 75, 11, 0, 26), 1.8);
+});
+// A wedge of yellow cheese with holes, 120 wide and 72 tall.
+export const cheese = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, box } = k, SIDE = mix(C.mustard, C.white, 0.35), front: P[] = [[x - 60, y - 40], [x + 60, y - 40], [x + 60, y], [x - 60, y]], top: P[] = [[x - 60, y - 40], [x + 34, y - 72], [x + 60, y - 40]];
+  S(front, SIDE); S(top, C.mustard); box(front, 1.9); box(top, 1.9);
+  ([[-34, -20, 9], [2, -12, 7], [30, -24, 10]] as const).forEach(([a, b, r]) => S(ell(x + a, y + b, r, r * 0.9, 0, 14), mix(C.mustard, C.hairA, 0.25)));
+});
+// A round loaf with three cuts, 160 wide.
+export const loaf = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, CRUST = mix(C.floorD, C.hairA, 0.3), body = sm([[x - 78, y], [x - 80, y - 34], [x - 50, y - 66], [x, y - 74], [x + 50, y - 66], [x + 80, y - 34], [x + 78, y]]);
+  S(body, CRUST); L([...body, body[0]], 2); [-36, 0, 36].forEach((d) => L([[x + d - 10, y - 56], [x + d + 8, y - 34]], 5, mix(C.floor, C.white, 0.4)));
+});
+// A red apple, 62 wide.
+export const apple = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, body = sm([[x, y - 50], [x + 18, y - 56], [x + 31, y - 38], [x + 24, y - 8], [x + 8, y], [x, y - 3], [x - 8, y], [x - 24, y - 8], [x - 31, y - 38], [x - 18, y - 56]]);
+  S(body, C.tomato); L([...body, body[0]], 1.9); L([[x, y - 50], [x + 4, y - 68]], 3, C.hairA); S(ell(x + 15, y - 66, 12, 5, -0.4, 12), C.leaf);
+});
+// A round biscuit seen face on, 60 across. (x, y) is its middle, so it can be held.
+export const biscuit = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k; S(ell(x, y, 30, 29, 0, 22), mix(C.floorD, C.mustard, 0.35)); L(ell(x, y, 30, 29, 0, 22), 1.9);
+  ([[-11, -9], [9, -12], [0, 3], [-12, 11], [13, 9]] as const).forEach(([a, b]) => S(ell(x + a, y + b, 4, 4, 0, 10), C.hairA));
+});
+// A yellow banana lying on its back, 130 wide.
+export const banana = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, L } = k, b = sm([[x - 64, y - 44], [x - 40, y - 12], [x, y], [x + 40, y - 12], [x + 64, y - 46], [x + 52, y - 50], [x + 28, y - 34], [x, y - 28], [x - 28, y - 34], [x - 54, y - 50]]);
+  S(b, C.mustard); L([...b, b[0]], 2); S(ell(x + 59, y - 49, 7, 6, 0, 10), C.hairA); S(ell(x - 60, y - 48, 6, 5, 0, 10), C.hairA);
+});
+// An open box of chocolate squares, 150 wide, teal.
+export const chocolateBox = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+  const { S, box } = k, f: P[] = [[x - 75, y - 40], [x + 75, y - 40], [x + 75, y], [x - 75, y]], lid: P[] = [[x - 75, y - 40], [x - 66, y - 92], [x + 66, y - 92], [x + 75, y - 40]];
+  S(lid, mix(C.teal, C.white, 0.3)); box(lid, 1.8); [-48, -16, 16, 48].forEach((d) => { const q = rect(x + d - 13, y - 58, 26, 20); S(q, C.hairA); box(q, 1.4); }); S(f, C.teal); box(f, 2); S(rect(x - 75, y - 26, 150, 9), C.mustard);
+});
+
 // ── RAIN ──
 
 // A big window in a white frame, with a sill. weather: "rain" (grey glass, falling streaks) or "sun" (blue sky, a sun). (x, y): its top left glass corner.

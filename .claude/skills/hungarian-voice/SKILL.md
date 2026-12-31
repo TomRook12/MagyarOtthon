@@ -198,3 +198,9 @@ Don't run `--words` over the whole folder on a fresh machine: without the manife
 To remake one word, use `cut_words.py`. It says the word after a lead-in, cuts it out, and checks it in context.
 `ejt` is the scene clip `bed/night.mp3`, and `p-bed-words-2` joins that clip to `maci`.
 For a pair that differs only in length (kor/kór, örül/őrül, vagy/vágy), also compare the vowel lengths.
+
+## Lines with a pause inside
+
+`cut_words.py` cuts a line with commas or stops of its own at the first pause, not the longest, or it would lose the start.
+`s2/s2-egy-ketto-csukd-be-a-szemed` never passed whole. It is "Egy, kettő," in `anna`, 120 ms of silence, then the
+clip `bath/eyes`. It was heard right after one spoken lead-in out of two. Use `--new`, so it is not remade.

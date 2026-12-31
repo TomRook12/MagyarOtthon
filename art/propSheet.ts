@@ -3,7 +3,7 @@
 import { COAT, film, mix, PAL as C, PYJAMAS, rect, TEE, W, H, type ChildMood, type Hand, type Kit, type ParentMood } from "./cast";
 import * as p from "./props";
 
-export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors"], (k: Kit, page) => {
+export const propSheet = film("Picture sheet", ["people", "hands", "furniture", "rooms", "things", "outdoors", "kitchen"], (k: Kit, page) => {
   k.S(rect(-20, -20, W + 40, H + 40), page === "outdoors" ? mix(C.leaf, C.white, 0.5) : C.board);
   // One cell: `draw` works in the picture's own coordinates; its point (ox, oy) lands at the cell's foot.
   const cell = (name: string, x: number, y: number, s: number, ox: number, oy: number, draw: () => void) => { k.place(x - ox * s, y - oy * s, s, draw); k.label(name, x, y + 26, 17); };
@@ -68,5 +68,10 @@ export const propSheet = film("Picture sheet", ["people", "hands", "furniture", 
     cell("swingSet", 210, 480, 0.62, p.PX, 890, () => p.swingSet(k, p.REST, true)); cell("swingSet HIGH", 610, 480, 0.62, p.PX, 890, () => p.swingSet(k, p.HIGH, true));
     cell("tree", 930, 480, 1, 0, 300, () => p.tree(k, 0, 0, 100, 120, 300));
     cell("gate", 150, 880, 1, 560, 742, () => p.gate(k)); cell("bench", 420, 880, 1, 925, 906, () => p.bench(k)); cell("ball", 640, 880, 1, 0, 74, () => p.ball(k, 0, 0, 66)); cell("lamp", 880, 880, 1, 900, 744, () => p.lamp(k, 900));
+  }
+  if (page === "kitchen") {
+    cell("plate", 160, 260, 1, 0, 0, () => p.plate(k, 0, 0)); cell("cheese", 420, 260, 1, 0, 0, () => p.cheese(k, 0, 0)); cell("loaf", 680, 260, 1, 0, 0, () => p.loaf(k, 0, 0)); cell("apple", 920, 260, 1, 0, 0, () => p.apple(k, 0, 0));
+    cell("biscuit", 160, 480, 1, 0, 30, () => p.biscuit(k, 0, 0)); cell("banana", 420, 480, 1, 0, 0, () => p.banana(k, 0, 0)); cell("chocolateBox", 720, 480, 1, 0, 0, () => p.chocolateBox(k, 0, 0));
+    cell("mixingBowl", 160, 740, 0.9, 0, 0, () => p.mixingBowl(k, 0, 0)); cell("flourBag", 420, 740, 0.8, 0, 0, () => p.flourBag(k, 0, 0)); cell("egg", 620, 740, 1, 0, 0, () => p.egg(k, 0, 0)); cell("cake", 860, 740, 0.9, 0, 0, () => p.cake(k, 0, 0));
   }
 });

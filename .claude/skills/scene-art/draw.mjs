@@ -81,7 +81,7 @@ for (const j of jobs) {
   const r = await page.evaluate(async ({ shots, sheet }) => {
     const load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; }, W = 1080, H = 1000;
     const board = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })]; };
-    if (sheet) { const [c, x] = board(W * 3, H * 2); for (const [i, s] of shots.entries()) x.drawImage(await load(s.now), (i % 3) * W, Math.floor(i / 3) * H); return { webp: [c.toDataURL("image/webp", 0.8)] }; }
+    if (sheet) { const [c, x] = board(W * 3, H * Math.ceil(shots.length / 3)); for (const [i, s] of shots.entries()) x.drawImage(await load(s.now), (i % 3) * W, Math.floor(i / 3) * H); return { webp: [c.toDataURL("image/webp", 0.8)] }; }
     const [cmp, cx] = board(shots.length * W / 2, H), webp = [], diff = [];
     for (const [i, s] of shots.entries()) {
       const now = await load(s.now), [c, x] = board(W, H); x.drawImage(now, 0, 0); webp.push(c.toDataURL("image/webp", 0.8)); cx.drawImage(now, i * W / 2, H / 2, W / 2, H / 2);
