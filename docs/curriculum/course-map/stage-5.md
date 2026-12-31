@@ -16,7 +16,7 @@ Can: make a deal and keep to it
 
 ## 5.2 i-would | I would, you would | wishes
 Can: say what I'd like and imagine something
-- w wishes | Wishes | kíván=wish; kívánság=a wish; álom=dream; álmodik=dream; remél=hope; világ=world; élet=life
+- w wishes | Wishes | kíván=wish; kívánság=a wish; álom=a dream; álmodik=dream; remél=hope; világ=world; élet=life
 - p i-would-like | I would, I'd like | Szeretnék aludni.=I'd like to sleep.
 - extra: kedv=mood, feeling like (doing)
 - w pretend | Let's pretend | király=king; királylány=princess; sárkány=dragon; varázsló=wizard; kincs=treasure; űrhajó=spaceship; szörny=monster
@@ -29,11 +29,12 @@ Can: say what I'd like and imagine something
 
 ## 5.3 i-know-that | I know that… | talking
 Can: say what I know, think and hope
-- w thinking | Thinking | gondol=think; hisz=believe; ért=understand; emlékszik=remember; jut eszébe=come to mind; ötlet=idea; észrevesz=notice
+- w thinking | Thinking | gondol=think; hisz=believe; emlékszik=remember; eszébe jut=come to mind; ötlet=idea; észrevesz=notice; érdekes=interesting
 - p that-clause | I think that… | Azt hiszem, hogy alszik.=I think he's asleep.
 - w questions | Questions | kérdés=question; válasz=answer (noun); ok=reason, cause; kíváncsi=curious; magyaráz=explain; jelent=mean; szó=word
 - p i-dont-know-why | I don't know why | Nem tudom, miért sír.=I don't know why she's crying.
 - extra: beszélget=chat
+- p about-it | About it | Miről beszélgettek?=What are you all talking about?
 - w true-false | True or not | igaz=true; hazudik=lie; titok=secret; elárul=give away, betray; komoly=serious; vicc=joke; becsületes=honest
 - w how-sure | How sure? | lehet=may be, possible; valószínűleg=probably; biztosan=surely, certainly; szerencse=luck; véletlenül=by accident; szándékosan=on purpose; kiderül=turn out
 - p maybe-that | It may be that | Lehet, hogy elfelejtette.=He may have forgotten.
@@ -44,6 +45,8 @@ Can: say what I know, think and hope
 Can: ask someone to do something, or pass on a request
 - w asking-someone | Asking someone | megkér=ask (a favour); szól=speak, mention; figyelmeztet=warn; javasol=suggest; tanács=advice; szívesség=favour; elintéz=sort out
 - p want-you-to | I want you to | Azt akarom, hogy aludj.=I want you to go to sleep.
+- extra: fontos=important
+- p politely-telling | Politely telling | Üljön le!=Do sit down! (polite)
 - w homekeeping | Keeping house | söpör=sweep; vasal=iron; mosás=the washing; kitereget=hang out washing; beágyaz=make the bed; hűtő=fridge; kivisz=take out
 - w careful | Careful! | óvatos=careful; veszélyes=dangerous; éles=sharp; csúszik=slip; megéget=burn; áram=electricity; tűz=fire
 - p so-that | So that | Vigyázz, hogy ne ess el!=Mind you don't fall!
@@ -64,7 +67,7 @@ Can: say which person or thing I mean
 - extra: ami=which, the one that
 - w personality | What they're like | kedves=kind; okos=clever; bátor=brave; félénk=shy; vidám=cheerful; lusta=lazy; szorgalmas=hard-working
 - p where-that | The place where | Ott lakik, ahol a park van.=She lives where the park is.
-- extra: lakik=live (somewhere); ahol=where, the place where; valahol=somewhere
+- extra: ahol=where, the place where; valahol=somewhere
 - chat: Who's that over there?
 - story: The lady in the red hat
 
@@ -115,7 +118,7 @@ Can: invite, congratulate and thank someone properly
 - p for-the-purpose | For, to be used for | Mire kell ez?=What's this needed for?
 - w easter | Easter and other days | húsvét=Easter; locsolás=Easter sprinkling; fest=paint; szilveszter=New Year's Eve; tűzijáték=fireworks; farsang=carnival; jelmez=costume
 - w good-wishes | Good wishes | gratulál=congratulate; egészség=health; béke=peace; öröm=joy; örül=be glad; élvez=enjoy; meglepetés=surprise
-- p glad-of | Glad of it | Örülök a meglepetésnek.=I'm glad of the surprise.
+- p glad-of | Glad of it | Örülök a meglepetésnek.=I'm pleased about the surprise.
 - chat: Planning a party with a five-year-old
 - story: The candle that wouldn't go out
 

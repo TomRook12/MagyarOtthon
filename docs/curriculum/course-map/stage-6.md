@@ -9,7 +9,7 @@ Can: say what was going on when something happened
 - w moments | Moments | pillanat=moment; hirtelen=suddenly; közben=meanwhile; egyszerre=at the same time, all at once; azonnal=at once; épp=just (then); végül=in the end
 - p before-after-clause | Before and after | Miután megvacsoráztunk, mesét olvastam.=After we'd had supper, I read a story.
 - extra: miután=after (joining); mielőtt=before (joining)
-- w interruptions | Interruptions | csöng=ring; kopog=knock; félbeszakít=interrupt; zavar=disturb; történik=happen; véget ér=come to an end; folyamat=process
+- w interruptions | Interruptions | csönget=ring; kopog=knock; félbeszakít=interrupt; zavar=disturb; történik=happen; véget ér=come to an end; folyamat=process
 - w order-of-events | In what order | kezd=begin (something); kezdődik=begin; következő=next; első=first; utolsó=last; második=second; harmadik=third
 - p while-both | While | Amíg főztem, ő takarított.=While I was cooking, he was cleaning.
 - chat: So what happened then?
@@ -21,7 +21,7 @@ Can: pass on what someone said, asked or wanted
 - p said-that | He said that | Azt mondta, hogy fáj a hasa.=He said his tummy hurts.
 - w rumours | Who says so? | állítólag=supposedly; szerint=according to; pletyka=gossip; elterjed=spread; részlet=detail; pontosan=exactly; félreért=misunderstand
 - p asked-whether | He asked whether | Megkérdezte, hogy jössz-e.=She asked whether you're coming.
-- w messages | Messages | üzen=send word; e-mail=email; cím=address, title; válaszol#2=reply (in writing); csatol=attach; töröl=delete, wipe; névjegy=contact
+- w messages | Messages | üzen=send word; e-mail=email; cím=address, title; válaszol#2=reply; csatol=attach; töröl=delete, wipe; névjegy=contact
 - w quarrel | A quarrel | veszekszik=quarrel; csúfol=tease, call names; megüt=hit; bánt=hurt, bother; kibékül=make up; igazság=truth, fairness; igazságos=fair
 - p told-to | She told me to | Azt kérte, hogy várjunk.=She asked us to wait.
 - chat: She said, he said
@@ -31,20 +31,20 @@ Can: pass on what someone said, asked or wanted
 Can: put the weight on the word that matters
 - w emphasis | Making the point | éppen=precisely, just; pont=exactly, dot; legalábbis=at any rate; főleg=mainly; különösen=especially; egyáltalán=at all; igazán=really, truly
 - p focus | Who was it? | Nem én törtem el, hanem a cica.=It wasn't me who broke it, it was the cat.
-- extra: hanem=but (rather)
-- w broken-lost | Broken, lost, found | eltör=break; elveszít=lose (a thing); eltűnik=disappear; megkeres=look for and find; ellop=steal; bizonyít=prove; nyom=trace, press
+- extra: hanem=but (rather); eltör=break
+- w broken-lost | Broken, lost, found | elveszít=lose (a thing); eltűnik=disappear; megkeres=look for and find; ellop=steal; bizonyít=prove; nyom=trace, press
 - w detective | Detective work | nyomozó=detective; gyanús=suspicious; bizonyíték=evidence; tanú=witness; megold=solve; rejtély=mystery; tolvaj=thief
 - p split-prefix | The bit that moves | Nem ettem meg, csak megkóstoltam.=I didn't eat it up, I only tasted it.
 - w certainty | Clearing it up | egyértelmű=clear, unambiguous; nyilván=obviously; látszik=be visible, seem; úgy tűnik=it seems; rájön=realise, work out; tisztáz=clear up; kétség=doubt
 - p not-even | Not even, even | Még a kutya sem ette meg.=Not even the dog ate it.
 - chat: Who ate the cake?
-- story: The case of the missing slice
+- story: The case of the missing cake
 
 ## 6.4 planning-a-trip | Planning a trip | travel
 Can: plan a journey with someone and change the plan
 - w holiday-plans | Holiday plans | nyaralás=summer holiday; utazik=travel; utazás=journey; terv=plan; tervez=plan (to do); szállás=accommodation; strand=beach, lido
-- p in-a-month | In a week, a week ago | Két hét múlva indulunk.=We're leaving in two weeks.
-- extra: múlva=in (a week's) time; ezelőtt=ago
+- p in-a-month | In a week, a week ago | Két hét#2 múlva indulunk.=We're leaving in two weeks.
+- extra: hét#2=week; múlva=in (a week's) time; ezelőtt=ago
 - w packing | Packing | bőrönd=suitcase; becsomagol=pack; útlevél=passport; fürdőruha=swimsuit; naptej=sun cream; töltő=charger; fogkrém=toothpaste
 - w landscape | Out in the country | hegy=mountain; tó=lake; folyó=river; tenger=sea; erdő=forest; sziget=island; táj=landscape
 - p by-the-time | By the time | Mire odaérünk, sötét lesz.=By the time we get there, it'll be dark.
@@ -64,10 +64,10 @@ Can: tell a tale from beginning to end
 - w tale-places | Where tales happen | palota=palace; vár#2=castle; barlang=cave; kunyhó=hut; ösvény=path; kút=well; kapu=gate
 - w tale-actions | What they do there | harcol=fight; legyőz=defeat; megment=rescue; megszökik=escape; elvarázsol=put a spell on; átváltozik=turn into; üldöz=chase
 - p turned-into | Turn into, become | Békává változott.=He turned into a frog.
-- extra: béka=frog
+- extra: béka=frog; változik=turn, change; brekeke=ribbit
 - w tale-animals | Tale animals | farkas=wolf; róka=fox; medve=bear; oroszlán=lion; kígyó=snake; szamár=donkey; disznó=pig
 - p having-done | Having done it | Sírva szaladt haza.=He ran home crying.
-- extra: szalad=run (along)
+- extra: szalad=run, dash
 - chat: Tell me a story. No, a different one
 - story: The poor man and the talking frog
 
@@ -81,7 +81,7 @@ Can: say how something made me feel, and why
 - w body-and-mood | It shows | elpirul=blush; remeg=tremble; sóhajt=sigh; könny=tear; szív=heart; dobog=beat, thump; gyomor=stomach
 - w describing-mood | Shades of mood | meglepett=surprised; zavarban van=be embarrassed; megkönnyebbül=be relieved; kimerült=exhausted; elégedett=satisfied; feszült=tense; kíváncsiság=curiosity
 - p as-if | As if | Úgy nézett rám, mintha nem értené.=She looked at me as if she didn't understand.
-- extra: mintha=as if
+- extra: mintha=as if; rám=at me, onto me
 - chat: Are you all right? You've gone quiet
 - story: The loudest heart in the school play
 
@@ -109,7 +109,7 @@ Can: talk about my childhood and ask about someone else's
 - w village-life | In the village | tyúk=hen; kakas=cockerel; udvar=yard; mező=field; patak=stream; traktor=tractor; aratás=harvest
 - p had-to-back-then | I had to | Korán kellett kelnem.=I had to get up early.
 - extra: korán=early
-- w growing-up | Growing up | nemzedék=generation; hagyomány=tradition; örököl=inherit; változik=change; megváltoztat=change (something); fejlődik=develop; emlékeztet=remind
+- w growing-up | Growing up | nemzedék=generation; hagyomány=tradition; örököl=inherit; megváltoztat=change (something); fejlődik=develop; emlékeztet=remind
 - p nickname-diminutive | Little words | Kicsikém, gyere ide!=Come here, my little one!
 - chat: What were you like when you were small?
 - story: Grandma's one bad day
@@ -135,12 +135,12 @@ Can: explain how something is done, step by step
 - p how-to | This is how you do it | Így kell megcsinálni.=This is how you do it.
 - extra: így=like this; úgy=like that, so; valahogy=somehow
 - w recipe | A recipe | hozzávaló=ingredient; hámoz=peel; reszel=grate; gyúr=knead; sütő=oven; serpenyő=frying pan; fűszer=spice
-- p need-not | Don't have to, mustn't | Nem kell sietni, de nem szabad késni.=There's no need to hurry, but you mustn't be late.
+- p need-not | Don't have to, mustn't | Nem kell sietni, de nem szabad elkésni.=There's no need to hurry, but you mustn't be late.
 - extra: késik=be late
 - w craft | By hand | varr=sew; köt=knit, tie; fonal=yarn; tű=needle; anyag=material, fabric; minta=pattern, sample; hajtogat=fold
 - w tech-help | When it won't work | jelszó=password; letölt=download; frissít=update; gép=machine; működik=work, function; akkumulátor=battery; újraindít=restart
 - p by-doing | By doing it | Gyakorlással megtanulod.=You'll learn it by practising.
-- extra: gyakorlás=practice
+- extra: gyakorlás=practice; egyszerű=simple
 - chat: Grandma's recipe, with no quantities
 - story: The scarf that never ended
 

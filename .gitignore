@@ -4,3 +4,6 @@ dist/
 .env.local
 .claude/skills/hungarian-voice/manifest*.json
 __pycache__/
+
+# Half-made clips, while cut_words.py is working
+public/audio/**/.try-*.mp3

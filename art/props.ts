@@ -661,11 +661,11 @@ export const dog = (k: Kit, x: number, y: number, s = 1, d: 1 | -1 = 1) => {
 };
 
 // A small house with a red roof, a teal door and one window, for outside a bus window. (x, y): the middle of its base.
-export const house = (k: Kit, x: number, y: number, s = 1) => at(k, x, y, x, y, s, () => {
+export const house = (k: Kit, x: number, y: number, s = 1, lit = false) => at(k, x, y, x, y, s, () => {
   const { S, L, box } = k, WALL = mix(C.pink, C.white, 0.2);
   S(rect(x - 70, y - 150, 140, 150), WALL); box([[x - 70, y - 150], [x + 70, y - 150], [x + 70, y], [x - 70, y]], 1.8, false);
   S(sm([[x - 86, y - 146], [x, y - 228], [x + 86, y - 146]], false), C.tomato); L([[x - 86, y - 146], [x, y - 228], [x + 86, y - 146]], 1.8);
-  S(rect(x - 16, y - 80, 32, 80), C.teal); S(rect(x + 24, y - 120, 34, 34), C.tile); box([[x + 24, y - 120], [x + 58, y - 120], [x + 58, y - 86], [x + 24, y - 86]], 1.4);
+  S(rect(x - 16, y - 80, 32, 80), C.teal); S(rect(x + 24, y - 120, 34, 34), lit ? C.moon : C.tile); box([[x + 24, y - 120], [x + 58, y - 120], [x + 58, y - 86], [x + 24, y - 86]], 1.4);
 });
 
 // ── BAKING ──
@@ -791,7 +791,438 @@ export const umbrella = (k: Kit, cx: number, cy: number, rx: number, col: string
   S(limb([[cx, cy], handle], [5, 5]), C.dark); L([[cx - 5, cy], [handle[0] - 5, handle[1]]], 1.2);
 };
 
+// ── THE MARKET ──
+
+const CRATE = C.floorD, STALL = mix(C.hairA, C.floorD, 0.45);
+const round = (k: Kit, x: number, y: number, r: number, c: string) => { k.S(ell(x, y, r, r * 0.95), c); k.Q(ell(x, y, r, r * 0.95, 0, 20).slice(9, 20), 1.6); };
+export const GRAPE = mix(C.jumper, C.red, 0.45);
+// The stall's roof posts and striped awning. (x, y): the awning's top left. w: its width. Draw the posts before the seller, the awning after.
+export const stallPosts = (k: Kit, x: number, y: number, w: number, foot: number) => [x + 22, x + w - 38].forEach((q) => k.S(rect(q, y + 60, 16, foot - y - 60), C.hairA));
+export const awning = (k: Kit, x: number, y: number, w: number) => {
+  const n = 8, s = w / n;
+  for (let i = 0; i < n; i++) { const c = i % 2 ? C.white : C.tomato, q = ell(x + (i + 0.5) * s, y + 90, s / 2, 26, 0, 20); k.S(rect(x + i * s, y, s, 90), c); k.S(q, c); k.Q(q.slice(0, 11), 1.6); }
+  k.L([[x, y], [x + w, y]], 2.4);
+};
+// The counter, wooden boards down to the ground. (x, top): its top left.
+export const stallFront = (k: Kit, x: number, top: number, w: number, foot = 890) => {
+  k.S(rect(x, top, w, foot - top), STALL); k.box([[x, top], [x + w, top], [x + w, foot], [x, foot]], 2);
+  [0.25, 0.5, 0.75].forEach((t) => k.L([[x + 4, top + (foot - top) * t], [x + w - 4, top + (foot - top) * t]], 1.4));
+};
+// A crate of fruit. (x, y): the middle of its foot is x + w / 2. r: the size of one fruit; small for grapes.
+export const crate = (k: Kit, x: number, y: number, w: number, fruit: string, r = 19) => {
+  for (let j = 0; j < 2; j++) for (let i = 0; i * r * 1.8 < w - r * (2.2 + j * 1.8); i++) round(k, x + r * (1.3 + j * 0.9) + i * r * 1.8, y - 58 - j * r * 1.1, r, fruit);
+  k.S(rect(x, y - 54, w, 54), CRATE); k.box([[x, y - 54], [x + w, y - 54], [x + w, y], [x, y]], 1.8); k.L([[x + 4, y - 27], [x + w - 4, y - 27]], 1.4);
+};
+// Kitchen scales. (x, y): the middle of the foot; the pan is 88 above it. full: apples in the pan, and the needle turned.
+export const scales = (k: Kit, x: number, y: number, full = false) => {
+  k.S([[x - 34, y - 78], [x + 34, y - 78], [x + 46, y], [x - 46, y]], C.teal); k.S(ell(x, y - 40, 25, 25), C.white); k.Q(ell(x, y - 40, 25, 25, 0, 24), 1.6, 0.3, 2);
+  k.L(full ? [[x, y - 40], [x + 10, y - 24]] : [[x, y - 40], [x, y - 58]], 2.4);
+  if (full) [[-34, 106], [0, 108], [34, 106], [-17, 134], [17, 134]].forEach(([d, h]) => round(k, x + d, y - h, 18, C.tomato));
+  k.S(ell(x, y - 88, 62, 11), C.grey); k.Q(ell(x, y - 88, 62, 11, 0, 24), 1.6);
+};
+// A shopping basket. (x, y): the middle of its foot; the top of the handle is 134 above it. full: grapes, carrots and chocolate in it.
+export const basket = (k: Kit, x: number, y: number, full = false) => {
+  k.L(sm([[x - 52, y - 66], [x - 40, y - 134], [x + 40, y - 134], [x + 52, y - 66]], false), 6, C.hairA);
+  if (full) {
+    carrot(k, [x + 24, y - 56], [x + 40, y - 104]); carrot(k, [x + 4, y - 56], [x + 12, y - 112]);
+    k.S([[x - 14, y - 60], [x - 20, y - 100], [x + 2, y - 104], [x + 8, y - 60]], C.hairA); k.S([[x - 14, y - 60], [x - 18, y - 84], [x + 5, y - 87], [x + 8, y - 60]], C.tomato);
+    [[-46, 72], [-30, 72], [-38, 84], [-24, 86], [-31, 97]].forEach(([d, h]) => round(k, x + d, y - h, 10, GRAPE));
+  }
+  const b: P[] = [[x - 62, y - 68], [x + 62, y - 68], [x + 48, y], [x - 48, y]]; k.S(b, CRATE); k.box(b, 1.8); [22, 44].forEach((d) => k.L([[x - 62 + d * 0.2, y - 68 + d], [x + 62 - d * 0.2, y - 68 + d]], 1.3));
+};
+// A carrot from its tip to its top, with leaves.
+export const carrot = (k: Kit, tip: P, top: P) => {
+  const [dx, dy] = [top[0] - tip[0], top[1] - tip[1]]; [-0.16, 0.02, 0.2].forEach((a) => k.L([top, [top[0] + dx * 0.4 - dy * a, top[1] + dy * 0.4 + dx * a]], 4, C.leaf));
+  const s = limb([tip, [(tip[0] + top[0]) / 2, (tip[1] + top[1]) / 2], top], [3, 8, 11]); k.S(s, mix(C.tomato, C.mustard, 0.5)); k.Q(s, 1.3);
+};
+// Coins on the counter or in a palm. (x, y): the middle of the lowest.
+export const coins = (k: Kit, x: number, y: number) => ([[-14, 0], [12, 2], [0, -8]] as const).forEach(([a, b]) => { k.S(ell(x + a, y + b, 14, 8), C.mustard); k.Q(ell(x + a, y + b, 14, 8, 0, 18), 1.4); });
+// A shopping list: ticks and lines, never words. (x, y): its top left, 74 by 104 at s = 1.
+export const shoppingList = (k: Kit, x: number, y: number, s = 1) => k.place(x, y, s, () => { k.S(rect(0, 0, 74, 104), C.white); [22, 44, 66, 88].forEach((v, i) => { k.S(ell(14, v, 5, 5), [C.tomato, C.mustard, C.teal, C.leaf][i]); k.L([[26, v], [i % 2 ? 54 : 62, v]], 2, C.jumper); }); k.box([[0, 0], [74, 0], [74, 104], [0, 104]], 1.6); });
+
+// ── THE DOCTOR'S ROOM ──
+
+// The couch: a padded bench on four legs. (x, y): the top left of the cushion. The feet are 200 below it.
+export const couch = (k: Kit, x: number, y: number, w: number) => {
+  [x + 26, x + w - 46].forEach((q) => { k.S(rect(q, y + 40, 20, 160), C.trouser); k.box([[q, y + 40], [q + 20, y + 40], [q + 20, y + 200], [q, y + 200]], 1.5); });
+  k.S(rect(x, y, w, 48), C.teal); k.S(rect(x, y - 6, w, 16), C.white); k.box([[x, y - 6], [x + w, y - 6], [x + w, y + 48], [x, y + 48]], 2);
+};
+// The eye chart, dots and never letters. (x, y): its top left, 130 by 190.
+export const eyeChart = (k: Kit, x: number, y: number) => {
+  k.S(rect(x, y, 130, 190), C.white); k.box([[x, y], [x + 130, y], [x + 130, y + 190], [x, y + 190]], 1.8);
+  [[1, 17], [2, 13], [3, 10], [4, 7]].forEach(([n, r], j) => { for (let i = 0; i < n; i++) k.S(ell(x + 65 + (i - (n - 1) / 2) * 30, y + 32 + j * 42, r, r), j === 1 ? C.tomato : C.teal); });
+};
+// A plaster. (x, y): its middle. a: degrees.
+export const plaster = (k: Kit, x: number, y: number, a = 0, s = 1) => {
+  const c = Math.cos((a * Math.PI) / 180), d = Math.sin((a * Math.PI) / 180), q = ([[-25, -9], [25, -9], [25, 9], [-25, 9]] as P[]).map(([u, v]): P => [x + (u * c - v * d) * s, y + (u * d + v * c) * s]);
+  k.S(q, C.pink); k.S(ell(x, y, 8 * s, 7 * s), mix(C.pink, C.white, 0.6)); k.box(q, 1.5);
+};
+// The doctor's stethoscope, round the neck. (x, y): the doctor's face. to: where its round end is; leave it out to let it hang.
+export const stethoscope = (k: Kit, x: number, y: number, to?: P) => {
+  const mid: P = [x - 14, y + 218], end: P = to ?? [x - 26, y + 270];
+  k.L(sm([[x - 36, y + 104], [x - 40, y + 170], mid, [x + 20, y + 208], [x + 50, y + 160], [x + 48, y + 104]], false), 5, C.dark);
+  k.L(sm(to ? [mid, [(mid[0] + end[0]) / 2, Math.max(mid[1], end[1]) + 46], end] : [mid, [x - 20, y + 250], end], false), 4.5, C.dark);
+  k.S(ell(end[0], end[1], 13, 13), C.grey); k.Q(ell(end[0], end[1], 13, 13, 0, 18), 1.6);
+};
+
+// ── A VIDEO CALL ──
+
+// A big screen on a table. (x, y): the top left of the picture in it, w by h; the frame is 20 wider all round. view draws what is on it, cut to fit.
+export const screen = (k: Kit, x: number, y: number, w: number, h: number, view: () => void) => {
+  k.S(rect(x - 20, y - 20, w + 40, h + 40), C.dark); k.S(rect(x, y, w, h), mix(C.tile, C.white, 0.35)); k.clip(rect(x, y, w, h), view);
+  k.box([[x - 20, y - 20], [x + w + 20, y - 20], [x + w + 20, y + h + 20], [x - 20, y + h + 20]], 2);
+};
+
+// ── A BIRTHDAY ──
+
+// A balloon. (x, y): its middle. to: where the string ends.
+export const balloon = (k: Kit, x: number, y: number, c: string, to: P) => {
+  k.L(sm([[x, y + 56], [x + 12, y + 120], to], false), 1.6); k.S(ell(x, y, 42, 52), c); k.S([[x - 8, y + 60], [x + 8, y + 60], [x, y + 48]], c);
+  k.S(ell(x - 14, y - 18, 8, 13, 0.3), mix(c, C.white, 0.55)); k.Q(ell(x, y, 42, 52, 0, 26).slice(12, 26), 1.7);
+};
+// A paper hat. (x, y): the middle of its rim.
+export const partyHat = (k: Kit, x: number, y: number, c: string) => {
+  k.S([[x - 40, y], [x + 40, y - 2], [x + 4, y - 92]], c); k.S([[x - 28, y - 26], [x + 29, y - 28], [x + 22, y - 44], [x - 20, y - 42]], C.white); k.S(ell(x + 4, y - 94, 12, 12), C.mustard); k.box([[x - 40, y], [x + 40, y - 2], [x + 4, y - 92]], 1.7);
+};
+// One big candle. (x, y): its foot; the flame is 84 above, in its own pale glow. flame: burning, blown sideways, sparkling, or out with a line of smoke.
+export const candle = (k: Kit, x: number, y: number, c: string, flame: "lit" | "blown" | "sparks" | "out" = "lit") => {
+  k.S(rect(x - 8, y - 60, 16, 60), c); [14, 34].forEach((d) => k.L([[x - 8, y - d], [x + 8, y - d - 10]], 2.4, C.white)); k.box([[x - 8, y - 60], [x + 8, y - 60], [x + 8, y], [x - 8, y]], 1.4); k.L([[x, y - 60], [x, y - 68]], 2);
+  if (flame === "out") return void k.L(sm([[x, y - 72], [x + 9, y - 88], [x - 5, y - 106], [x + 7, y - 126]], false), 2.2, C.grey);
+  const dx = flame === "blown" ? 30 : 0, f = sm([[x - 11, y - 76], [x + dx, y - 114 + dx * 0.8], [x + 11 + dx * 0.3, y - 76], [x, y - 66]]);
+  k.S(ell(x + dx * 0.4, y - 86, 34, 36), mix(C.white, C.mustard, 0.12)); k.S(f, C.tomato); k.S(ell(x + dx * 0.2, y - 77, 5, 8), C.mustard); k.box(f, 1.3);
+  if (flame === "sparks") [-150, -115, -90, -65, -30].forEach((a) => { const u = Math.cos((a * Math.PI) / 180), v = Math.sin((a * Math.PI) / 180); k.L([[x + u * 42, y - 86 + v * 42], [x + u * 64, y - 86 + v * 64]], 4, C.tomato); });
+};
+// A wrapped present. (x, y): the middle of its foot. w: its width; it is 0.7 as tall, with the bow above.
+export const present = (k: Kit, x: number, y: number, w: number, c: string) => {
+  const h = w * 0.7; k.S(rect(x - w / 2, y - h, w, h), c); k.S(rect(x - 9, y - h, 18, h), C.mustard); k.box([[x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y], [x - w / 2, y]], 1.8);
+  [-1, 1].forEach((s) => { const q = ell(x + s * 19, y - h - 11, 19, 11, s * -0.35, 18); k.S(q, C.mustard); k.Q(q, 1.5); });
+};
+
+// ── THE RESTAURANT ──
+
+// A checked cloth over a table's edge. (x, y): the top left of the table top. w: the table's width.
+export const tableCloth = (k: Kit, x: number, y: number, w: number) => {
+  const q: P[] = [[x - 4, y - 2], [x + w + 4, y - 2], [x + w + 10, y + 76], [x - 10, y + 76]]; k.S(q, C.white); for (let i = 0; 6 + i * 58 + 22 < w; i++) k.S(rect(x + 6 + i * 58, y, 22, 74), C.tomato); k.box(q, 1.8);
+};
+// A plate seen from the side. (x, y): the middle of its foot. food: the colour of what is on it, null for empty.
+export const dinnerPlate = (k: Kit, x: number, y: number, food: string | null = C.tomato) => {
+  if (food) { k.S(ell(x, y - 22, 44, 22), food); k.S(ell(x + 22, y - 24, 20, 14), C.leaf); }
+  k.S([[x - 72, y - 16], [x + 72, y - 16], [x + 36, y], [x - 36, y]], C.white); k.L([[x - 72, y - 16], [x - 36, y], [x + 36, y], [x + 72, y - 16]], 1.8); k.L([[x - 72, y - 16], [x + 72, y - 16]], 1.4);
+};
+// Steam above something hot. (x, y): where it rises from.
+export const steam = (k: Kit, x: number, y: number) => [-22, 0, 22].forEach((d) => k.L(sm([[x + d, y], [x + d + 9, y - 16], [x + d - 7, y - 34], [x + d + 5, y - 52]], false), 3, C.grey));
+// A tumbler. (x, y): the middle of its foot. spilt: on its side, with the water out of it to the left.
+export const tumbler = (k: Kit, x: number, y: number, spilt = false) => {
+  const water = mix(C.tile, C.white, 0.15), glass = mix(C.tile, C.white, 0.7);
+  if (spilt) { k.S(ell(x - 74, y - 3, 78, 9), water); k.Q(ell(x - 74, y - 3, 78, 9, 0, 24), 1.4); const g: P[] = [[x - 8, y - 42], [x + 54, y - 36], [x + 54, y - 6], [x - 8, y]]; k.S(g, glass); return k.box(g, 1.7); }
+  const g: P[] = [[x - 21, y - 62], [x + 21, y - 62], [x + 15, y], [x - 15, y]]; k.S(g, glass); k.S([[x - 19, y - 42], [x + 19, y - 42], [x + 15, y], [x - 15, y]], water); k.box(g, 1.7);
+};
+// The waiter's order pad, lines and never words. (x, y): its middle.
+export const pad = (k: Kit, x: number, y: number) => {
+  k.S(rect(x - 30, y - 42, 60, 80), C.white); k.S(rect(x - 30, y - 42, 60, 12), C.tomato); [-14, 2, 18].forEach((d) => k.L([[x - 20, y + d], [x + 18, y + d]], 1.2)); k.box([[x - 30, y - 42], [x + 30, y - 42], [x + 30, y + 38], [x - 30, y + 38]], 1.5);
+};
+
+// ── THE HOLIDAY ──
+
+// A suitcase in two parts, so that things can go in it. (x, y): the bottom left. w: its width. Draw suitcaseBack, the things, then suitcaseFront.
+export const suitcaseBack = (k: Kit, x: number, y: number, w: number) => {
+  const lid: P[] = [[x - 14, y - 196], [x + w + 14, y - 196], [x + w, y - 74], [x, y - 74]];
+  k.S(lid, mix(C.tomato, C.dark, 0.18)); k.S([[x + 6, y - 180], [x + w - 6, y - 180], [x + w - 14, y - 74], [x + 14, y - 74]], C.shade); k.box(lid, 1.8);
+};
+export const suitcaseFront = (k: Kit, x: number, y: number, w: number) => {
+  k.S(rect(x, y - 78, w, 78), C.tomato); k.box([[x, y - 78], [x + w, y - 78], [x + w, y], [x, y]], 2); [0.2, 0.8].forEach((t) => k.S(rect(x + w * t - 13, y - 78, 26, 78), C.hairA)); k.S(rect(x + w / 2 - 26, y - 48, 52, 14), C.mustard);
+};
+// The lid down on too much: it slopes, and clothes stick out of the gap. Goes on top of suitcaseFront.
+export const suitcaseLid = (k: Kit, x: number, y: number, w: number) => {
+  k.S(sm([[x + w * 0.3, y - 70], [x + w * 0.42, y - 100], [x + w * 0.9, y - 122], [x + w - 6, y - 70]]), C.shade); k.S(sm([[x + w * 0.62, y - 100], [x + w * 0.74, y - 98], [x + w * 0.76, y - 34], [x + w * 0.64, y - 28]]), C.tile); k.L(sm([[x + w * 0.62, y - 96], [x + w * 0.64, y - 28], [x + w * 0.76, y - 34], [x + w * 0.74, y - 96]], false), 1.6);
+  const lid: P[] = [[x - 4, y - 104], [x + w + 4, y - 158], [x + w + 4, y - 122], [x - 4, y - 78]]; k.S(lid, mix(C.tomato, C.dark, 0.18)); k.box(lid, 2);
+};
+
+// ── THE TALE ──
+
+// The castle far off. (x, y): the middle of its foot, 270 wide and 340 high.
+export const castle = (k: Kit, x: number, y: number, s = 1) => at(k, 0, 0, x, y, s, () => {
+  ([[-125, -210, 70, 210], [-35, -260, 80, 260], [63, -200, 62, 200]] as const).forEach(([a, b, w, h]) => { k.S(rect(a, b, w, h), C.white); const roof: P[] = [[a - 10, b], [a + w + 10, b], [a + w / 2, b - 84]]; k.S(roof, C.tomato); k.box([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], 1.6); k.box(roof, 1.6); k.S(rect(a + w / 2 - 9, b + 40, 18, 34), C.teal); });
+});
+// The village well, with its roof. (x, y): the middle of its foot. The rim is 170 above, 300 wide.
+export const well = (k: Kit, x: number, y: number, s = 1) => at(k, 0, 0, x, y, s, () => {
+  const stone = mix(C.grey, C.white, 0.35), wood = C.hairA;
+  [-122, 106].forEach((a) => { k.S(rect(a, -430, 16, 280), wood); k.box([[a, -430], [a + 16, -430], [a + 16, -150], [a, -150]], 1.4); });
+  const roof: P[] = [[-176, -410], [176, -410], [96, -510], [-96, -510]]; k.S(roof, C.tomato); k.box(roof, 2); [-60, 0, 60].forEach((a) => k.L([[a * 0.8, -506], [a * 1.4, -414]], 1.4));
+  k.S(rect(-140, -170, 280, 170), stone); k.S(rect(-152, -178, 304, 28), mix(stone, C.white, 0.35)); k.box([[-140, -150], [140, -150], [140, 0], [-140, 0]], 2); k.box([[-152, -178], [152, -178], [152, -150], [-152, -150]], 2);
+  [[-140, -100, 280], [-140, -50, 280]].forEach(([a, b, w]) => k.L([[a, b], [a + w, b]], 1.4)); ([[-70, -150], [20, -150], [96, -150], [-104, -100], [-20, -100], [66, -100], [-66, -50], [26, -50], [100, -50]] as const).forEach(([a, b]) => k.L([[a, b], [a, b + 50]], 1.4));
+});
+// The frog with a crown. (x, y): the middle of its foot, 190 wide. speaking: its mouth is open.
+export const frog = (k: Kit, x: number, y: number, speaking = false, s = 1) => at(k, 0, 0, x, y, s, () => {
+  const G = mix(C.leaf, C.mustard, 0.22);
+  [-1, 1].forEach((d) => { k.S(ell(d * 62, -26, 34, 28), G); k.S(ell(d * 62, -6, 34, 9), G); k.Q(ell(d * 62, -26, 34, 28, 0, 20).slice(d > 0 ? 14 : 8, d > 0 ? 20 : 14), 1.7); });
+  k.S(ell(0, -48, 62, 48), G); k.S(ell(0, -32, 40, 30), mix(G, C.white, 0.55));
+  [-1, 1].forEach((d) => { k.S(ell(d * 34, -96, 20, 20), G); k.S(ell(d * 34, -98, 12, 12), C.white); k.S(ell(d * 34 - 3, -97, 6, 7), C.dark); k.Q(ell(d * 34, -96, 20, 20, 0, 20).slice(9, 20), 1.6); });
+  k.S(ell(0, -76, 52, 24), G);
+  if (speaking) { k.S(ell(0, -70, 26, 14), C.red); k.Q(ell(0, -70, 26, 14, 0, 24), 1.6); } else k.L(sm([[-34, -74], [0, -60], [34, -74]], false), 2.6);
+  const c: P[] = [[-26, -104], [-30, -138], [-13, -122], [0, -146], [13, -122], [30, -138], [26, -104]]; k.S(c, C.mustard); k.box(c, 1.6);
+});
+
+// ── THE EVENING ──
+
+// A mug. (x, y): the middle of its foot, 52 high.
+export const mug = (k: Kit, x: number, y: number, c: string = C.tomato) => {
+  k.L(ell(x + 27, y - 26, 13, 15, 0, 18), 5, c); const q: P[] = [[x - 25, y - 52], [x + 25, y - 52], [x + 22, y], [x - 22, y]]; k.S(q, c); k.box(q, 1.6);
+};
+// A phone. (x, y): its middle, 78 high.
+export const phone = (k: Kit, x: number, y: number) => {
+  k.S(rect(x - 21, y - 40, 42, 78), C.dark); k.S(rect(x - 16, y - 33, 32, 62), C.moon); k.box([[x - 21, y - 40], [x + 21, y - 40], [x + 21, y + 38], [x - 21, y + 38]], 1.5);
+};
+// A stemmed glass. (x, y): the middle of its foot, 86 high.
+export const glass = (k: Kit, x: number, y: number, c: string = C.red) => {
+  k.S([[x - 17, y - 72], [x + 17, y - 72], [x + 12, y - 40], [x - 12, y - 40]], mix(c, C.white, 0.1)); k.L([[x - 18, y - 86], [x - 12, y - 40], [x, y - 32], [x + 12, y - 40], [x + 18, y - 86]], 1.7); k.L([[x, y - 32], [x, y]], 2); k.L([[x - 15, y], [x + 15, y]], 2.2);
+};
+// A chest of three drawers. (x, y): the top left. w: its width. foot: the floor. open: the top drawer is out, and things go in at y + 34.
+export const drawers = (k: Kit, x: number, y: number, w: number, foot = 890, open = false) => {
+  const h = foot - 20 - y, d = (h - 24) / 3; k.S(rect(x + 8, foot - 22, 18, 22), C.hairA); k.S(rect(x + w - 26, foot - 22, 18, 22), C.hairA);
+  k.S(rect(x, y, w, h), WOOD); k.S(rect(x - 10, y, w + 20, 16), TOP); k.box([[x, y + 16], [x + w, y + 16], [x + w, y + h], [x, y + h]], 2); k.box([[x - 10, y], [x + w + 10, y], [x + w + 10, y + 16], [x - 10, y + 16]], 1.8);
+  [0, 1, 2].forEach((i) => { const a = y + 22 + i * d, out = open && i === 0;
+    if (out) { k.S(rect(x + 8, a, w - 16, 26), C.dark); k.S(rect(x - 4, a + 24, w + 8, d - 14), mix(WOOD, C.white, 0.2)); k.box([[x - 4, a + 24], [x + w + 4, a + 24], [x + w + 4, a + d + 10], [x - 4, a + d + 10]], 1.8); k.S(ell(x + w / 2, a + 24 + d / 2 - 6, 9, 9), C.mustard); }
+    else { k.box([[x + 10, a + 4], [x + w - 10, a + 4], [x + w - 10, a + d - 6], [x + 10, a + d - 6]], 1.5); k.S(ell(x + w / 2, a + d / 2, 9, 9), C.mustard); } });
+};
+// A board game seen from the side and a little above. (x, y): the middle of its front edge, 200 wide.
+export const boardGame = (k: Kit, x: number, y: number) => {
+  const q: P[] = [[x - 100, y], [x + 100, y], [x + 76, y - 40], [x - 76, y - 40]]; k.S(q, C.white); for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { const f = (u: number, v: number): P => [x + (u - 3) * (33 - v * 4), y - v * 20]; k.S([f(i, j), f(i + 1, j), f(i + 1, j + 1), f(i, j + 1)], C.tile); } k.box(q, 1.8);
+  ([[-46, -10, C.tomato], [18, -22, C.mustard], [60, -8, C.jumper]] as const).forEach(([a, b, c]) => { const m: P[] = [[x + a - 11, y + b], [x + a + 11, y + b], [x + a + 3, y + b - 26], [x + a - 3, y + b - 26]]; k.S(m, c); k.S(ell(x + a, y + b - 30, 8, 8), c); k.box(m, 1.2); });
+};
+
 // ── SIGNS ──
 
 // The three short lines by a cross child's head. (x, y): the child's face.
 export const crossMarks = (k: Kit, x: number, y: number) => { const { L } = k; L([[x + 92, y - 58], [x + 112, y - 72]], 3); L([[x + 98, y - 36], [x + 122, y - 38]], 3); L([[x + 80, y - 76], [x + 88, y - 96]], 3); };
+
+// ── THINGS FOR THE WORD PICTURES (art/wordPics.ts) ── about 200 across at s = 1, so they can be drawn large. (x, y): the middle of the foot.
+type At = [k: Kit, x: number, y: number, s?: number];
+const own = (k: Kit, x: number, y: number, s: number, draw: () => void) => at(k, 0, 0, x, y, s, draw);
+
+export const appleNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const b = sm([[0, -150], [44, -168], [88, -146], [98, -92], [76, -30], [34, -2], [0, -10], [-34, -2], [-76, -30], [-98, -92], [-88, -146], [-44, -168]]);
+  k.S(b, C.tomato); k.S(sm([[60, -150], [90, -132], [96, -90], [76, -34], [44, -8], [70, -60], [76, -110]]), C.red); k.S(ell(-52, -118, 16, 26, 0.5), mix(C.tomato, C.white, 0.5)); k.L([...b, b[0]], 2);
+  k.L(sm([[0, -148], [4, -172], [16, -194]], false), 7, C.hairA); const leaf = sm([[14, -178], [40, -204], [78, -198], [52, -174]]); k.S(leaf, C.leaf); k.L([...leaf, leaf[0]], 1.6);
+});
+// A wedge of yellow cheese with holes.
+export const cheeseNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const side: P[] = [[-104, -84], [104, -64], [104, 0], [-104, 0]], top: P[] = [[-104, -84], [24, -146], [104, -64]];
+  k.S(top, mix(C.mustard, C.white, 0.45)); k.S(side, C.mustard); k.S([[-104, -18], [104, -14], [104, 0], [-104, 0]], mix(C.mustard, C.floorD, 0.45));
+  const D = mix(C.mustard, C.dark, 0.28); [[-58, -46, 17, 14], [4, -30, 11, 9], [54, -42, 15, 12], [-14, -62, 8, 6]].forEach(([a, b, r, q]) => k.S(ell(a, b, r, q), D)); [[-8, -98, 17, 7], [46, -86, 12, 5]].forEach(([a, b, r, q]) => k.S(ell(a, b, r, q, -0.1), mix(C.mustard, C.dark, 0.12)));
+  k.box(side, 2); k.L([[-104, -84], [24, -146], [104, -64]], 2);
+});
+// A round-topped loaf with one slice cut off and leaning on it.
+export const bread = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const CRUST = mix(C.floorD, C.hairA, 0.3), CRUMB = mix(C.floor, C.white, 0.6), slice = (a: number, sx: number): P[] => sm([[a - 42 * sx, 0], [a - 44 * sx, -72], [a - 58 * sx, -96], [a - 38 * sx, -128], [a, -134], [a + 38 * sx, -128], [a + 58 * sx, -96], [a + 44 * sx, -72], [a + 42 * sx, 0]]);
+  const loaf = sm([[-20, 0], [-22, -76], [-32, -104], [-10, -132], [70, -134], [122, -122], [132, -92], [120, -70], [118, 0]]); k.S(loaf, CRUST); k.L([...loaf, loaf[0]], 2);
+  [34, 68, 100].forEach((a) => k.L([[a - 8, -126], [a + 6, -100]], 2.6, mix(CRUST, C.white, 0.35)));
+  const one = slice(-18, 0.86); k.S(one, CRUST); k.place(-18, -8, 0.86, () => k.S(slice(0, 0.98), CRUMB)); k.L([...one, one[0]], 1.8);
+  k.g.push(-82, 0, 1); k.S(sm([[-48, 0], [-34, -72], [-46, -100], [-22, -126], [20, -128], [50, -108], [44, -78], [36, -66], [28, 0]]), CRUST); k.S(sm([[-38, -10], [-24, -70], [-34, -98], [-16, -116], [16, -118], [38, -102], [34, -80], [26, -64], [18, -10]]), CRUMB);
+  k.L([[-48, 0], [-34, -72], [-46, -100], [-22, -126], [20, -128], [50, -108], [44, -78], [36, -66], [28, 0], [-48, 0]], 1.8); [[-8, -40], [10, -76], [-12, -92], [6, -24]].forEach(([a, b]) => k.S(ell(a, b, 4, 3), mix(CRUMB, CRUST, 0.4))); k.g.pop();
+});
+export const bananaNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const b = sm([[-118, -112], [-104, -122], [-88, -84], [-44, -46], [14, -38], [70, -62], [98, -98], [112, -92], [104, -48], [62, -10], [4, 4], [-54, -8], [-96, -46]]);
+  k.S(b, C.mustard); k.S(sm([[-100, -52], [-50, -20], [6, -10], [62, -24], [104, -56], [96, -34], [58, -8], [4, 4], [-54, -8]]), mix(C.mustard, C.floorD, 0.55)); k.L([...b, b[0]], 2);
+  k.S(sm([[-120, -110], [-124, -138], [-112, -142], [-102, -120]]), C.hairA); k.S(ell(106, -96, 9, 8), C.hairA); k.L(sm([[-98, -78], [-52, -32], [10, -22], [72, -44]], false), 1.6, mix(C.mustard, C.hairA, 0.6));
+});
+// A round chocolate-chip biscuit with a bite out of it.
+export const biscuitNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const B = mix(C.floorD, C.floor, 0.4), rim: P[] = ell(0, -100, 100, 98, 0, 40).filter(([a, b]) => Math.hypot(a - 84, b + 172) > 46), bite: P[] = [[42, -166], [38, -148], [52, -140], [60, -124], [78, -124]];
+  const at0 = rim.findIndex(([a, b], i) => i > 0 && Math.hypot(a - rim[i - 1][0], b - rim[i - 1][1]) > 40), shape = [...rim.slice(at0), ...rim.slice(0, at0), ...bite];
+  k.S(shape, B); k.L([...shape, shape[0]], 2); [[-48, -138, 13], [-8, -160, 10], [-60, -78, 11], [-14, -98, 14], [30, -66, 12], [58, -96, 9], [-24, -40, 11], [20, -124, 9], [24, -26, 8]].forEach(([a, b, r]) => k.S(ell(a, b, r, r * 0.85), C.hairA));
+  [[104, -178], [116, -154], [92, -200]].forEach(([a, b], i) => k.S(ell(a, b, 5 - i, 4 - i * 0.6), B));
+});
+// A small car from the side, going right.
+export const car = (k: Kit, x: number, y: number, s = 1, col: string = C.tomato) => own(k, x, y, s, () => {
+  const body = sm([[-150, -34], [-152, -72], [-108, -88], [-72, -138], [36, -140], [78, -90], [138, -78], [152, -52], [150, -30], [0, -26]]);
+  k.S(body, col); k.S([[-86, -90], [-60, -126], [-18, -127], [-18, -90]], C.tile); k.S([[-4, -90], [-4, -127], [30, -128], [58, -90]], C.tile); k.L([...body, body[0]], 2);
+  k.box([[-86, -90], [-60, -126], [-18, -127], [-18, -90]], 1.6); k.box([[-4, -90], [-4, -127], [30, -128], [58, -90]], 1.6); k.L([[-12, -88], [-12, -34]], 1.5); k.L([[4, -72], [22, -72]], 3);
+  k.S(ell(142, -62, 9, 11), C.moon); k.S(ell(-148, -62, 6, 9), C.red); [-86, 88].forEach((a) => { k.S(ell(a, -28, 32, 32), C.dark); k.S(ell(a, -28, 14, 14), C.shade); });
+});
+// A knitted hat with a pompom.
+export const woollyHat = (k: Kit, x: number, y: number, s = 1, col: string = C.jumper) => own(k, x, y, s, () => {
+  const dome = sm([[-92, -40], [-88, -108], [-48, -156], [0, -168], [48, -156], [88, -108], [92, -40]]); k.S(dome, col); k.clip(dome, () => k.S(rect(-110, -104, 220, 24), C.white)); k.L(sm([[-92, -40], [-88, -108], [-48, -156], [0, -168], [48, -156], [88, -108], [92, -40]], false), 2);
+  k.S(ell(0, -184, 34, 32), C.white); k.L(ell(0, -184, 34, 32), 1.8); const band = sm([[-102, -46], [0, -36], [102, -46], [104, -4], [0, 6], [-104, -4]]); k.S(band, mix(col, C.white, 0.35)); k.L([...band, band[0]], 1.8);
+  for (let i = -4; i < 5; i++) k.L([[i * 21, -38], [i * 21, 0]], 1.4);
+});
+export const key = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const G = C.mustard; k.S(ell(-78, -52, 52, 50), G); k.S(ell(-80, -52, 24, 23), C.board); k.S(rect(-32, -62, 160, 20), G); k.S(rect(74, -44, 16, 34), G); k.S(rect(106, -44, 18, 44), G);
+  k.L([[-30, -62], [128, -62], [128, -42], [124, -42], [124, 0], [106, 0], [106, -42], [90, -42], [90, -10], [74, -10], [74, -42], [-30, -42]], 1.9); k.L(ell(-78, -52, 52, 50, 0, 30).slice(2, 29), 2); const r = ell(-80, -52, 24, 23); k.L([...r, r[0]], 1.7);
+});
+// An empty cardboard box with its flaps open.
+export const cardboardBox = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const A = mix(C.floorD, C.shade, 0.3), B = mix(A, C.hairA, 0.35), D = mix(A, C.dark, 0.55); k.S([[-100, -124], [-54, -156], [130, -156], [92, -124]], D);
+  k.S([[-54, -156], [130, -156], [150, -196], [-40, -196]], A); k.box([[-54, -156], [130, -156], [150, -196], [-40, -196]], 1.7); k.S([[92, -124], [130, -156], [130, -34], [92, 0]], B); k.box([[92, -124], [130, -156], [130, -34], [92, 0]], 1.8);
+  k.S(rect(-100, -124, 192, 124), A); k.box([[-100, -124], [92, -124], [92, 0], [-100, 0]], 2); k.S([[-100, -124], [92, -124], [74, -82], [-122, -82]], mix(A, C.white, 0.25)); k.box([[-100, -124], [92, -124], [74, -82], [-122, -82]], 1.7);
+  k.S([[-54, -156], [-100, -124], [-146, -140], [-98, -174]], mix(A, C.white, 0.12)); k.box([[-54, -156], [-100, -124], [-146, -140], [-98, -174]], 1.6);
+});
+// A chocolate bar half out of its red wrapper.
+export const chocolate = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const H1 = mix(C.hairA, C.dark, 0.15), H2 = mix(C.hairA, C.floorD, 0.25); k.S(rect(-70, -210, 140, 130), H1); k.box([[-70, -210], [70, -210], [70, -80], [-70, -80]], 2);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const a = -60 + i * 64, b = -200 + j * 60; k.S(rect(a, b, 54, 48), H2); k.L([[a, b + 48], [a, b], [a + 54, b]], 1.5, mix(H2, C.white, 0.4)); }
+  const foil: P[] = [[-82, -82], [-60, -98], [-40, -82], [-18, -100], [4, -84], [26, -100], [46, -82], [64, -98], [82, -82], [82, -62], [-82, -62]]; k.S(foil, C.shade); k.L(foil.slice(0, 9), 1.6);
+  k.S(rect(-80, -70, 160, 70), C.tomato); k.S(rect(-80, -46, 160, 22), C.mustard); k.box([[-80, -70], [80, -70], [80, 0], [-80, 0]], 2);
+});
+// Where a thought goes. (x, y): its middle. Two bubbles lead to (tx, ty), the head.
+export const thought = (k: Kit, x: number, y: number, w: number, h: number, to: P) => {
+  const n = 11, puff: P[] = Array.from({ length: n * 6 }, (_, i) => { const a = (i / (n * 6)) * Math.PI * 2, r = 1 + 0.07 * Math.abs(Math.sin((a * n) / 2)); return [x + Math.cos(a) * w * r, y + Math.sin(a) * h * r]; });
+  k.S(puff, C.white); k.L([...puff, puff[0]], 2.2); [[0.42, 17], [0.72, 11]].forEach(([t, r]) => { const e = ell(x + (to[0] - x) * (0.5 + t / 2), y + (to[1] - y) * (0.5 + t / 2), r, r * 0.9); k.S(e, C.white); k.L([...e, e[0]], 2); });
+};
+// Toy bricks: four of them, the top one balanced.
+export const bricks = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => ([[-62, 0, C.tomato], [2, 0, C.teal], [-32, -62, C.mustard], [-26, -124, C.jumper]] as const).forEach(([a, b, c]) => { k.S(rect(a, b - 60, 60, 60), c); k.box([[a, b - 60], [a + 60, b - 60], [a + 60, b], [a, b]], 1.9); }));
+export const snowflake = (k: Kit, x: number, y: number, r: number) => [0, 1, 2].forEach((i) => { const a = (i * Math.PI) / 3 + 0.2; k.L([[x - Math.cos(a) * r, y - Math.sin(a) * r], [x + Math.cos(a) * r, y + Math.sin(a) * r]], 4, C.white); });
+// One splash of paint, 200 across: for a colour word. (x, y): its middle.
+export const splash = (k: Kit, x: number, y: number, s: number, col: string) => own(k, x, y, s, () => {
+  const b = sm([[-60, -74], [-20, -96], [14, -70], [58, -98], [74, -52], [112, -30], [82, 8], [98, 52], [48, 60], [22, 98], [-14, 68], [-62, 86], [-74, 38], [-112, 14], [-80, -20], [-96, -56]]);
+  k.S(b, col); k.S(ell(-32, -34, 24, 12, -0.5), mix(col, C.white, 0.5)); k.L([...b, b[0]], 2); [[-108, -86, 11], [116, -78, 9], [104, 92, 12], [-92, 98, 8]].forEach(([a, c, r]) => { k.S(ell(a, c, r, r), col); k.L([...ell(a, c, r, r), [a + r, c]], 1.5); });
+});
+// An easel with a big sheet on it. (x, y): the middle of its foot. The sheet is 300 by 260, its middle 330 above the foot.
+export const easel = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  k.tube([[-20, -500], [-150, 0]], [9, 9], C.hairA, 1.6); k.tube([[20, -500], [150, 0]], [9, 9], C.hairA, 1.6); k.S(rect(-170, -196, 340, 20), C.floorD); k.box([[-170, -196], [170, -196], [170, -176], [-170, -176]], 1.8);
+  k.S(rect(-150, -456, 300, 260), C.white); k.box([[-150, -456], [150, -456], [150, -196], [-150, -196]], 2);
+});
+// Outside at the start or the end of the day: a hill, a low sun, or a moon and stars. Fills the whole picture.
+export const outside = (k: Kit, time: "morning" | "evening") => {
+  const up = time === "morning", sky = up ? mix(C.moon, C.pink, 0.35) : C.night; k.S(rect(-10, -10, 1100, 1020), sky);
+  if (up) { for (let i = 0; i < 9; i++) { const a = Math.PI + ((i + 0.5) * Math.PI) / 9; k.L([[330 + Math.cos(a) * 200, 620 + Math.sin(a) * 200], [330 + Math.cos(a) * 262, 620 + Math.sin(a) * 262]], 9, C.mustard); } k.S(ell(330, 620, 160, 160, 0, 40), C.mustard); k.L(ell(330, 620, 160, 160, 0, 40).slice(20, 40), 2.4); }
+  else { k.S(ell(300, 230, 96, 96, 0, 36), C.moon); k.S(ell(346, 204, 82, 82, 0, 36), sky); [[560, 130], [720, 260], [900, 120], [150, 420], [480, 330], [960, 360]].forEach(([a, b], i) => k.S(ell(a, b, 7 + (i % 3), 7 + (i % 3), 0, 10), C.moon)); }
+  const hill = sm([[-60, 700], [240, 640], [620, 690], [1140, 620], [1140, 1100], [-60, 1100]]); k.S(hill, up ? GRASS : mix(GRASS_D, C.night, 0.45)); k.L([[-20, 692], [240, 640], [620, 690], [1100, 626]], 2.4);
+};
+// An open book held up in front of a reader: its two red covers, seen from the back. (x, y): the foot of its spine; 280 wide, 170 tall.
+export const bookHeld = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => ([-1, 1] as const).forEach((d) => {
+  k.S([[0, -158], [d * 134, -174], [d * 134, -12], [0, 4]], C.white); const c: P[] = [[0, -150], [d * 140, -168], [d * 140, 0], [0, 14]]; k.S(c, d < 0 ? C.tomato : C.red); k.box(c, 2);
+  if (d < 0) { k.S(rect(-104, -118, 70, 60), C.mustard); k.box([[-104, -118], [-34, -118], [-34, -58], [-104, -58]], 1.6); }
+}));
+// A brown dog sitting, facing us, with floppy ears and a red collar; 330 tall. The running one is `dog`.
+export const dogSitting = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const { S, L } = k, DOG = mix(C.hairA, C.floorD, 0.55), DARK = mix(DOG, C.dark, 0.35), PALE = mix(DOG, C.white, 0.6);
+  k.tube([[74, -30], [124, -52], [142, -104]], [15, 13, 9], DOG, 1.8);
+  const body = sm([[-44, -190], [44, -190], [74, -110], [92, -40], [84, -4], [-84, -4], [-92, -40], [-74, -110]]); S(body, DOG); L([...body, body[0]], 2); S(sm([[-30, -176], [30, -176], [36, -110], [0, -76], [-36, -110]]), PALE);
+  ([-1, 1] as const).forEach((d) => { S(ell(d * 72, -34, 34, 36), DOG); L(ell(d * 72, -34, 34, 36, 0, 26).slice(d < 0 ? 5 : 0, d < 0 ? 22 : 8), 1.8); k.tube([[d * 26, -110], [d * 28, -50], [d * 28, -14]], [18, 17, 17], DOG, 1.8); const paw = ell(d * 32, -8, 27, 14); S(paw, PALE); L([...paw, paw[0]], 1.8); [-7, 5].forEach((q) => L([[d * 32 + q, -14], [d * 32 + q, -4]], 1.4)); });
+  S(sm([[-52, -196], [0, -184], [52, -196], [50, -178], [0, -166], [-50, -178]]), C.tomato); S(ell(0, -162, 11, 11), C.mustard); L([...ell(0, -162, 11, 11), [11, -162]], 1.5);
+  const head = sm([[-62, -262], [-48, -314], [0, -330], [48, -314], [62, -262], [50, -212], [0, -192], [-50, -212]]); S(head, DOG); L([...head, head[0]], 2);
+  S(ell(0, -226, 38, 29), PALE); ([-1, 1] as const).forEach((d) => { const ear = sm([[d * 40, -318], [d * 72, -318], [d * 92, -258], [d * 78, -222], [d * 58, -250]]); S(ear, DARK); L([...ear, ear[0]], 1.8); S(ell(d * 24, -268, 6.5, 8), C.dark); });
+  S(ell(0, -240, 13, 9), C.dark); L(sm([[-20, -222], [-8, -214], [0, -224], [8, -214], [20, -222]], false), 2.2); S(sm([[-8, -214], [8, -214], [7, -196], [0, -190], [-7, -196]]), C.pink); L(sm([[-8, -214], [-7, -196], [0, -190], [7, -196], [8, -214]], false), 1.5);
+});
+// A closed book standing up, turned a little, with a sun on its red cover.
+export const bookClosed = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  k.S([[-86, -10], [70, 4], [104, -14], [104, -216], [70, -204], [-86, -218]], C.white); k.S([[70, -204], [104, -216], [104, -14], [70, 4]], C.shade); [78, 86, 95].forEach((a, i) => k.L([[a, -204 - i * 3], [a, 0 - i * 5]], 1.1, C.floorD));
+  const back: P[] = [[70, -210], [112, -224], [112, -14], [104, -10], [104, -214], [76, -204]]; k.S(back, C.red); const c: P[] = [[-92, -222], [74, -210], [74, 8], [-92, -6]]; k.S(c, C.tomato); k.S([[-92, -222], [-66, -220], [-66, -4], [-92, -6]], C.red); k.box(c, 2); k.L([[-66, -220], [-66, -4]], 1.7); k.box([[74, -210], [112, -224], [112, -14], [74, 8]], 1.8);
+  k.S(ell(6, -128, 34, 34), C.mustard); k.L([...ell(6, -128, 34, 34), [40, -128]], 1.7); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.L([[6 + Math.cos(a) * 42, -128 + Math.sin(a) * 42], [6 + Math.cos(a) * 54, -128 + Math.sin(a) * 54]], 4, C.mustard); } k.L([[-26, -46], [40, -41]], 5, C.white); k.L([[-12, -28], [26, -25]], 5, C.white);
+});
+// A phone near enough to see what is on it: coloured squares, a camera and a round button. (x, y): the middle of its foot; 210 tall.
+export const phoneNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const shell = sm([[-56, -196], [-46, -208], [46, -208], [56, -196], [56, -12], [46, 0], [-46, 0], [-56, -12]]); k.S(shell, C.dark); k.S(rect(-46, -184, 92, 150), C.night); k.S(ell(0, -196, 4, 4), C.grey); k.S(ell(0, -16, 9, 9), C.shade);
+  [C.tomato, C.mustard, C.tile, C.leaf, C.pink, C.white, C.mustard, C.tile, C.tomato].forEach((c, i) => { const a = -38 + (i % 3) * 27, b = -172 + Math.floor(i / 3) * 30; k.S(rect(a, b, 21, 21), c); }); k.S(ell(-20, -56, 11, 11), C.leaf); k.S(ell(20, -56, 11, 11), C.tomato); k.L([...shell, shell[0]], 1.8);
+});
+// A full glass of milk, round at the rim, beside a milk bottle. (x, y): the middle of the foot; 230 wide.
+export const milkAndBottle = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const MILK = C.white, GLASS = mix(C.tile, C.white, 0.55), low = mix(C.white, C.shade, 0.55);
+  const bottle = sm([[-94, 0], [-98, -110], [-88, -146], [-66, -172], [-64, -204], [-24, -204], [-22, -172], [0, -146], [10, -110], [6, 0]]); k.S(bottle, GLASS); k.S(sm([[-90, -4], [-94, -108], [-84, -142], [-62, -168], [-26, -168], [-4, -142], [6, -108], [2, -4]]), MILK); k.S(rect(-88, -20, 88, 16), low);
+  k.L([...bottle, bottle[0]], 2); k.S(sm([[-70, -222], [-18, -222], [-14, -200], [-74, -200]]), C.tomato); k.L([[-70, -222], [-18, -222], [-14, -200], [-74, -200], [-70, -222]], 1.8); k.S(rect(-94, -96, 100, 40), C.jumper); k.S(ell(-44, -76, 13, 13), C.white);
+  k.S([[20, -124], [34, -2], [96, -2], [112, -124]], GLASS); k.S([[23, -102], [34, -4], [96, -4], [109, -102]], MILK); k.S([[32, -20], [34, -4], [96, -4], [98, -20]], low); k.S(ell(66, -102, 43, 9), mix(C.white, "#ffffff", 0.6)); k.L(ell(66, -102, 43, 9), 1.4);
+  k.L([[20, -124], [34, -2]], 2); k.L([[112, -124], [96, -2]], 2); k.L([[34, -2], [96, -2]], 2); k.L([...ell(66, -124, 46, 10), [112, -124]], 1.8);
+});
+// ── THINGS FOR THE STAGE 3 WORDS ── (x, y) is the middle of the foot unless it says so; about 200 across at s = 1.
+const shape = (k: Kit, pts: P[], col: string, w = 2) => { k.S(pts, col); k.L([...pts, pts[0]], w); };
+const slab = (k: Kit, pts: P[], col: string, w = 2) => { k.S(pts, col); k.box(pts, w); };
+// Music: three notes. (x, y): their middle.
+export const notes = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => {
+  const one = (a: number, b: number, c: string) => { k.S(ell(a, b, 17, 12, -0.3), c); k.S(rect(a + 11, b - 62, 5, 62), c); k.S([[a + 11, b - 62], [a + 38, b - 44], [a + 34, b - 26], [a + 16, b - 42]], c); };
+  one(-70, 40, C.teal); one(58, 10, C.tomato); k.S(ell(-22, -30, 17, 12, -0.3), C.jumper); k.S(ell(28, -40, 17, 12, -0.3), C.jumper); k.S(rect(-11, -98, 5, 68), C.jumper); k.S(rect(39, -108, 5, 68), C.jumper); k.S([[-11, -98], [44, -108], [44, -92], [-11, -82]], C.jumper);
+});
+// Water from side to side, waves on top. y: the top of the waves.
+export const water = (k: Kit, y: number, dark = false) => { const w: P[] = [[-20, 1020], [-20, y]]; for (let i = 0; i <= 14; i++) w.push([-20 + i * 82, y + (i % 2 ? -16 : 12)]); const top = sm(w.slice(1), false); k.S([...top, [1140, 1020], [-20, 1020]], dark ? C.tileD : C.tile); k.L(top, 2.4, C.white); for (let i = 0; i < 6; i++) { const a = 80 + ((i * 317) % 860), b = y + 70 + i * 44; k.L(sm([[a, b], [a + 26, b - 10], [a + 52, b], [a + 78, b - 10]], false), 3, C.white); } };
+// One big back tooth.
+export const tooth = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const t = sm([[-78, -190], [-40, -214], [0, -198], [40, -214], [78, -190], [82, -130], [62, -76], [50, -8], [30, -6], [18, -70], [0, -86], [-18, -70], [-30, -6], [-50, -8], [-62, -76], [-82, -130]]); shape(k, t, "#fffaf0"); k.S(sm([[52, -190], [68, -170], [66, -110], [50, -80], [56, -130]]), C.shade); k.L(sm([[-50, -178], [-58, -150], [-54, -124]], false), 5, "#ffffff"); });
+export const toothbrush = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-140, -26], [30, -24], [96, -30], [142, -30], [142, -8], [96, -8], [30, -4], [-140, -2]]), C.tomato); for (let i = 0; i < 6; i++) slab(k, rect(66 + i * 12, -62, 11, 34), i % 2 ? C.tile : C.white, 1.2); k.S(sm([[62, -66], [80, -84], [98, -74], [116, -86], [140, -66], [120, -58], [82, -58]]), "#ffffff"); k.L(sm([[62, -66], [80, -84], [98, -74], [116, -86], [140, -66]], false), 1.6); });
+// A bar of soap with bubbles.
+export const soapBar = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-96, -14], [-92, -62], [-60, -78], [60, -78], [92, -62], [96, -14], [70, -2], [-70, -2]]), C.pink); k.S(ell(0, -46, 56, 20), mix(C.pink, C.white, 0.45)); foam(k, [[-84, -92, 24], [-48, -112, 30], [74, -88, 26], [104, -62, 18], [-104, -58, 16]]); [[-10, -150, 20], [52, -166, 14], [22, -200, 10]].forEach(([a, b, r]) => { shape(k, ell(a, b, r, r), mix(C.tile, C.white, 0.7), 1.5); k.S(ell(a - r * 0.35, b - r * 0.35, r * 0.25, r * 0.25), "#ffffff"); }); });
+// A towel over a rail. (x, y): the middle of the rail.
+export const towelRail = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { slab(k, rect(-130, -8, 260, 14), C.hairA); slab(k, [[-82, -12], [82, -12], [88, 200], [-86, 200]], "#fffaf0"); [40, 66, 150].forEach((b) => k.S(rect(-84, b, 170, 15), C.tomato)); for (let i = 0; i < 12; i++) k.L([[-82 + i * 15, 200], [-83 + i * 15, 216]], 2); });
+export const comb = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { slab(k, rect(-60, -16, 120, 16), C.jumper, 1.6); for (let i = 0; i < 10; i++) k.S(rect(-58 + i * 12.6, 0, 6, 26), C.jumper); });
+// The striped T-shirt, spread out. how: clean and shining, dirty, or wet through. (x, y): its middle.
+export const tee = (k: Kit, x: number, y: number, how: "clean" | "dirty" | "wet", s = 1) => own(k, x, y, s, () => {
+  const t: P[] = [[-34, -100], [0, -86], [34, -100], [72, -84], [116, -30], [80, -4], [64, -26], [66, 98], [-66, 98], [-64, -26], [-80, -4], [-116, -30], [-72, -84]], ink = how === "wet" ? C.tileD : C.tomato; k.S(t, how === "wet" ? mix(C.tile, C.white, 0.55) : "#fffaf0"); k.clip(t, () => [-60, -20, 20, 60].forEach((b) => k.S(rect(-130, b, 260, 18), ink))); k.box(t, 2.2);
+  if (how === "dirty") { [[-20, -30, 26, 20], [30, 30, 30, 22], [-36, 60, 20, 16], [44, -56, 14, 11], [84, -30, 12, 9], [4, 82, 12, 9]].forEach(([a, b, c, d]) => k.S(sm([[a - c, b], [a - c * 0.6, b - d], [a, b - d * 0.7], [a + c * 0.5, b - d * 1.1], [a + c, b], [a + c * 0.4, b + d], [a - c * 0.3, b + d * 0.8]]), C.hairA)); }
+  if (how === "clean") [[-116, -96, 20], [120, -84, 26], [104, 60, 18], [-108, 54, 24]].forEach(([a, b, r]) => k.S([[a, b - r], [a + r * 0.24, b - r * 0.24], [a + r, b], [a + r * 0.24, b + r * 0.24], [a, b + r], [a - r * 0.24, b + r * 0.24], [a - r, b], [a - r * 0.24, b - r * 0.24]], C.mustard));
+  if (how === "wet") { [[-50, 124], [-18, 136], [16, 122], [50, 138], [-34, 160], [30, 168]].forEach(([a, b]) => drop(k, a, b, 1)); k.S(ell(0, 206, 110, 18), C.tile); k.L(ell(0, 206, 110, 18), 1.6); }
+});
+// A drop of water. (x, y): its middle.
+export const drop = (k: Kit, x: number, y: number, s = 1, col: string = C.tileD) => { const d = sm([[x, y - 15 * s], [x + 8 * s, y + 1 * s], [x + 5 * s, y + 10 * s], [x - 5 * s, y + 10 * s], [x - 8 * s, y + 1 * s]]); k.S(d, col); };
+// Pyjamas laid out: a striped top and trousers. (x, y): the middle.
+export const pyjamas = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const B = "#8fb8c9", leg: P[] = [[-50, 10], [50, 10], [66, 136], [16, 136], [0, 50], [-16, 136], [-66, 136]], top: P[] = [[-28, -130], [0, -120], [28, -130], [62, -114], [128, -22], [96, -2], [62, -46], [62, 14], [-62, 14], [-62, -46], [-96, -2], [-128, -22], [-62, -114]];
+  slab(k, leg, B, 2.2); k.S(top, B); k.clip(top, () => [-104, -70, -36, -2].forEach((b) => k.S(rect(-140, b, 280, 14), C.white))); k.box(top, 2.2); [-88, -52, -16].forEach((b) => shape(k, ell(0, b, 7, 7), C.mustard, 1.3)); });
+export const pillowBig = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-120, -112], [-60, -100], [60, -100], [120, -112], [112, -56], [122, 0], [60, -10], [-60, -10], [-122, 0], [-112, -56]]), "#fffaf0", 2.4); [[-104, -100, -66, -78], [104, -100, 66, -78], [-104, -12, -66, -32], [104, -12, 66, -32]].forEach(([a, b, c, d]) => k.L([[a, b], [c, d]], 1.6)); k.S(sm([[-60, -18], [60, -18], [104, -10], [60, -12], [-60, -12], [-100, -8]]), C.shade); });
+// A folded patchwork blanket.
+export const blanket = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { [0, 1, 2].forEach((i) => { const b = -i * 38; shape(k, sm([[-108, b - 4], [-116, b - 20], [-108, b - 38], [104, b - 38], [112, b - 20], [104, b - 2]]), i === 1 ? C.tomato : C.mustard); }); k.S([[-108, -112], [104, -112], [70, -164], [-76, -164]], C.mustard); k.box([[-108, -112], [104, -112], [70, -164], [-76, -164]], 2); [[-60, -146, C.teal], [0, -146, C.tomato], [40, -134, C.jumper], [-30, -124, C.pink]].forEach(([a, b, c]) => k.S(rect(a as number, b as number, 34, 14), c as string)); for (let i = 0; i < 14; i++) k.L([[-104 + i * 16, 0], [-105 + i * 16, 12]], 2.4, C.floorD); });
+// Breakfast things
+export const eggs = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const e = (a: number, col: string): P[] => { const o = sm([[a, -128], [a + 40, -84], [a + 46, -40], [a + 24, -4], [a - 24, -4], [a - 46, -40], [a - 40, -84]]); shape(k, o, col); k.S(ell(a - 18, -82, 8, 16, 0.3), "#ffffff"); return o; }; e(-52, "#fffaf0"); e(48, mix(C.floorD, C.white, 0.45)); });
+export const butter = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-140, -16], [140, -16], [112, 0], [-112, 0]]), C.white); const Y = mix(C.mustard, C.white, 0.55); slab(k, rect(-96, -76, 160, 60), Y); slab(k, [[-96, -76], [-70, -102], [90, -102], [64, -76]], mix(Y, "#ffffff", 0.45)); slab(k, [[64, -76], [90, -102], [90, -42], [64, -16]], mix(Y, C.mustard, 0.35)); slab(k, [[-118, -70], [-104, -72], [-102, -16], [-116, -14]], Y, 1.6); k.S([[-134, -96], [-20, -124], [-14, -114], [-128, -82]], C.grey); });
+const jar = (k: Kit, col: string, lid: string) => { shape(k, sm([[-66, -150], [66, -150], [80, -120], [82, -20], [62, -2], [-62, -2], [-82, -20], [-80, -120]]), col, 2.2); k.S(sm([[-62, -128], [-50, -132], [-52, -30], [-64, -30]]), mix(col, "#ffffff", 0.45)); slab(k, rect(-70, -182, 140, 34), lid, 2); };
+export const honey = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { jar(k, C.mustard, C.hairA); shape(k, ell(4, -74, 48, 38), "#fffaf0", 1.6); k.S(ell(4, -70, 24, 17), C.mustard); [-8, 4, 16].forEach((a) => k.S(rect(a, -86, 6, 32), C.dark)); shape(k, ell(-6, -94, 11, 7, 0.5), C.white, 1.1); shape(k, ell(12, -94, 11, 7, -0.5), C.white, 1.1); k.tube([[88, -214], [122, -120]], [5, 5], C.floorD, 1.4); shape(k, ell(128, -92, 18, 30, -0.3), C.floorD, 1.6); [-104, -92, -80].forEach((b) => k.L([[112, b], [144, b - 8]], 1.6)); k.S(sm([[120, -64], [138, -66], [134, -30], [128, -14], [122, -30]]), C.mustard); });
+export const jam = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { jar(k, C.red, "#fffaf0"); [-58, -30, -2, 26, 52].forEach((a) => k.S(rect(a, -182, 12, 34), C.tomato)); shape(k, ell(0, -72, 50, 42), "#fffaf0", 1.6); const b = sm([[-24, -88], [0, -94], [24, -88], [20, -62], [0, -42], [-20, -62]]); shape(k, b, C.tomato, 1.6); k.S([[-20, -92], [-8, -102], [0, -94], [8, -104], [20, -92], [0, -84]], C.leaf); [[-8, -74], [8, -74], [0, -60]].forEach(([p, q]) => k.S(ell(p, q, 2.2, 3), C.white)); });
+export const ham = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const P2 = C.pink; shape(k, sm([[-150, -14], [150, -14], [118, 2], [-118, 2]]), C.white); shape(k, sm([[-110, -60], [-76, -122], [0, -138], [70, -122], [104, -72], [92, -22], [20, -10], [-70, -14]]), C.hairA, 2.2); shape(k, sm([[-96, -58], [-66, -108], [0, -122], [58, -110], [88, -70], [78, -30], [16, -20], [-62, -24]]), "#fffaf0", 1.6); shape(k, sm([[-82, -58], [-56, -98], [0, -110], [50, -100], [74, -68], [64, -38], [14, -30], [-54, -34]]), P2, 1.4); shape(k, ell(-6, -68, 17, 14), "#fffaf0", 1.5); k.S(ell(-6, -68, 8, 7), C.shade); });
+// Cutlery, standing upright. (x, y): the foot of the handle; 230 tall.
+const GREY = mix(C.grey, C.white, 0.35);
+export const spoonUp = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.tube([[0, -4], [0, -80], [0, -150]], [10, 7, 6], GREY, 1.8); shape(k, ell(0, -188, 32, 44), GREY, 2.2); k.S(ell(-4, -186, 20, 30), mix(GREY, C.dark, 0.14)); k.S(ell(-10, -200, 6, 12, 0.2), "#ffffff"); });
+export const fork = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.tube([[0, -4], [0, -80], [0, -150]], [10, 7, 6], GREY, 1.8); shape(k, [...sm([[-34, -176], [-26, -152], [0, -140], [26, -152], [34, -176]], false), [34, -236], [24, -236], [22, -180], [6, -180], [5, -236], [-5, -236], [-6, -180], [-22, -180], [-24, -236], [-34, -236]], GREY, 1.8); });
+export const knife = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-14, -2], [-15, -92], [15, -92], [14, -2]]), C.hairA); k.S(ell(0, -30, 4, 4), C.mustard); k.S(ell(0, -66, 4, 4), C.mustard); shape(k, [[-15, -94], [15, -94], ...sm([[17, -160], [12, -206], [-6, -236]], false), [-15, -230]], GREY); });
+// A white plate from above. (x, y): its middle.
+export const plateTop = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, ell(0, 0, 110, 110, 0, 40), "#fffaf0", 2.4); k.S(ell(0, 0, 76, 76, 0, 36), C.shade); k.S(ell(-2, -3, 73, 73, 0, 36), "#fffaf0"); k.L([...ell(0, 0, 97, 97, 0, 40), [97, 0]], 5, C.jumper); });
+// A cup of black coffee on a saucer, steaming.
+export const coffee = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-120, -20], [120, -20], [86, 0], [-86, 0]]), C.white); k.tube([[66, -104], [112, -100], [104, -56], [62, -46]], [9, 9, 9, 9], C.white, 1.8); shape(k, sm([[-78, -122], [78, -122], [70, -56], [40, -14], [-40, -14], [-70, -56]]), C.white, 2.2); shape(k, ell(0, -122, 78, 19), mix(C.white, C.shade, 0.5), 2); k.S(ell(0, -119, 66, 13), C.hairC); k.place(0, -146, 1.5, () => steam(k, 0, 0)); });
+// Milk being poured from the bottle into a glass. (x, y): the glass's foot.
+export const pouring = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.S(sm([[-6, -204], [8, -206], [6, -110], [4, -40], [-8, -40], [-6, -110]]), "#ffffff"); k.S([[-44, -72], [44, -72], [36, -2], [-36, -2]], "#ffffff"); k.S(ell(0, -72, 44, 9), C.white); k.L([[-54, -130], [-38, -2]], 2.2); k.L([[54, -130], [38, -2]], 2.2); k.L([[-38, -2], [38, -2]], 2.2); k.L([...ell(0, -130, 54, 11), [54, -130]], 1.8);
+  const r = -2.1, T = (a: P[]): P[] => a.map(([p, q]) => [28 + p * Math.cos(r) - q * Math.sin(r), -222 + p * Math.sin(r) + q * Math.cos(r)]); const b = T([[-20, 0], [20, 0], [22, 34], [48, 62], [52, 190], [-52, 190], [-48, 62], [-22, 34]]); shape(k, b, mix(C.tile, C.white, 0.55), 2.2); k.S(T([[-10, 20], [18, 20], [40, 66], [44, 182], [-40, 182], [-30, 80]]), "#fffaf0"); k.S(T([[-50, 90], [50, 90], [51, 134], [-51, 134]]), C.jumper); });
+// ── PLACES ── fronts and streets, standing on y.
+// A shop: striped awning, a big window of food, a door. 520 wide, 460 tall.
+export const shop = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { slab(k, rect(-250, -430, 500, 430), mix(C.pink, C.white, 0.2)); slab(k, rect(-266, -452, 532, 30), C.teal); slab(k, rect(-222, -262, 268, 180), mix(C.tile, C.white, 0.45)); [0, 1, 2].forEach((i) => crate(k, -214 + i * 86, -84, 78, [C.tomato, C.leaf, C.mustard][i], 15)); k.S(rect(-232, -84, 288, 18), C.hairA); slab(k, rect(88, -262, 122, 262), C.teal); slab(k, rect(106, -240, 86, 120), mix(C.tile, C.white, 0.45), 1.6); k.S(ell(190, -100, 7, 7), C.mustard);
+  for (let i = 0; i < 10; i++) { const a = -260 + i * 52; k.S([[a + 6, -372], [a + 48, -372], [a + 52, -290], [a, -290]], i % 2 ? "#fffaf0" : C.tomato); k.S(ell(a + 26, -290, 26, 18), i % 2 ? "#fffaf0" : C.tomato); } k.L([[-254, -372], [252, -372]], 2.4); });
+export const slide = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { [-150, -90].forEach((a) => k.tube([[a, 0], [a + 10, -290]], [9, 9], C.hairA, 1.8)); [-50, -110, -170, -230].forEach((b) => k.tube([[-146, b], [-84, b]], [6, 6], C.floorD, 1.4)); slab(k, rect(-156, -262, 92, 16), C.hairA); k.tube([[-70, -256], [10, -190], [90, -70], [190, -24]], [22, 22, 22, 20], C.tomato, 2.2); k.L(sm([[-66, -260], [14, -196], [92, -78], [186, -32]], false), 4, mix(C.tomato, C.white, 0.45)); });
+// A flower. (x, y): the ground; 130 tall.
+export const flower = (k: Kit, x: number, y: number, col: string, s = 1) => own(k, x, y, s, () => { k.L(sm([[0, 0], [4, -40], [0, -92]], false), 6, C.leaf); k.S(ell(20, -34, 20, 9, -0.5), C.leaf); k.S(ell(-18, -48, 20, 9, 0.5), C.leaf); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; k.S(ell(Math.cos(a) * 20, -104 + Math.sin(a) * 20, 14, 14), col); } k.S(ell(0, -104, 12, 12), col === C.mustard ? C.hairA : C.mustard); });
+export const fence = (k: Kit, x: number, y: number, w: number, s = 1) => own(k, x, y, s, () => { [-76, -34].forEach((b) => k.S(rect(0, b, w, 14), C.white)); for (let a = 8; a < w - 20; a += 46) slab(k, [[a, 0], [a, -92], [a + 14, -112], [a + 28, -92], [a + 28, 0]], C.white, 1.5); });
+// ── GETTING ABOUT ── facing right.
+const wheel = (k: Kit, x: number, y: number, r: number) => { shape(k, ell(x, y, r, r, 0, 30), C.dark); k.S(ell(x, y, r * 0.5, r * 0.5), C.shade); };
+export const busSide = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-240, -214], [-226, -236], [220, -236], [240, -206], [244, -60], [236, -34], [-236, -34], [-244, -60]]), C.mustard, 2.4); k.S(rect(-242, -92, 486, 16), C.tomato); [0, 1, 2, 3].forEach((i) => slab(k, rect(-216 + i * 84, -204, 70, 74), mix(C.tile, C.white, 0.4), 1.7)); slab(k, rect(126, -204, 54, 166), mix(C.tile, C.white, 0.4), 1.8); k.L([[153, -204], [153, -38]], 1.6); slab(k, [[194, -204], [226, -200], [234, -126], [194, -126]], mix(C.tile, C.white, 0.4), 1.7); shape(k, ell(236, -62, 8, 11), C.white, 1.4); wheel(k, -140, -34, 36); wheel(k, 84, -34, 36); });
+export const train = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.S(rect(-320, -10, 640, 8), C.hairA); for (let a = -310; a < 310; a += 40) k.S(rect(a, -4, 20, 12), C.floorD); const car = (a: number, w: number) => { slab(k, rect(a, -150, w, 116), C.jumper, 2.2); k.S(rect(a - 8, -166, w + 16, 18), C.teal); for (let i = 0; i < 2; i++) slab(k, rect(a + 16 + i * (w / 2 - 6), -132, w / 2 - 28, 48), mix(C.tile, C.white, 0.5), 1.6); wheel(k, a + 32, -30, 20); wheel(k, a + w - 32, -30, 20); };
+  car(-310, 170); k.S(rect(-140, -56, 26, 10), C.dark); car(-116, 170); k.S(rect(54, -56, 26, 10), C.dark); slab(k, rect(78, -186, 84, 150), C.tomato, 2.2); slab(k, rect(94, -166, 52, 54), mix(C.tile, C.white, 0.5), 1.6); k.S(rect(68, -204, 104, 20), C.teal); shape(k, sm([[160, -128], [270, -128], [292, -104], [292, -40], [160, -40]]), C.tomato, 2.2); slab(k, [[220, -128], [226, -178], [212, -190], [264, -190], [250, -178], [254, -128]], C.dark, 1.8); k.S(rect(190, -128, 10, 88), C.mustard); shape(k, ell(292, -88, 10, 13), C.mustard, 1.5); slab(k, [[284, -42], [318, -14], [270, -14]], C.dark, 1.6); wheel(k, 120, -34, 26); wheel(k, 190, -28, 20); wheel(k, 246, -28, 20); [[250, -226, 22], [214, -252, 28], [164, -276, 34]].forEach(([a, b, r]) => shape(k, ell(a, b, r, r * 0.8), "#fffaf0", 1.7)); });
+export const bicycle = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { [-92, 92].forEach((a) => { for (let i = 0; i < 6; i++) { const q = (i * Math.PI) / 6; k.L([[a - Math.cos(q) * 56, -62 - Math.sin(q) * 56], [a + Math.cos(q) * 56, -62 + Math.sin(q) * 56]], 1.2, C.grey); } k.L([...ell(a, -62, 58, 58, 0, 36), [a + 58, -62]], 9, C.dark); }); const t = (a: P, b: P) => k.L([a, b], 10, C.tomato); t([-92, -62], [-40, -150]); t([-92, -62], [0, -58]); t([-40, -150], [0, -58]); t([-36, -140], [66, -146]); t([0, -58], [66, -146]); t([92, -62], [60, -172]); k.L([[-40, -150], [-46, -174]], 7, C.dark); k.S(sm([[-80, -182], [-24, -184], [-14, -174], [-40, -168], [-78, -170]]), C.hairA); k.L(sm([[60, -172], [64, -190], [94, -196], [106, -178]], false), 8, C.dark); shape(k, ell(0, -58, 15, 15), C.mustard, 1.6); k.L([[0, -58], [16, -28]], 5, C.dark); k.L([[4, -26], [30, -28]], 6, C.dark); });
+// A bus stop: a shelter with a bench, and a sign with a bus on it. No words.
+export const busStop = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.S(rect(-190, -270, 270, 270), mix(C.tile, C.white, 0.6)); [-196, 72].forEach((a) => slab(k, rect(a, -276, 14, 276), C.teal, 1.8)); slab(k, rect(-214, -300, 316, 28), C.teal); slab(k, rect(-160, -84, 206, 18), C.floorD); [-140, 20].forEach((a) => slab(k, rect(a, -66, 12, 66), C.hairA, 1.6)); slab(k, rect(166, -300, 14, 300), C.grey, 1.8); shape(k, ell(173, -318, 62, 62, 0, 30), C.jumper, 2.2); k.place(171, -286, 0.2, () => busSide(k, 0, 0)); });
+// ── HELPING ──
+export const pot = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { [-1, 1].forEach((d) => k.tube([[d * 84, -78], [d * 114, -76], [d * 112, -54], [d * 84, -52]], [6, 6, 6, 6], C.dark, 1.4)); slab(k, [[-92, -110], [92, -110], [84, -2], [-84, -2]], C.tomato, 2.2); shape(k, ell(0, -110, 92, 18), C.red, 2); k.S(ell(0, -108, 78, 12), C.mustard); k.S(ell(-26, -110, 14, 5), C.tomato); k.S(ell(22, -106, 12, 4), C.leaf); });
+export const broom = (k: Kit, foot: P, top: P) => { const dx = top[0] - foot[0], dy = top[1] - foot[1], l = Math.hypot(dx, dy), u: P = [dx / l, dy / l], n: P = [-u[1], u[0]], at2 = (a: number, b: number): P => [foot[0] + u[0] * a + n[0] * b, foot[1] + u[1] * a + n[1] * b]; k.tube([at2(66, 0), top], [6, 6], C.floorD, 1.6); slab(k, [at2(0, -46), at2(0, 46), at2(74, 20), at2(74, -20)], C.mustard, 2); k.L([at2(56, -26), at2(56, 26)], 5, C.tomato); [-28, -10, 8, 26].forEach((b) => k.L([at2(4, b), at2(48, b * 0.5)], 1.4)); };
+// The kitchen sink: a front with a bowl of foam, a tap and washed plates. 420 wide, its top 300 above the floor.
+export const sink = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { slab(k, rect(-210, -300, 420, 300), mix(C.jumper, C.white, 0.35), 2.2); k.L([[0, -180], [0, -10]], 1.8); [-16, 16].forEach((a) => k.S(ell(a, -110, 6, 12), C.mustard)); slab(k, [[-150, -300], [110, -300], [90, -196], [-130, -196]], "#fffaf0"); foam(k, [[-120, -306, 26], [-78, -318, 30], [-30, -310, 28], [18, -320, 30], [66, -308, 26]]); slab(k, rect(-226, -300, 452, 14), C.shade, 1.8); [142, 162, 182].forEach((a) => shape(k, ell(a, -340, 9, 42), "#fffaf0", 1.7)); });
+// ── BAKING ──
+export const sugar = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const cube = (a: number, b: number) => { slab(k, rect(a, b - 40, 42, 40), "#fffaf0", 1.7); slab(k, [[a, b - 40], [a + 14, b - 54], [a + 56, b - 54], [a + 42, b - 40]], "#ffffff", 1.6); slab(k, [[a + 42, b - 40], [a + 56, b - 54], [a + 56, b - 14], [a + 42, b]], C.shade, 1.6); }; cube(-60, -112); cube(4, -112); cube(-30, -150); shape(k, sm([[-106, -122], [106, -122], [92, -50], [46, -8], [-46, -8], [-92, -50]]), C.jumper, 2.2); k.S(rect(-96, -96, 192, 12), "#fffaf0"); cube(112, 0); });
+export const salt = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const r = 2.2, T = (a: P[]): P[] => a.map(([p, q]) => [p * Math.cos(r) - q * Math.sin(r), -150 + p * Math.sin(r) + q * Math.cos(r)]); slab(k, T([[-44, -40], [44, -40], [56, 90], [-56, 90]]), mix(C.tile, C.white, 0.6), 2.2); k.S(T([[-46, 6], [46, 6], [52, 84], [-52, 84]]), "#ffffff"); shape(k, T(sm([[-48, -36], [-40, -82], [0, -98], [40, -82], [48, -36]], false)), C.grey, 2.2); [[-14, -84], [10, -86], [0, -70], [22, -72], [-26, -68]].forEach(([a, b]) => { const q = T([[a, b]])[0]; k.S(ell(q[0], q[1], 4, 4), C.dark); }); [[74, -92], [90, -84], [80, -72], [102, -70], [92, -58], [112, -52], [76, -50], [98, -42], [84, -34], [116, -34], [104, -100], [66, -66]].forEach(([a, b]) => k.S(rect(a, b, 7, 7), "#ffffff")); k.S(sm([[40, 0], [70, -14], [100, -24], [132, -14], [160, 0]]), "#ffffff"); k.L(sm([[40, 0], [70, -14], [100, -24], [132, -14], [160, 0]], false), 1.7); });
+export const bigCake = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-150, -16], [150, -16], [110, 4], [-110, 4]]), C.white); const tier = (b: number, w: number, h: number) => { slab(k, rect(-w, b - h, w * 2, h), mix(C.floorD, C.white, 0.35)); k.S(rect(-w, b - h * 0.5, w * 2, 9), C.red); const d: P[] = [[-w - 4, b - h - 10], [w + 4, b - h - 10]]; for (let i = 6; i >= 0; i--) d.push([-w - 4 + ((w * 2 + 8) * i) / 6, b - h + (i % 2 ? 30 : 12)]); shape(k, sm(d), C.pink, 1.9); }; tier(-14, 112, 80); tier(-104, 72, 62); [-44, 0, 44].forEach((a) => { k.S(ell(a, -182, 11, 11), C.red); k.L([[a, -190], [a + 8, -206]], 2); }); });
+export const wideBowl = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, sm([[-120, -120], [120, -120], [104, -54], [50, -6], [-50, -6], [-104, -54]]), "#fffaf0", 2.4); shape(k, ell(0, -120, 120, 26), C.shade, 2.2); k.S([[-113, -92], [0, -76], [113, -92], [106, -64], [0, -48], [-106, -64]], C.jumper); });
+export const tv = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { [-1, 1].forEach((d) => k.tube([[d * 60, -14], [d * 84, 0]], [7, 7], C.dark, 1.5)); slab(k, rect(-160, -206, 320, 194), C.dark, 2.4); const g = rect(-144, -190, 288, 162); k.S(g, "#a9d3dc"); k.clip(g, () => { k.S(ell(-90, -20, 130, 60), GRASS); k.S(ell(90, -14, 150, 60), GRASS_D); k.S(ell(98, -158, 20, 20), C.mustard); k.place(-20, -36, 0.82, () => duck(k, 0, -28)); }); });
+// ── WEATHER ──
+export const cloud = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => shape(k, sm([[-120, 20], [-130, -14], [-96, -44], [-62, -40], [-36, -78], [20, -84], [54, -50], [92, -54], [124, -20], [114, 20], [60, 28], [-60, 28]]), mix(C.grey, C.white, 0.5), 2.4));
+export const snowman = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { shape(k, ell(0, -70, 88, 76), "#ffffff", 2.4); shape(k, ell(0, -186, 62, 56), "#ffffff", 2.4); [-90, -56, -186 + 26].forEach((b, i) => i < 2 && k.S(ell(0, b, 6, 6), C.dark)); k.L([[-80, -100], [-134, -140]], 6, C.hairA); k.L([[80, -100], [134, -140]], 6, C.hairA); k.S(ell(-20, -200, 6, 7), C.dark); k.S(ell(20, -200, 6, 7), C.dark); shape(k, [[-4, -190], [46, -180], [-2, -174]], C.tomato, 1.5); k.L(sm([[-20, -162], [0, -154], [20, -162]], false), 3.4); slab(k, rect(-54, -240, 108, 12), C.dark); slab(k, rect(-36, -300, 72, 62), C.dark); k.S(rect(-36, -254, 72, 12), C.tomato); });
+export const openUmbrella = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.L(sm([[0, -210], [0, -20], [14, 0], [32, -14]], false), 8, C.hairA); const c = sm([[-140, -120], [-118, -186], [-60, -230], [0, -244], [60, -230], [118, -186], [140, -120]], false); shape(k, [...c, [94, -134], [47, -118], [0, -134], [-47, -118], [-94, -134]], C.tomato, 2.2); k.S([[-47, -118], [-34, -190], [0, -244], [34, -190], [47, -118], [0, -134]], "#fffaf0"); k.L(sm([[-47, -118], [-34, -190], [0, -242]], false), 1.8); k.L(sm([[47, -118], [34, -190], [0, -242]], false), 1.8); k.L([[0, -244], [0, -262]], 5); });
+// ── PEOPLE'S THINGS ──
+// A baby in a nappy, sitting. (x, y): the floor; 230 tall.
+export const babySitting = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { ([-1, 1] as const).forEach((d) => { k.tube([[d * 34, -30], [d * 72, -22], [d * 96, -18]], [20, 17, 14], C.skin, 1.8); shape(k, ell(d * 106, -24, 13, 18), C.skin, 1.7); k.tube([[d * 44, -100], [d * 74, -76], [d * 66, -46]], [14, 13, 11], C.skin, 1.8); }); shape(k, sm([[-44, -116], [44, -116], [58, -50], [50, -8], [-50, -8], [-58, -50]]), C.skin, 2); shape(k, sm([[-60, -54], [60, -54], [52, -6], [18, 0], [-18, 0], [-52, -6]]), "#fffaf0", 2);
+  [-1, 1].forEach((d) => shape(k, ell(d * 70, -168, 12, 14), C.skin, 1.6)); shape(k, sm([[-70, -166], [-58, -218], [0, -238], [58, -218], [70, -166], [50, -122], [0, -108], [-50, -122]]), C.skin, 2.1); k.L(sm([[-6, -236], [-12, -254], [6, -258], [10, -244]], false), 3.4, C.hairC); [-1, 1].forEach((d) => { k.S(ell(d * 24, -172, 6, 7.5), C.dark); k.S(ell(d * 42, -150, 13, 9), C.blush); }); shape(k, ell(0, -140, 17, 13), C.mustard, 1.6); shape(k, ell(0, -140, 7, 6), C.tomato, 1.3); });
+export const thermometer = (k: Kit, a: P, b: P) => { k.tube([a, b], [6, 6], "#fffaf0", 1.6); k.L([a, [a[0] + (b[0] - a[0]) * 0.6, a[1] + (b[1] - a[1]) * 0.6]], 3, C.tomato); };
+// A red heart. (x, y): its middle.
+export const heart = (k: Kit, x: number, y: number, s = 1) => own(k, x, y, s, () => shape(k, sm([[0, -14], [16, -34], [38, -26], [36, 0], [0, 34], [-36, 0], [-38, -26], [-16, -34]]), C.tomato, 1.8));
+// A big red mug from the side, handle on the right.
+export const mugNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const h = sm([[66, -148], [118, -146], [132, -100], [116, -56], [64, -48]], false); k.L(h, 26, C.tomato); shape(k, sm([[-80, -180], [80, -180], [76, -90], [68, -12], [40, 0], [-40, 0], [-68, -12], [-76, -90]]), C.tomato, 2.4); shape(k, ell(0, -180, 80, 16), C.red, 2.2); [-34, 34].forEach((a) => k.S(ell(a, -92, 12, 12), C.white)); k.S(ell(0, -92, 12, 12), C.mustard); });
+// One big ear, seen from the side of the head, with hair above and a bit of cheek. (x, y): its middle.
+export const earNear = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.S(sm([[-160, -100], [-60, -130], [10, -90], [16, 0], [0, 90], [-50, 150], [-160, 170]]), C.skin); k.S(sm([[-160, -150], [-40, -160], [30, -110], [26, -40], [6, -64], [-20, -60], [-36, -20], [-60, -70], [-160, -80]]), C.hairC); const e = sm([[-14, -48], [14, -92], [62, -96], [88, -52], [76, 6], [50, 38], [34, 78], [4, 84], [-10, 50]]); shape(k, e, C.skin, 2.6); k.S(sm([[12, -36], [28, -68], [56, -68], [66, -38], [50, 2], [28, 22], [18, 0]]), mix(C.skin, C.hairA, 0.22)); k.L(sm([[6, -30], [22, -72], [56, -76], [72, -42], [58, 4], [38, 28]], false), 2.2); k.L(sm([[24, 26], [16, 6], [30, -8], [40, -28], [30, -42]], false), 2.2); });
+// An ear of wheat, for a flour bag. (x, y): its middle.
+export const wheat = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.L([[0, 60], [0, -40]], 4, C.floorD); for (let i = 0; i < 4; i++) [-1, 1].forEach((d) => k.S(ell(d * 14, 8 - i * 20, 6, 14, d * 0.6), C.mustard)); k.S(ell(0, -66, 6, 14), C.mustard); });
+// A heap of flour with a wooden scoop in it.
+export const flourHeap = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.tube([[20, -60], [70, -110]], [7, 7], C.floorD, 1.6); shape(k, sm([[-96, 0], [-60, -34], [-20, -72], [16, -76], [54, -40], [96, 0]]), "#ffffff", 1.8); });
+// A patchwork blanket held out flat, fringed. (x, y): its middle.
+export const quilt = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { const cols = [C.mustard, C.tomato, C.teal, C.pink, C.jumper, C.mustard, C.tomato, C.leaf, C.pink, C.mustard, C.jumper, C.tomato]; for (let i = 0; i < 18; i++) k.L([[-114 + i * 13.4, 84], [-115 + i * 13.4, 104]], 3, C.floorD); cols.forEach((c, i) => k.S(rect(-120 + (i % 4) * 60, -96 + Math.floor(i / 4) * 60, 60, 60), c)); [-60, 0, 60].forEach((a) => k.L([[a, -96], [a, 84]], 2, C.white)); [-36, 24].forEach((b) => k.L([[-120, b], [120, b]], 2, C.white)); k.L(sm([[-120, -96], [0, -92], [120, -96], [122, 0], [120, 84], [0, 88], [-120, 84], [-122, 0], [-120, -96]], false), 2.4); });
+// A handbag hanging from a hand. (x, y): the top of its strap.
+export const handbag = (...[k, x, y, s = 1]: At) => own(k, x, y, s, () => { k.L(sm([[-26, 40], [-14, 4], [0, -4], [14, 4], [26, 40]], false), 6, C.hairA); shape(k, sm([[-40, 38], [40, 38], [50, 100], [-50, 100]]), C.tomato); k.S(ell(0, 54, 7, 7), C.mustard); });

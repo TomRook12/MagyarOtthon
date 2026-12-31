@@ -49,6 +49,9 @@ with the unpacked files.
   29 of 60 takes exactly; imre matched 16 and berta 20.
 - **Child lines (`who:"child"`):** `berta`, played back at 1.25x (see below).
 
+- **Other grown-ups, from Stage 4:** `man` is `imre`, `woman` is `berta` at its own pitch. Pass `--man-voice-dir`. The name on
+  the line picks the voice, from `SPEAKERS` in `src/shared/people.mjs`; the build stops at a name that is not there.
+
 Voices available: `anna`, `berta`, `imre` (Piper `hu_HU` medium, 22.05 kHz). Before changing a
 voice, score it: run the parent lines through the recogniser and compare exact-match counts.
 
@@ -121,7 +124,9 @@ Compare each transcript with the line's `hu`; a mismatch is a clip to fix or lis
 
 `--stage s2` makes the clips for one Stage's folder, `public/audio/s2/`: its `WORDS`, its `SENTENCES` without a `clip`, and the lines of its `CHATS` and `STORIES`. Lone words (no space in `hu`) are included only when `--part` is not used.
 
-`--new` makes only the clips that have no file yet. Use it for Stages built from drafts: their ids come from the Hungarian text, so a changed line gets a new name and
+Folders in `NORMAL_SPEED` (`src/shared/people.mjs`, from Stage 8) have their chat and story lines said at normal speed. The app's "Slower" button slows the same clip down.
+
+`--new` makes only the clips that have no file yet. It also skips lines listed in `no-clip.txt`; delete a line there to try it again. Use it for Stages built from drafts: their ids come from the Hungarian text, so a changed line gets a new name and
 an unchanged one is never remade. Two chats that say the same line share one clip. Without `--new`, a fresh machine has no manifest and would remake everything.
 A clip that fails every try, `cut_words.py` included, is deleted and listed in `docs/curriculum/lessons/no-clip.txt`; the app then uses the phone's own voice for it. Expect about 25 seconds a clip for each part. Delete clips no line uses any more; `npm run validate:curriculum` names missing ones.
 

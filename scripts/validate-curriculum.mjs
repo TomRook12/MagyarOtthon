@@ -13,6 +13,9 @@ import path from "path";
 import os from "os";
 import { spawnSync } from "child_process";
 import { PICTURES } from "../src/shared/pictures.mjs";
+import { WORD_PICTURES } from "../src/shared/word-pictures.mjs";
+import { readMap } from "./course-map.mjs";
+import { figures } from "./lesson-format.mjs";
 import { fileURLToPath, pathToFileURL } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,6 +23,8 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/curriculum.confi
 const args = process.argv.slice(2);
 const only = args.includes("--track") ? args[args.indexOf("--track") + 1] : null;
 const verbose = args.includes("--verbose");
+// --design: scripts/design-check.mjs runs the same rules on drafts, in a trial copy of src/. Only what can't exist yet is left out: clips (P6) and approval (P9).
+const design = args.includes("--design"), SRC = design ? process.env.TRIAL_SRC : path.join(ROOT, "src");
 
 // LESSONS and the question engine both live in App.jsx above the STYLES banner,
 // which is JSX-free. We import the real generateQuestions rather than modelling what
@@ -30,11 +35,11 @@ const LOGIC = ["LESSONS", "generateQuestions", "QUESTION_TYPES", "getLine", "say
   "buildWordLesson", "plainTokens", "sceneEndings", "getSoundWord", "buildSoundLesson", "cutWord",
   "buildPattern", "buildMix", "endingSteps", "replyTiles", "saysIt", "wordSpots", "getDuePractice", "scheduleLine", "creditWords", "wordsIn", "addDays", "BANK"];
 async function loadApp() {
-  const src = fs.readFileSync(path.join(ROOT, "src/App.jsx"), "utf8");
-  const url = pathToFileURL(path.join(ROOT, "src/content/index.mjs")).href;
+  const src = fs.readFileSync(path.join(SRC, "App.jsx"), "utf8");
+  const url = pathToFileURL(path.join(SRC, "content/index.mjs")).href;
   // Every relative import above the banner (content and shared parts) is pointed at its real file.
   const logic = src.split("// ─── STYLES")[0].replace(/^import .* from "react(-dom)?";$/gm, "")
-    .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(ROOT, "src", rel)).href)}`);
+    .replace(/from "\.\/([^"]+)"/g, (_, rel) => `from ${JSON.stringify(pathToFileURL(path.join(SRC, rel)).href)}`);
   const stub = "const useState=()=>[],useEffect=()=>{},useCallback=f=>f,useMemo=f=>f,useRef=()=>({});" +
                "const localStorage={getItem:()=>null,setItem:()=>{}};";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "magyar-validate-"));
@@ -179,7 +184,7 @@ function validateTrack(trackId, lessons, spine) {
   }
 }
 
-const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, SHAPES, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings, SOUND_WORDS, SOUND_LESSONS, getSoundWord, buildSoundLesson, cutWord , SENTENCES, PATTERNS, MIXES, CHATS, STORIES, THREADS, STAGES, buildPattern, buildMix, replyTiles, saysIt, wordSpots, getDuePractice, scheduleLine, creditWords, wordsIn, addDays, BANK } = await loadApp();
+const { LESSONS, generateQuestions, MOMENTS, QUESTION_TYPES, getLine, sayLines, buildQueue, requeueMissed, suggestMoment, WORDS, SHAPES, WORD_LESSONS, LEVELS, buildWordLesson, plainTokens, sceneEndings, SOUND_WORDS, SOUND_LESSONS, getSoundWord, buildSoundLesson, cutWord , SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, THREADS, STAGES, buildPattern, buildMix, replyTiles, saysIt, wordSpots, getDuePractice, scheduleLine, creditWords, wordsIn, addDays, BANK } = await loadApp();
 const tracks = Object.keys(cfg.tracks).filter(t => !only || t === only);
 if (only && !tracks.length) { console.error(`No spine defined for track "${only}"`); process.exit(2); }
 
@@ -509,6 +514,8 @@ function validatePath() {
   // P2 — a pic is [moment, frame, spot]; the spot must exist and be visible in that frame, and its close-up must be drawn
   for (const w of WORDS) {
     if (!w.pic) continue;
+    if (!fs.existsSync(path.join(ROOT, "public/art/words", `${w.id}.webp`))) note(`word ${w.id}`, "P2", `missing public/art/words/${w.id}.webp; the scene-art draw command with --export writes it`);
+    if (w.pic === true) continue;   // drawn alone: src/shared/word-pictures.mjs
     const [mid, frame, spot] = w.pic, where = `word ${w.id}`;
     const m = MOMENTS.find(x => x.id === mid);
     if (!m) { note(where, "P2", `pic names moment "${mid}", which does not exist`); continue; }
@@ -516,8 +523,9 @@ function validatePath() {
     const s = (m.spots || {})[spot];
     if (!s) note(where, "P2", `pic names spot "${spot}", not in moment "${mid}"`);
     else if (s.frames && !s.frames.includes(frame)) note(where, "P2", `spot "${spot}" is not visible in frame "${frame}"`);
-    if (!fs.existsSync(path.join(ROOT, "public/art/words", `${w.id}.webp`))) note(where, "P2", `missing public/art/words/${w.id}.webp; the scene-art draw command with --export writes it`);
   }
+
+  for (const id of WORD_PICTURES) if (!WORDS.some(w => w.id === id)) note(`word ${id}`, "P2", "src/shared/word-pictures.mjs lists it, but there is no such word");
 
   // P3 — every LEVELS step exists; every word lesson and moment is on the path exactly once
   const steps = LEVELS.flatMap(l => l.steps.map(s => ({ level: l.id, kind: s[0], id: s[1] })));
@@ -525,7 +533,7 @@ function validatePath() {
   for (const s of steps) {
     const exists = s.kind === "s" ? SOUND_LESSONS.some(l => l.id === s.id)
                  : s.kind === "w" ? WORD_LESSONS.some(l => l.id === s.id)
-                 : (({ m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES })[s.kind] || []).some(x => x.id === s.id);
+                 : (({ m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES, o: TALKS })[s.kind] || []).some(x => x.id === s.id);
     if (!exists) note(`level ${s.level}`, "P3", `step ["${s.kind}", "${s.id}"] does not exist`);
     const key = `${s.kind}:${s.id}`;
     onPath[key] = (onPath[key] || 0) + 1;
@@ -548,12 +556,12 @@ function validatePath() {
     if (n !== 1) note(`moment ${m.id}`, "P3", `on the path ${n} time(s), needs exactly once`);
   }
 
-  for (const [kind, name, list] of [["p", "pattern", PATTERNS], ["x", "mix", MIXES], ["c", "chat", CHATS], ["t", "story", STORIES]]) for (const l of list) {
+  for (const [kind, name, list] of [["p", "pattern", PATTERNS], ["x", "mix", MIXES], ["c", "chat", CHATS], ["t", "story", STORIES], ["o", "your own words", TALKS]]) for (const l of list) {
     const n = onPath[`${kind}:${l.id}`] || 0;
     if (n !== 1) note(`${name} ${l.id}`, "P3", `on the path ${n} time(s), needs exactly once`);
   }
   // wordLessons and moments are each keyed by id alone, so ids must differ across the kinds that share them
-  for (const kinds of ["swpxt", "mc"]) for (const id of dupes(steps.filter(s => kinds.includes(s.kind)).map(s => s.id)))
+  for (const kinds of ["swpxto", "mc"]) for (const id of dupes(steps.filter(s => kinds.includes(s.kind)).map(s => s.id)))
     note(`step ${id}`, "P3", "two steps save their progress under this id");
 
   // P4 — walking the path in order, every word a scene or lesson uses was taught by then
@@ -628,7 +636,7 @@ function validatePath() {
     if (exists(f) === !!p.noClip) note(where, "P6", p.noClip ? `${f} exists but is listed in no-clip.txt` : `missing ${f}`);
   };
   for (const p of SENTENCES) need(`sentence ${p.id}`, p, p.audio);
-  for (const x of [...CHATS, ...STORIES]) for (const l of x.lines) need(`${x.id}.${l.id}`, l, x.audio);
+  for (const x of [...CHATS, ...STORIES, ...TALKS]) for (const l of x.lines) need(`${x.id}.${l.id}`, l, x.audio);
   if (hasWords) for (const w of SOUND_WORDS)
     if (!exists(`public/audio/words/${w.id}.mp3`)) note(`sound word ${w.id}`, "P6", `missing public/audio/words/${w.id}.mp3`);
   for (const l of WORD_LESSONS) for (const p of l.phrases) {
@@ -650,7 +658,7 @@ function validateStages() {
   const from = steps.findIndex(s => s.stage > 1);
   console.log(`\n── stages — ${STAGES.length} stage(s), ${steps.length} step(s), ${SENTENCES.length} sentence(s), ${THREADS.length} thread(s) ──`);
   if (from < 0) return;
-  const listOf = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES };
+  const listOf = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES, o: TALKS };
   const wordOf = id => WORDS.find(w => w.id === id), sentence = id => SENTENCES.find(x => x.id === id);
   const uniq = list => [...new Map(list.map(p => [p.hu, p])).values()];
   const wordCount = p => plainTokens(p.hu).length, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -673,7 +681,7 @@ function validateStages() {
     if (s.kind === "p") { s.words = x.forms; s.pattern = x; s.said = uniq([...x.meet, ...x.make, ...(x.hear || []), ...x.gaps.map(g => sentence(g[0]))].filter(Boolean)); }
     if (s.kind === "x") s.said = x.use;
     if (s.kind === "c") { s.said = uniq(x.turns.flatMap(t => t.replies.map(r => sentence(r.s))).filter(Boolean)); s.heard = x.lines; }
-    if (s.kind === "t") s.heard = x.lines;
+    if (s.kind === "t" || s.kind === "o") s.heard = x.lines;
     for (const p of s.said) if (p.missing) note(s.where, "T1", `sentence "${p.id}" does not exist`);
     s.said = s.said.filter(p => !p.missing);
     s.topic = x.topic || (s.kind === "m" ? s.id : "things");
@@ -706,8 +714,13 @@ function validateStages() {
   }
 
   // T3, T4 — a new item comes back soon, again within ten steps, and often. Each part is checked once the path is long enough.
-  const lastOfNextStage = s => steps.reduce((k, x, i) => x.stage === s.stage + 1 ? i : k, -1);
+  // "By the end of the next Stage" can only be judged when every Level the map plans for that Stage is built.
+  const map = readMap(), built = new Set(LEVELS.map(l => l.id)), whole = n => map.filter(l => l.stage === n).every(l => built.has(l.id));
+  // The last Stage has no next one: its words must be back by its own end, all but those of its last four Levels, which Practice carries on.
+  const finalStage = map.at(-1).stage, late = new Set(map.filter(l => l.stage === finalStage).slice(-4).map(l => l.id));
+  const lastOfNextStage = s => { const n = Math.min(s.stage + 1, finalStage); return whole(n) && !late.has(s.level) ? steps.reduce((k, x, i) => x.stage === n ? i : k, -1) : -1; };
   let waiting = 0;
+  const counts = [];
   steps.forEach((s, i) => {
     if (i < from) return;
     // Items: each new word, counted in any of its forms, and each new ending, counted on any word.
@@ -720,6 +733,7 @@ function validateStages() {
     for (const item of items) {
       const uses = steps.flatMap((x, k) => k > i ? [...x.said, ...x.heard].filter(item.in).map(p => ({ k, hu: p.hu, topic: x.topic })) : []);
       const left = steps.length - 1 - i, name = item.name;
+      if (process.env.TRIAL_COUNTS) counts.push([s.id, name, [...new Set(uses.map(u => steps[u.k].id))]]);
       if (left >= 3 && !uses.some(u => u.k <= i + 3)) note(s.where, "T3", `${name} does not come back within 3 steps`);
       if (left >= 10 && !uses.some(u => u.k > i + 3 && u.k <= i + 10)) note(s.where, "T3", `${name} does not come back again within 10 steps`);
       const end = lastOfNextStage(s);
@@ -729,7 +743,8 @@ function validateStages() {
       if (new Set(within.map(u => u.hu)).size < 3 || new Set(within.map(u => u.topic)).size < 2) note(s.where, "T4", `${name} needs 3 different sentences and 2 topics`);
     }
   });
-  if (waiting) console.log(`  T3/T4: ${waiting} item(s) have their "8 steps, 3 sentences, 2 topics" checked once the next Stage exists.`);
+  if (process.env.TRIAL_COUNTS) fs.writeFileSync(process.env.TRIAL_COUNTS, JSON.stringify(counts));
+  if (waiting) console.log(`  T3/T4: ${waiting} item(s) have their "8 steps, 3 sentences, 2 topics" checked once the next Stage is complete.`);
 
   // T5 — room to breathe: no five steps in a row that all bring something new
   for (let i = from; i + 5 <= steps.length; i++)
@@ -737,6 +752,7 @@ function validateStages() {
 
   // T6 — sentences grow by half a word at most from one Level to the next
   const levels = STAGES.flatMap((st, si) => st.levels.map(l => ({ stage: si + 1, id: l.id, said: uniq(steps.filter(s => s.level === l.id).flatMap(s => s.said)) }))).filter(l => l.said.length);
+  for (const s of steps) for (const p of s.said) if (wordCount(p) > figures(s.stage).line) note(s.where, "T6", `"${p.hu}" is ${wordCount(p)} words to build, ${figures(s.stage).line} at most in Stage ${s.stage}`);
   levels.forEach((l, i) => {
     l.mean = mean(l.said.map(wordCount));
     if (i && l.stage > 1 && l.mean - levels[i - 1].mean > 0.5) note(`level ${l.id}`, "T6", `sentences average ${l.mean.toFixed(1)} words, up from ${levels[i - 1].mean.toFixed(1)}`);
@@ -806,7 +822,14 @@ function validateStages() {
       if (![...ends].some(i => reach.has(i))) once(c.id, "never ends");
       for (const id of c.tonight) if (!sentence(id)) once(c.id, `tonight names "${id}", which does not exist`);
     }
+    for (const x of [...PATTERNS, ...MIXES, ...WORD_LESSONS]) if (x.picture && !(PICTURES[x.picture] && (!x.frame || PICTURES[x.picture].frames.includes(x.frame)))) once(x.id, `opens on "${x.picture} @${x.frame || ""}", which is not a picture`);
+    for (const t of TALKS) {
+      if (!t.prompt || !PICTURES[t.picture]?.frames.includes(t.lines[0]?.frame)) once(t.id, "needs a prompt and a picture");
+      if (!t.lines.some(l => l.part === "short") || !t.lines.some(l => l.part === "full")) once(t.id, "needs a short and a fuller model answer");
+      for (const w of t.lean || []) if (!wordOf(w)) once(t.id, `leans on "${w}", which does not exist`);
+    }
     for (const t of STORIES) {
+      for (const w of t.keys || []) if (!wordOf(w)) once(t.id, `key word "${w}" does not exist`);
       for (const l of t.lines) if (!PICTURES[t.picture]?.frames.includes(l.frame)) once(t.id, `frame "${l.frame}" is not in picture "${t.picture}"`);
       for (const a of t.ask) if (new Set([a.right, ...a.wrong]).size !== a.wrong.length + 1) once(t.id, `"${a.q}" repeats an answer`);
     }
@@ -817,28 +840,34 @@ function validateStages() {
   const top = (() => { let rec, day = "2027-01-01", gap = 0; for (let i = 0; i < 12; i++) { rec = scheduleLine(rec, true, day); gap = (Date.parse(rec.due) - Date.parse(day)) / 864e5; day = rec.due; } return gap; })();
   const minutes = 500 / top * SECONDS_PER_ITEM / 60;
   if (minutes > REVIEW_MINUTES) note("review", "T10", `500 known items need ${minutes.toFixed(0)} minutes a day, ${REVIEW_MINUTES} at most`);
-  let words = Object.fromEntries(WORDS.map((w, i) => [w.id, { box: 1, due: addDays("2027-01-01", i % 3) }])), sentences = {}, wordLessons = Object.fromEntries(PATTERNS.map(x => [x.id, { runs: 1 }])), rounds = 0, asked = 0, alone = 0;
-  for (let d = 0; d < 14; d++) for (let day = addDays("2027-01-01", d), r = 0; ; r++) {
-    const due = getDuePractice({ lines: {}, words, sentences, wordLessons }, day);
-    if (!due.length) break;
-    if (r > 40) { note("review", "T10", "practice never runs out of items on one day"); break; }
-    rounds++;
-    for (const x of due) {
-      asked++;
-      if (x.kind === "word") { alone++; words = { ...words, [x.word.id]: scheduleLine(words[x.word.id], true, day) }; continue; }
-      const before = words;
-      words = creditWords(words, wordsIn(x.sentence), [], day);
-      sentences[x.sentence.id] = day;
-      if (x.words.some(id => words[id].due <= day)) note(`sentence ${x.sentence.id}`, "T10", "a due word it credits is still due");
-      if (Object.keys(before).length !== Object.keys(words).length) note(`sentence ${x.sentence.id}`, "T10", "review started a word that was never taught");
+  // Every word is tested, 500 at a time (Tom, 31 December 2026). The words taught before a group are known but not due, so its sentences can be used.
+  const GROUP = 500, wordLessons = Object.fromEntries(PATTERNS.map(x => [x.id, { runs: 1 }]));
+  let rounds = 0, asked = 0, alone = 0, most = 0;
+  for (let from = 0; from < WORDS.length; from += GROUP) {
+    const start = Math.max(0, Math.min(from, WORDS.length - GROUP));   // the last group is a full one too
+    let words = Object.fromEntries(WORDS.slice(0, start + GROUP).map((w, i) => [w.id, { box: 1, due: i < start ? "2028-01-01" : addDays("2027-01-01", i % 3) }])), sentences = {};
+    for (let d = 0; d < 14; d++) for (let day = addDays("2027-01-01", d), r = 0; ; r++) {
+      const due = getDuePractice({ lines: {}, words, sentences, wordLessons }, day);
+      if (!due.length) break;
+      if (r > 40) { note("review", "T10", "practice never runs out of items on one day"); break; }
+      rounds++; most = Math.max(most, r + 1);
+      for (const x of due) {
+        asked++;
+        if (x.kind === "word") { alone++; words = { ...words, [x.word.id]: scheduleLine(words[x.word.id], true, day) }; continue; }
+        const before = words;
+        words = creditWords(words, wordsIn(x.sentence), [], day);
+        sentences[x.sentence.id] = day;
+        if (x.words.some(id => words[id].due <= day)) note(`sentence ${x.sentence.id}`, "T10", "a due word it credits is still due");
+        if (Object.keys(before).length !== Object.keys(words).length) note(`sentence ${x.sentence.id}`, "T10", "review started a word that was never taught");
+      }
     }
   }
-  console.log(`  review: longest gap ${top} days, ${minutes.toFixed(1)} minutes a day for 500 known items. Two weeks from ${WORDS.length} words: ${asked} questions in ${rounds} rounds, ${asked - alone} of them sentences.`);
+  console.log(`  review: longest gap ${top} days, ${minutes.toFixed(1)} minutes a day for 500 known items. All ${WORDS.length} words in groups of ${GROUP}, two weeks each: ${asked} questions in ${rounds} rounds (${most} on the busiest day), ${asked - alone} of them sentences.`);
 }
 validateStages();
 
 // Lessons made from drafts: every Level is reviewed, and the app holds exactly what was reviewed.
-{
+if (!design) {
   const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/build-lessons.mjs"), "--check"], { encoding: "utf8" });
   if (run.status) run.stderr.trim().split("\n").forEach(line => note("built lessons", "P9", line));
 }
@@ -932,6 +961,7 @@ function validateSounds() {
 }
 validateSounds();
 
+if (design) { console.log("@@" + JSON.stringify(problems.filter(p => p.rule !== "P6"))); process.exit(0); }
 const byRule = problems.reduce((a, p) => ((a[p.rule] = (a[p.rule] || 0) + 1), a), {});
 const RULES = {
   R1: "lesson has a valid `rung`",

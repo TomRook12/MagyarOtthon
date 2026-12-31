@@ -25,13 +25,13 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | `src/account/` | Progress merge rules, syncing, and the only file that calls Supabase. `npm run test:account` |
 | `supabase/` | Database tables and access rules. `npm run test:db` must pass before they go live. Never put a secret key in the repo |
 | `docs/curriculum/course-map/` | Every word and pattern of the eight Stages, and where it is taught. `node scripts/course-map.mjs` checks it |
-| `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/check-lessons.mjs` checks them. Use the `lesson-builder` skill |
+| `docs/curriculum/lessons/` | Lesson drafts, one file per Level. `node scripts/design-check.mjs` holds them to every rule before review and build. Use the `lesson-builder` skill |
 | `docs/app-map.md` | Compact structural reference — read before App.jsx for schemas, constants, section locations |
 | `public/manifest.json` | PWA manifest |
 | `art/` | Source of the pictures and icon: shared people (`cast.ts`), shared props (`props.ts`), one file per scene. Use the `scene-art` skill to draw |
 | `art/sheet.webp` | Picture sheet of everything there is to reuse in a scene |
 | `public/art/<art>/` | Scene pictures, one `.webp` per frame (ADR 0008). Drawn with anidoodle as an authoring tool only |
-| `public/art/words/` | A close-up per word with a `pic`, drawn large from the same scenes. Written by the same command, never cropped by hand |
+| `public/art/words/` | A picture per word with a `pic`: a close-up of a scene, or drawn alone in `art/wordPics.ts`. Written by the same command, never cropped by hand |
 | `public/audio/<audio>/` | Line clips, one `.mp3` per line. Made by the `hungarian-voice` skill |
 | `vite.config.js` | Build config; `base` must match GitHub Pages path |
 | `docs/architecture.md` | Deeper architecture notes |

@@ -31,7 +31,7 @@ No fluent person reads the lessons, so one careful read is not enough. Do all fo
    Give a sub-agent the copy only (never the answers), with "Endings" below, and ask for every line that is wrong or that nobody would say.
    Compare with the answers. If it missed two or more, its silence proves nothing: use a stronger setting and repeat.
    Judge its other findings one by one, because some will be wrong.
-4. **Fix, check, record.** Run `node scripts/check-lessons.mjs`, then `node scripts/review-lessons.mjs pass 3.1 "teacher: 3 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none"`.
+4. **Fix, check, record.** Run `node scripts/design-check.mjs 3.1` (`pass` refuses a Level that fails it), then `node scripts/review-lessons.mjs pass 3.1 "teacher: 3 fixed; second reader: 6 of 6 planted, 2 fixed; doubts: none"`.
    Any later change to a line, its English or a note makes the record out of date, and the Level must be reviewed again.
    Write only what was really done. List real doubts there and tell Tom. Say "checked by AI", never "checked by a speaker".
 

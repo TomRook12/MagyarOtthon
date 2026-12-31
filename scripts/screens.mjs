@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { LEVELS, MOMENTS, WORDS, SOUND_LESSONS, WORD_LESSONS, PATTERNS, MIXES, CHATS, STORIES } from "../src/content/index.mjs";
+import { LEVELS, MOMENTS, WORDS, SOUND_LESSONS, WORD_LESSONS, PATTERNS, MIXES, CHATS, STORIES, TALKS } from "../src/content/index.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 4180;
@@ -24,7 +24,7 @@ const CONCURRENCY = 4;
 const MAX_SCREENS = 12;
 const CLOCK = Date.parse("2026-12-29T09:30:00Z");    // a morning, in UTC (the browser's zone below)
 const STORAGE_KEY = "magyar-otthon-stats-v3";
-const KINDS = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES };
+const KINDS = { s: SOUND_LESSONS, w: WORD_LESSONS, m: MOMENTS, p: PATTERNS, x: MIXES, c: CHATS, t: STORIES, o: TALKS };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ── Playwright: the pre-installed copy, found from the global modules when it is not local.
@@ -120,10 +120,10 @@ function openLevel(level) {
 
 // Presses the step's row, not a level header with the same words. Returns false if there is not exactly one.
 function pressStepRow(title) {
-  const rows = [...document.querySelectorAll("button span")].filter(s => s.children.length === 0 && s.textContent.trim() === title
-    && s.closest("button").getAttribute("aria-expanded") === null);
+  const rows = [...new Set([...document.querySelectorAll("button span")].filter(s => s.children.length === 0 && s.textContent.trim() === title
+    && s.closest("button").getAttribute("aria-expanded") === null).map(s => s.closest("button")))];
   if (rows.length !== 1) return false;
-  rows[0].closest("button").click();
+  rows[0].click();
   return true;
 }
 

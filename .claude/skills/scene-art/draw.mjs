@@ -3,7 +3,8 @@
 //   node .claude/skills/scene-art/draw.mjs [scene ...]            check the types, draw, compare with what is shipped
 //   node .claude/skills/scene-art/draw.mjs --export [scene ...]   the same, then write public/art/<scene>/<frame>.webp
 //                                                                 and public/art/words/<word>.webp, the close-ups cut from them
-// A scene is a name like `dinner`, or `sheet` for art/sheet.webp. No name means every scene and the sheet.
+//   node .claude/skills/scene-art/draw.mjs [--export] words [--only alma,tej]   the words drawn alone (art/wordPics.ts), and words-sheet.png of them all
+// A scene is a name like `dinner`, or `sheet` for art/sheet.webp, or `words`. No name means every scene, the sheet and the words.
 // Full-size frames, and <scene>-compare.png (shipped above, new below), land in the work folder it prints.
 // anidoodle stays outside the repo: it is fetched into the work folder (SCENE_ART_DIR), at one fixed commit.
 import { spawn, execFileSync } from "node:child_process";
@@ -13,6 +14,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { WORDS } from "../../../src/content/index.mjs";
 import { closeUp, PICTURES } from "../../../src/shared/pictures.mjs";
+import { WORD_PICTURES } from "../../../src/shared/word-pictures.mjs";
 
 const REPO = resolve(import.meta.dirname, "../../.."), ART = join(REPO, "art"), PUB = join(REPO, "public/art");
 const WORK = resolve(process.env.SCENE_ART_DIR ?? join(homedir(), ".cache/magyar-scene-art"));
@@ -21,10 +23,11 @@ const COMMIT = "4c782c89199ed27ab6394b9b1a744eb61e9fc159"; // anidoodle 0.10.2
 const die = (m) => { console.error(m); process.exit(1); };
 
 const all = readdirSync(ART).filter((f) => f.endsWith("Scene.ts")).map((f) => f.slice(0, -8)).sort();
-const args = process.argv.slice(2), exporting = args.includes("--export"), bad = args.filter((a) => a.startsWith("--") && a !== "--export");
+const argv = process.argv.slice(2), onlyAt = argv.indexOf("--only"), only = onlyAt < 0 ? null : argv.splice(onlyAt, 2)[1].split(",");
+const args = argv, exporting = args.includes("--export"), bad = args.filter((a) => a.startsWith("--") && a !== "--export");
 if (bad.length) die(`Unknown option ${bad[0]}`);
-let names = args.filter((a) => !a.startsWith("--")); if (!names.length) names = [...all, "sheet"];
-names.forEach((n) => { if (n !== "sheet" && !all.includes(n)) die(`No art/${n}Scene.ts. There are: ${all.join(", ")}, sheet`); });
+let names = args.filter((a) => !a.startsWith("--")); if (!names.length) names = [...all, "sheet", "words"];
+names.forEach((n) => { if (n !== "sheet" && n !== "words" && !all.includes(n)) die(`No art/${n}Scene.ts. There are: ${all.join(", ")}, sheet, words`); });
 
 // ── the work folder ──
 if (!existsSync(join(STAGE, "node_modules/typescript"))) {
@@ -39,7 +42,7 @@ const need = createRequire(join(STAGE, "package.json"));
 if (!process.env.CHROME_PATH && existsSync("/opt/pw-browsers/chromium")) process.env.CHROME_PATH = "/opt/pw-browsers/chromium";
 
 // ── types first: this is what stops a person with no legs ──
-readdirSync(CORE).filter((f) => /^(\w+Scene|cast|props|propSheet)\.ts$/.test(f)).forEach((f) => rmSync(join(CORE, f)));
+readdirSync(CORE).filter((f) => /^(\w+Scene|cast|props|propSheet|wordPics)\.ts$/.test(f)).forEach((f) => rmSync(join(CORE, f)));
 const mine = readdirSync(ART).filter((f) => f.endsWith(".ts")); mine.forEach((f) => cpSync(join(ART, f), join(CORE, f)));
 writeFileSync(join(STAGE, "tsconfig.art.json"), JSON.stringify({ extends: "./tsconfig.json", include: ["src/fonts.d.ts"], files: mine.map((f) => `src/canvas-core/${f}`) }));
 try { execFileSync("node", [need.resolve("typescript/bin/tsc"), "--noEmit", "-p", "tsconfig.art.json"], { cwd: STAGE, encoding: "utf8" }); } catch (e) {
@@ -48,13 +51,20 @@ try { execFileSync("node", [need.resolve("typescript/bin/tsc"), "--noEmit", "-p"
 }
 
 // ── draw, a few scenes at a time ──
-rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
+if (!only) rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+// The words drawn alone. The list in src/shared is what the app reads, so the two must agree.
+const alone = names.includes("words") ? [...readFileSync(join(ART, "wordPics.ts"), "utf8").match(/film\("[^"]*",\s*\[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) : [];
+if (alone.length && alone.join() !== WORD_PICTURES.join()) die("art/wordPics.ts and src/shared/word-pictures.mjs must list the same words, in the same order");
+(only ?? []).forEach((w) => { if (!alone.includes(w)) die(`No word picture "${w}"`); });
+const wanted = only ?? alone;
+names = names.filter((n) => n !== "words");
 const jobs = names.map((n) => {
   const file = n === "sheet" ? "propSheet" : `${n}Scene`, list = readFileSync(join(ART, `${file}.ts`), "utf8").match(/film\("[^"]*",\s*\[([^\]]*)\]/);
   if (!list) die(`art/${file}.ts: cannot read its list of frames`);
   const frames = [...list[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   // Words shown with a thing from this scene. A crop of the shipped frame would be blurry, so those frames are drawn BIG times larger too.
-  const words = WORDS.filter((w) => w.pic && PICTURES[w.pic[0]].art === n).map((w) => ({ id: w.id, f: w.pic[1], ...closeUp(PICTURES[w.pic[0]].spots[w.pic[2]]) }));
+  const words = WORDS.filter((w) => Array.isArray(w.pic) && PICTURES[w.pic[0]].art === n).map((w) => ({ id: w.id, f: w.pic[1], ...closeUp(PICTURES[w.pic[0]].spots[w.pic[2]]) }));
   words.forEach((w) => { if (!frames.includes(w.f)) die(`Word ${w.id} wants the frame "${w.f}", which art/${file}.ts does not have`); });
   return { n, file, frames, words };
 });
@@ -71,7 +81,10 @@ const draw = async (j) => {
   if (!j.words.length) return;
   await still(j, [...new Set(j.words.map((w) => j.frames.indexOf(w.f) * 30))], join(OUT, `${j.n}-big-{frame}.png`), BIG);
 };
-const queue = [...jobs]; await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await draw(queue.shift()); })).catch((e) => die(e.message));
+// The words go in batches, so that all four drawers share them.
+const batches = []; for (let i = 0; i < wanted.length; i += 8) batches.push(wanted.slice(i, i + 8));
+if (wanted.length) writeFileSync(join(STAGE, "src/hosts/page-wordPics.ts"), 'import { wordPics } from "../canvas-core/wordPics";\nimport { mountFilm } from "./page";\nmountFilm(wordPics);\n');
+const queue = [...jobs, ...batches]; await Promise.all(Array.from({ length: +(process.env.SCENE_ART_JOBS || 4) }, async () => { while (queue.length) { const j = queue.shift(); if (Array.isArray(j)) await still({ n: "words", file: "wordPics" }, j.map((w) => alone.indexOf(w) * 30), join(OUT, "alone-{frame}.png"), 1); else await draw(j); } })).catch((e) => die(e.message));
 
 // ── compare and export, in the browser, so no image library is needed ──
 const { chromium } = need("playwright-core"), browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined }), page = await browser.newPage();
@@ -107,6 +120,17 @@ for (const j of jobs) for (const w of j.words) {
   }, { src, w, BIG, CLOSE });
   save(join(OUT, `word.${w.id}.webp`), d); if (exporting) { mkdirSync(join(PUB, "words"), { recursive: true }); save(join(PUB, "words", `${w.id}.webp`), d); }
   console.log(`word ${w.id}: ${exporting ? `public/art/words/${w.id}.webp written` : "drawn"}`);
+}
+// ── the words drawn alone: the middle square, and a sheet of them at two sizes ──
+const small = [];
+for (const w of wanted) {
+  const d = await page.evaluate(async ({ src, CLOSE }) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = CLOSE; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(i, 40, 0, 1000, 1000, 0, 0, CLOSE, CLOSE); return c.toDataURL("image/webp", 0.8); }, { src: url(join(OUT, `alone-${alone.indexOf(w) * 30}.png`), "png"), CLOSE });
+  save(join(OUT, `word.${w}.webp`), d); if (exporting) { mkdirSync(join(PUB, "words"), { recursive: true }); save(join(PUB, "words", `${w}.webp`), d); } small.push([w, d]);
+}
+if (small.length) {
+  await page.setViewportSize({ width: 1700, height: 900 });
+  await page.setContent(`<body style="margin:8px;display:flex;flex-wrap:wrap;gap:10px;font:600 16px sans-serif">${small.map(([w, d]) => `<div style="width:270px">${w}<div style="display:flex;gap:6px;align-items:end"><img src="${d}" width="180"><img src="${d}" width="84"></div></div>`).join("")}`);
+  await page.screenshot({ path: join(OUT, "words-sheet.png"), fullPage: true }); console.log(`words: ${small.length} ${exporting ? "written to public/art/words" : "drawn"}; ${join(OUT, "words-sheet.png")}`);
 }
 await browser.close();
 console.log(`${exporting ? "Exported. " : ""}Full-size frames and before/after pictures: ${OUT}`);

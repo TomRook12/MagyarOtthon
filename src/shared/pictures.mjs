@@ -174,6 +174,93 @@ export const PICTURES={
       sun:"The rain has stopped and the sun shines in the window. The child smiles in the yellow coat, ready to go.",
     },
   },
+  birthday:{
+    art:"birthday", frames:["cake","blow","relight","present"],
+    alt:{
+      cake:"Grandpa sits at a table in a paper hat, laughing, behind a cake with one candle. A parent and a child stand beside him. There are balloons.",
+      blow:"Grandpa blows at the candle, and its flame leans over. The parent and the child laugh.",
+      relight:"The candle is burning again, with sparks. Everyone is surprised, and the child points up.",
+      present:"The child has put a wrapped present on the table. Grandpa laughs. The candle is still burning.",
+    },
+  },
+  restaurant:{
+    art:"restaurant", frames:["order","hot","spill","bill"],
+    alt:{
+      order:"A parent and a child sit at a table with a checked cloth and empty plates. The child points at the waiter, who holds a notepad.",
+      hot:"The food has come. Steam rises from the child's plate, and the child leans back with an open mouth.",
+      spill:"The glass has fallen over and there is water on the table. The parent, the child and the waiter all look surprised.",
+      bill:"The plates are empty and there are coins on the table. The waiter smiles and holds the notepad.",
+    },
+  },
+  suitcase:{
+    art:"suitcase", frames:["packing","stuck","teddy"],
+    alt:{
+      packing:"A parent packs clothes into an open red suitcase on a bed. A smiling child holds up a yellow toy duck.",
+      stuck:"The suitcase won't shut. The parent leans on the sloping lid, and clothes stick out. The child looks on, mouth open.",
+      teddy:"The suitcase is open again and Teddy is sitting in it. The parent is surprised. The child laughs and points up.",
+    },
+  },
+  tale:{
+    art:"tale", frames:["frog","speak","prince"],
+    alt:{
+      frog:"A poor man in a straw hat points at a frog with a crown. It sits on the edge of a well. There is a castle on a hill.",
+      speak:"The frog on the well opens its mouth and speaks. The poor man is surprised.",
+      prince:"The frog has gone from the well. A laughing prince with a crown stands there, and the poor man raises his hands in surprise.",
+    },
+  },
+  night:{
+    art:"night", frames:["talk","differ","laugh","asleep"],
+    alt:{
+      talk:"Two parents sit at the kitchen table at night with mugs. One is talking, and the other smiles and listens.",
+      differ:"The two parents don't agree. One raises a hand and looks unsure, and the other points.",
+      laugh:"The two parents laugh together at the kitchen table.",
+      asleep:"One parent has nodded off with folded arms on the table. The other one smiles.",
+    },
+  },
+  phone:{
+    art:"phone", frames:["ask","drawer","game"],
+    alt:{
+      ask:"The older child sits on the sofa and holds up a phone, smiling. A parent looks unsure and raises a hand.",
+      drawer:"The parent puts the phone away in a drawer. The older child doesn't look happy about it.",
+      game:"There is a board game on the chest of drawers. The parent and the older child laugh and play.",
+    },
+  },
+  friends:{
+    art:"friends", frames:["talking","toast","quarrel","late"],
+    alt:{
+      talking:"Four friends sit at a dinner table at night and all talk at once.",
+      toast:"The four friends raise their glasses and laugh.",
+      quarrel:"Two of the friends argue with their hands up. The other two look worried.",
+      late:"It is late. One friend has gone home, and the two hosts have nodded off. The last guest is still talking, laughing.",
+    },
+  },
+  market:{
+    art:"market", frames:["choose","weigh","pay","home"],
+    alt:{
+      choose:"A parent points at the fruit on a market stall with a striped awning. A child holds an empty basket, mouth open. The stallholder waves.",
+      weigh:"The stallholder piles red fruit on the scales. The child and the parent smile.",
+      pay:"The parent gives the stallholder some coins. The child's basket is full of grapes, carrots and chocolate.",
+      home:"In the kitchen, a parent with a beard holds up a shopping list. The other parent, behind the full basket, looks surprised.",
+    },
+  },
+  doctor:{
+    art:"doctor", frames:["hurt","chest","plaster","teddy"],
+    alt:{
+      hurt:"A child sits on a doctor's couch with a teddy next to them, mouth open. The doctor, in a white coat, holds out a hand.",
+      chest:"The doctor listens to the child's chest with a stethoscope, eyes shut.",
+      plaster:"The child holds up an arm with a pink plaster on it, and smiles. The doctor smiles too.",
+      teddy:"The doctor listens to the teddy, who has two plasters. The child laughs.",
+    },
+  },
+  call:{
+    art:"call", frames:["wave","forehead","drawing","bye"],
+    alt:{
+      wave:"A child at a table waves at a big screen. On it, a grandma with glasses waves back, and a grandpa looks surprised.",
+      forehead:"Only the top of the grandpa's head shows on the screen. The child points at it. The grandma laughs.",
+      drawing:"The child holds up a drawing of an orange cat. On the screen, the grandma looks surprised and the grandpa laughs.",
+      bye:"It is night outside. The child waves with eyes shut, and both grandparents wave goodbye on the screen.",
+    },
+  },
   // One kitchen (art/kitchenScene.ts) for two chats and two stories. Each names only the frames that fit what it says.
   breakfast:{
     art:"kitchen", frames:["hungry","milk","cross","cheese","apple"],

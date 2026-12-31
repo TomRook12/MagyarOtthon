@@ -95,18 +95,18 @@ Stage revisits the bath, dinner and bedtime, so early ideas are met again in ric
 |---|---|---|---|
 | 1 | 26 | 54 | 6 |
 | 2 | 50 | 124 | 20 |
-| 3 | 78 | 319 | 48 |
-| 4 | 88 | 557 | 75 |
-| 5 | 110 | 857 | 119 |
-| 6 | 122 | 1,205 | 174 |
-| 7 | 132 | 1,575 | 245 |
-| 8 | 153 | 1,986 | 328 |
+| 3 | 78 | 320 | 48 |
+| 4 | 101 | 568 | 79 |
+| 5 | 120 | 866 | 127 |
+| 6 | 133 | 1,214 | 187 |
+| 7 | 144 | 1,583 | 264 |
+| 8 | 167 | 1,993 | 355 |
 
-Updated 2026-12-29 from the [course map](../curriculum/course-map/stage-3.md), which places every word. It counts dictionary words, not their forms.
+Updated 2026-12-30 from the [course map](../curriculum/course-map/stage-3.md), which places every word. It counts dictionary words, not their forms. The steps include one "Your own words" in each Level from Stage 4.
 
 These are planning figures, not promises. They assume about 2 to 3 new words a step on average, steps that grow from about 4
-minutes to 8, and three times as long on repeats and review as on first runs. At 15 minutes a day, 328 hours is about
-**three and a half years**.
+minutes to 8, and three times as long on repeats and review as on first runs. At 15 minutes a day, 355 hours is about
+**four years**.
 
 **That is not enough for B2 by itself.** Published estimates are 500 to 600 hours for an average
 language, and Hungarian takes English speakers longer. The rest has to be Hungarian spoken at home, which is what the
@@ -178,7 +178,7 @@ can be answered and every chat ends) and T10 (review stays under 15 minutes a da
 | **Review can't keep up** | The longest gap is 35 days and Practice takes 8 at a time. One round a day keeps up with about 280 items, which Stage 2 would pass | Add gaps of 90 and 180 days. Review whole sentences and credit every word in them |
 | **Every item reviewed the same way** | The same line returns | Bring a word back in a sentence the learner hasn't seen, from words they know |
 | **Home only offers the next new step** | Practice is reached from Progress | When enough is due, Home offers review first |
-| **Downloads** | The whole app is fetched again on every update. Fine at 8 MB | Fetch audio by Stage and keep unchanged files. 759 steps could need 50 MB or more |
+| **Downloads** | The whole app is fetched again on every update. Fine at 8 MB | Fetch audio by Stage and keep unchanged files. About 820 steps could need 50 MB or more |
 | **One file** | `App.jsx` is 3,866 lines, past the 3,000 at which decision 002 says to look again | Move course content to `src/content/`, one file per Stage. Screens and logic stay in `App.jsx`. Needs a decision record |
 | **Speaking hints** | Every line needs a hand-made entry (ADR 0011) | Keep hints for Stages 1 and 2. Later, record and compare only |
 
@@ -208,7 +208,7 @@ Only part A is for approval now. Stop after it and use it at home for a week.
 
 **B. Rest of Stage 2**, in its own spec, changed by what the trial shows. Downloads by Stage come here.
 
-**C. Stages 3 to 8.** Words and patterns are placed in the [course map](../curriculum/course-map/stage-3.md), and shared parts in [course-architecture](course-architecture.md).
+**C. Stages 3 to 8.** Stages 4 to 8 have draft specs, starting with the [groundwork](stages-4-to-8-groundwork.md). Words and patterns are placed in the [course map](../curriculum/course-map/stage-3.md), and shared parts in [course-architecture](course-architecture.md).
 
 ## Open questions
 

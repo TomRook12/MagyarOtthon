@@ -5,7 +5,7 @@ Status: planned. Goal: give a view on family matters and back it up.
 Can: say what I think and give one good reason
 - w opinions | Opinions | vélemény=opinion; szerintem=in my opinion; egyetért=agree; ellenkezik=object, talk back; meggyőz=convince; érv=argument, point; szempont=point of view
 - p in-my-opinion | In my opinion, in yours | Szerinted jó ötlet?=Do you think it's a good idea?
-- w weighing-up | Weighing up | előny=advantage; hátrány=disadvantage; fontos=important; lényeg=the main point; mérlegel=weigh up; számít=matter, count; érdemes=worth (doing)
+- w weighing-up | Weighing up | előny=advantage; hátrány=disadvantage; lényeg=the main point; mérlegel=weigh up; számít=matter, count; érdemes=worth (doing)
 - p worth-doing | Worth doing | Érdemes megpróbálni.=It's worth a try.
 - w reacting | Reacting | észszerű=sensible; butaság=nonsense, silliness; jogos=justified; túlzás=exaggeration; furcsa=strange; természetes=natural; nyilvánvaló=obvious
 - w giving-reasons | Giving reasons | indok=grounds, reason; ráadásul=on top of that; egyrészt=on the one hand; másrészt=on the other hand; például=for example; hiszen=after all; tehát=so, therefore
@@ -29,8 +29,9 @@ Can: admit one thing and still hold to another
 
 ## 7.3 should-have | I should have… | regrets
 Can: say what would have been better, without a quarrel
-- w regrets | Looking back | megbánás=regret (noun); elszalaszt=miss (a chance); kár=pity, damage; hibázik=make a mistake; jóvátesz=make amends; utólag=afterwards, in hindsight; belátás=insight
+- w regrets | Looking back | megbánás=regret, remorse; elszalaszt=miss (a chance); kár=pity, damage; hibázik=make a mistake; jóvátesz=make amends; utólag=afterwards, in hindsight; belátás=insight
 - p should-have | Should have | Meg kellett volna kérdeznem.=I should have asked.
+- extra: volna=would have (after a past verb)
 - w what-went-wrong | What went wrong | félresikerül=go wrong; összekever=mix up; elront=spoil, ruin; lemarad=fall behind, miss; rosszkor=at the wrong time; figyelmetlen=careless; megelőz=prevent, overtake
 - p would-have | Would have | Segítettem volna, ha szólsz.=I'd have helped if you'd said.
 - w apologising | Saying sorry properly | bocsánatkérés=apology; elnézést=excuse me; őszinte=sincere; haragszik=be angry; megbánt=hurt (feelings); szándék=intention; sértő=hurtful
@@ -43,12 +44,12 @@ Can: say what would have been better, without a quarrel
 Can: talk through a budget and a big purchase
 - w household-money | Household money | költség=cost; költ=spend; spórol=save up; bevétel=income; kiadás=expense; megtakarítás=savings; fizetés=salary, payment
 - p the-more-the | The more, the more | Minél többet dolgozom, annál fáradtabb vagyok.=The more I work, the more tired I am.
-- extra: minél=the (more…); annál=the (more…), then; dolgozik=work
+- extra: minél=the (more…); annál=the (more…), then
 - w banking | Bills and banks | bank=bank; hitel=loan; adó=tax; biztosítás=insurance; átutal=transfer (money); tartozik=owe, belong; részletfizetés=paying in instalments
 - p as-much-as | As much as | Annyit költünk, amennyit keresünk.=We spend as much as we earn.
 - extra: amennyi=as much as; annyi=so much
 - w buying-things | A big purchase | minőség=quality; árengedmény=price reduction; garancia=guarantee; használt=second-hand, used; megéri=be worth it; összehasonlít=compare; pazarlás=waste
-- p rather-than | Rather than | Ahelyett, hogy vennénk, kérjünk kölcsön!=Instead of buying one, let's borrow!
+- p rather-than | Rather than | Ahelyett, hogy új autót venne, megjavítja a régit.=Instead of buying a new car, he's mending the old one.
 - extra: ahelyett=instead of (doing)
 - w needs-wants | Need it or want it? | szükség=need; szükséges=necessary; felesleges=unnecessary; nélkülöz=go without; megengedhet=can afford; ár=price; érték=value
 - chat: Do we need a new car?
@@ -72,7 +73,7 @@ Can: discuss how a child is getting on
 ## 7.6 screens-and-rules | Screens and rules | family rules
 Can: argue for a rule and hear out the other side
 - w online | Online | internet=internet; hálózat=network; közösségi média=social media; feltölt=upload; megoszt#2=share (online); követő=follower; hirdetés=advertisement
-- p it-depends | It depends | Attól függ, mennyi idős.=It depends how old she is.
+- p it-depends | It depends | Attól függ, hány éves.=It depends how old she is.
 - extra: függ=depend, hang; attól=from that
 - w habits-effects | What it does to us | hatás=effect; befolyásol=influence; függőség=addiction; káros=harmful; hasznos=useful; mérték=measure, degree; túlzott=excessive
 - w setting-limits | Setting limits | korlát=limit, railing; korlátoz=limit; tiltás=ban; megtilt=forbid; ellenőriz=check; engedékeny=lenient; szigorú=strict
@@ -89,7 +90,7 @@ Can: describe a person or a place so someone else can see it
 - w personality-more | Character | jellem=character; természet=nature; önző=selfish; nagylelkű=generous; megbízható=reliable; szerény=modest; udvarias=polite
 - p with-a-feature | With blue eyes | Egy kék szemű kislány.=A little girl with blue eyes.
 - extra: kislány=little girl
-- w place-describing | What a place is like | hangulatos=atmospheric; zsúfolt=crowded; csendes=quiet; tágas=roomy; barátságos=friendly; csodálatos=wonderful; hatalmas=huge
+- w place-describing | What a place is like | hangulatos=cosy, full of atmosphere; zsúfolt=crowded; csendes=quiet; tágas=roomy; barátságos=friendly; csodálatos=wonderful; hatalmas=huge
 - p that-is-doing | The boy sitting there | A sarokban ülő fiú.=The boy sitting in the corner.
 - w senses | How it strikes you | illat=scent; büdös=smelly; fényes=shiny, bright; halk=soft, quiet; hangos=loud; sima=smooth; érdes=rough
 - p that-was-done | The letter you wrote | Az általad írt levél.=The letter you wrote.
@@ -108,7 +109,7 @@ Can: weigh up a move and deal with the people involved
 - w officialdom | Paperwork | ügyintézés=dealing with paperwork; hivatal=office (official); űrlap=form; igazolvány=ID card; szerződés=contract; aláírás=signature; határidő=deadline
 - p before-it-happens | Until it's done | Amíg nem írjuk alá, nem a miénk.=Until we sign it, it isn't ours.
 - extra: miénk=ours
-- w neighbours-more | Living next to people | szomszédság=neighbourhood, being neighbours; panaszkodik=complain; panasz=complaint; alkalmaz=apply, employ; együttműködik=cooperate; zavaró=disturbing; befogad=take in, welcome
+- w neighbours-more | Living next to people | szomszédság=neighbourhood, being neighbours; panaszkodik=complain; panasz=complaint; alkalmaz=apply, employ; együttműködik=cooperate; zavaró=annoying, off-putting; befogad=take in, welcome
 - chat: Town or village?
 - story: The house with one door too many
 
