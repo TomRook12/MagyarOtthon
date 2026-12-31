@@ -1,17 +1,20 @@
-# Spec: Minutes and a daily reminder
+# Spec: Minutes, a daily goal and a reminder
 
 > **Status:** Draft
 > **Branch:** `claude/ecstatic-meitner-dkozln`
 
 ## Goal
 
-Help Tom keep up the habit of studying: show how many minutes went into Hungarian each day, and give a
-reminder at a time of day he chooses.
+Help Tom keep up the habit of studying: show how many minutes went into Hungarian each day, let people
+set a daily goal and see how far they are towards it, and give a reminder at a time they choose.
 
 ## Background
 
 Asked for on 2026-12-31: "One thing that really helps me when studying is the habit of doing it, I want
 a way in this app to track my learning habit in minutes as well as schedule a reminder for a set time of day."
+
+Added the same day: "Users should be able to set a goal eg. 15 minutes per day, and know where they are in
+achieving that goal."
 
 Today the app saves which days had a finished lesson (`days`), and Progress shows them as a week of circles.
 It saves no time.
@@ -22,6 +25,10 @@ It saves no time.
 - [ ] Minutes are counted by themselves while a lesson or practice is on screen. No timer to start
 - [ ] Progress shows minutes for each day this week, the week's total and the total so far
 - [ ] Home's Progress card shows today's minutes
+- [ ] Anyone can set a daily goal in minutes, change it or turn it off, signed in or not. It is off until set
+- [ ] With a goal, Home shows how far along today is: "9 of 15 minutes today, 6 to go", with a bar
+- [ ] The screen at the end of every lesson and practice shows the same, and says so when the goal is reached
+- [ ] Progress shows which days this week reached the goal
 - [ ] Settings has a **Daily reminder** row: pick a time and get a notification from the app, on or off at any time
 - [ ] Minutes work offline and signed out. Signed in, they are backed up with the rest. Existing progress is kept
 
@@ -29,7 +36,8 @@ It saves no time.
 - [ ] Totals for the last few weeks, to see the habit over a longer time
 
 ### Out of scope
-- A daily target in minutes, streaks that reset, points. A missed day shows no minutes and nothing else
+- Streaks that reset, points, prizes. A missed day shows its minutes and nothing else
+- Weekly goals, different goals for different days, and a goal in lessons or words
 - Minutes for days before this is released: they were never saved
 - More than one reminder a day, and reminders by email
 - Typing in minutes studied away from the app
@@ -62,6 +70,23 @@ A `useStudyTime` hook in `App` counts, from `screen`, `reportPlace` and page vis
 last one must be written at once, because Android may close a hidden app. Damaged values are dropped on load.
 Minutes are rounded down for display; under a minute shows as "under 1".
 
+### The daily goal
+
+- **Setting it:** Progress and Settings both have a Daily goal row, with minus and plus buttons in steps of 5, from 5 to 60 minutes, and Off.
+  It starts at 15 when first turned on. Home's Progress card says "Set a daily goal" until one is set or turned off.
+- **Reaching it:** the wording changes to "Goal reached: 17 minutes today". It appears on the finish
+  screen, never in the middle of a lesson. Minutes keep counting afterwards.
+- **Not reaching it:** nothing is marked as failed, and tomorrow starts from zero.
+- **Changing it** counts from today. Earlier days keep the goal they had, so a harder goal does not undo them.
+- The bar is never the only sign. The words say the same, and screen readers read them.
+
+```js
+goals: { "2027-01-04": 15 }   // the goal from that date on, 0 = off. The latest date up to a day is that day's goal
+```
+
+It sits outside `settings`, because accounts deliberately do not sync a change in settings between phones, and
+a goal should follow the person.
+
 ### Screens
 
 ```
@@ -69,11 +94,22 @@ Progress: the week card             Settings
 +-----------------------------+     +-----------------------------+
 | 3 days this week            |     | Daily reminder      [ on ]  |
 | (M) (T) (W) (T) (F) (S) (S) |     | Skipped if you've already   |
-|  12   8       15            |     | practised that day.         |
-| 35 minutes this week        |     | Time  [ 19:30 ]             |
-| 4 hours 10 minutes in total |     |                             |
+|  12   8       15            |     | reached that day's goal.    |
+|              goal           |     | Time  [ 19:30 ]             |
+| 35 minutes this week        |     |                             |
+| Goal reached on 1 day       |     | Daily goal                  |
+| 4 hours 10 minutes in total |     | [-]  15 minutes  [+]  [Off] |
 | 21 days in total            |     +-----------------------------+
 +-----------------------------+
+```
+
+```
+Home: the Progress card            End of a lesson
++-----------------------------+     +-----------------------------+
+| Progress                  > |     | Lesson finished             |
+| 9 of 15 minutes today       |     | ...                         |
+| [==========-------] 6 to go |     | Goal reached: 17 minutes    |
++-----------------------------+     +-----------------------------+
 ```
 
 ### The reminder
@@ -87,8 +123,8 @@ A web app cannot raise a notification at a set time by itself, so Supabase sends
    calls a new Edge Function, `send-reminders`, which sends the push message.
 3. The service worker shows it. Tapping it opens the app.
 
-- **Skipped when already done:** no reminder if today is in the backed-up `days`. If the phone has not synced
-  since, the reminder still comes.
+- **Skipped when already done:** with a goal, no reminder once today's backed-up minutes reach it. Without one, no
+  reminder if today is in the backed-up `days`. If the phone has not synced since, the reminder still comes.
 - The time follows the saved time zone, including clock changes. Opening the app updates the time zone.
 - Each reminder is sent once a day at most. A push address that has stopped working is deleted.
 - Turning it off, signing out or deleting the account removes the row.
@@ -110,13 +146,16 @@ change it, remove it or skip a day already practised.
 when both have changed. For each date: add what each phone has added since the last agreed copy. On a first sign-in,
 with no agreed copy, take the higher number.
 
+`goals` merges by date. If both phones set a different goal on the same date, the higher one is kept.
+
 ### Earlier decisions this changes
 
 - ADR 0004 and "v1 Scope" in `CONTEXT.md` cut time tracking. `completion-tracking` put reminders out of
   scope, as did `accounts-and-sync`. A new ADR brings back both, at Tom's request.
-- Daily goals and streaks that reset stay cut (ADR 0010).
+- **Daily goals come back.** ADR 0004 and ADR 0010 cut them. The same new ADR brings them back as a choice, off
+  until set. Streaks that reset stay cut.
 - `docs/handoffs/gamification.md` warns against rewarding time in the app over Hungarian said at home. So
-  minutes are shown plainly, with no praise or prize attached.
+  minutes and the goal are shown plainly, with no points or prizes attached.
 
 ### Release date
 
@@ -125,12 +164,15 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 
 ## Implementation tasks
 
-- [ ] ADR 0014: time tracking and a reminder, amending ADR 0004
+- [ ] ADR 0014: time tracking, a daily goal and a reminder, amending ADR 0004 and ADR 0010
 - [ ] Pure helpers: add seconds to a date, week and overall totals, minutes as text
 - [ ] `useStats`: `time` with a check on load, and `addTime`, which saves at once when the app is hidden
 - [ ] `useStudyTime`: which screens count, the 60-second pause, sound counted as activity
+- [ ] `goals` in `useStats`, with a check on load, and helpers for a day's goal and what is left
 - [ ] Progress week card and Home's Progress card
-- [ ] After accounts are merged: a merge rule for `time`, with tests
+- [ ] Daily goal row in Progress and Settings
+- [ ] Today's minutes and goal on every finish screen: scene, word, sound, the other steps, Practice and Word practice
+- [ ] After accounts are merged: merge rules for `time` and `goals`, with tests
 - [ ] `reminders` table with access rules, covered by `npm run test:db`
 - [ ] `send-reminders` Edge Function, its signing keys and the every-minute job, on the test project first
 - [ ] Service worker: show the notification and open the app when tapped
@@ -152,9 +194,12 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 - [ ] A story playing for longer than a minute without a tap is counted in full
 - [ ] Closing the app in the middle of a lesson loses no more than five seconds
 - [ ] A lesson across midnight is split between the two dates
+- [ ] With a goal of 15 and 9 minutes done, Home says 9 of 15 and 6 to go. At 15 it says the goal is reached
+- [ ] Raising the goal changes today, and leaves earlier days as they were
+- [ ] With no goal set, only minutes show, and nothing says a goal was missed
 - [ ] Progress saved by the live version loads with nothing lost
 - [ ] On Tom's phone, with the app closed, the reminder arrives at the chosen time on two days running
-- [ ] No reminder comes on a day already practised and synced, and none after it is turned off
+- [ ] No reminder comes once the goal is reached and synced (or, with no goal, once practised), and none after it is turned off
 - [ ] One person cannot read or change another's reminder
 - [ ] Minutes from two phones on the same day are added together after both sync
 - [ ] New parts fit at 375 x 620, with 44 px targets, 4.5:1 text contrast and no console errors
