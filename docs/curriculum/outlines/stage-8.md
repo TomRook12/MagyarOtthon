@@ -286,12 +286,22 @@ Goes wrong: the child turns off your light to save energy, and your tea goes ove
 
 **Steps in order:** `w idioms-animals` · `p easier-than` · `w idioms-body` · x · `p what-a` · `w humour` · x · `p as-if-likely` · `w everyday-slang` · c · t · o
 
-**Idioms and set phrases in the map.** Nothing here is sourced yet.
-- `Könnyebb mondani, mint megtenni.`: needs a source
-- `Micsoda nap!`: needs a source
-- `Még mit nem!`: needs a source
-- Any idiom built on `bagoly`, `veréb`, `bolha`, `nyak`, `ököl`, `csont`, `bőr`, `agy`, `vér`, `köröm`: the map gives only the words; each idiom needs a source
-- Each slang word's tone (`haver`, `csaj`, `srác`, `klassz`, `ciki`, `menő`, `kösz`): needs a source
+**Idioms and set phrases, with sources** (looked up 2026-12-31; ÉrtSz is A magyar nyelv értelmező szótára). Use only these. No fluent person has checked how they are used here.
+| Hungarian | Means | Source |
+|---|---|---|
+| `Bagoly mondja verébnek, hogy nagyfejű.` | the pot calling the kettle black | [Daily News Hungary](https://dailynewshungary.com/101-hungarian-sayings-you-may-not-known-part-2), [Debrecen Sun](https://www.debrecensun.hu/?p=237362) |
+| `bolhából elefántot csinál` | make a mountain out of a molehill | [Wiktionary](https://en.wiktionary.org/wiki/make_a_mountain_out_of_a_molehill) |
+| `nyakig ül a munkában` (also `nyakig van`) | up to the neck in work | [ÉrtSz, ül](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/u-u-51872/ul-1-51A12/) |
+| `a körmére ég a munka` | it's very urgent, because they left it late | [ÉrtSz, köröm](http://mek.oszk.hu/adatbazis/magyar-nyelv-ertelmezo-szotara/kereses.php?szo=K%C3%96R%C3%96M) |
+| `csont és bőr`, `csupa csont és bőr` | skin and bone, far too thin | [ÉrtSz, csont-bőr](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/cs-22AB7/csont-bor-23A29/) |
+| `az agyára megy` | gets on their nerves (informal) | [ÉrtSz, agy](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/a-a-1BFAF/agy-1C4BE/), [A magyar nyelv nagyszótára](https://nagyszotar.nytud.hu/) |
+| `vérig sért valakit` | offend somebody deeply | [ÉrtSz, vér](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/v-51E41/ver-2-5345C/) |
+| `akkora, mint az öklöm` | only the size of my fist: small | [ÉrtSz, ekkora](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/e-e-2529E/ekkora-25C96/) |
+| `Könnyebb mondani, mint megtenni.` | easier said than done | [Wiktionary](https://en.wiktionary.org/wiki/easier_said_than_done) |
+| `Micsoda ...!` | What a ...! No `egy` after it | [a grammar lesson](https://elon.io/learn-hungarian/lesson/exclamations-(milyen-mekkora-micsoda-de-hogy)) |
+| `Még mit nem!` | No way! A firm, indignant refusal | [ÉrtSz, nem](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/n-40903/nem-2-41183/) |
+
+Tone: `haver`, `csaj`, `ciki` are slang ([WikiSzótár](https://wikiszotar.hu/ertelmezo-szotar/Haver)); `csaj` is now everyday informal ([etymological dictionary](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-magyar-etimologiai-szotar-F14D3/cs-F1B10/csaj-F1B17/)). `srác`, `menő`, `klassz`, `kösz` are informal; no dictionary label was found for `klassz`. All are for friends, never an office or an older stranger.
 
 **Chat** (A joke, explained; 8 turns). Red hair tells a pun; wants a laugh. The learner wants to get it.
 1. They ask if you've heard it: no / I don't think so.
