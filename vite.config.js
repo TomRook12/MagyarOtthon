@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'
 
 // Stamp the build so the running app can say which commit it came from. The service worker
@@ -184,8 +184,28 @@ function serviceWorkerPlugin() {
   }
 }
 
+// Test site only: its own name and icon, so it can be told apart from the live app on a phone's home screen.
+// Each "-test" icon in art/test-icon/ stands in for the "-tulip" one in public/. Must run before the service worker plugin,
+// which lists and hashes the finished files.
+function testSiteLook() {
+  let outDir = 'dist'
+  const testIcons = (text) => text.replaceAll('-tulip', '-test')
+  return {
+    name: 'magyar-test-site-look',
+    apply: (_, { mode }) => mode === 'accounts-test',
+    configResolved(config) { outDir = config.build.outDir },
+    transformIndexHtml: (html) => testIcons(html).replaceAll('Magyar Otthon', 'Magyar TEST'),
+    closeBundle() {
+      const root = join(process.cwd(), outDir), file = join(root, 'manifest.json')
+      cpSync(join(process.cwd(), 'art/test-icon'), root, { recursive: true })
+      const manifest = JSON.parse(testIcons(readFileSync(file, 'utf8')))
+      writeFileSync(file, JSON.stringify({ ...manifest, name: 'Magyar TEST', short_name: 'Magyar TEST' }, null, 2))
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), serviceWorkerPlugin()],
+  plugins: [react(), testSiteLook(), serviceWorkerPlugin()],
   base: '/MagyarOtthon/',
   define: {
     __BUILD_SHA__: JSON.stringify(buildSha()),

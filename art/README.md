@@ -22,3 +22,6 @@ anidoodle must never appear in `package.json`.
 The icon is the middle 1000 x 1000 pixels of `logo.ts`; the drawing command does not export it.
 When the icon changes, give the files in `public/` new names and update `manifest.json` and `index.html`.
 Phones can keep the old icon when the name stays the same.
+
+`test-icon/` holds the test site's icon: the same picture on yellow with a TEST band. `vite.config.js` swaps it in, with the
+name "Magyar TEST", for `--mode accounts-test` builds only. A new icon in `public/` needs a new one here.
