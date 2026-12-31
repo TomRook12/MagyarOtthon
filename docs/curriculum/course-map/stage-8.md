@@ -57,7 +57,7 @@ Can: win someone round, and know when I've lost
 
 ## 8.5 in-short | In short | summarising
 Can: sum up a long story or a talk for someone who missed it
-- w summing-up | Summing up | összefoglal=summarise; összefoglalva=in summary; röviden=briefly; végeredmény=end result; következtetés=conclusion; lényegében=essentially; tanulságos=instructive
+- w short-version | Summing up | összefoglal=summarise; összefoglalva=in summary; röviden=briefly; végeredmény=end result; következtetés=conclusion; lényegében=essentially; tanulságos=instructive
 - p the-point-is | The point is that | A lényeg az, hogy mindenki jól van.=The point is that everyone's fine.
 - w structure | Giving it a shape | bevezetés=introduction; szakasz=section, stage; felsorol=list; kiemel=highlight; kitér=touch on; áttér=move on to; befejezés=ending
 - p first-then-finally | First, then, finally | Miután ezt tisztáztuk, térjünk át a másikra!=Now we've cleared that up, let's move on to the other.

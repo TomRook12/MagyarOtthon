@@ -138,7 +138,7 @@ Goes wrong: they agree, on condition that you bring the bath. Ends with you cons
 
 **Evening in one line:** A partner missed everything and wants it quickly.
 
-**Steps in order:** `w summing-up` · `p the-point-is` · `w structure` · x · `p first-then-finally` · `w talks-books` · x · `p what-its-about` · `w judging` · c · t · o
+**Steps in order:** `w short-version` · `p the-point-is` · `w structure` · x · `p first-then-finally` · `w talks-books` · x · `p what-its-about` · `w judging` · c · t · o
 
 **Chat** (So what happened? The short version; 8 turns). Mum is just home with one eye on the clock and wants the parents' meeting short; the learner has ten items.
 1. "So?": "in short" / "where to start".
