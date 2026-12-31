@@ -85,6 +85,9 @@ for (const level of map) {
     const lines = [...s.said, ...s.heard];
     if (!lines.length) bad(no, s.at, "has no lines");
     if (s.scene && !PICTURES[s.scene]) bad(no, s.at, `there is no picture "${s.scene}" in src/shared/pictures.mjs`);
+    if (s.frame && PICTURES[s.scene] && !PICTURES[s.scene].frames.includes(s.frame)) bad(no, s.at, `picture "${s.scene}" has no frame "${s.frame}"`);
+    if (s.frame && !"wpxb".includes(s.kind)) bad(no, s.at, "a chat, a story and Your own words name the frame on each line, not on the scene");
+    if ("pxb".includes(s.kind) && !s.scene && [2, 3, 4, 7, 8].includes(level.stage)) bad(no, s.at, "a pattern, a mix and a Look back open on a picture: - scene: <art folder> @<frame>");
     for (const l of s.lines) if (l.frame && PICTURES[s.scene] && !PICTURES[s.scene].frames.includes(l.frame)) bad(no, l.at, `picture "${s.scene}" has no frame "${l.frame}"`);
     s.uses = new Set(); s.ends = new Set();
     for (const l of lines) {

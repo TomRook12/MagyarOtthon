@@ -38,7 +38,8 @@ export function readLesson(no, bad = () => {}) {
     else if ((m = line.match(/^- pair: (.+?) > (.+)$/))) step.pairs.push([m[1], m[2]]);
     else if ((m = line.match(/^- lean: (.+)$/))) step.lean = m[1].split(" / ");   // Your own words: known words to lean on
     else if ((m = line.match(/^- keys: (.+)$/))) step.keys = m[1].split(" / ");   // Story: known words to retell it with
-    else if ((m = line.match(/^- (note|intro|sub|scene|place|prompt|tonight): (.+)$/))) step[m[1]] = m[2];
+    else if ((m = line.match(/^- scene: (\S+)(?: @([a-z]+))?$/))) { step.scene = m[1]; step.frame = m[2]; }   // the frame is for a lesson with no lines on the picture: w, p, x, b
+    else if ((m = line.match(/^- (note|intro|sub|place|prompt|tonight): (.+)$/))) step[m[1]] = m[2];
     else bad(at, `can't read "${line}"`);
   });
   // `short` and `full` are the two model answers of "Your own words": heard, never asked for.

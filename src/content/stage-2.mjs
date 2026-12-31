@@ -99,20 +99,20 @@ export const WORD_LESSONS=[
 // `idea` is what it does, with `pairs` to show it. `meet` is heard first, then `gaps` and `make` ask for it.
 // A gap is [sentence, missing word, wrong choices].
 export const PATTERNS=[
-  { id:"do-you-want", title:"Do you want some?", sub:"From I'd like to do you want", topic:"table", forms:["kersz"], find:/(^|\s)kérsz(?=\s|$|[?!.,])/i,
+  { id:"do-you-want", title:"Do you want some?", sub:"From I'd like to do you want", topic:"table", picture:"dinner", frame:"taste", forms:["kersz"], find:/(^|\s)kérsz(?=\s|$|[?!.,])/i,
     idea:"You know kérek, I'd like some. Swap the ending for -sz and you're asking the other person.",
     pairs:[["kérek","kérsz"]],
     meet:S("more-q","more-yes","want-no"),
     gaps:[["s2-more-q","Kérsz",["Kérek"]],["s2-more-yes","kérek",["kérsz"]],["s2-eat-q","Kérsz",["Kérek"]]],
     make:S("more-q","more-yes","eat-q","more-maci") },
-  { id:"thing-you-want", title:"The thing you want", sub:"A small -t with a big job", topic:"table", forms:["macit","sajtot","tejet","levest","almat","cicat"],
+  { id:"thing-you-want", title:"The thing you want", sub:"A small -t with a big job", topic:"table", picture:"bed-in", frame:"teddy", forms:["macit","sajtot","tejet","levest","almat","cicat"],
     find:/(^|\s)(macit|sajtot|tejet|levest|almát|cicát)(?=\s|$|[?!.,])/i,
     idea:"The thing you want, see or look for takes a -t. Sometimes a vowel slips in first. A last -a gets longer: alma, almát.",
     pairs:[["maci","macit"],["sajt","sajtot"],["tej","tejet"],["leves","levest"],["alma","almát"],["cica","cicát"]],
     meet:S("cheese-want","milk-q","teddy-see"),
     gaps:[["s2-cheese-want","sajtot",["sajt"]],["s2-milk-here","tej",["tejet"]],["s2-teddy-see","macit",["maci"]],["s2-apple-want","almát",["alma"]]],
     make:S("milk-q","soup-no","apple-want","cat-lost") },
-  { id:"this-or-that", title:"This or that?", sub:"The other vagy", topic:"table", forms:["or"], find:/[^\s.!?] vagy [^\s]/i,
+  { id:"this-or-that", title:"This or that?", sub:"The other vagy", topic:"table", picture:"market", frame:"choose", forms:["or"], find:/[^\s.!?] vagy [^\s]/i,
     idea:"You know vagy as you are. Between two things, the very same word means or.",
     pairs:[["Itt vagy!","Igen vagy nem?"]],
     meet:S("yes-or-no","cheese-or","milk-or-soup"),
@@ -123,14 +123,14 @@ export const PATTERNS=[
 
 // Nothing new: known words and patterns meet in new company.
 export const MIXES=[
-  { id:"meg-or-more", title:"Még or meg?", sub:"Two small words that sound alike", topic:"table",
+  { id:"meg-or-more", title:"Még or meg?", sub:"Two small words that sound alike", topic:"table", picture:"dinner", frame:"seated",
     note:"Még has a long é: more, still. Meg is short, and goes with doing a thing properly.",
     use:S("taste","eat-more","more-q","taste-bread","hand","once-more"),
     gaps:[["s2-taste","meg",["még"]],["s2-eat-more","még",["meg"]],["s2-more-q","még",["meg"]],["s2-hand","meg",["még"]]] },
-  { id:"some-more", title:"Some more", sub:"Offering seconds, and asking for them", topic:"table",
+  { id:"some-more", title:"Some more", sub:"Offering seconds, and asking for them", topic:"table", picture:"dinner", frame:"empty",
     use:S("soup-more","apple-more","milk-more","taste-cheese","cheese-more","milk-lost"),
     gaps:[["s2-taste-cheese","sajtot",["sajt"]],["s2-cheese-more","sajt",["sajtot"]],["s2-milk-lost","tejet",["tej"]]] },
-  { id:"bed-again", title:"Bedtime again", sub:"Old friends, new sentences", topic:"bed",
+  { id:"bed-again", title:"Bedtime again", sub:"Old friends, new sentences", topic:"bed", picture:"bed-in", frame:"tucked",
     use:S("want-teddy-or-cat","teddy-lost","teddy-hold","once-then-bed","there-you-are","yes-or-no"),
     gaps:[["s2-teddy-lost","macit",["maci"]],["s2-want-teddy-or-cat","vagy",["még"]],["s2-teddy-hold","meg",["még"]]] },
 ];

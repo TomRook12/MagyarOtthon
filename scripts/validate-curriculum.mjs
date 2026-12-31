@@ -818,6 +818,7 @@ function validateStages() {
       if (![...ends].some(i => reach.has(i))) once(c.id, "never ends");
       for (const id of c.tonight) if (!sentence(id)) once(c.id, `tonight names "${id}", which does not exist`);
     }
+    for (const x of [...PATTERNS, ...MIXES, ...WORD_LESSONS]) if (x.picture && !(PICTURES[x.picture] && (!x.frame || PICTURES[x.picture].frames.includes(x.frame)))) once(x.id, `opens on "${x.picture} @${x.frame || ""}", which is not a picture`);
     for (const t of TALKS) {
       if (!t.prompt || !PICTURES[t.picture]?.frames.includes(t.lines[0]?.frame)) once(t.id, "needs a prompt and a picture");
       if (!t.lines.some(l => l.part === "short") || !t.lines.some(l => l.part === "full")) once(t.id, "needs a short and a fuller model answer");

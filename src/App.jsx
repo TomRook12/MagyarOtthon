@@ -531,7 +531,7 @@ const TONIGHT_WAIT_MS=60*60*1000;      // don't ask "did you say it?" the minute
 function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
 function addDays(iso,n){const [y,m,d]=iso.split("-").map(Number);return localDate(new Date(y,m-1,d+n));}
 // The pictures a scene opens and closes on. Scenes name their own frames, so nothing here is fixed.
-const firstFrame=m=>m.frames[0];
+const firstFrame=m=>m.frame||m.frames[0];   // a pattern or mix can name the frame it opens on
 const lastFrame=m=>m.frames[m.frames.length-1];
 function getMoment(id){return MOMENTS.find(m=>m.id===id)||null;}
 function getLine(moment,id){return moment.lines.find(l=>l.id===id)||null;}
@@ -2795,10 +2795,10 @@ function SoundsScreen({onBack}){
 
 // ─── STEP PLAYERS ─────────────────────────────────────────────────────────
 // Pattern lessons, Mixes, Chats and Stories (Stage 2 on). One screen per question; a miss comes back once.
-const chatPicture=item=>({id:item.picture,...PICTURES[item.picture]});   // a scene's picture, or one drawn for a chat
+const chatPicture=item=>({id:item.picture,frame:item.frame,...PICTURES[item.picture]});   // a scene's picture, or one drawn for a chat
 
 function StepIntro({kind,item,ctx,onStart}){
-  return <LessonFrame ctx={ctx} stage={item.picture?<Stage moment={chatPicture(item)} frame={kind==="c"?item.turns[0].frame:item.lines[0].frame}/>:null}
+  return <LessonFrame ctx={ctx} stage={item.picture?<Stage moment={chatPicture(item)} frame={kind==="c"?item.turns[0].frame:item.lines?item.lines[0].frame:firstFrame(chatPicture(item))}/>:null}
     footer={<button onClick={onStart} style={bigBtn("primary")}>{BUTTON.start}</button>}>
     <div style={heading}>{item.title}</div>
     <div style={{fontSize:17,color:C.sub}}>{item.intro||item.sub}</div>

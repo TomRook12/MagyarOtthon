@@ -278,6 +278,7 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 | `WORDS[].twin`, `sense:{ <token>:"2" }` on a sentence or line | Two words spelt the same (`az`, the; `az`, that). `sense` marks where the second one stands |
 | `WORD_LESSONS[].forms` | Forms of known words, met just before the phrases that use them |
 | `fresh` | Sentences where a word wears an ending for the first time: heard before they are asked for |
+| `PATTERNS[]`, `MIXES[]`: `picture`, `frame` | The scene the lesson opens on, on the Path and before Start. From `- scene: <art folder> @<frame>` in the draft. Without `frame`, the scene's first |
 | `PATTERNS[].small` | The pattern is about a small word (`már`), not an ending. No `find`: its shapes say where it is used |
 | `picture` | The picture a chat or story shows. Hand-written ones use `scene` |
 | `name` on a chat or story line | Who speaks, when it isn't the child or the parent |

@@ -1,6 +1,6 @@
 # Spec: Pictures for the word lessons, Stages 2 to 4
 
-> **Status:** Draft
+> **Status:** In Progress. Approved by Tom 2026-12-31
 > **Branch:** `claude/festive-wright-cmrh9f`
 
 ## Goal
@@ -32,7 +32,7 @@ The last column is words such as *but*, *maybe*, *Thursday* and *which*. A pictu
 - [ ] Pictures work offline, like the rest of the app
 
 ### Nice to have
-- [ ] A scene at the top of each mix and pattern, from the ones already drawn
+- [x] A scene at the top of each mix and pattern, from the ones already drawn
 
 ### Out of scope
 - Stages 5 to 8 word pictures. Decide after seeing these
@@ -56,7 +56,7 @@ The Stage 7 and 8 drafts already name a scene for nearly every lesson, but `buil
 
 Each part ends with a sheet of pictures for Tom to look at before the next begins.
 
-- [ ] Part 1: scenes for the mixes and patterns of Stages 2 to 4, and switch on the ones Stages 6 to 8 already name
+- [x] Part 1: scenes for the mixes and patterns of Stages 2 to 4, and switch on the ones Stages 6 to 8 already name. 117 lessons, each photographed at 375 x 620; `check-lessons.mjs` now asks for a scene. Tom has yet to look
 - [ ] Part 2: the draw-alone way, and Stage 2's 51 words. The smallest Stage, and the one that settles the style
 - [ ] Part 3: Stage 3's 101 words
 - [ ] Part 4: Stage 4's 123 words

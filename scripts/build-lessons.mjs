@@ -138,6 +138,8 @@ for (const no of live) {
     });
     s.built.forEach(b => { const word = wordId(b.of, b.twin, b.at); addShape(st, b.hu, word, b.by); spell(b.hu, word); });
     const head = { id: s.id, title: s.title, sub: s.sub || fail(`${s.at}: no sub line`), topic: s.topic };
+    // A picture to open on. Chats, stories and Your own words set theirs below, with a frame for each line.
+    if (s.scene && "wpxb".includes(s.kind)) Object.assign(head, { picture: s.scene }, s.frame ? { frame: s.frame } : {});
     if (s.kind === "w") {
       out.WORD_LESSONS.push({ ...head, words: fresh, ...(taughtForms.length ? { forms: taughtForms } : {}), phrases: s.said.map(say), ...freshIn(s) });
       path.push(["w", s.id]);
