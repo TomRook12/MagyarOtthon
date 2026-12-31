@@ -88,60 +88,46 @@
   "read": "7741dbc5e6c8f5a9"
  },
  "4.1": {
-  "fingerprint": "016fa700257102c8",
-  "date": "2026-12-30",
-  "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 6 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "0afb7ff994c51bc9"
- },
- "4.2": {
-  "fingerprint": "75f20d0486d079d2",
+  "fingerprint": "415958754bfd0290",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 2 fixed; second reader: 2 of 6 planted, so repeated at a stronger setting, 5 of 6, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: ünnep for a school celebration (ünnepség is more exact, but not taught); 2026-12-31: a comma added before vagy between two clauses, read by the teacher only",
-  "approved": "2026-12-30",
-  "read": "a4ac9adbfc70d556"
+  "what": "teacher: 2 fixed; second reader: 6 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none; 2026-12-31: kis added in three lines, second reader on a sheet of those lines: 6 of 7 planted, 1 fixed and that line read only by the teacher"
+ },
+ "4.2": {
+  "fingerprint": "1457ffeb51908af5",
+  "date": "2026-12-31",
+  "by": "AI",
+  "what": "teacher: 2 fixed; second reader: 2 of 6 planted, so repeated at a stronger setting, 5 of 6, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: ünnep for a school celebration (ünnepség is more exact, but not taught); 2026-12-31: a comma added before vagy between two clauses, read by the teacher only; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "4.3": {
-  "fingerprint": "e54e5065cd94644b",
-  "date": "2026-12-30",
+  "fingerprint": "4f9d017723002eb9",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 1 fixed; second reader: 6 of 6 planted, 0 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "4f7e18f68ec77900"
+  "what": "teacher: 1 fixed; second reader: 6 of 6 planted, 0 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "4.4": {
-  "fingerprint": "166cde9515e6949d",
-  "date": "2026-12-30",
+  "fingerprint": "eb8c8c308f05a113",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 0 fixed; second reader: 5 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "2a5bd66c1922aee0"
+  "what": "teacher: 0 fixed; second reader: 5 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "4.5": {
-  "fingerprint": "a0e6dbdf258793ed",
-  "date": "2026-12-30",
+  "fingerprint": "0853f0ea01d8e79c",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 4 fixed; second reader: 5 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "b0467d4d70a8fc40"
+  "what": "teacher: 4 fixed; second reader: 5 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "4.6": {
-  "fingerprint": "3873c5dfa3960cea",
-  "date": "2026-12-30",
+  "fingerprint": "774d61d2ebb92f46",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 5 fixed; second reader: 3 of 6 planted, so repeated at a stronger setting, 5 of 6, 3 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "b1a917fc35a0f12c"
+  "what": "teacher: 5 fixed; second reader: 3 of 6 planted, so repeated at a stronger setting, 5 of 6, 3 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "4.7": {
-  "fingerprint": "e7b531ce8a99b805",
-  "date": "2026-12-30",
+  "fingerprint": "be76a0040a9759e0",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "da6577ddfc9e928b"
+  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 1 fixed; last changed lines: 5 of 5 planted, 0 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "4.8": {
   "fingerprint": "52cc793c4c9577c8",
@@ -192,18 +178,16 @@
   "read": "d0eeaf3485770439"
  },
  "5.6": {
-  "fingerprint": "a4a87b0136d0117a",
-  "date": "2026-12-30",
+  "fingerprint": "367e37b112c847cf",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none",
-  "approved": "2026-12-30",
-  "read": "a86e8dde03420b1f"
+  "what": "teacher: 4 fixed; second reader: 6 of 6 planted, 0 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "5.7": {
-  "fingerprint": "73edfdc54d011e5e",
-  "date": "2026-12-30",
+  "fingerprint": "0a2a017eda78439f",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none",
+  "what": "teacher: 3 fixed; second reader: 6 of 6 planted, 1 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted",
   "approved": "2026-12-30",
   "read": "31f35623e264931c"
  },
@@ -304,18 +288,18 @@
   "read": "0df8db059c8700ba"
  },
  "6.10": {
-  "fingerprint": "f03d4a1bc7012b6a",
-  "date": "2026-12-30",
+  "fingerprint": "64fc670668e1f473",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 7 fixed; doubts: none",
+  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 7 fixed; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted",
   "approved": "2026-12-31",
   "read": "11b7f0ef3c7e7c82"
  },
  "6.11": {
-  "fingerprint": "273e57eaca050409",
-  "date": "2026-12-30",
+  "fingerprint": "21eb0d7dd653e252",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 10 fixed; 1 line changed after it and read by the teacher only; doubts: none",
+  "what": "teacher: 11 fixed; second reader: 6 of 6 planted, 10 fixed; 1 line changed after it and read by the teacher only; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted",
   "approved": "2026-12-31",
   "read": "98491db6a051dcd4"
  },
@@ -328,10 +312,10 @@
   "read": "c99a031dc385fe4f"
  },
  "7.2": {
-  "fingerprint": "a6ecb76d69dd5b95",
-  "date": "2026-12-30",
+  "fingerprint": "4d2d373dfa4e7d5c",
+  "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 35 fixed; second reader: 6 of 6 planted, 6 fixed and reworded lines read only by the teacher; doubts: none",
+  "what": "teacher: 35 fixed; second reader: 6 of 6 planted, 6 fixed and reworded lines read only by the teacher; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted",
   "approved": "2026-12-31",
   "read": "80ef1d78ed08c47e"
  },
@@ -392,10 +376,10 @@
   "read": "d7ad00a21c1fdac1"
  },
  "7.10": {
-  "fingerprint": "c879746cc63b5f70",
+  "fingerprint": "3389b0248c34e9d4",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 17 fixed; second reader: 6 of 6 planted, 8 fixed and the reworded lines read only by the teacher; doubts: none",
+  "what": "teacher: 17 fixed; second reader: 6 of 6 planted, 8 fixed and the reworded lines read only by the teacher; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted",
   "approved": "2026-12-31",
   "read": "39e350297647219b"
  },
@@ -458,10 +442,10 @@
   "what": "teacher: 45 fixed; second reader: 6 of 6 planted, 31 fixed and the reworded lines read only by the teacher; doubts: a fluent speaker should read the comforting lines first if one is ever found"
  },
  "8.8": {
-  "fingerprint": "571c9f1d54b5860b",
+  "fingerprint": "9f2d3938f7dabbf2",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 16 fixed; second reader: 6 of 6 planted, 18 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 16 fixed; second reader: 6 of 6 planted, 18 fixed and the reworded lines read only by the teacher; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "8.9": {
   "fingerprint": "db9c69cf058278bc",
@@ -470,27 +454,27 @@
   "what": "teacher: about 60 fixed; second reader: 6 of 6 planted, 18 fixed and the reworded lines read only by the teacher; doubts: none"
  },
  "8.10": {
-  "fingerprint": "1886438c90c26f8d",
+  "fingerprint": "f77fa76997883120",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: about 90 fixed; second reader: 6 of 6 planted, 25 fixed and the reworded lines read only by the teacher; every saying has a source; doubts: none"
+  "what": "teacher: about 90 fixed; second reader: 6 of 6 planted, 25 fixed and the reworded lines read only by the teacher; every saying has a source; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "8.11": {
-  "fingerprint": "f6c64ab22ff6aa98",
+  "fingerprint": "d289a188fe01faa7",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 35 fixed; second reader: 6 of 6 planted, 19 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 35 fixed; second reader: 6 of 6 planted, 19 fixed and the reworded lines read only by the teacher; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "8.12": {
-  "fingerprint": "e0de0d257d4a34bd",
+  "fingerprint": "06ceff327c7dbf57",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 48 fixed; second reader: 6 of 6 planted, 14 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 48 fixed; second reader: 6 of 6 planted, 14 fixed and the reworded lines read only by the teacher; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  },
  "8.13": {
-  "fingerprint": "025b6f307094f127",
+  "fingerprint": "9dba603695f3881c",
   "date": "2026-12-31",
   "by": "AI",
-  "what": "teacher: 32 fixed; second reader: 6 of 6 planted, 20 fixed and the reworded lines read only by the teacher; doubts: none"
+  "what": "teacher: 32 fixed; second reader: 6 of 6 planted, 20 fixed and the reworded lines read only by the teacher; doubts: none; 2026-12-31: kis added in one to three lines, second reader on a sheet of those lines: 6 of 7 planted"
  }
 }
