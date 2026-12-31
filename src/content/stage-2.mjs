@@ -107,7 +107,7 @@ export const PATTERNS=[
     make:S("more-q","more-yes","eat-q","more-maci") },
   { id:"thing-you-want", title:"The thing you want", sub:"A small -t with a big job", topic:"table", forms:["macit","sajtot","tejet","levest","almat","cicat"],
     find:/(^|\s)(macit|sajtot|tejet|levest|almát|cicát)(?=\s|$|[?!.,])/i,
-    idea:"The thing you want, see or look for takes a -t. Sometimes a vowel slips in first. A last -a gets longer: alma, almát.",
+    idea:"The word for the thing you want, see or look for takes a -t. After a vowel, just add it: maci, macit. But -a at the end becomes -á: alma, almát. After other letters, a vowel often slips in first: sajt, sajtot.",
     pairs:[["maci","macit"],["sajt","sajtot"],["tej","tejet"],["leves","levest"],["alma","almát"],["cica","cicát"]],
     meet:S("cheese-want","milk-q","teddy-see"),
     gaps:[["s2-cheese-want","sajtot",["sajt"]],["s2-milk-here","tej",["tejet"]],["s2-teddy-see","macit",["maci"]],["s2-apple-want","almát",["alma"]]],
