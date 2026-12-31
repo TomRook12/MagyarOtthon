@@ -7,6 +7,7 @@
 //   version, base  the server's version last seen, and the progress in it
 //   at             when progress was last backed up, in ms
 //   pending        { email, at } while waiting for a code to be typed
+//   reminder       { at, sent } this phone's daily reminder, and what the server last had for it: see App.jsx
 //   share, outbox  the choice to share usage, and what is waiting to be sent: see outbox.mjs
 import { mergeStats, forServer, needsSync, hasProgress } from "./merge.mjs";
 
@@ -54,4 +55,4 @@ export function signedIn(stats,user,{choice=null,blank}={}){
 // The account is gone, so this phone's progress is nobody's in particular again. What was queued goes too.
 export const forgotten=({sync,...stats})=>stats;
 // Progress stays on the phone, and so does the note of whose it is.
-export const signedOut=stats=>stats.sync?{...stats,sync:{...stats.sync,signedIn:false,email:null,pending:undefined}}:stats;
+export const signedOut=stats=>stats.sync?{...stats,sync:{...stats.sync,signedIn:false,email:null,pending:undefined,reminder:undefined}}:stats;

@@ -950,6 +950,7 @@ function cleanStats(saved){
   if(typeof p.phoneId!=="string"||!p.phoneId)p.phoneId=base.phoneId;
   for(const k in p.moments){const m=p.moments[k];if(!m||typeof m!=="object")delete p.moments[k];else if(m.endings&&!Array.isArray(m.endings))delete m.endings;}
   if(typeof p.sync!=="object"||Array.isArray(p.sync))delete p.sync;
+  if(p.sync?.reminder&&!/^\d\d:\d\d$/.test(p.sync.reminder.at))p.sync={...p.sync,reminder:undefined};
   if(p.sync?.outbox)p.sync={...p.sync,outbox:Array.isArray(p.sync.outbox)?p.sync.outbox.filter(x=>x?.id&&x.table):[]};
   if(typeof p.report?.text!=="string"||!Array.isArray(p.report.context)||!REPORT_KINDS.some(k=>k.id===p.report.kind))p.report=null;
   return{...base,...p,settings:{...DEFAULT_SETTINGS,...p.settings}};
@@ -1106,12 +1107,41 @@ const ACCOUNT_ERRORS={
 // Tom's own buttons on the Report screen. Hiding them is tidiness, not security: they only open Tom's own tools.
 // A build with no accounts cannot tell who is using it, so it shows them to everyone, as it always has.
 const isOwner=userId=>!accountsOn()||(!!userId&&userId===import.meta.env.VITE_OWNER_ID);
+// The daily reminder (docs/specs/minutes-and-reminder.md). The server sends it, so it needs an account, and permission
+// from the phone. What the person chose is sync.reminder.at; sync.reminder.sent is what the server has.
+const REMINDER_FIRST="19:00";
+const canRemind=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const myZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const pushReg=()=>navigator.serviceWorker.getRegistration();
+async function pushOn(){
+  const reg=await pushReg();
+  if(!reg?.active)throw new Error("no service worker yet");
+  const key=await (await accountClient()).reminderKey();
+  return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))});
+}
+// Messages to the old address now fail, and the server then deletes it, so this works with no connection too.
+async function pushOff(){if(canRemind())await (await (await pushReg())?.pushManager.getSubscription())?.unsubscribe();}
+// Gives the server this phone's address, time and time zone, if any have changed or `always`.
+async function keepReminder(phone,always){
+  const mine=()=>phone.get().sync?.reminder;
+  if(!mine()||!canRemind()||Notification.permission!=="granted")return;
+  const sub=await (await pushReg())?.pushManager.getSubscription()||await pushOn();
+  if(!mine()){await sub.unsubscribe();return;}   // turned off meanwhile
+  const old=mine().sent, row={endpoint:sub.endpoint,at:mine().at,zone:myZone()};
+  if(!always&&old&&Object.keys(row).every(k=>row[k]===old[k]))return;
+  const c=await accountClient();
+  await c.saveReminder(row);
+  if(old&&old.endpoint!==row.endpoint)await c.removeReminder(old.endpoint).catch(()=>{});
+  phone.set(s=>s.sync?.reminder?{...s,sync:{...s.sync,reminder:{...s.sync.reminder,sent:row}}}:s);
+}
+const reminderWaiting=s=>!!s.sync?.reminder&&s.sync.reminder.at!==s.sync.reminder.sent?.at;
+
 // `state` is what the last sync came to: null (not tried), "busy", "saved", "waiting" (no connection) or "again"
 // (sign in again). `other` is a signed-in person whose account is not the one this phone's progress belongs to.
 function useAccount({stats,phone}){
   const [state,setState]=useState(null);
   const [other,setOther]=useState(null);
-  const running=useRef(null), again=useRef(false);
+  const running=useRef(null), again=useRef(false), reminded=useRef(false);
   const on=accountsOn()&&!!stats.sync?.signedIn;
 
   const sync=useCallback(()=>{
@@ -1131,6 +1161,8 @@ function useAccount({stats,phone}){
           await sendOutbox({phone,server:c.serverFor(userId),userId}).catch(()=>{});
           const r=await syncOnce({phone,server:c.serverFor(userId),userId,clean:cleanStats});
           setState(r==="saved"?"saved":r==="stopped"?null:"waiting");
+          // Sent once each time the app opens even if nothing changed, in case the server has lost it.
+          await keepReminder(phone,!reminded.current).then(()=>{reminded.current=true;}).catch(()=>{});
         }while(again.current);
       }catch(e){setState(e.reason==="signedOut"?"again":"waiting");}
     })().finally(()=>{running.current=null;});
@@ -1141,7 +1173,7 @@ function useAccount({stats,phone}){
   useEffect(()=>{
     if(!on)return;
     sync();
-    const seen=()=>{const s=phone.get();if(document.visibilityState==="visible"||s.sync?.outbox?.length||needsSync(s,s.sync?.base))sync();};
+    const seen=()=>{const s=phone.get();if(document.visibilityState==="visible"||s.sync?.outbox?.length||reminderWaiting(s)||needsSync(s,s.sync?.base))sync();};
     window.addEventListener("online",sync);document.addEventListener("visibilitychange",seen);
     return()=>{window.removeEventListener("online",sync);document.removeEventListener("visibilitychange",seen);};
   },[on,sync,phone]);
@@ -1152,6 +1184,25 @@ function useAccount({stats,phone}){
   // Shortly after something is queued. Watches the queue alone: a sync that leaves it as it was must not start another.
   const outbox=on?stats.sync.outbox:null;
   useEffect(()=>{if(!outbox?.length)return;const t=setTimeout(sync,SYNC_WAIT_MS);return()=>clearTimeout(t);},[outbox,sync]);
+  const reminder=on?stats.sync.reminder:null, unsaved=on&&reminderWaiting(stats);
+  useEffect(()=>{if(!unsaved)return;const t=setTimeout(sync,1500);return()=>clearTimeout(t);},[unsaved,reminder?.at,sync]);
+  const setReminderAt=useCallback(at=>phone.set(s=>s.sync?.reminder?{...s,sync:{...s.sync,reminder:{...s.sync.reminder,at}}}:s),[phone]);
+  // Gives "blocked" if the phone says no. The question must come first: a phone only asks straight after a tap.
+  const remind=useCallback(async at=>{
+    if(await Notification.requestPermission()!=="granted")return Notification.permission==="denied"?"blocked":"no";
+    await pushOff();                              // a fresh address, never one left by someone else's account
+    const {endpoint}=await pushOn(), row={endpoint,at,zone:myZone()};
+    try{await (await accountClient()).saveReminder(row);}catch(e){await pushOff();throw e;}
+    phone.set(s=>s.sync?.signedIn?{...s,sync:{...s.sync,reminder:{at,sent:row}}}:s);
+    return "on";
+  },[phone]);
+  const stopReminder=useCallback(async()=>{
+    const old=phone.get().sync?.reminder;
+    if(!old)return;
+    phone.set(s=>({...s,sync:{...s.sync,reminder:undefined}}));
+    await pushOff().catch(()=>{});
+    if(old.sent)await (await accountClient()).removeReminder(old.sent.endpoint).catch(()=>{});
+  },[phone]);
   // True if it has gone, false if it is waiting for a connection.
   const sendReport=useCallback(async report=>{
     const id=newId();
@@ -1169,6 +1220,7 @@ function useAccount({stats,phone}){
   const cancelCode=useCallback(()=>phone.set(s=>({...s,sync:s.sync?.userId?{...s.sync,pending:undefined}:undefined})),[phone]);
   const join=useCallback((user,choice)=>{
     setOther(null);
+    if(phone.get().sync?.reminder&&phone.get().sync.userId!==user.id)pushOff().catch(()=>{});   // the last person's
     phone.set(s=>signedIn(s,user,{choice,blank:defaultStats()}));
     return sync();
   },[phone,sync]);
@@ -1179,15 +1231,17 @@ function useAccount({stats,phone}){
   },[phone,join]);
   const signOut=useCallback(async()=>{
     setOther(null);setState(null);
+    await stopReminder();
     phone.set(signedOut);
     await (await accountClient()).signOut();
-  },[phone]);
+  },[phone,stopReminder]);
 
   const deleteAccount=useCallback(async()=>{
     const c=await accountClient(), user=await c.currentUser();
     if(!user||user.id!==phone.get().sync?.userId){setState("again");return;}
     try{await c.deleteAccount();}catch(e){if(e.reason==="signedOut")setState("again");throw e;}
     setState(null);
+    pushOff().catch(()=>{});
     phone.set(s=>forgotten({...s,settings:{...s.settings,backupCardGone:true}}));   // they have had an account, so don't offer one
     await c.signOut();
   },[phone]);
@@ -1196,7 +1250,7 @@ function useAccount({stats,phone}){
   return{on,state,dirty,other,email:on?stats.sync.email:null,at:stats.sync?.at||null,
     pending:p&&Date.now()-p.at<CODE_WAIT_MS?p.email:null,
     owner:isOwner(on?stats.sync.userId:null),sharing:on&&!!stats.sync.share,waiting:on?waitingReports(stats):0,
-    sync,sendCode,cancelCode,checkCode,join,signOut,deleteAccount,sendReport,share};
+    sync,sendCode,cancelCode,checkCode,join,signOut,deleteAccount,sendReport,share,reminder,unsaved,remind,setReminderAt,stopReminder};
 }
 // Records Steps started, finished and left. `at` is the Step on screen, or null; `runId` changes when one is started
 // again. Returns statsApi with the finishing calls watched, so the lesson players know nothing about usage.
@@ -2256,6 +2310,38 @@ function GoalPicker({statsApi}){
     <span aria-live="polite" style={{minWidth:88,textAlign:"center",fontSize:16,fontWeight:800,color:C.text}}>{goal} minutes</span>
     {step(GOAL.step,"5 minutes more","+")}
     <button onClick={()=>statsApi.setGoal(0)} style={{marginLeft:"auto",minHeight:44,padding:"0 8px",border:"none",background:"none",color:C.sub,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"inherit"}}>Turn off</button>
+  </div>;
+}
+
+// Settings only. The time can be chosen before turning it on.
+function ReminderCard({account,onAccount}){
+  const [at,setAt]=useState(account.reminder?.at||REMINDER_FIRST);
+  const [busy,setBusy]=useState(false);
+  const [note,setNote]=useState("");
+  const [,look]=useState(0);
+  // They may have been to the phone's settings and back.
+  useEffect(()=>{const f=()=>look(n=>n+1);document.addEventListener("visibilitychange",f);return()=>document.removeEventListener("visibilitychange",f);},[]);
+  const on=!!account.reminder, able=canRemind(), blocked=able&&Notification.permission==="denied", again=account.state==="again";
+  const run=async(job,problem)=>{setBusy(true);setNote("");try{setNote(await job()||"");}catch(e){setNote(ACCOUNT_ERRORS[e.reason]||problem);}setBusy(false);};
+  const turnOn=()=>run(async()=>{const r=await account.remind(at);return r==="no"?"The phone didn't give permission. Try again and choose Allow.":"";},"This phone couldn't turn on notifications. Try again in a minute.");
+  const change=v=>{if(!v)return;setAt(v);setNote("");if(on)account.setReminderAt(v);};
+  const small={fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45};
+  const iPhone=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+  const why=!account.on||again&&!on?"Reminders need an account, as our server sends them.":
+    !able?(iPhone?"On an iPhone or iPad, add this app to your Home Screen first, then open it from there. It needs iOS 16.4 or later.":"This browser can't show reminders."):
+    blocked?"Notifications are blocked. Open your phone's settings, find this app or your browser, allow notifications, then come back.":null;
+  return <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8}}>
+    <div style={{fontSize:15,fontWeight:700,color:C.text}}>Daily reminder</div>
+    <div style={small}>A notification on this phone. You won't get one if you've already reached your goal, or practised if you have no goal.</div>
+    {why&&<div style={{...small,marginTop:8,color:account.on&&!again?C.amber:C.sub}}>{why}</div>}
+    {(!account.on||again)&&!on&&<button onClick={onAccount} style={{...bigBtn("card"),marginTop:10}}>{again?"Sign in again":"Sign in"}</button>}
+    {(on||!why)&&<div style={{display:"flex",alignItems:"center",gap:10,marginTop:10}}>
+      <input type="time" aria-label="Reminder time" value={at} disabled={busy} onChange={e=>change(e.target.value)}
+        style={{minHeight:44,boxSizing:"border-box",padding:"6px 10px",borderRadius:12,border:`2px solid ${C.border}`,background:C.card,color:C.text,fontSize:18,fontWeight:700,fontFamily:"inherit"}}/>
+      {on?<button disabled={busy} onClick={()=>run(account.stopReminder)} style={{marginLeft:"auto",minHeight:44,padding:"0 8px",border:"none",background:"none",color:C.sub,fontSize:15,fontWeight:700,textDecoration:"underline",cursor:"pointer",fontFamily:"inherit"}}>Turn off</button>
+        :<button disabled={busy} onClick={turnOn} style={{...bigBtn("teal",busy),flex:1,width:"auto"}}>{busy?"Turning on…":"Turn on"}</button>}
+    </div>}
+    <div role="status" style={{...small,color:note?C.amber:C.sub}}>{note||(on&&account.unsaved?(account.state==="waiting"||!navigator.onLine?"The new time will be saved when you're online.":"Saving…"):on&&!blocked?`On. Every day at ${at}.`:"")}</div>
   </div>;
 }
 
@@ -3951,6 +4037,7 @@ const PRIVACY=[
   ["What we keep if you sign in, and why",[
     "Your email address, to sign you in. We only email you sign-in codes.",
     "Your progress and settings, including the minutes you study and your daily goal, to back them up and carry them to your other phones. We also look at progress to see what helps people learn, such as how many days they practise.",
+    "If you turn on a daily reminder: its time, your time zone, and the address your phone's notification service gives us to reach it. We remove them when you turn it off or sign out. We check your progress first, so we don't remind you on a day you've done enough.",
     "When you sign in, and the internet address and type of browser you used, to keep accounts secure.",
     "Reports you send, with the lesson you were on, the app's version and your type of phone, so we can fix things.",
     "Which lessons you start, finish and leave, only if you turn on \"Share how I use the app\". You can turn it off at any time.",
@@ -3958,8 +4045,8 @@ const PRIVACY=[
   ["If you email us",["We keep your message and email address so we can answer you, and delete them once we no longer need them."]],
   ["What never leaves your phone",["Recordings of your voice. The app doesn't save them at all.","Reports you haven't sent."]],
   ["Children",["Accounts are for people aged 18 or over. We ask you to confirm that before you sign in. We don't save your answer, but having an account means you said yes. Please don't put children's names in reports."]],
-  ["Our legal reasons",["Your email and backup: we need them to give you the account you asked for.","Sharing how you use the app: your consent.","Security, reading reports, answering emails and learning from progress: our legitimate interest in running a safe app and making it better."]],
-  ["Who else handles it",["Supabase stores accounts and progress, in London. Resend sends the sign-in emails and holds the emails you send us. GitHub and Vercel host the app and, like any web host, see the internet address of everyone who opens it, signed in or not.","Some of these companies work from outside the UK, including the United States. Their contracts with us include the data protection terms that UK law asks for."]],
+  ["Our legal reasons",["Your email, backup and reminder: we need them to give you the account and reminder you asked for.","Sharing how you use the app: your consent.","Security, reading reports, answering emails and learning from progress: our legitimate interest in running a safe app and making it better."]],
+  ["Who else handles it",["Supabase stores accounts and progress, in London. Resend sends the sign-in emails and holds the emails you send us. GitHub and Vercel host the app and, like any web host, see the internet address of everyone who opens it, signed in or not.","A reminder reaches your phone through its notification service, run by Google, Apple, Mozilla or Microsoft. The message we send them is empty, so they can see when we send one, but not what it says.","Some of these companies work from outside the UK, including the United States. Their contracts with us include the data protection terms that UK law asks for."]],
   ["How long we keep it",["Your account, progress and reports: until you delete your account, or until it hasn't been used for 24 months. Then we delete them.","What you share about using the app: 12 months.","Copies in those companies' own logs and backups can last a little longer. Resend keeps a record of emails it sends for about 30 days."]],
   ["Your choices",["Delete everything at any time in Settings, under Account.","You can also ask us for a copy of your data, to correct it, to delete it, to limit how we use it, or to stop using it to improve the app.",`Email ${PRIVACY_EMAIL} and we'll answer within a month.`,"If you're not happy with our answer, you can complain to the Information Commissioner's Office at ico.org.uk."]],
 ];
@@ -4082,6 +4169,7 @@ function SettingsScreen({statsApi,huVoiceAvail,account,onBack,onReport,onAccount
         <div style={{fontSize:12,color:C.sub,marginTop:2,lineHeight:1.45}}>Minutes in lessons and practice. A change counts from today.</div>
         <GoalPicker statsApi={statsApi}/>
       </div>
+      {accountsOn()&&<ReminderCard account={account} onAccount={onAccount}/>}
       <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"14px 16px",marginTop:8}}>
         <div style={{fontSize:15,fontWeight:700,color:C.text}}>Hungarian voice</div>
         <div style={{fontSize:12,color:huVoiceAvail===false?C.amber:C.sub,marginTop:2,lineHeight:1.45}}>

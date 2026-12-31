@@ -15,7 +15,7 @@ end $$;
 create function t.rows(q text, want int) returns void language plpgsql as $$
 declare n int; begin execute q; get diagnostics n = row_count;
   if n <> want then raise exception 'expected % rows, got % for: %', want, n, q; end if; end $$;
-grant usage on schema t to anon, authenticated;
+grant usage on schema t to anon, authenticated, service_role;
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
 

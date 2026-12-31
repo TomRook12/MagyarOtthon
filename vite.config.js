@@ -79,6 +79,21 @@ function serviceWorkerMain() {
     })())
   })
 
+  // The daily reminder (supabase/functions/send-reminders). The message is empty: the words are here.
+  self.addEventListener('push', (event) => {
+    event.waitUntil(self.registration.showNotification('Time for some Hungarian', {
+      icon: urlOf('icon-192.png'), tag: 'reminder', lang: 'en',
+    }))
+  })
+  self.addEventListener('notificationclick', (event) => {
+    event.notification.close()
+    event.waitUntil((async () => {
+      const open = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const app = open.find((c) => c.url.startsWith(SCOPE))
+      return app ? app.focus() : self.clients.openWindow(SCOPE)
+    })())
+  })
+
   // Answer a Range request from a full cached file. Safari asks for audio in ranges.
   async function sliceRange(res, rangeHeader) {
     const m = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim())

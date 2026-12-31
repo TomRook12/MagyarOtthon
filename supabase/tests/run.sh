@@ -24,12 +24,17 @@ create table auth.users (id uuid primary key, email text, created_at timestamptz
 create table auth.sessions (id uuid primary key, user_id uuid references auth.users (id) on delete cascade, updated_at timestamptz, refreshed_at timestamp);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create schema vault;   -- hosted Supabase encrypts these; here they are plain
+create table vault.decrypted_secrets (name text unique, decrypted_secret text);
+create function vault.create_secret(secret text, name text) returns uuid language sql as
+  $$ insert into vault.decrypted_secrets values ($2, $1); select gen_random_uuid() $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 SQL
 for f in "$here"/migrations/*.sql; do sql < "$f"; done
 sql < "$here/tests/access.sql"
+sql < "$here/tests/reminders.sql"
 
 # The saved queries, on made-up people: a joined 30 days ago and practises, b joined then and stopped, c is new.
 sql <<'SQL'

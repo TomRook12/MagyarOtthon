@@ -45,6 +45,21 @@ export async function deleteAccount(){
   if(error)fail(error,error.context?.status??0);
 }
 
+// This phone's daily reminder. `endpoint` is where the phone's maker takes messages for it.
+export async function reminderKey(){
+  const {data,error}=await db.functions.invoke("send-reminders",{method:"POST"});
+  if(error)fail(error,error.context?.status??0);
+  return data.key;
+}
+export async function saveReminder(row){
+  const {error,status}=await db.from("reminders").upsert(row,{onConflict:"endpoint"});
+  if(error)fail(error,status);
+}
+export async function removeReminder(endpoint){
+  const {error,status}=await db.from("reminders").delete().eq("endpoint",endpoint);
+  if(error)fail(error,status);
+}
+
 export function serverFor(userId){
   return{
     async read(){
