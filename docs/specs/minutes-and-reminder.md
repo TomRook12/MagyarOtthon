@@ -24,7 +24,7 @@ It saves no time.
 ### Must have
 - [ ] Minutes are counted by themselves while a lesson or practice is on screen. No timer to start
 - [ ] Progress shows minutes for each day this week, the week's total and the total so far
-- [ ] Home's Progress card shows today's minutes
+- [ ] A Today card at the top of Home shows today's minutes
 - [ ] Anyone can set a daily goal in minutes, change it or turn it off, signed in or not. It is off until set
 - [ ] With a goal, Home shows how far along today is: "9 of 15 minutes today, 6 to go", with a bar
 - [ ] The screen at the end of every lesson and practice shows the same, and says so when the goal is reached
@@ -73,7 +73,7 @@ Minutes are rounded down for display; under a minute shows as "under 1".
 ### The daily goal
 
 - **Setting it:** Progress and Settings both have a Daily goal row, with minus and plus buttons in steps of 5, from 5 to 60 minutes, and Off.
-  It starts at 15 when first turned on. Home's Progress card says "Set a daily goal" until one is set or turned off.
+  It starts at 15 when first turned on. The Today card says "Set a daily goal" until one is set or turned off.
 - **Reaching it:** the wording changes to "Goal reached: 17 minutes today". It appears on the finish
   screen, never in the middle of a lesson. Minutes keep counting afterwards.
 - **Not reaching it:** nothing is marked as failed, and tomorrow starts from zero.
@@ -103,14 +103,19 @@ Progress: the week card             Settings
 +-----------------------------+
 ```
 
-```
-Home: the Progress card            End of a lesson
-+-----------------------------+     +-----------------------------+
-| Progress                  > |     | Lesson finished             |
-| 9 of 15 minutes today       |     | ...                         |
-| [==========-------] 6 to go |     | Goal reached: 17 minutes    |
-+-----------------------------+     +-----------------------------+
-```
+**Home** has a slim Today card above Daily practice. Progress is the last card on Home and starts off-screen, so the goal
+does not go there. Tapping Today opens Progress. The Next lesson picture gets shorter, so that Start stays on screen
+at 390 x 760 when nothing extra is showing.
+
+![Home with a goal part done, reached, and not set](assets/daily-goal-home.png)
+
+**The end of a lesson** has the same card under the heading, with the minutes this lesson added in yellow. The yellow part grows
+into place once, or is simply there with `prefers-reduced-motion`. Nothing appears during the lesson, and nothing has to be
+dismissed. With no goal set, it is one line: "9 minutes today".
+
+![The end of a word lesson, part way and with the goal reached](assets/daily-goal-lesson-end.png)
+
+The pictures are mock-ups drawn on the real screens. The scene finish screen has less room, so there the card leaves out its last line.
 
 ### The reminder
 
@@ -169,7 +174,7 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 - [ ] `useStats`: `time` with a check on load, and `addTime`, which saves at once when the app is hidden
 - [ ] `useStudyTime`: which screens count, the 60-second pause, sound counted as activity
 - [ ] `goals` in `useStats`, with a check on load, and helpers for a day's goal and what is left
-- [ ] Progress week card and Home's Progress card
+- [ ] Progress week card, and the Today card on Home
 - [ ] Daily goal row in Progress and Settings
 - [ ] Today's minutes and goal on every finish screen: scene, word, sound, the other steps, Practice and Word practice
 - [ ] After accounts are merged: merge rules for `time` and `goals`, with tests
