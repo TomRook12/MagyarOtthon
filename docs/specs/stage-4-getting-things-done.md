@@ -75,7 +75,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 - [x] Three pictures: `market`, `doctor`, `call`
 - [x] Build
 - [ ] Clips
-- [ ] Every new step played at 375 x 620, with right and wrong answers. A trial build was opened and played for up to 12 screens a step; repeat on the real one
+- [x] Every new step played at 375 x 620, with right and wrong answers. 2026-12-31: twice each, once mostly right and once at random; all finish, no page errors
 - [ ] Docs and step counts
 
 ## Open questions

@@ -65,13 +65,13 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 ## Implementation tasks
 
 - [x] Map changes
-- [ ] Draft and review 6.1 to 6.3. Word order gets a second review of its own
-- [ ] Draft and review 6.4 to 6.7
-- [ ] Draft and review 6.8 to 6.11, and the Look back
+- [x] Draft and review 6.1 to 6.3. Word order gets a second review of its own
+- [x] Draft and review 6.4 to 6.7
+- [x] Draft and review 6.8 to 6.11, and the Look back
 - [x] Key words for retelling in the draft format, and a last story screen that uses them
 - [ ] `owed` list for Stage 5 down to none
 - [ ] New endings, build, clips, pictures
-- [ ] Every new step played at 375 x 620, with right and wrong answers
+- [x] Every new step played at 375 x 620, with right and wrong answers. 2026-12-31: twice each, once mostly right and once at random; all finish, no page errors
 - [ ] Docs and step counts
 
 ## Open questions

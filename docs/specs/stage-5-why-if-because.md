@@ -71,7 +71,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 - [x] Joined ideas counted in `check-lessons.mjs`. A count, not a rule: 5.2, 5.8, 5.9 and 5.10 are under a third, and Tom approved them so
 - [ ] `owed` list for Stage 4 down to none
 - [ ] New endings, build, clips, two pictures
-- [ ] Every new step played at 375 x 620, with right and wrong answers
+- [x] Every new step played at 375 x 620, with right and wrong answers. 2026-12-31: twice each, once mostly right and once at random; all finish, no page errors
 - [ ] Docs and step counts
 
 ## Open questions
