@@ -15,4 +15,15 @@ export const WORD_PICTURES=[
   "ajto","fel","eso","ho","szel","esernyo","ablak","baba","fiu","lany",
   "neni","bacsi","csalad","boldog","szomoru","merges","beteg","fel2","faj","nevet","kiabal","siet",
   "elesik","olel","puszi",
+  // Stage 4
+  "porszivo", "szemet", "ruha", "mosogep", "rend", "rendetlenseg", "elpakol", "kidob", "felakaszt", "fuzet", "toll", "tanterem",
+  "tornazsak", "uzsonna", "ferfi", "no", "tessek", "viszlat", "kirandulas", "unnep", "belepo", "alair", "lista", "kosar",
+  "penztar", "piac", "bankkartya", "penz", "fizet", "gyumolcs", "zoldseg", "krumpli", "repa", "paradicsom", "hagyma", "szolo",
+  "fej", "has", "torok", "hat-2", "kar", "ujj", "orr", "orvos", "laz", "kohog", "gyogyszer", "megfazik",
+  "seb", "pihen", "tapasz", "varo", "megvizsgal", "tilos", "jatek", "szamitogep", "mozi", "koszon", "hall", "uzenet",
+  "ajandek", "level", "kep", "talalkozik", "mesel", "falu", "varos", "magas", "alacsony", "hosszu", "rovid", "vastag",
+  "vekony", "zold", "feher", "fekete", "barna", "szurke", "rozsaszin", "szin", "lo", "tehen", "madar", "hal",
+  "nyul", "eger", "ugyanaz", "eros", "gyors", "legjobb", "bal", "jobb2", "egyenesen", "ut", "terkep", "elteved",
+  "mellett", "mogott", "elott", "alatt", "felett", "kozott", "posta", "gyogyszertar", "korhaz", "konyvtar", "templom", "ter",
+  "hid", "repulo", "hajo", "jegy", "allomas", "vezet",
 ];
