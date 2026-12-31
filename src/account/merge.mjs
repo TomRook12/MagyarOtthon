@@ -60,13 +60,21 @@ function joinMap(mine,theirs,base,join){
   }
   return out;
 }
+// Minutes: { phone id: seconds }. Each phone only raises its own number, so the higher one is the newer one.
+function joinTime(a,b){
+  const out={...obj(b)};
+  for(const id in obj(a))out[id]=higher(a[id],out[id]);
+  return out;
+}
 const MAPS={
   lessonScores:joinFields,phraseScores:joinFields,moments:joinFields,wordLessons:joinFields,
   words:joinSchedule,lines:joinSchedule,sentences:later,
+  time:joinTime,goals:higher,
 };
 
-// What stays on this phone. `sync` is the record of the last sync, and the report being written can hold private text.
-const PHONE_ONLY=["report","sync"];
+// What stays on this phone. `sync` is the record of the last sync, the report being written can hold private text,
+// and `phoneId` tells this phone's minutes from another's.
+const PHONE_ONLY=["report","sync","phoneId"];
 // These differ between phones on purpose. They are backed up, but a difference is not a reason to sync:
 // two phones would otherwise take turns overwriting each other for ever.
 const PHONE_FIRST=["settings","lastActiveLessonId"];

@@ -8,6 +8,9 @@ export const LESSON_FINISHED="Lesson finished";
 export const STAGE_DONE="You can stop here and it's still yours. A little practice keeps it.";
 export const NEEDS_ANOTHER_GO="needs another go";
 export const about=n=>`about ${n} minutes`;
+// Study time, from seconds. Rounded down.
+export const minutesText=s=>{const n=Math.floor(s/60);return s>0&&n<1?"under 1 minute":`${n} ${n===1?"minute":"minutes"}`;};
+export function durationText(s){const h=Math.floor(s/3600);return h?`${h} ${h===1?"hour":"hours"}${s%3600>=60?` ${minutesText(s%3600)}`:""}`:minutesText(s);}
 export function levelLine(level,done){return done===level.steps.length?`Level finished: ${level.title}`:`${level.title} · ${done} of ${level.steps.length} steps done`;}
 
 // The names of the four word levels, and of the kinds of step after the words and sounds.
