@@ -6,6 +6,7 @@
   "scope": "/MagyarOtthon/",
   "start_url": "/MagyarOtthon/",
   "display": "standalone",
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "background_color": "#F6E8C6",
   "theme_color": "#F6E8C6",
   "orientation": "portrait",
