@@ -168,7 +168,6 @@ s4/s4-fogkefe-szappan-pizsama-parna-kesz Fogkefe, szappan, pizsama, párna, kés
 s4/s4-gyonyoru-ez-a-lo-de-miert-zold Gyönyörű ez a ló! De miért zöld?
 s4/s4-hallo-itt-senki-sem-hall-semmit Halló? Itt senki sem hall semmit!
 s4/s4-hallo-nem-hallak-kiabal-a-baba Halló? Nem hallak, kiabál a baba!
-s4/s4-hany-unoka-jon-szombaton-negy-vagy-ot Hány unoka jön szombaton, négy vagy öt?
 s4/s4-harminc-negyven-otven-hol-vagy Harminc, negyven, ötven! Hol vagy?
 s4/s4-harminc-villa-husz-kes-es-nincs-pohar Harminc villa, húsz kés, és nincs pohár!
 s4/s4-haromnegyed-nyolc-van-mindjart-elmegy-a-busz Háromnegyed nyolc van, mindjárt elmegy a busz!
@@ -176,12 +175,10 @@ s4/s4-haromnegyed-tiz-van-hol-a-reggeli Háromnegyed tíz van, hol a reggeli?
 s4/s4-hetfon-unnep-van-majd-kedden-lesz-iskola Hétfőn ünnep van, majd kedden lesz iskola!
 s4/s4-hol-a-tornazsakod-az-autoban-maradt Hol a tornazsákod? Az autóban maradt?
 s4/s4-holnap-apa-mosogat Holnap apa mosogat!
-s4/s4-holnap-meglatogatlak-es-egyutt-fozunk Holnap meglátogatlak, és együtt főzünk!
 s4/s4-hosszu-a-nyul-fule-latod Hosszú a nyúl füle, látod?
 s4/s4-husz-ujjam-van-es-mind-piszkos Húsz ujjam van, és mind piszkos!
 s4/s4-igen-ket-tal-levest Igen, két tál levest!
 s4/s4-itt-volt-egy-tal-szolo-ki-ette-meg Itt volt egy tál szőlő! Ki ette meg?
-s4/s4-jo-ejt-lefekszem-holnap-hivlak Jó éjt, lefekszem, holnap hívlak!
 s4/s4-kedd-szerda-csutortok-es-mar-ott-vagyunk Kedd, szerda, csütörtök, és már ott vagyunk!
 s4/s4-kedd-vagy-szerda-van-mindegy Kedd vagy szerda van? Mindegy!
 s4/s4-kell-meg-szappan-fogkefe-mez-es-ket-torulkozo Kell még szappan, fogkefe, méz és két törülköző!
@@ -211,14 +208,12 @@ s4/s4-nem-mar-csak-krumpli-kell Nem, már csak krumpli kell!
 s4/s4-nincs-laza-csak-megfazott Nincs láza, csak megfázott!
 s4/s4-nincs-toll-semmi-baj-van-ketto Nincs toll? Semmi baj, van kettő!
 s4/s4-ot-unoka-ul-itt-es-mind-ehes Öt unoka ül itt, és mind éhes!
-s4/s4-persze-holnap-hozom-viszlat Persze, holnap hozom! Viszlát!
 s4/s4-piszkos-a-kepernyo-ki-evett-lekvart Piszkos a képernyő, ki evett lekvárt?
 s4/s4-pohar-tanyer-bogre-majdnem-kesz Pohár, tányér, bögre, majdnem kész!
 s4/s4-rovid-a-nadragom-latod-a-zoknim Rövid a nadrágom, látod a zoknim?
 s4/s4-rozsaszin-leves-ki-fozott-ma Rózsaszín leves? Ki főzött ma?
 s4/s4-siess-ma-moziba-megyunk Siess, ma moziba megyünk!
 s4/s4-siess-nincs-ido-hatkor-szuloi-ertekezlet-lesz Siess, nincs idő, hatkor szülői értekezlet lesz!
-s4/s4-sonka-vagy-lekvar-mindegy-csak-gyorsan Sonka vagy lekvár? Mindegy, csak gyorsan!
 s4/s4-szaraz-a-torulkozo-gyere-anya-megtorol Száraz a törülköző, gyere, anya megtöröl!
 s4/s4-szaraz-torulkozo-kell-es-egy-masik-pizsama Száraz törülköző kell, és egy másik pizsama!
 s4/s4-szerdan-hatkor-szuloi-ertekezlet-lesz Szerdán hatkor szülői értekezlet lesz!
@@ -227,7 +222,6 @@ s4/s4-szeretlek-jo-ejt Szeretlek, jó éjt!
 s4/s4-vagod-a-tortat-ot-unoka-var Vágod a tortát? Öt unoka vár!
 s4/s4-van-egy-kutyank-ismered-maci-a-neve Van egy kutyánk, ismered? Maci a neve!
 s4/s4-van-esernyotok-esik-az-eso Van esernyőtök? Esik az eső!
-s4/s4-viszlat-maci-is-pihen Viszlát! Maci is pihen!
 s4/seb seb
 s4/szamitogep számítógép
 s4/szolo szőlő

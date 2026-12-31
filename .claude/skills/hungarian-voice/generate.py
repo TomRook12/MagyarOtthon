@@ -407,6 +407,9 @@ def generate(args):
     MANIFEST = HERE / f"manifest.{args.part.replace('/', 'of')}.json" if args.part else globals()["MANIFEST"]   # one per part
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     made = skipped = not_verified = 0
+    # --new leaves alone the lines that failed every try before. To try one again, delete its line in no-clip.txt.
+    listed = ROOT / "docs/curriculum/lessons/no-clip.txt"
+    no_clip = {l.split(" ")[0] for l in listed.read_text().splitlines()} if listed.exists() else set()
     takes_on = recogniser is not None
     for m in targets:
         folder = Path(args.out) / m["audio"]
@@ -421,7 +424,7 @@ def generate(args):
             used.setdefault(who if voice is not parent else "parent", voice)
             key = f"{m['id']}.{line['id']}"
             path = folder / f"{line['id']}.mp3"
-            if args.new and path.exists():
+            if args.new and (path.exists() or f"{m['audio']}/{line['id']}" in no_clip):
                 skipped += 1
                 continue
             h = settings_hash(line["hu"], voice, takes_on)
