@@ -37,11 +37,11 @@ Grep the exact banner text to jump to any region of App.jsx.
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
 | `// ─── STYLES`                          | `C` colour constants object                                 |
 | `// ─── ICONS`                           | `FIG`, `ring`, `ICONS` (22-entry registry), `Icon` component |
-| `// ─── SPEECH UTILITY`                  | `speakHu()`, `SpeakBtn`, `useHuVoiceAvailable()` hook       |
+| `// ─── SPEECH UTILITY`                  | `speakHu(text, band, onEnd)` (`onEnd` runs when the phone's voice stops or fails), `SpeakBtn`, `useHuVoiceAvailable()` hook       |
 | `// ─── SMALL COMPONENTS`               | `Header`, `ReportBtn`, `ProgressBar`                        |
 | `// ─── QUIZ ENGINE`                    | `QuizEngine` component — question display, answer, feedback |
 | `// ─── SPEAKING COACH`                | "Record yourself" in Your turn (`SayCheck`): `useCoach()` hook (mic open/close, 6 s cap, page-hidden and pagehide handling, `prepare()`), `coachLoad()` (dynamic import of `src/speech/*` and `public/speech/model.bin` on the first record only), `coachClip()` (the app's clip loudness, memory only), `coachWav()` (cut to speech, raised toward clip loudness, 16-bit WAV), `COACH_PAIRS` (the only hint wordings), `coachSentence()`, `HuLine`, `CoachSentence`, plus the mic helpers `micDecode`, `micPlay`, `micResample`, `micMono` |
-| `// ─── MOMENT PLAYER`                         | `playLine()`, `useAutoPlay()` (a step's clip on arrival, after a gap), `Stage`, `LessonFrame` (stops the sound when its step is left), one component per step, `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `fillSize()` (picture size that fills the free space), `playWord()`, `playPhrase()`; and the `// ── Asking:` block shared by all questions answered with Check: `CheckFooter`, `Ask`, `AskWord`, `Result`, `HuAnswer`, `answerStyle()` |
+| `// ─── MOMENT PLAYER`                         | `playLine()` (no clip: the phone's voice, and the next line waits for it to end), `useAutoPlay()` (a step's clip on arrival, after a gap), `Stage`, `LessonFrame` (stops the sound when its step is left), one component per step, `MomentPlayer`. Also the `// ── Words and levels:` block: `LevelBar`, `WordPic`, `fillSize()` (picture size that fills the free space), `playWord()`, `playPhrase()`; and the `// ── Asking:` block shared by all questions answered with Check: `CheckFooter`, `Ask`, `AskWord`, `Result`, `HuAnswer`, `answerStyle()` |
 | `// ─── SCREENS`                        | `GrammarCard`, `BandReview`, `SettingsScreen`, `ScenePicture`, `TrackDetail`, `ReportSheet` |
 | `// ─── WORD LESSON PLAYER`               | `WordLessonPlayer` and its steps: `WordIntro`, `WordMeet`, `WordHear`, `WordPick`, `WordPhrase`, `WordFinish` |
 | `// ─── SOUND LESSON PLAYER`               | `SoundLessonPlayer`, `SoundIntro`, `SoundFinish` and the step components; `SoundsScreen` (the sounds page) |
@@ -284,7 +284,7 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 | `who` on a chat or story line | The voice: `parent`, `child`, and from Stage 4 `man` or `woman`, picked from the name by `SPEAKERS` in `src/shared/people.mjs` |
 | `STAGE.planned` | From Stage 4: how many Levels the Stage will have, so one live in part is never called finished |
 
-`src/shared/endings.mjs` says what each ending means. `endingSteps()` uses it with `SHAPES` for two question types, `inside` (Find the word) and `ending` (What does the ending do?), in Mixes and at the end of Practice.
+`src/shared/endings.mjs` says what each ending means. `not` and `also` name groups of endings that would also be right, so they are never offered together. `endingSteps()` uses it with `SHAPES` for two question types, `inside` (Find the word) and `ending` (What does the ending do?), in Mixes and at the end of Practice.
 
 ```js
 // SENTENCES[]: act is "tell" (a command), "ask", or "say" (an answer or a statement).
@@ -338,7 +338,7 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 - **T7** a third of what the learner says is answers or statements
 - **T8** every thread is used where it says, in path order, and names its next Stage or is done
 - **T9** every pattern, mix, chat and story question can be answered, and every chat ends
-- **T10** review of 500 known items takes 15 minutes a day at most, and always runs out
+- **T10** review of 500 known items takes 15 minutes a day at most, and always runs out. Every word is tested, in full groups of 500: words before a group are known and not due
 
 **Helpers** (`// ── Review by sentence:` and `// ── Pattern lessons and Mixes:` in `// ─── UTILITIES`, all deterministic except the builders, which shuffle):
 
