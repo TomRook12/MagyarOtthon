@@ -18,6 +18,9 @@ export const VOICES={
   man:{lengthScale:1.3},
   woman:{lengthScale:1.3},
 };
+// From Stage 8 other people's lines in chats, and every story line, are said at normal speed: the slow settings above
+// divided by SLOWED. "Slower" in the app plays the same clip that much slower, so no second clip is needed.
+export const NORMAL_SPEED=["s8"], SLOWED=1.3;
 // Which voice each named speaker has. The build stops at a name that is not here, so nobody is given a voice by accident.
 export const SPEAKERS={
   child:["Your child","The cat","The boy","The girl","The ghost"],

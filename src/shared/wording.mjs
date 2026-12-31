@@ -3,7 +3,7 @@
 
 export const PRAISE="Ügyes vagy!";
 export const NOT_QUITE="Not quite.";
-export const BUTTON={next:"Next",check:"Check",showMe:"Show me",gotIt:"Got it",nearly:"Nearly",could:"I could",notYet:"Not yet",done:"Done",start:"Start",continue:"Continue",iSaidIt:"I said it",myLine:"That's my line"};
+export const BUTTON={next:"Next",check:"Check",showMe:"Show me",gotIt:"Got it",nearly:"Nearly",could:"I could",slower:"Slower",normalSpeed:"Normal speed",notYet:"Not yet",done:"Done",start:"Start",continue:"Continue",iSaidIt:"I said it",myLine:"That's my line"};
 export const LESSON_FINISHED="Lesson finished";
 export const STAGE_DONE="You can stop here and it's still yours. A little practice keeps it.";
 export const NEEDS_ANOTHER_GO="needs another go";

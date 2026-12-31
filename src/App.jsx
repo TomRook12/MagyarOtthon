@@ -1,6 +1,6 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, STAGES, LEVELS } from "./content/index.mjs";
-import { PEOPLE } from "./shared/people.mjs";
+import { PEOPLE, NORMAL_SPEED, SLOWED } from "./shared/people.mjs";
 import { PICTURES } from "./shared/pictures.mjs";
 import { endingOf } from "./shared/endings.mjs";
 import { C, spotBox, iconBtn, bigBtn, LEVEL_COLOURS, answerStyle, tileStyle, heading, visuallyHidden, rowBtn } from "./shared/theme.mjs";
@@ -1942,20 +1942,23 @@ function stopAudio(){
   if(sharedAudio)sharedAudio.pause();
   if(window.speechSynthesis)window.speechSynthesis.cancel();
 }
+const atNormalSpeed=item=>NORMAL_SPEED.includes(item.audio);
 // Plays the clip. If it can't, the phone's Hungarian voice says it and `onFail` is told.
 // `onEnd` runs once when the line is over, however it was played.
-function playLine(moment,line,{onEnd,onFail}={}){
+// `slow` slows down a line that was recorded at normal speed. The pitch stays the same.
+function playLine(moment,line,{onEnd,onFail,slow}={}){
   stopAudio();
   const run=audioRun;
   const once=fn=>{let done=false;return()=>{if(done||run!==audioRun)return;done=true;fn();};};
   // The next line waits until the voice is done. Some phones never say so, so a long enough wait ends it too.
-  const fallback=once(()=>{const done=onEnd&&once(onEnd);speakHu(line.hu,"A1",done);onFail?.();if(done)setTimeout(done,2000+130*line.hu.length);});
+  const fallback=once(()=>{const done=onEnd&&once(onEnd);speakHu(line.hu,atNormalSpeed(moment)&&!slow?"B2":"A1",done);onFail?.();if(done)setTimeout(done,2000+130*line.hu.length);});
   if(line.noClip){fallback();return;} // no recording that says the words clearly: use the phone's voice
   if(!sharedAudio)sharedAudio=new Audio();
   const a=sharedAudio;
   a.onended=once(()=>onEnd?.());
   a.onerror=fallback;
   a.src=`${B}audio/${moment.audio}/${line.id}.mp3`;
+  if(slow)a.playbackRate=1/SLOWED;   // a new src puts it back to 1
   a.play()?.catch(fallback);
 }
 // Plays a step's clip when its screen appears, after a short gap so it can't run into the last screen's clip.
@@ -1976,6 +1979,7 @@ function useAutoPlay(on,play){
 function PlayBtn({onClick,label="Play",size=56}){
   return <button aria-label={label} onClick={onClick} style={{width:size,height:size,minWidth:44,minHeight:44,borderRadius:"50%",border:`2.5px solid ${C.border}`,background:C.mustard,color:C.text,fontSize:size*0.34,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",padding:0}}>▶</button>;
 }
+const slowBtn={minHeight:44,border:"none",borderRadius:14,background:C.mustard,color:C.text,padding:"6px 14px",fontFamily:"inherit",fontSize:16,fontWeight:800,cursor:"pointer",flexShrink:0};
 // ── Words and levels: shared by the word lessons, Home and the progress page.
 function LevelBar({level}){
   return <span role="img" aria-label={LEVEL_NAMES[level]} style={{display:"inline-flex",gap:3,width:60,flexShrink:0}}>
@@ -2991,10 +2995,12 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
   const hear=()=>playLine(chat,child);
   useAutoPlay(ctx.auto,hear);
   const p=reply&&getSentence(reply.s), n=p?plainTokens(p.hu).length:0;
+  // Long lines need the room more than the picture does.
+  const long=child.hu.length+turn.replies.reduce((sum,r)=>sum+getSentence(r.s).en.length,0)>130;
   const choose=r=>{setReply(r);setTiles(replyTiles(chat,r.s));setPlaced([]);};
   const check=()=>{const ok=saysIt(p,placed.map(j=>tiles[j]));setRes({ok});onSaid(p,ok);playPhrase(p);};
   return <LessonFrame ctx={ctx} at={`${turn.says}, "${child.hu}"${p?` / ${p.id}, "${p.hu}"`:""}`}
-    stage={<Stage moment={scene} frame={res?reply.frame:turn.frame} below={reply&&!res?(n>4?550:470):undefined}/>}
+    stage={<Stage moment={scene} frame={res?reply.frame:turn.frame} below={reply&&!res?(n>4?550:470):long?460:undefined}/>}
     footer={reply?<CheckFooter ready={placed.length===n} res={res} onCheck={check} onNext={()=>onNext(reply)}/>:null}>
     {res
       ?<>
@@ -3007,10 +3013,11 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
           <PlayBtn size={44} label={`Play ${child.hu}`} onClick={hear}/>
           <div>{child.name&&<div style={{fontSize:14,fontWeight:700,color:C.sub}}>{child.name}</div>}<div lang="hu" style={{fontSize:22,fontWeight:800,color:C.text,lineHeight:1.2}}>{child.hu}</div>
           <div style={{fontSize:14,color:C.sub}}>{child.en}</div></div>
+          {atNormalSpeed(chat)&&<button onClick={()=>playLine(chat,child,{slow:true})} style={{...slowBtn,marginLeft:"auto"}}>{BUTTON.slower}</button>}
         </div>
         {!reply?<>
           <div style={{fontSize:18,fontWeight:800,color:C.text}}>What do you want to say?</div>
-          {turn.replies.map(r=><button key={r.s} onClick={settled(()=>choose(r))} style={{...bigBtn("card"),textAlign:"left"}}>{getSentence(r.s).en}</button>)}
+          {turn.replies.map(r=><button key={r.s} onClick={settled(()=>choose(r))} style={{...bigBtn("card"),textAlign:"left",flexShrink:0}}>{getSentence(r.s).en}</button>)}
         </>:<>
           <button onClick={()=>setReply(null)} style={{alignSelf:"center",minHeight:44,border:"none",background:"none",fontFamily:"inherit",fontSize:18,fontWeight:800,color:C.text,cursor:"pointer"}}>{p.en} <span style={{fontSize:14,fontWeight:700,color:C.teal,textDecoration:"underline"}}>Change</span></button>
           <TileAnswer tiles={tiles} n={n} placed={placed} done={false}
@@ -3035,7 +3042,7 @@ function ChatPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
     footer={<button disabled={!pick} onClick={()=>{statsApi.finishStep("c",item.id,{...said.current,tonight:pick});setAt("done");}} style={bigBtn("primary",!pick)}>{BUTTON.myLine}</button>}>
     <div style={heading}>Pick one to say next time</div>
     <div style={{fontSize:17,color:C.sub}}>At the table, for real.</div>
-    {item.tonight.map(getSentence).map(p=><button key={p.id} aria-pressed={pick===p.id} onClick={()=>{setPick(p.id);playPhrase(p);}} style={{...bigBtn(pick===p.id?"mustard":"card"),textAlign:"left"}}>
+    {item.tonight.map(getSentence).map(p=><button key={p.id} aria-pressed={pick===p.id} onClick={()=>{setPick(p.id);playPhrase(p);}} style={{...bigBtn(pick===p.id?"mustard":"card"),textAlign:"left",flexShrink:0}}>
       <span lang="hu" style={{display:"block",fontSize:19}}>{p.hu}</span><span style={{display:"block",fontSize:14,fontWeight:400}}>{p.en}</span>
     </button>)}
   </LessonFrame>;
@@ -3063,8 +3070,12 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   const [asks]=useState(()=>item.ask.map(a=>({...a,options:shuffle([a.right,...a.wrong])})));
   const scene=chatPicture(item), line=item.lines[i];
   useEffect(()=>()=>stopAudio(),[]);
-  const say=k=>{setI(k);playLine(item,item.lines[k],{onEnd:()=>{if(k+1<item.lines.length)setTimeout(()=>{if(playing.current)say(k+1);},700);else{playing.current=false;setOver(true);}}});};
+  const say=k=>{setI(k);playLine(item,item.lines[k],{slow:slow.current,onEnd:()=>{if(k+1<item.lines.length)setTimeout(()=>{if(playing.current)say(k+1);},700);else{playing.current=false;setOver(true);}}});};
   const playing=useRef(false);
+  const slow=useRef(false), [isSlow,setIsSlow]=useState(false);
+  // Changes the speed. While the story is being read out, the line on screen starts again.
+  const speedBtn=atNormalSpeed(item)&&<button onClick={()=>{slow.current=!slow.current;setIsSlow(slow.current);if(phase==="listen"&&!held&&!over){playing.current=true;say(i);}}}
+    style={{...slowBtn,alignSelf:"center"}}>{isSlow?BUTTON.normalSpeed:BUTTON.slower}</button>;
   const [over,setOver]=useState(false);
   const [round,setRound]=useState(0);
   const listen=()=>{setI(0);setOver(false);setHeld(false);setPhase("listen");setRound(n=>n+1);};
@@ -3087,6 +3098,7 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
       <div style={{fontSize:14,fontWeight:700,color:C.sub}}>{line.name||PEOPLE.parent.name}</div>
       <div lang="hu" style={{fontSize:28,fontWeight:800,color:C.text,lineHeight:1.2}}>{line.hu}</div>
     </div>
+    {speedBtn}
   </LessonFrame>;
   if(phase==="ask"){
     const a=asks[i];
@@ -3101,7 +3113,8 @@ function StoryPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport})
   }
   if(phase==="read")return <LessonFrame key="read" ctx={ctx} footer={<button onClick={()=>{stop();if(item.keys)setPhase("tell");else finish();}} style={bigBtn("primary")}>{BUTTON.next}</button>}>
     <div style={{fontSize:20,fontWeight:800,color:C.text}}>Tap a line, then say it too.</div>
-    {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l)} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
+    {speedBtn}
+    {item.lines.map(l=><button key={l.id} onClick={()=>playLine(item,l,{slow:slow.current})} style={{...rowBtn,flexShrink:0,minHeight:50,padding:"4px 12px"}}>
       <span style={{flex:1,minWidth:0}}>
         <span lang="hu" style={{display:"block",fontSize:17,fontWeight:800,lineHeight:1.2}}>{l.hu}</span>
         <span style={{display:"block",fontSize:13,color:C.sub,lineHeight:1.25}}>{l.name||PEOPLE.parent.name}: {l.en}</span>

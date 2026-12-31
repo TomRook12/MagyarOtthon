@@ -281,7 +281,7 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
 | `PATTERNS[].small` | The pattern is about a small word (`már`), not an ending. No `find`: its shapes say where it is used |
 | `picture` | The picture a chat or story shows. Hand-written ones use `scene` |
 | `name` on a chat or story line | Who speaks, when it isn't the child or the parent |
-| `who` on a chat or story line | The voice: `parent`, `child`, and from Stage 4 `man` or `woman`, picked from the name by `SPEAKERS` in `src/shared/people.mjs` |
+| `who` on a chat or story line | The voice: `parent`, `child`, and from Stage 4 `man` or `woman`, picked from the name by `SPEAKERS` in `src/shared/people.mjs`. Chat and story lines in the folders in `NORMAL_SPEED` there are said at normal speed, and `playLine(…,{slow:true})` slows them |
 | `STAGE.planned` | From Stage 4: how many Levels the Stage will have, so one live in part is never called finished |
 
 `src/shared/endings.mjs` says what each ending means. `not` and `also` name groups of endings that would also be right, so they are never offered together. `endingSteps()` uses it with `SHAPES` for two question types, `inside` (Find the word) and `ending` (What does the ending do?), in Mixes and at the end of Practice.

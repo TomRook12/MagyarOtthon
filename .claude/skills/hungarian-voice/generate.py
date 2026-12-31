@@ -20,6 +20,7 @@ on PATH; node. Keep it to --threads 2 on small machines and run long jobs in the
 Skips a clip when its text, voice, settings and the existing file all match the manifest.
 """
 import argparse
+import copy
 import glob
 import hashlib
 import json
@@ -48,7 +49,7 @@ PEOPLE_FILE = ROOT / "src" / "shared" / "people.mjs"
 PEOPLE_READER = r"""
 import { pathToFileURL } from "url";
 const m = await import(pathToFileURL(process.argv[1]).href);
-process.stdout.write(JSON.stringify({PEOPLE: m.PEOPLE, VOICES: m.VOICES}));
+process.stdout.write(JSON.stringify({PEOPLE: m.PEOPLE, VOICES: m.VOICES, NORMAL_SPEED: m.NORMAL_SPEED, SLOWED: m.SLOWED}));
 """
 
 
@@ -124,15 +125,23 @@ def stage_lines(app, folder):
     """Every clip in a Stage's folder: its words, its sentences, and the lines of its chats and stories."""
     lines = [{"id": w["id"], "hu": w["hu"]} for w in app["WORDS"] if w.get("audio") == folder]
     lines += [{"id": p["id"], "hu": p["hu"]} for p in app["SENTENCES"] if p.get("audio") == folder and "clip" not in p]
-    for item in app["CHATS"] + app["STORIES"] + app["TALKS"]:
-        if item["audio"] == folder:
-            lines += [{"id": x["id"], "hu": x["hu"], "who": x["who"]} for x in item["lines"]]
+    normal = folder in PEOPLE_DATA["NORMAL_SPEED"]      # heard lines at normal speed, not a beginner's
+    for kind in ("CHATS", "STORIES", "TALKS"):
+        for item in app[kind]:
+            if item["audio"] == folder:
+                lines += [{"id": x["id"], "hu": x["hu"], "who": x["who"], "normal": normal and kind != "TALKS"} for x in item["lines"]]
     # Built lines are named after what is said, so two stories may share a clip. The same id with other words is a mistake.
     once = {}
     for x in lines:
         if once.setdefault(x["id"], x)["hu"] != x["hu"]:
             sys.exit(f"clip id {x['id']} in {folder} names two different lines")
     return list(once.values())
+
+
+def at_normal_speed(voice):
+    fast = copy.copy(voice)
+    fast.length_scale = voice.length_scale / PEOPLE_DATA["SLOWED"]
+    return fast
 
 
 def ffmpeg_resample(audio, sr_in, sr_out):
@@ -422,6 +431,8 @@ def generate(args):
                 sys.exit(f"{m['id']}.{line['id']} is said by a {who}: give --{who}-voice-dir")
             voice = others[who] if who in others else child if who == "child" and child is not None else parent
             used.setdefault(who if voice is not parent else "parent", voice)
+            if line.get("normal"):
+                voice = at_normal_speed(voice)
             key = f"{m['id']}.{line['id']}"
             path = folder / f"{line['id']}.mp3"
             if args.new and (path.exists() or f"{m['audio']}/{line['id']}" in no_clip):

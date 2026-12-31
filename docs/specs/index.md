@@ -35,8 +35,9 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [stage-5-why-if-because](stage-5-why-if-because.md) | In Progress | 5/9 | Explain, promise, bargain, comfort: joined sentences | All ten Levels drafted and reviewed. All approved and in the app on the branch. Clips and a play-through next |
 | [stage-6-telling-it-properly](stage-6-telling-it-properly.md) | In Progress | 2/9 | Tell a story, pass on what was said, plan a trip | All eleven Levels approved and in the app on the branch. Clips and a play-through next |
 | [stage-7-what-i-think](stage-7-what-i-think.md) | In Progress | 1/8 | Give a view on family matters and back it up | All twelve Levels approved and in the app on the branch. Clips and a play-through next |
-| [stage-8-holding-my-own](stage-8-holding-my-own.md) | In Progress | 7/12 | Adult conversation at normal speed, and getting round a missing word | All 16 Levels drafted and reviewed. Waiting for Tom to read and approve |
+| [stage-8-holding-my-own](stage-8-holding-my-own.md) | In Progress | 7/12 | Adult conversation at normal speed, and getting round a missing word | All 16 Levels approved and in the app on the branch. Clips and a play-through next |
 | [scene-art-stages-4-to-8](scene-art-stages-4-to-8.md) | In Progress | 4/9 | Ten new scenes and nine new people for the grown-up conversations, each with a concept picture | Stage 4 scenes drawn. Stage 5 next: `restaurant`, `birthday` |
+| [word-pictures-stages-2-to-4](word-pictures-stages-2-to-4.md) | Draft | 0/6 | A picture for each word a child could name, and scenes for mixes and patterns | Plan written. Waiting for Tom to approve |
 | [bottom-tabs](bottom-tabs.md) | Done | 6/6 | Three tabs along the bottom: Home with four named cards, Lessons with the Path, and a greyed-out third | Tom to merge and try it; translator idea for the third tab needs its own spec |
 | [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
 

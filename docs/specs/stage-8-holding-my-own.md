@@ -80,6 +80,9 @@ short, plain, tested phrases. Its lines are never offered as "say this tonight".
 Clips are made slow for a beginner (1.3 times). Stage 8's heard lines should be near 1.0, with the slow one a tap away. Two clips for each heard line
 adds about a seventh more, or a little over as chats get longer. Slowing the fast clip in the browser would save that, so try it first and listen.
 
+**Built:** one clip, said at normal speed, for other people's chat lines and every story line. A "Slower" button plays the same clip 1.3 times slower, at the same pitch. What the learner says stays slow.
+Nobody has listened to a slowed clip yet. If it sounds wrong on a phone, record a second clip for each line instead.
+
 ### Pictures
 
 Wanted: **friends round a dinner table**. Reuse Stage 7's kitchen table for the rest.

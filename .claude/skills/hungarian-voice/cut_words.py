@@ -45,6 +45,7 @@ def main():
     for p in app["SENTENCES"]:                       # a parent sentence that failed its check can be remade the same way
         if p.get("audio") and "clip" not in p:
             lines[p["id"]], folder[p["id"]] = p["hu"], p["audio"]
+    normal = {l["id"] for s in g.PEOPLE_DATA["NORMAL_SPEED"] for l in g.stage_lines(app, s) if l.get("normal")}
     child, kid = set(), os.environ.get("HUNGARIAN_CHILD_VOICE_DIR")
     kid = kid and g.Voice(kid, g.CHILD_LENGTH_SCALE, g.CHILD_PITCH_UP)
     for item in app["CHATS"] + app["STORIES"] + app["TALKS"]:
@@ -62,6 +63,7 @@ def main():
             continue
         say = kid if i in child else voice
         for scale in (g.CHILD_LENGTH_SCALE, g.CHILD_LENGTH_SCALE * 1.1) if i in child else (1.3, 1.45):
+            scale /= g.PEOPLE_DATA["SLOWED"] if i in normal else 1
             for ns, nw in NOISE:
                 for lead in LEADS:
                     if done:
