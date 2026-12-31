@@ -2,7 +2,7 @@
 """Remake single-word clips that sound wrong on their own.
 
 Piper starts a lone word badly ("hol" came out as "töl"). This says the word after a short lead-in, cuts it
-out at the longest pause, and keeps the first take that Whisper hears correctly after a spoken lead-in.
+out at the longest pause (the first one, for a sentence with commas), and keeps the first take that Whisper hears correctly after a spoken lead-in.
 
   python3 .claude/skills/hungarian-voice/cut_words.py VOICE_DIR RECOGNISER_DIR id [id ...]
 
@@ -20,14 +20,15 @@ NOISE = ((.5, .6), (.667, .8), (.3, .3))
 MAX_S = 1.3          # for a word, plus .45 s for each further word; longer means part of the lead-in is still there
 
 
-def after_pause(a, sr=g.OUT_SR):
+def after_pause(a, sr=g.OUT_SR, first=False):
+    """The sound after the lead-in: after the longest pause, or after the first one when the line has pauses of its own."""
     w = int(sr * .01)
     e = np.array([np.sqrt((a[k:k + w] ** 2).mean()) for k in range(0, len(a) - w, w)])
     for quiet in (.008, .015, .03):
         loud = np.flatnonzero(e >= quiet)
         if len(loud) > 1:
             d = np.diff(loud)
-            m = d.argmax()
+            m = np.flatnonzero(d >= 7)[0] if first and (d >= 7).any() else d.argmax()
             if d[m] >= 7:
                 return a[max(0, loud[m + 1] - 6) * w:]
     return None
@@ -70,7 +71,7 @@ def main():
                         lead + lines[i].rstrip("!.") + ("" if lines[i].endswith("?") else "."), syn_config=cfg)]).astype(np.float32)
                     if say.pitch_up != 1.0:
                         a = g.ffmpeg_resample(a, int(round(g.OUT_SR * say.pitch_up)), g.OUT_SR)
-                    cut = after_pause(a)
+                    cut = after_pause(a, first=any(c in lines[i][:-1] for c in ",:;.?!"))
                     if cut is None:
                         continue
                     cut = g.trim(cut, g.OUT_SR)
