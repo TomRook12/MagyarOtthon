@@ -1,6 +1,6 @@
 # Spec Index
 
-_Updated: 2026-12-30_
+_Updated: 2026-12-31_
 
 ## Current architecture (Track → Band → Lesson)
 
@@ -34,6 +34,7 @@ Specs written against the post-rewrite model. These describe the app as it exist
 | [warm-up-label](warm-up-label.md) | In Progress | 9/9 | Label the due lines before a scene as Practice, with where they come from and what is next; Home's "Practice lesson" becomes "Repeat a lesson" | Built; Tom to merge and try it |
 | [phrase-notes](phrase-notes.md) | Done | 6/6 | An optional short note under a Word lesson phrase, for where the Hungarian and English seem to disagree; the first is for `Itt vagy!` | Tom to merge and try it |
 | [back-button](back-button.md) | In Progress | 3/3 | The phone's Back button or swipe goes back one screen instead of leaving the app | Built; Tom to merge and try it on his phone |
+| [which-vowel-before-t](which-vowel-before-t.md) | Draft | 0/5 | A pattern step in Level 3.3 on what the object is and which vowel comes before -t | Tom to approve the draft step |
 
 All requirements and acceptance criteria on the first six specs above were verified against
 `src/App.jsx` on 2026-08-20 and ticked. `npm run build` passes clean.
