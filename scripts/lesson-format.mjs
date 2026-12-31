@@ -38,7 +38,7 @@ export function readLesson(no, bad = () => {}) {
     else if ((m = line.match(/^- pair: (.+?) > (.+)$/))) step.pairs.push([m[1], m[2]]);
     else if ((m = line.match(/^- lean: (.+)$/))) step.lean = m[1].split(" / ");   // Your own words: known words to lean on
     else if ((m = line.match(/^- keys: (.+)$/))) step.keys = m[1].split(" / ");   // Story: known words to retell it with
-    else if ((m = line.match(/^- (note|intro|sub|scene|place|prompt): (.+)$/))) step[m[1]] = m[2];
+    else if ((m = line.match(/^- (note|intro|sub|scene|place|prompt|tonight): (.+)$/))) step[m[1]] = m[2];
     else bad(at, `can't read "${line}"`);
   });
   // `short` and `full` are the two model answers of "Your own words": heard, never asked for.
@@ -48,6 +48,19 @@ export function readLesson(no, bad = () => {}) {
 }
 // A chat as turns: each heard line with the replies under it.
 export const turnsOf = step => step.lines.reduce((t, l) => { if (l.act === "heard") t.push({ says: l, replies: [] }); else t.at(-1)?.replies.push(l); return t; }, []);
+
+// To say at home after a chat: up to four short replies (five words or fewer), one from each turn, questions and requests first.
+// Later Stages have few that short, so the shortest replies of other turns make it up to three. `- tonight: none` leaves it out (grief, 8.7).
+export function tonightOf(step) {
+  if (step.tonight === "none") return [];
+  const says = l => l.act === "say", size = l => tok(l.hu).length, once = new Set();
+  const turns = turnsOf(step).filter(t => t.replies.length);
+  const picks = turns.map(t => t.replies.filter(r => size(r) <= 5).sort((a, b) => says(a) - says(b))[0]).filter(Boolean).sort((a, b) => says(a) - says(b))
+    .filter(l => !once.has(l.hu) && once.add(l.hu)).slice(0, 4);
+  const more = turns.filter(t => !t.replies.some(r => picks.includes(r))).map(t => [...t.replies].sort((a, b) => size(a) - size(b))[0]).sort((a, b) => size(a) - size(b));
+  for (const l of more) if (picks.length < 3 && !once.has(l.hu)) { once.add(l.hu); picks.push(l); }
+  return picks;
+}
 
 // Everything a reviewer judges: the Hungarian, its English, and the notes about it. A change here makes the review out of date.
 export function fingerprint(no) {

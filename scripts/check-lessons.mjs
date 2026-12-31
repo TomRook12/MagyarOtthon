@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readMap, wordsOf } from "./course-map.mjs";
 import { PICTURES } from "../src/shared/pictures.mjs";
-import { DIR, drafted, figures, readLesson, tok, turnsOf } from "./lesson-format.mjs";
+import { DIR, drafted, figures, readLesson, tok, tonightOf, turnsOf } from "./lesson-format.mjs";
 
 const args = process.argv.slice(2), owed = args[0] === "owed", pace = args[0] === "pace", only = owed || pace ? args[1] : args[0];
 const KINDS = { w: "Words", p: "Pattern", x: "Mix", m: "Scene", c: "Chat", t: "Story", b: "Look back", o: "Your own words" };
@@ -59,6 +59,9 @@ for (const level of map) {
     if (s.forms.length + s.built.length > MAX_SHAPES) bad(no, s.at, `${s.forms.length + s.built.length} new shapes of words, ${MAX_SHAPES} at most, forms and built together`);
     if (s.kind === "c") {
       const turns = turnsOf(s);
+      // The chat ends on a choice of lines to say at home. With none, there was nothing to press (found in Stages 6 to 8, after the build).
+      if (s.tonight && s.tonight !== "none") bad(no, s.at, "`tonight` can only be `none`");
+      else if (!s.tonight && tonightOf(s).length < 3) bad(no, s.at, "a chat needs 3 lines to say at home, or `- tonight: none`");
       if (turns.length < fig.turns[0] || turns.length > fig.turns[1]) bad(no, s.at, `a chat has ${fig.turns.join(" to ")} turns, each starting with a heard line; this has ${turns.length}`);
       if (turns.some(t => t.replies.length !== 2)) bad(no, s.at, "every heard line in a chat needs two replies under it");
       if (s.lines[0]?.act !== "heard") bad(no, s.at, "a chat starts with a heard line");

@@ -3019,7 +3019,7 @@ function ChatTurn({chat,turn,ctx,onSaid,onNext}){
           <div style={{fontSize:18,fontWeight:800,color:C.text}}>What do you want to say?</div>
           {turn.replies.map(r=><button key={r.s} onClick={settled(()=>choose(r))} style={{...bigBtn("card"),textAlign:"left",flexShrink:0}}>{getSentence(r.s).en}</button>)}
         </>:<>
-          <button onClick={()=>setReply(null)} style={{alignSelf:"center",minHeight:44,border:"none",background:"none",fontFamily:"inherit",fontSize:18,fontWeight:800,color:C.text,cursor:"pointer"}}>{p.en} <span style={{fontSize:14,fontWeight:700,color:C.teal,textDecoration:"underline"}}>Change</span></button>
+          <button onClick={()=>setReply(null)} style={{alignSelf:"center",minHeight:44,flexShrink:0,border:"none",background:"none",fontFamily:"inherit",fontSize:18,fontWeight:800,color:C.text,cursor:"pointer"}}>{p.en} <span style={{fontSize:14,fontWeight:700,color:C.teal,textDecoration:"underline"}}>Change</span></button>
           <TileAnswer tiles={tiles} n={n} placed={placed} done={false}
             onTap={i=>{if(placed.length<n)setPlaced([...placed,i]);}} onUntap={k=>setPlaced(placed.filter((_,x)=>x!==k))}/>
         </>}
@@ -3034,12 +3034,14 @@ function ChatPlayer({item,statsApi,huVoiceAvail,onDone,onExit,onNext,onReport}){
   useEffect(()=>()=>stopAudio(),[]);
   const report=where=>onReport([`Chat: ${item.title} (${item.id})`,`Step: ${at===null?"Introduction":typeof at==="number"?`turn ${at+1}`:at}`,...(where?[`On screen: ${where}`]:[])]);
   const ctx={onExit,onReport:report,huVoiceAvail,auto:statsApi.stats.settings.autoPlayAudio!==false,filled:typeof at==="number"?Math.min(5,count.current):at===null?0:6};
+  // A chat with no lines to say at home (8.7, grief) ends straight after the last reply.
+  const finish=(tonight=null)=>{statsApi.finishStep("c",item.id,{...said.current,tonight});setAt("done");};
   if(at===null)return <StepIntro kind="c" item={item} ctx={ctx} onStart={()=>setAt(0)}/>;
   if(typeof at==="number")return <ChatTurn key={at} chat={item} turn={item.turns[at]} ctx={ctx}
     onSaid={(p,ok)=>{said.current[ok?"well":"badly"].push(p);}}
-    onNext={r=>{count.current++;setAt(r.end?"tonight":r.next);}}/>;
+    onNext={r=>{count.current++;if(!r.end)setAt(r.next);else if(item.tonight.length)setAt("tonight");else finish();}}/>;
   if(at==="tonight")return <LessonFrame ctx={ctx}
-    footer={<button disabled={!pick} onClick={()=>{statsApi.finishStep("c",item.id,{...said.current,tonight:pick});setAt("done");}} style={bigBtn("primary",!pick)}>{BUTTON.myLine}</button>}>
+    footer={<button disabled={!pick} onClick={()=>finish(pick)} style={bigBtn("primary",!pick)}>{BUTTON.myLine}</button>}>
     <div style={heading}>Pick one to say next time</div>
     <div style={{fontSize:17,color:C.sub}}>At the table, for real.</div>
     {item.tonight.map(getSentence).map(p=><button key={p.id} aria-pressed={pick===p.id} onClick={()=>{setPick(p.id);playPhrase(p);}} style={{...bigBtn(pick===p.id?"mustard":"card"),textAlign:"left",flexShrink:0}}>

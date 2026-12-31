@@ -83,6 +83,7 @@ Kinds: `w` words, `p` pattern, `x` mix, `m` scene, `c` chat, `t` story, `b` look
 Word lists are **not** repeated in the draft. They come from the map. The last part of a heading is the topic: use the Level's own, or one from an earlier Level.
 
 Two words spelt the same: write `#2` after the second one, as in the map (`Az#2 a fiú`, `built: félek < fél#2 + i-do-you-do`). The app never shows it.
+A chat ends by offering three or four of its shortest replies to say at home. Give it some that stand on their own, or write `- tonight: none` where that would be wrong, as in the grief chat of 8.7.
 A chat or story names its picture with `- scene: <art folder>`. Look at `art/sheet.webp` for the ones there are.
 
 `form` is only for a shape that can't be worked out: `volt < van`, `vizet < víz`. If a taught ending explains it, it is `built`, and a word lesson

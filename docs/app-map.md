@@ -313,7 +313,7 @@ In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one
   turns:[{ says:"<line id>", frame, replies:[{ s:"s2-…", frame, next:<turn index> | end:true, note }] }],
   tonight:["s2-…"] }
 // scene: the Scene whose pictures are shown. next: the turn that follows. end: finishes the chat.
-// tonight: sentences offered to say at home.
+// tonight: 3 or 4 sentences offered to say at home, picked by tonightOf() in lesson-format.mjs. Empty only for a draft marked `- tonight: none` (8.7): the chat then ends without asking.
 
 // STORIES[]: listen first, then questions
 { id, audio:"s2", title, sub, topic, scene, lines:[{ id, who:"parent" | "child", name?, frame, hu, pr, en }],

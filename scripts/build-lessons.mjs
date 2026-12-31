@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readMap, wordsOf } from "./course-map.mjs";
-import { drafted, isApproved, isReviewed, readLesson, tok, turnsOf } from "./lesson-format.mjs";
+import { drafted, isApproved, isReviewed, readLesson, tok, tonightOf, turnsOf } from "./lesson-format.mjs";
 import { pronounce } from "./pronounce.mjs";
 import { PICTURES } from "../src/shared/pictures.mjs";
 import { SPEAKERS } from "../src/shared/people.mjs";
@@ -156,10 +156,7 @@ for (const no of live) {
         says: hear(t.says, true).id, frame: t.says.frame || (i ? turns[i - 1].replies[0].frame : t.replies[0].frame),
         replies: t.replies.map(r => ({ s: say(r), frame: r.frame, ...(i + 1 < turns.length ? { next: i + 1 } : { end: true }), note: r.note })),
       }));
-      // To say at home: short lines, one from each turn, questions and requests first.
-      const short = turns.map(t => t.replies.filter(r => tok(r.hu).length <= 5).sort((a, b) => (a.act === "say") - (b.act === "say"))[0]).filter(Boolean);
-      const tonight = [...new Set(short.sort((a, b) => (a.act === "say") - (b.act === "say")).map(say))].slice(0, 4);
-      out.CHATS.push({ ...head, audio, picture: s.scene, intro: s.intro, lines, turns: play, tonight });
+      out.CHATS.push({ ...head, audio, picture: s.scene, intro: s.intro, lines, turns: play, tonight: tonightOf(s).map(say) });
       path.push(["c", s.id]);
     } else if (s.kind === "t") {
       out.STORIES.push({ ...head, audio, picture: s.scene, ...(s.keys ? { keys: s.keys.map(w => wordId(w, "", s.at)) } : {}), lines: s.heard.map(l => ({ ...hear(l, false), frame: l.frame })), ask: s.questions.map(q => ({ q: q.q, right: q.answers[0], wrong: q.answers.slice(1) })) });
