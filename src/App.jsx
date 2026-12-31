@@ -884,7 +884,7 @@ function cutWord(sound){
 }
 function plainTokens(hu){return hu.toLowerCase().replace(/[!?.,]/g,"").split(" ");}
 
-// ── Reports: turning "something's wrong here" into two links. Pure, and no secret in the app.
+// ── Reports: what someone noticed, with where they were. Pure.
 // Phone, system version and browser name only, from the user agent.
 function deviceInfo(ua){
   let phone="Unknown",ver="";
@@ -904,12 +904,11 @@ function deviceInfo(ua){
   return {phone:ver?`${phone}, ${ver}`:phone,browser};
 }
 
-const REPORT_REPO="TomRook12/MagyarOtthon";
-const REPORT_MAX=1000;   // keeps the links short enough even if every letter has an accent
+const REPORT_MAX=1000;   // the database refuses more
 const REPORT_KINDS=[
-  {id:"bug",label:"Something's broken",gh:"bug"},
-  {id:"hungarian",label:"Wrong Hungarian",gh:"wrong-translation"},
-  {id:"idea",label:"Idea",gh:"suggestion"},
+  {id:"bug",label:"Something's broken"},
+  {id:"hungarian",label:"Wrong Hungarian"},
+  {id:"idea",label:"Idea"},
 ];
 // `place` is a list of plain lines saying what was on screen. The rest is the build and the phone.
 function reportContext(place,ua,installed){
@@ -918,17 +917,6 @@ function reportContext(place,ua,installed){
 }
 function reportText({kind,text,context}){
   return [`${REPORT_KINDS.find(k=>k.id===kind).label}:`,text.trim(),"","Where it happened:",...context.map(l=>`- ${l}`)].join("\n");
-}
-function reportLinks(report){
-  const kind=REPORT_KINDS.find(k=>k.id===report.kind);
-  const enc=v=>encodeURIComponent(v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g,""));   // half an emoji would throw
-  const body=reportText(report), line=report.text.trim().replace(/\s+/g," ");
-  const title=`[Feedback] ${kind.label}: ${line.length>60?`${line.slice(0,59)}…`:line}`;
-  const prompt=`I found this while using the Magyar Otthon app. Please look into it, following CLAUDE.md.\n\n${body}`;
-  return {
-    claude:`https://claude.ai/code?prompt=${enc(prompt)}&repositories=${enc(REPORT_REPO)}`,
-    github:`https://github.com/${REPORT_REPO}/issues/new?title=${enc(title)}&body=${enc(body)}&labels=${enc(kind.gh)}`,
-  };
 }
 
 // ─── STATS HOOK ───────────────────────────────────────────────────────────
@@ -1103,9 +1091,6 @@ const ACCOUNT_ERRORS={
   signedOut:"Sign in again first.",
   other:"Something went wrong. Try again in a minute.",
 };
-// Tom's own buttons on the Report screen. Hiding them is tidiness, not security: they only open Tom's own tools.
-// A build with no accounts cannot tell who is using it, so it shows them to everyone, as it always has.
-const isOwner=userId=>!accountsOn()||(!!userId&&userId===import.meta.env.VITE_OWNER_ID);
 // `state` is what the last sync came to: null (not tried), "busy", "saved", "waiting" (no connection) or "again"
 // (sign in again). `other` is a signed-in person whose account is not the one this phone's progress belongs to.
 function useAccount({stats,phone}){
@@ -1195,7 +1180,7 @@ function useAccount({stats,phone}){
   const p=stats.sync?.pending;
   return{on,state,dirty,other,email:on?stats.sync.email:null,at:stats.sync?.at||null,
     pending:p&&Date.now()-p.at<CODE_WAIT_MS?p.email:null,
-    owner:isOwner(on?stats.sync.userId:null),sharing:on&&!!stats.sync.share,waiting:on?waitingReports(stats):0,
+    sharing:on&&!!stats.sync.share,waiting:on?waitingReports(stats):0,
     sync,sendCode,cancelCode,checkCode,join,signOut,deleteAccount,sendReport,share};
 }
 // Records Steps started, finished and left. `at` is the Step on screen, or null; `runId` changes when one is started
@@ -4163,7 +4148,7 @@ function TrackDetail({track,statsApi,onOpenLesson,onBack}){
 }
 
 // ── Report: opens over any screen, which stays mounted underneath so no place is lost.
-// Someone signed in can send it from here. Tom also gets two links, which open a page with the report filled in.
+// Someone signed in can send it from here. Anyone else can copy it.
 function ReportSheet({place,statsApi,account,onClose}){
   const ref=useRef(null);
   const saved=statsApi.stats.report;
@@ -4175,11 +4160,9 @@ function ReportSheet({place,statsApi,account,onClose}){
   // A saved report keeps the place it was written about, not the place it was reopened from.
   const text=saved?.text||"", context=saved?.context||here;
   const ready=!!text.trim();
-  const links=ready?reportLinks({kind,text,context}):null;
   const save=(t,k)=>statsApi.setReport(t?{kind:k,text:t,context}:null);
   useEffect(()=>{stopAudio();const d=ref.current;d.showModal();return()=>d.close();},[]);
 
-  const opened=()=>setNote("Once you've sent it there, tap Clear so the next report starts empty.");
   const copy=()=>{
     const failed=()=>setNote("Couldn't copy. Select the text in the box and copy it.");
     if(!navigator.clipboard){failed();return;}
@@ -4193,9 +4176,6 @@ function ReportSheet({place,statsApi,account,onClose}){
     setNote(gone?"Sent. Thank you.":"Saved. It will be sent when it can be, and you don't need to do anything.");
     setSending(false);
   };
-  const link=(href,label,look)=>ready
-    ?<a href={href} target="_blank" rel="noopener noreferrer" onClick={opened} style={{...bigBtn(look),boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",textDecoration:"none"}}>{label}</a>
-    :<button disabled style={bigBtn(look,true)}>{label}</button>;
   const small={fontSize:13,color:C.sub,lineHeight:1.45};
 
   return <dialog ref={ref} aria-label="Report" onCancel={e=>{e.preventDefault();onClose();}}
@@ -4218,13 +4198,7 @@ function ReportSheet({place,statsApi,account,onClose}){
         <div style={small}>Goes to the people who make this app, along with your account. Leave out names and private details.</div>
         {account.waiting>0&&!sending&&<div style={{...small,fontWeight:700}}>{account.waiting===1?"1 report is":`${account.waiting} reports are`} waiting to be sent.</div>}
       </>}
-      {account.owner&&<>
-        {link(links?.claude,"Work on it now",account.on?"teal":"primary")}
-        <div style={small}>Opens Claude Code with this filled in. Private to you.</div>
-        {link(links?.github,"Save for later","card")}
-        <div style={small}>Opens a GitHub issue with this filled in. Anyone can read those, so leave out names and private details.</div>
-      </>}
-      {!account.on&&!account.owner&&<div style={small}>Copy this and send it to whoever showed you the app. If you sign in, under Settings, you can send it from here.</div>}
+      {!account.on&&<div style={small}>Copy this and send it to whoever showed you the app.{accountsOn()&&" If you sign in, under Settings, you can send it from here."}</div>}
       <div style={{display:"flex",gap:10}}>
         <button disabled={!ready} onClick={copy} style={{...bigBtn("card",!ready),flex:1}}>Copy</button>
         <button disabled={!text} onClick={clear} style={{...bigBtn("card",!text),flex:1}}>Clear</button>

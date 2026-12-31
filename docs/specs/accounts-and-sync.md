@@ -49,7 +49,7 @@ so approving this spec means approving both, and a decision record is the first 
 **Feedback**
 - [x] When signed in, the Report screen has a **Send** button that sends the report without leaving the app.
 - [x] A report written offline can be sent later, and is never sent twice.
-- [x] Tom's Claude Code and GitHub buttons show only for Tom. Signed-out people keep Copy.
+- [x] Everyone reports the same way: Send when signed in, Copy when not. The Claude Code and GitHub links are gone. *Tom, 2026-12-31*
 
 **Privacy**
 - [x] A person can read or change only their own data, enforced by the database and covered by a test.
@@ -149,9 +149,6 @@ without a finish.
 Usage and sent reports share one queue, `stats.sync.outbox` (`src/account/outbox.mjs`). If a different person signs in on
 the phone, anything still queued is dropped, so nothing is sent under the wrong name.
 
-Tom is recognised by `VITE_OWNER_ID`, a user id in the build. An ordinary build has no accounts, so it cannot tell who is
-using it, and shows Tom's buttons to everyone, as before.
-
 Days practised, Steps finished and words known are already in `progress`. The privacy notice must say that Tom looks at
 those too, as well as keeping the backup.
 
@@ -230,7 +227,7 @@ The service worker needs no change: it already ignores requests to other address
 - [x] Sync, with its "last backed up" line
 
 **Part 3: feedback and usage**
-- [x] Send on the Report screen; Tom's own buttons only for Tom
+- [x] Send on the Report screen, the same for everyone
 - [x] The sharing choice, the three events and the saved queries
 
 **Part 4: privacy**
