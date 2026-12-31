@@ -1145,7 +1145,7 @@ export const SENTENCES=[
   {"id":"s5-csak-egy-szivesseg-nagyon-kicsi","act":"say","hu":"Csak egy szívesség, nagyon kicsi!","pr":"chok edy SÍ-vesh-shég, NO-dyon KI-chi","en":"Just one favour, a very small one!","audio":"s5"},
   {"id":"s5-csak-kiviszed-a-szemetet-egy-perc","act":"say","hu":"Csak kiviszed a szemetet, egy perc!","pr":"chok KI-vi-sed o SE-me-tet, edy perts","en":"You just take the rubbish out, one minute!","audio":"s5"},
   {"id":"s5-te-megkered-ha-kerdezek-nem-valaszol","act":"say","hu":"Te megkéred? Ha kérdezek, nem válaszol!","pr":"te MEG-ké-red, ho KÉR-de-zek, nem VÁ-lo-sol","en":"Will you ask him? When I ask, he doesn't answer!","audio":"s5"},
-  {"id":"s5-jo-otlet-te-szolsz-vagy-en","act":"say","hu":"Jó ötlet! Te szólsz vagy én?","pr":"yó ÖT-let, te sóls vody én","en":"Good idea! Will you tell him, or shall I?","audio":"s5"},
+  {"id":"s5-jo-otlet-te-szolsz-vagy-en","act":"say","hu":"Jó ötlet! Te szólsz, vagy én?","pr":"yó ÖT-let, te sóls, vody én","en":"Good idea! Will you tell him, or shall I?","audio":"s5"},
   {"id":"s5-nem-alszik-mert-vasal-es-enekel","act":"say","hu":"Nem alszik, mert vasal és énekel!","pr":"nem OL-sik, mert VO-shol ésh É-ne-kel","en":"He isn't asleep, because he's ironing and singing!","audio":"s5"},
   {"id":"s5-szolj-meg-egyszer-legy-szives","act":"say","hu":"Szólj még egyszer, légy szíves!","pr":"sóy még ETY-ser, lédy SÍ-vesh","en":"Tell him once more, please!","audio":"s5"},
   {"id":"s5-nem-mert-ez-szivesseg-nem-csere","act":"say","hu":"Nem, mert ez szívesség, nem csere!","pr":"nem, mert ez SÍ-vesh-shég, nem CHE-re","en":"No, because this is a favour, not a swap!","audio":"s5"},

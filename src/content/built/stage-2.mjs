@@ -235,7 +235,7 @@ export const SENTENCES=[
   {"id":"s2-hideg-vizet-iszom","act":"say","hu":"Hideg vizet iszom!","pr":"HI-deg VI-zet I-som","en":"I'm drinking cold water!","audio":"s2","accept":["iszom hideg vizet"]},
   {"id":"s2-en-eszem-es-te","act":"ask","hu":"Én eszem, és te?","pr":"én E-sem, ésh te","en":"I'm eating, and you?","audio":"s2"},
   {"id":"s2-mit-eszel-almat-vagy-banant","act":"ask","hu":"Mit eszel, almát vagy banánt?","pr":"mit E-sel, OL-mát vody BO-nánt","en":"What are you eating, apple or banana?","audio":"s2","accept":["mit eszel banánt vagy almát"]},
-  {"id":"s2-alszol-vagy-olvasol","act":"ask","hu":"Alszol vagy olvasol?","pr":"OL-sol vody OL-vo-shol","en":"Are you asleep or reading?","audio":"s2","accept":["olvasol vagy alszol"]},
+  {"id":"s2-alszol-vagy-olvasol","act":"ask","hu":"Alszol, vagy olvasol?","pr":"OL-sol, vody OL-vo-shol","en":"Are you asleep or reading?","audio":"s2","accept":["olvasol vagy alszol"]},
   {"id":"s2-mit-olvasol","act":"ask","hu":"Mit olvasol?","pr":"mit OL-vo-shol","en":"What are you reading?","audio":"s2"},
   {"id":"s2-mit-iszol","act":"ask","hu":"Mit iszol?","pr":"mit I-sol","en":"What are you drinking?","audio":"s2"},
   {"id":"s2-jatszol-es-nem-eszel","act":"say","hu":"Játszol és nem eszel!","pr":"YÁ-tsol ésh nem E-sel","en":"You're playing and not eating!","audio":"s2","accept":["nem eszel és játszol"]},
