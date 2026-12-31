@@ -99,3 +99,5 @@ s3/s3-zene-kell-tancolni-akarok Zene kell, táncolni akarok!
 s3/szappan szappan
 s3/szerda szerda
 s3/ugorj ugorj
+s3/s3-miert-ettel-szappant  Miért ettél szappant?
+s3/s3-ki-ker-tojast-es-ki-ker-lekvart  Ki kér tojást, és ki kér lekvárt?

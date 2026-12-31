@@ -30,6 +30,7 @@ Can: check what's done and what isn't
 ## 3.3 this-one | This one or that one? | table
 Can: choose one thing out of several, and lay the table
 - w for-breakfast | For breakfast | tojás=egg; vaj=butter; méz=honey; lekvár=jam; sonka=ham; reggeli=breakfast; kávé=coffee
+- p which-vowel | Which vowel before -t? | Kérsz egy kabátot?=Do you want a coat?
 - p a-or-the | One, or the one | Kérem a sajtot.=I'd like the cheese.
 - w which-one | Which one? | az#2=that; másik=other; melyik=which; ilyen=like this; olyan=like that; mind=all of them; mindegy=it doesn't matter
 - p this-that-t | This one or that one? | Ezt kéred vagy azt?=Do you want this one or that one?
