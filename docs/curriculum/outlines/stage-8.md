@@ -290,7 +290,7 @@ Goes wrong: the child turns off your light to save energy, and your tea goes ove
 | Hungarian | Means | Source |
 |---|---|---|
 | `Bagoly mondja verébnek, hogy nagyfejű.` | the pot calling the kettle black | [Daily News Hungary](https://dailynewshungary.com/101-hungarian-sayings-you-may-not-known-part-2), [Debrecen Sun](https://www.debrecensun.hu/?p=237362) |
-| `bolhából elefántot csinál` | make a mountain out of a molehill | [Wiktionary](https://en.wiktionary.org/wiki/make_a_mountain_out_of_a_molehill) |
+| `bolhából elefántot csinál` | make a mountain out of a molehill. Not used: `elefánt` isn't taught | [Wiktionary](https://en.wiktionary.org/wiki/make_a_mountain_out_of_a_molehill) |
 | `nyakig ül a munkában` (also `nyakig van`) | up to the neck in work | [ÉrtSz, ül](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/u-u-51872/ul-1-51A12/) |
 | `a körmére ég a munka` | it's very urgent, because they left it late | [ÉrtSz, köröm](http://mek.oszk.hu/adatbazis/magyar-nyelv-ertelmezo-szotara/kereses.php?szo=K%C3%96R%C3%96M) |
 | `csont és bőr`, `csupa csont és bőr` | skin and bone, far too thin | [ÉrtSz, csont-bőr](https://www.arcanum.com/en/online-kiadvanyok/Lexikonok-a-magyar-nyelv-ertelmezo-szotara-1BE8B/cs-22AB7/csont-bor-23A29/) |
@@ -314,9 +314,9 @@ Tone: `haver`, `csaj`, `ciki` are slang ([WikiSzótár](https://wikiszotar.hu/er
 8. Nobody laughs: "easier said than done" / explain yours.
 Goes wrong: the child laughs hysterically at your explanation, not the joke. Ends with the child repeating it for an hour.
 
-**Story** (The owl and the sparrow). Plain animal tale, no idiom until one is sourced. (1) An owl mocks a sparrow's big head. (2) The sparrow asks for a mirror. (3) None exists; they fly to a puddle. (4) The sparrow holds it up to compare. (5) The owl sees its own head and calls the water faulty. (6) It now teaches classes on humility.
+**Story** (The owl and the sparrow). Plain animal tale, no idiom until one is sourced. (1) An owl mocks a sparrow's big head. (2) The sparrow asks for a mirror. (3) None exists; they fly to a lake. (4) The sparrow holds it up to compare. (5) The owl sees its own head and calls the water faulty. (6) It now teaches classes on humility.
 - Who mocked first? = The owl / The sparrow / A flea
-- Where did they look? = In a puddle / In a shop / In a window
+- Where did they look? = In a lake / In a shop / In a window
 - What did the owl blame? = The water / The sparrow / The light
 
 **Your own words:** scene `friends`; "Tell about a silly moment this week." Lean: `ciki` / `poén` / `klassz`.
