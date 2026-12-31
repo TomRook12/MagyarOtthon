@@ -11,7 +11,6 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 ## What this app is not
 
 - A general-purpose language course
-- Multi-user / server-connected
 - Monetised
 
 ## Key files

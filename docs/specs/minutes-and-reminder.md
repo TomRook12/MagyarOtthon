@@ -22,8 +22,8 @@ It saves no time.
 - [ ] Minutes are counted by themselves while a lesson or practice is on screen. No timer to start
 - [ ] Progress shows minutes for each day this week, the week's total and the total so far
 - [ ] Home's Progress card shows today's minutes
-- [ ] Settings has a **Daily reminder** row: pick a time, then set up the reminder
-- [ ] Minutes work offline and stay on the phone. Existing progress is kept
+- [ ] Settings has a **Daily reminder** row: pick a time and get a notification from the app, on or off at any time
+- [ ] Minutes work offline and signed out. Signed in, they are backed up with the rest. Existing progress is kept
 
 ### Nice to have
 - [ ] Totals for the last few weeks, to see the habit over a longer time
@@ -31,7 +31,7 @@ It saves no time.
 ### Out of scope
 - A daily target in minutes, streaks that reset, points. A missed day shows no minutes and nothing else
 - Minutes for days before this is released: they were never saved
-- Joining up minutes from two phones
+- More than one reminder a day, and reminders by email
 - Typing in minutes studied away from the app
 
 ## Design
@@ -67,44 +67,53 @@ Minutes are rounded down for display; under a minute shows as "under 1".
 ```
 Progress: the week card             Settings
 +-----------------------------+     +-----------------------------+
-| 3 days this week            |     | Daily reminder              |
-| (M) (T) (W) (T) (F) (S) (S) |     | A daily event in your       |
-|  12   8       15            |     | calendar.                   |
+| 3 days this week            |     | Daily reminder      [ on ]  |
+| (M) (T) (W) (T) (F) (S) (S) |     | Skipped if you've already   |
+|  12   8       15            |     | practised that day.         |
 | 35 minutes this week        |     | Time  [ 19:30 ]             |
-| 4 hours 10 minutes in total |     | [ Add to Google Calendar ]  |
+| 4 hours 10 minutes in total |     |                             |
 | 21 days in total            |     +-----------------------------+
 +-----------------------------+
 ```
 
 ### The reminder
 
-A web app cannot raise a notification at a set time by itself. Chrome tested a way to do it
-([Notification Triggers](https://developer.chrome.com/docs/web-platform/notification-triggers)) but its page
-lists the launch as "not started". Something outside the app has to do the reminding:
+A web app cannot raise a notification at a set time by itself, so Supabase sends it. This builds on
+`accounts-and-sync` (branch `claude/laughing-wozniak-ciubg3`), and needs that work merged first.
 
-| | A. Calendar event (recommended first) | B. Notification from the app |
-|---|---|---|
-| How | The app opens Google Calendar with a daily event filled in; Tom saves it | A small server sends a push message each day |
-| Looks like | A calendar notification, with a link to the app in the event | A Magyar Otthon notification that opens the app |
-| Changing the time | In the calendar. The app cannot change or remove the event | In Settings |
-| Needs | Google Calendar | A server to run and keep running, holding the phone's push address, time and time zone |
-| Project rule | Kept | Changes "not server-connected" in `CLAUDE.md`; needs an ADR |
+1. In Settings, a signed-in person picks a time and allows notifications. The phone's push address, the time
+   and the time zone are saved in a new `reminders` table, one row per phone, under the same access rules as `progress`.
+2. Every minute a database job (`pg_cron`, already used for the nightly tidy-up) finds reminders that are due and
+   calls a new Edge Function, `send-reminders`, which sends the push message.
+3. The service worker shows it. Tapping it opens the app.
 
-A is recommended first because it needs no server and can be tried before any code is written. If it proves
-too clumsy, B replaces it without touching the minutes.
+- **Skipped when already done:** no reminder if today is in the backed-up `days`. If the phone has not synced
+  since, the reminder still comes.
+- The time follows the saved time zone, including clock changes. Opening the app updates the time zone.
+- Each reminder is sent once a day at most. A push address that has stopped working is deleted.
+- Turning it off, signing out or deleting the account removes the row.
+- The app writes the push address but the person's other phones never need to read it. The signing key lives in
+  Supabase's secrets, never in the repo.
+- Signed out, Settings says that reminders need an account. Lessons never do.
+- The message says only that it is time for Hungarian. The privacy notice must list the new data, and that the
+  message passes through the phone maker's push service (Google or Apple).
+- An iPhone needs the app installed on its home screen, with iOS 16.4 or later.
 
-For A, Settings remembers the time picked (`settings.reminderTime`), to fill the box in next time. It must not say the
-reminder is on, because the app cannot know whether the event was saved. The event's notification
-may default to some minutes before, so the text says to set it to "at time of event".
+Limits: the phone must be online to receive it, battery saving can delay it, and it stops if Supabase pauses the free project.
 
-**To check on Tom's phone first:** the link's daily repeat (`recur`) is not in the documentation we found, and
-neither is whether the link opens the Calendar app. A calendar file (`.ics`) is not the plan: the one source we found says
-Google Calendar's Android app cannot import one.
+A daily Google Calendar event was the first plan. It is dropped now that there is a server: the app could not
+change it, remove it or skip a day already practised.
+
+### Minutes on two phones
+
+`time` needs its own rule in `src/account/merge.mjs`. With no rule, one phone's minutes would replace the other's
+when both have changed. For each date: add what each phone has added since the last agreed copy. On a first sign-in,
+with no agreed copy, take the higher number.
 
 ### Earlier decisions this changes
 
 - ADR 0004 and "v1 Scope" in `CONTEXT.md` cut time tracking. `completion-tracking` put reminders out of
-  scope. A new ADR brings back both, at Tom's request.
+  scope, as did `accounts-and-sync`. A new ADR brings back both, at Tom's request.
 - Daily goals and streaks that reset stay cut (ADR 0010).
 - `docs/handoffs/gamification.md` warns against rewarding time in the app over Hungarian said at home. So
   minutes are shown plainly, with no praise or prize attached.
@@ -121,14 +130,19 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 - [ ] `useStats`: `time` with a check on load, and `addTime`, which saves at once when the app is hidden
 - [ ] `useStudyTime`: which screens count, the 60-second pause, sound counted as activity
 - [ ] Progress week card and Home's Progress card
+- [ ] After accounts are merged: a merge rule for `time`, with tests
+- [ ] `reminders` table with access rules, covered by `npm run test:db`
+- [ ] `send-reminders` Edge Function, its signing keys and the every-minute job, on the test project first
+- [ ] Service worker: show the notification and open the app when tapped
 - [ ] Settings: Daily reminder
+- [ ] Privacy notice
 - [ ] Update `docs/app-map.md`, `docs/architecture.md` and `CONTEXT.md`
 - [ ] Browser test against the criteria below
 - [ ] Ask before merging to `main`, which publishes the app
 
 ## Open questions
 
-- Reminder A or B? *Tom, after trying the test link*
+- None. Tom chose the server route on 2026-12-31
 
 ## Acceptance criteria
 
@@ -139,6 +153,9 @@ released before it ends (2027-01-04) would spoil the answer. Build now, publish 
 - [ ] Closing the app in the middle of a lesson loses no more than five seconds
 - [ ] A lesson across midnight is split between the two dates
 - [ ] Progress saved by the live version loads with nothing lost
-- [ ] On Tom's phone, the reminder arrives at the chosen time on two days running
+- [ ] On Tom's phone, with the app closed, the reminder arrives at the chosen time on two days running
+- [ ] No reminder comes on a day already practised and synced, and none after it is turned off
+- [ ] One person cannot read or change another's reminder
+- [ ] Minutes from two phones on the same day are added together after both sync
 - [ ] New parts fit at 375 x 620, with 44 px targets, 4.5:1 text contrast and no console errors
 - [ ] `npm run validate:curriculum` and `npm run build` pass, and no dependency is added
