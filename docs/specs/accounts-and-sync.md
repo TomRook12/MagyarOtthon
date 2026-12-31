@@ -242,7 +242,7 @@ The service worker needs no change: it already ignores requests to other address
 **Part 5: try it**
 - [ ] Test on one iPhone and one Android phone, installed, against the test project
 - [x] Set up the live project and point the live build at it. Merging to `main` turns it on
-- [ ] Tom: email settings on the live project (SMTP, templates, site address, six-digit codes)
+- [x] Tom: email settings on the live project (SMTP, templates, site address, six-digit codes)
 - [ ] Tom's family uses it for a week on the live project before anyone else signs in
 - [ ] Update `docs/architecture.md` and `docs/app-map.md`
 
