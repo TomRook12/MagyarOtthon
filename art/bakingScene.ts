@@ -68,7 +68,7 @@ export const bakingScene = film("Baking", ["start", "flour", "mess", "cake"], (k
   const arms: Record<string, [Arm, Arm]> = {
     start: [{ to: [200, 646], hand: "flat", elbow: "out" }, { to: [440, 530], hand: "fist", elbow: "in" }],
     flour: [{ to: [200, 646], hand: "flat", elbow: "out" }, { to: [440, 518], hand: "fist", elbow: "in" }],
-    mess: [{ to: [260, 646], hand: "flat", elbow: "out" }, { to: [400, 640], hand: "rest", elbow: "out" }],
+    mess: [{ to: [204, 646], hand: "flat", elbow: "out" }, { to: [456, 646], hand: "flat", elbow: "out" }],
     cake: [{ to: [KX - 100, 430], hand: "open", elbow: "out" }, { to: [KX + 100, 430], hand: "open", elbow: "out" }],
   };
   const [l, r] = arms[f];

@@ -32,6 +32,17 @@ select t.refused($$insert into public.feedback (id, kind, text) values ('0000000
 -- Nobody sets the owner or the version by hand
 select t.refused($$update public.progress set version = 9$$, '42501');
 select t.refused($$update public.progress set user_id = '00000000-0000-0000-0000-00000000000b'$$, '42501');
+-- A new report is open, and nobody using the app sets or changes its status
+select t.refused($$insert into public.feedback (id, kind, text, status) values (gen_random_uuid(), 'bug', 'x', 'open')$$, '42501');
+select t.refused($$insert into public.feedback (id, kind, text, resolution) values (gen_random_uuid(), 'bug', 'x', 'x')$$, '42501');
+select t.refused($$update public.feedback set status = 'closed'$$, '42501');
+reset role;
+select t.rows($$select 1 from public.feedback where status = 'open' and resolution is null and resolved_at is null$$, 1);
+select t.refused($$update public.feedback set status = 'completed'$$, '23514');
+select t.refused($$update public.feedback set status = 'closed'$$, '23514');   -- closed needs a resolution and a time
+select t.rows($$update public.feedback set status = 'closed', resolution = 'fixed', resolved_at = now()$$, 1);
+select t.refused($$update public.feedback set status = 'open'$$, '23514');
+set role authenticated;
 -- The limits
 select t.refused($$insert into public.events (id, name, step_id, build, happened_at) values (gen_random_uuid(), 'other', 'x', 'b', now())$$, '23514');
 select t.refused($$insert into public.feedback (id, kind, text) values (gen_random_uuid(), 'bug', repeat('x', 1001))$$, '23514');

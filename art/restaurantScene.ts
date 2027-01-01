@@ -25,7 +25,7 @@ export const restaurantScene = film("Eating out", ["order", "hot", "spill", "bil
 
   // ── the arms ──
   k.parentArm(mum, -1, { to: [96, 626], hand: "rest" });
-  k.parentArm(mum, 1, st === "spill" ? { to: [330, 480], hand: "open", elbow: "down" } : { to: [298, 626], hand: "rest" });
+  k.parentArm(mum, 1, st === "spill" ? { to: [352, 452], hand: "open", elbow: "down" } : { to: [298, 626], hand: "rest" });
   k.childArm(kid, -1, st === "spill" ? { to: [424, 560], hand: "open", elbow: "down" } : { to: [432, 622], hand: "rest" });
   k.childArm(kid, 1, st === "order" ? { to: [640, 530], hand: "point", elbow: "down" } : st === "hot" ? { to: [628, 540], hand: "open", elbow: "down" } : { to: [598, 622], hand: "rest" });
   if (st === "order" || st === "bill") pad(k, 742, 520);

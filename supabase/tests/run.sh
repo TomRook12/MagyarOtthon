@@ -50,7 +50,7 @@ check() {
 }
 check who-comes-back '3|1|2|1'
 check where-people-stop $'two|3|3|1|2|1\none|2|2|2|0|1'
-check reports '*|idea|hi|\[\]|a@example.com'
+check reports 'open|*|idea|hi|\[\]|a@example.com|||*'
 echo "query tests passed"
 sql < "$here/tests/retention.sql"
 echo "retention tests passed"

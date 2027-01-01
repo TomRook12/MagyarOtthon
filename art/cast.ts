@@ -118,6 +118,9 @@ export const kit = (ctx: Ctx, env: Env) => {
   };
   const arm = (sh: P, a: Arm, o: { u: number; f: number; r: [number, number, number]; size: number; col: string; long: boolean; stripe?: string; side: number }) => {
     const { mid, end } = joint(sh, a.to, o.u, o.f, (m) => ({ out: m[0] * o.side, in: -m[0] * o.side, up: -m[1], down: m[1] })[a.elbow ?? "out"]), ang = Math.atan2(end[1] - mid[1], end[0] - mid[0]) + Math.PI / 2 + ((a.turn ?? 0) * Math.PI) / 180;
+    // Folded tighter than this, the sleeve hides the forearm and the hand seems to grow out of the shoulder.
+    const fold = (Math.acos(clamp((o.u ** 2 + o.f ** 2 - Math.hypot(end[0] - sh[0], end[1] - sh[1]) ** 2) / (2 * o.u * o.f), -1, 1)) * 180) / Math.PI;
+    if (fold < 34) throw new Error(`An arm is folded to ${Math.round(fold)} degrees, so it can't be seen: \`to\` [${a.to}] is too near the shoulder [${sh.map(Math.round)}]. Move the wrist at least ${Math.round(o.u * 0.66)} away.`);
     const line: P[] = [sh, lerp(sh, mid, 0.8), lerp(mid, end, 0.2), end], w = 1.4 + o.size * 0.5;
     const wrist = lerp(end, mid, -0.02);
     if (o.long) S(ell(sh[0], sh[1], o.r[0] + 3, o.r[0] + 3, 0, 16), o.col);
@@ -192,10 +195,13 @@ export const kit = (ctx: Ctx, env: Env) => {
     childHead(x, o.y, o.mood, o.girl);
     if (o.left && o.armsFirst) childArm(o, -1, o.left); if (o.right && o.armsFirst) childArm(o, 1, o.right); // armsFirst: hands in FRONT of the face
   };
-  // Arms folded tight across the chest: the one pose that is two arms at once.
-  const foldedArms = (o: ArmsO) => { const f = o.outfit ?? TEE, x = o.x, y = o.y - 520, X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), col = f.long ? f.top : C.skin;
+  // Arms folded tight across the chest: the one pose that is two arms at once. Long sleeves are the top's own colour, so they
+  // are drawn a little darker, with cuffs, and both hands show: otherwise one hand seems to float on the chest.
+  const foldedArms = (o: ArmsO) => { const f = o.outfit ?? TEE, x = o.x, y = o.y - 520, X = (a: P[]) => a.map(([p, q]): P => [p + x, q + y]), col = f.long ? mix(f.top, C.dark, 0.06) : C.skin;
+    if (f.long) ([1, -1] as const).forEach((s) => S(ell(x + s * 57, y + 632, 17, 17), col));
     tube(X([[58, 632], [72, 676], [58, 694], [-26, 674]]), [15, 14, 13, 11], col, 1.9); tube(X([[-58, 632], [-73, 682], [-58, 702], [34, 672]]), [15, 14, 13.5, 11], col, 1.9);
     hand([x + 32, y + 673], 1.28, "flat", 0.8, -1);
+    if (f.long) { hand([x - 30, y + 666], -1.15, "flat", 0.8, 1); L(X([[30, 660], [35, 684]]), 1.9); L(X([[-27, 653], [-33, 678]]), 1.9); }
     ([1, -1] as const).forEach((s) => { const cap = X([[s * 38, 604], [s * 60, 612], [s * 82, 654], [s * 46, 664]]); if (!f.long) { S(cap, f.top); if (f.stripe) S(X([[s * 43, 636], [s * 73, 632], [s * 78, 645], [s * 44, 649]]), f.stripe); L(X([[s * 52, 606], [s * 62, 613], [s * 83, 654], [s * 46, 664]]), 1.8); } });
   };
   // Only the hand of that arm, drawn again so the fingers close over a thing's edge. Arm, then thing, then this.
