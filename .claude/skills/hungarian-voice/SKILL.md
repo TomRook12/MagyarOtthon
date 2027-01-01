@@ -167,6 +167,13 @@ ids such as `p-dinner-words-2` name the file. Voice, settings, take selection, v
 - A word the recogniser misreads on every take is kept as the closest take, recorded with
   `verified: false` in the manifest, and reported. Do not change the comparison to make it pass.
 
+## A reported sound
+
+Don't trust the recogniser alone: it guesses the word from context. Measure the sound and compare it with its neighbours in the
+same voice. Tom reported a weak t in *kutya*. Its stop was as long as a plain t (about 100 ms), but the hiss after it lasted 70 ms,
+close to *cs*. The new take has 100 ms of stop and 45 ms of hiss. Nine slower takes (1.3 and 1.45) were heard as *kútya*; at 1.1 and
+1.2 after "Igen, " they passed. Other clips that end in a ty syllable were measured and close as firmly as a t.
+
 ## What this cannot tell you
 
 - **Whether it sounds right.** Nobody has listened to these clips. A person who speaks Hungarian

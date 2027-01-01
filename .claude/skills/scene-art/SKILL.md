@@ -98,6 +98,8 @@ put the arm in front.
 | Hands over the face go behind the head | `armsFirst: true`, mood `hidden` |
 | A hand hanging from a raised elbow | Stretch the arm towards the thing, elbow `"down"` |
 | Arm too short | Its length is fixed. Move the person or the thing, never stretch it. `to` is the wrist; the hand reaches about 45 further for the parent, 38 for the child |
+| A hand seems to grow out of the shoulder or sleeve | The wrist is too near the shoulder, so the sleeve hides the forearm. The command stops below 34 degrees of elbow. Move `to` away: at least 41 for the child, 63 for a grown-up |
+| Folded arms in a long sleeve look like one floating hand | `k.foldedArms` shades the sleeves, adds cuffs and shows both hands |
 | Folded arms cover the chin | `k.crossChild` draws the head again on top |
 | Chin on the table | `k.chinOnArms` |
 | Furniture has round corners | Outline with `k.box`. `k.L` rounds corners off |

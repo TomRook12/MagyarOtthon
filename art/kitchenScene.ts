@@ -64,7 +64,7 @@ export const kitchenScene = film("The kitchen table", ["hungry", "milk", "cross"
 
   if (st === "hungry" || st === "biscuits") kids({ to: [712, 610], hand: "open", elbow: "down" }, kr);
   else if (st === "milk") kids(kl, { to: [884, 504], hand: "open", elbow: "out" });
-  else if (st === "cheese") { cheese(k, 696, 620, 0.8); kids({ to: [740, 628], hand: "rest", elbow: "down" }, kr); }
+  else if (st === "cheese") { cheese(k, 664, 572, 0.8); kids({ to: [684, 588], hand: "rest", elbow: "down" }, kr); }
   else if (st === "apple") { const a: Arm = { to: [902, 520], hand: "grip", elbow: "out" }; apple(k, 910, 500, 1.05); kids(kl, a); k.childHand(kid, 1, a); }
   else if (st === "biscuit") { const a: Arm = { to: [902, 520], hand: "grip", elbow: "out" }; biscuit(k, 910, 462, 1.1); kids(kl, a); k.childHand(kid, 1, a); }
   else if (st === "snack") kids(kl, { to: [884, 504], hand: "open", elbow: "out" });

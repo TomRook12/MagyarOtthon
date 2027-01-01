@@ -21,13 +21,13 @@ export const friendsScene = film("Dinner with friends", ["talking", "toast", "qu
   // ── the arms ──
   const arm = (i: number, side: 1 | -1, to: [number, number], hand: "open" | "rest" | "point" | "fist" | "flat", y?: number) => k.parentArm(y ? { ...P[i], y } : P[i], side, { to, hand, ...(hand === "rest" || hand === "flat" ? {} : { elbow: "down" as const }) });
   if (toast) {
-    ([[0, 1, 262, 470], [1, 1, 520, 470], [2, -1, 562, 470], [3, -1, 818, 470]] as const).forEach(([i, side, x, y]) => { glass(k, x + (side > 0 ? 6 : -6), y - 2 + 14); arm(i, side, [x, y + 26], "fist"); });
+    ([[0, 1, 288, 389], [1, 1, 528, 389], [2, -1, 562, 389], [3, -1, 800, 389]] as const).forEach(([i, side, x, y]) => { glass(k, x + (side > 0 ? 6 : -6), y - 2 + 14); arm(i, side, [x, y + 26], "fist"); });
     arm(0, -1, [70, 636], "rest"); arm(1, -1, [322, 636], "rest"); arm(2, 1, [752, 636], "rest"); arm(3, 1, [1010, 636], "rest");
   } else if (late) {
-    arm(0, -1, [64, 644], "flat", 390); arm(0, 1, [236, 644], "flat", 390); arm(1, -1, [320, 490], "open"); arm(1, 1, [510, 490], "open"); arm(2, -1, [592, 644], "flat", 390); arm(2, 1, [756, 644], "flat", 390);
+    arm(0, -1, [64, 644], "flat", 390); arm(0, 1, [236, 644], "flat", 390); arm(1, -1, [270, 440], "open"); arm(1, 1, [558, 440], "open"); arm(2, -1, [592, 644], "flat", 390); arm(2, 1, [756, 644], "flat", 390);
   } else {
     arm(0, -1, [70, 636], "rest"); arm(0, 1, [252, 636], "rest"); arm(3, 1, [1010, 636], "rest");
-    if (row) { arm(1, -1, [322, 636], "rest"); arm(1, 1, [512, 500], "point"); arm(2, -1, [566, 520], "open"); arm(2, 1, [752, 636], "rest"); arm(3, -1, [842, 620], "rest"); }
-    else { arm(1, -1, [312, 490], "open"); arm(1, 1, [482, 636], "rest"); arm(2, -1, [566, 500], "open"); arm(2, 1, [752, 636], "rest"); arm(3, -1, [822, 500], "point"); }
+    if (row) { arm(1, -1, [322, 636], "rest"); arm(1, 1, [552, 440], "point"); arm(2, -1, [528, 560], "open"); arm(2, 1, [752, 636], "rest"); arm(3, -1, [842, 620], "rest"); }
+    else { arm(1, -1, [268, 436], "open"); arm(1, 1, [482, 636], "rest"); arm(2, -1, [524, 436], "open"); arm(2, 1, [752, 636], "rest"); arm(3, -1, [784, 440], "point"); }
   }
 });

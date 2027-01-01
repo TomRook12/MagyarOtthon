@@ -26,6 +26,6 @@ export const birthdayScene = film("Grandpa's birthday", ["cake", "blow", "religh
   k.parentArm(mum, -1, { to: [128, 640], hand: "rest" });
   k.parentArm(mum, 1, st === "relight" ? { to: [396, 470], hand: "open", elbow: "down" } : { to: [320, 650], hand: "rest" });
   k.parentArm(old, -1, { to: [428, 652], hand: "rest" }); k.parentArm(old, 1, st === "relight" ? { to: [690, 500], hand: "open", elbow: "down" } : { to: [650, 652], hand: "rest" });
-  if (gift) { present(k, 738, TOP, 104, C.red); k.childArm(kid, -1, { to: [800, 622], hand: "rest", elbow: "out" }); k.childArm(kid, 1, { to: [944, 650], hand: "rest" }); }
+  if (gift) { present(k, 738, TOP, 104, C.red); k.childArm(kid, -1, { to: [752, 600], hand: "flat", elbow: "down" }); k.childArm(kid, 1, { to: [944, 650], hand: "rest" }); }
   else { k.childArm(kid, -1, st === "relight" ? { to: [744, 560], hand: "point", elbow: "down" } : { to: [790, 654], hand: "flat" }); k.childArm(kid, 1, { to: [930, 654], hand: "flat" }); }
 });
