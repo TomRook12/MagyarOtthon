@@ -162,7 +162,7 @@ npm run validate:curriculum -- --verbose  # every rule, about 15 seconds
 
 1. **Never edit a file in `built/`.** Change the draft, review it, build again. The validator fails if they differ.
 2. The script works out ids, pronunciation guides (`scripts/pronounce.mjs`), wrong choices, chat turns and the words with endings (`SHAPES`).
-   A new Stage also needs adding to `STAGE_PARTS` in `src/content/index.mjs`.
+   It also writes the lesson list, `built/outline.mjs`, which puts a new Stage in the app. Nothing else needs adding.
 3. A new ending needs a line in `src/shared/endings.mjs`, or "What does the ending do?" never asks about it.
 4. A new picture needs Tom's agreement, then `scene-art`, then an entry in `src/shared/pictures.mjs`.
 5. Make clips with `hungarian-voice` (`--stage sN --new`) in the background, and report any it could not verify.
