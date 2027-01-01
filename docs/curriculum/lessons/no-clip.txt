@@ -733,3 +733,392 @@ s6/w-naponta-viszont-sokaig-fent-pontosan-egyszer-maradhattal Naponta! Viszont s
 s6/w-tiz-eve-tudom-de-senki-nem-kerdez-meg Tíz éve tudom, de senki nem kérdez meg!
 s6/w-vasarnap-hozzatok-vissza-a-talat-jo Vasárnap hozzátok vissza a tálat, jó?
 s6/zavarban-van zavarban van
+s7/hibazik hibázik
+s7/jovatesz jóvátesz
+s7/felresikerul félresikerül
+s7/bocsanatkeres bocsánatkérés
+s7/szandek szándék
+s7/elolrol elölről
+s7/kovetkezetes következetes
+s7/megtakaritas megtakarítás
+s7/reszletfizetes részletfizetés
+s7/felzarkozik felzárkózik
+s7/zaklatas zaklatás
+s7/nagylelku nagylelkű
+s7/erdes érdes
+s7/meglehetosen meglehetősen
+s7/aligha aligha
+s7/negyzetmeter négyzetméter
+s7/szerzodes szerződés
+s7/egyuttmukodik együttműködik
+s7/zavaro zavaró
+s7/iroda iroda
+s7/fizetesemeles fizetésemelés
+s7/magabiztos magabiztos
+s7/osszeegyeztet összeegyeztet
+s7/taplalkozas táplálkozás
+s7/nemcsak nemcsak
+s7/feltoltodik feltöltődik
+s7/elkenyeztet elkényeztet
+s7/hisztizik hisztizik
+s7/nepdal népdal
+s7/szertartas szertartás
+s7/vendegszeretet vendégszeretet
+s7/c-apa-veszunk-meg-egy-kanapet-is-a-kertbe Apa, veszünk még egy kanapét is a kertbe?
+s7/c-ha-a-kicsi-kap-en-is-kerek-ez-igazsagos-egyertelmu-es-olcso Ha a kicsi kap, én is kérek: ez igazságos, egyértelmű és olcsó!
+s7/c-kapok-csokit-akkor-elarulom-hogy-a-serpenyo-a-sutoben-van Kapok csokit? Akkor elárulom, hogy a serpenyő a sütőben van!
+s7/c-senki-sem-kelt-fel-a-vizet-en-hoztam-egyedul Senki sem kelt fel, a vizet én hoztam, egyedül!
+s7/m-felreerted-en-eppen-csak-a-szemetet-viszem-ki Félreérted, én éppen csak a szemetet viszem ki!
+s7/p-a-csecsemo-meg-fent-volt-a-kivancsisag-nem-hagyta-aludni A csecsemő még fent volt, a kíváncsiság nem hagyta aludni.
+s7/p-a-dobozban-ott-van-apa-bizonyitvanya-is-es-az-meg-rosszabb A dobozban ott van apa bizonyítványa is, és az még rosszabb.
+s7/p-a-gyerek-is-segitett-es-egy-nagyot-sohajtott A gyerek is segített, és egy nagyot sóhajtott.
+s7/p-a-gyerek-megkonnyebbul-es-egyutt-leulnek-az-asztalhoz-tanulni A gyerek megkönnyebbül, és együtt leülnek az asztalhoz tanulni.
+s7/p-a-haladas-jo-foleg-matekbol-es-a-tanar-elegedett A haladás jó, főleg matekból, és a tanár elégedett.
+s7/p-aligha-van-nala-nagylelkubb-hiszen-mindig-tortat-hoz Aligha van nála nagylelkűbb, hiszen mindig tortát hoz.
+s7/p-altalaban-halk-de-ha-nevet-az-egesz-utca-hallja Általában halk, de ha nevet, az egész utca hallja.
+s7/p-amit-toled-kaptam-azt-a-gyerek-is-megorzi-akkor-is-ha-neha-elakad Amit tőled kaptam, azt a gyerek is megőrzi, akkor is, ha néha elakad.
+s7/p-anya-a-rossz-szeket-is-hozta-amit-senki-sem-akar-megjavitani Anya a rossz széket is hozta, amit senki sem akar megjavítani.
+s7/p-anya-nem-alszik-megis-ugy-tesz-mintha-aludna Anya nem alszik, mégis úgy tesz, mintha aludna.
+s7/p-apa-elpirul-azt-mondja-ez-nem-az-ove-pedig-a-datum-is-jo Apa elpirul: azt mondja, ez nem az övé, pedig a dátum is jó.
+s7/p-apa-elpirul-mert-reggel-mindig-o-kiabal-a-cipok-miatt Apa elpirul, mert reggel mindig ő kiabál a cipők miatt.
+s7/p-apa-zavarban-van-mindent-szegyell-es-alig-valaszol Apa zavarban van, mindent szégyell, és alig válaszol.
+s7/p-az-elso-nagymama-enekelt-mintha-soha-nem-akarna-abbahagyni Az első nagymama énekelt, mintha soha nem akarna abbahagyni.
+s7/p-az-tetszett-hogy-anya-meghallgatott-akarmilyen-faradt-volt Az tetszett, hogy anya meghallgatott, akármilyen fáradt volt.
+s7/p-aztan-megut-egy-gombot-es-megosztja-anya-kepernyojet Aztán megüt egy gombot, és megosztja anya képernyőjét.
+s7/p-bar-sok-a-teendo-halas-vagyok-mert-segitesz Bár sok a teendő, hálás vagyok, mert segítesz.
+s7/p-csakhogy-a-lakber-mellett-a-benzinert-is-fizetni-kell Csakhogy a lakbér mellett a benzinért is fizetni kell.
+s7/p-csakhogy-a-szuletesnap-egy-hettel-kesobb-van-a-naptar-szerint Csakhogy a születésnap egy héttel később van, a naptár szerint.
+s7/p-ejszaka-nagyon-fenyes-az-ablak-es-halk-zene-szol Éjszaka nagyon fényes az ablak, és halk zene szól.
+s7/p-en-rontottam-el-a-reggelt-mert-kiabalni-kezdtem-amikor-elkestunk Én rontottam el a reggelt, mert kiabálni kezdtem, amikor elkéstünk.
+s7/p-ez-nem-szemrehanyas-de-egy-kis-pihenes-jo-lenne Ez nem szemrehányás, de egy kis pihenés jó lenne.
+s7/p-ezert-a-baba-anya-terden-ul-es-nagyon-elegedett Ezért a baba anya térdén ül, és nagyon elégedett.
+s7/p-fel-ora-mulva-mind-a-harom-nagyszulo-elaludt-a-kanapen Fél óra múlva mind a három nagyszülő elaludt a kanapén.
+s7/p-gondor-haju-januarban-szuletett-es-nyaron-is-sapkaban-van Göndör hajú, januárban született, és nyáron is sapkában van.
+s7/p-hetfon-miutan-anya-mindent-bekapcsol-apa-nagyon-megkonnyebbul Hétfőn, miután anya mindent bekapcsol, apa nagyon megkönnyebbül.
+s7/p-matekbol-jo-de-az-olvasas-meg-nehezen-megy Matekból jó, de az olvasás még nehezen megy.
+s7/p-meglehetosen-csendes-nagylelku-no-es-a-szomszedban-lakik Meglehetősen csendes, nagylelkű nő, és a szomszédban lakik.
+s7/p-nevet-anya-nevet-apa-es-meg-egy-konny-is-leesik Nevet anya, nevet apa, és még egy könny is leesik.
+s7/p-vegul-anya-megbocsat-de-ma-apa-mosogat Végül anya megbocsát, de ma apa mosogat.
+s7/s7-a-bank-bocsanatkeres-nelkul-kerte-hogy-meg-varjunk A bank bocsánatkérés nélkül kérte, hogy még várjunk.
+s7/s7-a-bank-kuldott-egy-e-mailt-es-csatolt-egy-hosszu-levelet A bank küldött egy e-mailt, és csatolt egy hosszú levelet.
+s7/s7-a-bocsanatkeres-jo-lepes-legalabbis-ma-este A bocsánatkérés jó lépés, legalábbis ma este.
+s7/s7-a-bocsanatkeres-nehez-remeg-a-gyomrom-de-elkezdem A bocsánatkérés nehéz, remeg a gyomrom, de elkezdem.
+s7/s7-a-budos-butor-marad-de-a-tolto-es-a-furdoruha-jon A büdös bútor marad, de a töltő és a fürdőruha jön!
+s7/s7-a-budos-sajt-fontos-hozzavalo-a-fuszer-meg-titok A büdös sajt fontos hozzávaló, a fűszer meg titok.
+s7/s7-a-cica-mindent-megszokik-en-viszont-nem A cica mindent megszokik, én viszont nem.
+s7/s7-a-cikk-az-arvizrol-szol-de-alig-ertettem-valamit A cikk az árvízről szól, de alig értettem valamit.
+s7/s7-a-csapat-hetente-ketszer-edz-de-en-meg-kezdo-vagyok A csapat hetente kétszer edz, de én még kezdő vagyok.
+s7/s7-a-csinyt-se-angolul-se-magyarul-nem-arulom-el-ha-valaki-rakerdez A csínyt se angolul, se magyarul nem árulom el, ha valaki rákérdez.
+s7/s7-a-falu-boltja-vasarnap-zarva-van-szombaton-meg-koran-bezar A falu boltja vasárnap zárva van, szombaton meg korán bezár!
+s7/s7-a-fogkrem-elfogyott-tolto-viszont-harom-is-van-ez-rejtely A fogkrém elfogyott, töltő viszont három is van, ez rejtély.
+s7/s7-a-foldrenges-juniusban-volt-erdekes-most-az-arviz-a-kedvenc A földrengés júniusban volt érdekes, most az árvíz a kedvenc.
+s7/s7-a-fovaros-nagy-de-ha-apa-jo-iranyba-megy-terkep-sem-szukseges A főváros nagy, de ha apa jó irányba megy, térkép sem szükséges.
+s7/s7-a-gondor-haju-kislany-is-ott-van-ma-mar-orvos A göndör hajú kislány is ott van, ma már orvos.
+s7/s7-a-gyerek-emlekeztet-a-bocsanatkeres-utan-nincs-de A gyerek emlékeztet: a bocsánatkérés után nincs de.
+s7/s7-a-gyerek-letolt-egy-meset-hatha-mindket-nagypapa-elalszik A gyerek letölt egy mesét, hátha mindkét nagypapa elalszik.
+s7/s7-a-harmadik-erv-jogos-a-regi-tenyleg-olcso A harmadik érv jogos: a régi tényleg olcsó.
+s7/s7-a-honvagy-akkor-jon-ha-eszembe-jut-a-regi-udvar A honvágy akkor jön, ha eszembe jut a régi udvar.
+s7/s7-a-jo-taplalkozas-nemcsak-egeszseges-hanem-egyszeru-is-allitolag A jó táplálkozás nemcsak egészséges, hanem egyszerű is, állítólag.
+s7/s7-a-kamasz-zavarban-van-ha-anya-puszit-ad-az-iskola-elott A kamasz zavarban van, ha anya puszit ad az iskola előtt.
+s7/s7-a-kanapet-elvitetjuk-kulonben-meg-eltorod-a-lampat A kanapét elvitetjük, különben még eltöröd a lámpát.
+s7/s7-a-kepen-apa-meg-fiatal-es-a-vernyomas-is-rendben-van A képen apa még fiatal, és a vérnyomás is rendben van.
+s7/s7-a-kepen-az-van-irva-majus-megis-remeg-a-kislany A képen az van írva: május, mégis remeg a kislány.
+s7/s7-a-kert-nemcsak-munka-hanem-jo-mozgas-a-levegon-is A kert nemcsak munka, hanem jó mozgás a levegőn is.
+s7/s7-a-kieges-baleset-csak-senki-sem-hiv-mentot A kiégés baleset, csak senki sem hív mentőt.
+s7/s7-a-kiralyno-szofogado-gyereket-akart-de-pimasz-torpet-kapott A királynő szófogadó gyereket akart, de pimasz törpét kapott.
+s7/s7-a-kislany-mellett-allo-ferfi-is-o-nagyon-udvarias A kislány mellett álló férfi is ő, nagyon udvarias.
+s7/s7-a-kivancsisag-furcsa-erzes-ha-az-elado-mar-ram-mosolyog A kíváncsiság furcsa érzés, ha az eladó már rám mosolyog.
+s7/s7-a-kivancsisag-miatt-olvastam-el-a-levelet-es-ezt-sajnalom A kíváncsiság miatt olvastam el a levelet, és ezt sajnálom.
+s7/s7-a-kornyezet-erdekes-neki-kulonosen-a-szarazsag-meg-a-hoseg A környezet érdekes neki, különösen a szárazság meg a hőség.
+s7/s7-a-kultura-nekem-az-hogy-unnep-elott-egyutt-kell-gyurni A kultúra nekem az, hogy ünnep előtt együtt kell gyúrni.
+s7/s7-a-kunyho-olcso-de-hosszu-az-osveny-es-messze-a-kut A kunyhó olcsó, de hosszú az ösvény, és messze a kút.
+s7/s7-a-masodik-nyelv-nemcsak-hasznos-hanem-orom-is A második nyelv nemcsak hasznos, hanem öröm is.
+s7/s7-a-matematika-rendben-van-a-problema-a-masik-tantargy-a-nyelv A matematika rendben van, a probléma a másik tantárgy, a nyelv.
+s7/s7-a-meccs-eredmenye-megvan-a-tobbit-alig-ertem A meccs eredménye megvan, a többit alig értem.
+s7/s7-a-megtakaritas-sok-mindent-megeloz-ezt-apa-igazan-tudja A megtakarítás sok mindent megelőz, ezt apa igazán tudja.
+s7/s7-a-nagymama-altal-varrt-takaro-sima-anyag-csak-kicsit-budos A nagymama által varrt takaró sima anyag, csak kicsit büdös.
+s7/s7-a-nyelv-februarban-nehez-volt-de-juliusra-sikerult-felzarkoznia A nyelv februárban nehéz volt, de júliusra sikerült felzárkóznia.
+s7/s7-a-nyomozo-szerint-ez-rejtely-pedig-a-tolvaj-a-konyhaban-eszik A nyomozó szerint ez rejtély, pedig a tolvaj a konyhában eszik.
+s7/s7-a-palota-gazdag-de-ha-a-kiralyno-mindent-megtilt-a-kiralyfi-megszokik A palota gazdag, de ha a királynő mindent megtilt, a királyfi megszökik.
+s7/s7-a-piac-zsufolt-de-baratsagos-meg-a-polgarmester-is-megbizhato A piac zsúfolt, de barátságos, még a polgármester is megbízható.
+s7/s7-a-pletyka-gyorsan-elterjed-ne-meselj-semmi-reszletet A pletyka gyorsan elterjed, ne mesélj semmi részletet.
+s7/s7-a-recept-magyarul-van-irva-az-anyanyelvem-itt-nem-segit A recept magyarul van írva, az anyanyelvem itt nem segít.
+s7/s7-a-sarokban-allo-szeket-vegul-megjavittattuk-es-nem-en-csinaltam A sarokban álló széket végül megjavíttattuk, és nem én csináltam!
+s7/s7-a-segitseg-jo-de-pletykat-egyaltalan-nem-kerek A segítség jó, de pletykát egyáltalán nem kérek.
+s7/s7-a-szakkoron-hamoz-reszel-es-gyur-otthon-viszont-soha A szakkörön hámoz, reszel és gyúr, otthon viszont soha.
+s7/s7-a-szarazsag-ota-kisebb-a-patak-de-meg-mindig-hangulatos A szárazság óta kisebb a patak, de még mindig hangulatos.
+s7/s7-a-szereny-termeszetu-udvarias-fiu-is-o-mindjart-elpirul A szerény természetű, udvarias fiú is ő, mindjárt elpirul.
+s7/s7-a-szerzodes-ma-jott-e-mailben-es-pentek-a-hatarido A szerződés ma jött e-mailben, és péntek a határidő.
+s7/s7-a-szomszed-megkerdezte-hogy-van-e-hitelunk-honnan-ez-a-pletyka A szomszéd megkérdezte, hogy van-e hitelünk: honnan ez a pletyka?
+s7/s7-a-telefon-alig-mukodik-a-kiejtes-meg-meg-rosszabb A telefon alig működik, a kiejtés meg még rosszabb.
+s7/s7-a-telefon-felelosseg-o-viszont-hetente-elveszit-egy-sapkat A telefon felelősség, ő viszont hetente elveszít egy sapkát.
+s7/s7-a-terv-jo-megis-felresikerul-ha-valaki-osszekever-valamit A terv jó, mégis félresikerül, ha valaki összekever valamit.
+s7/s7-a-tiltas-ellen-vagyok-legalabbis-most-de-a-korlat-rendben-van A tiltás ellen vagyok, legalábbis most, de a korlát rendben van.
+s7/s7-a-tiltas-nem-igazsagos-ha-apa-telefont-nez A tiltás nem igazságos, ha apa telefont néz.
+s7/s7-a-torpe-a-barlang-mellett-mindenkit-legyoz-csak-a-szamlat-nem A törpe a barlang mellett mindenkit legyőz, csak a számlát nem.
+s7/s7-a-tulajdonos-mindent-tagad-pedig-vizes-a-padlo A tulajdonos mindent tagad, pedig vizes a padló.
+s7/s7-a-tulajdonos-regi-foglalkozasa-apolo-most-egy-tyuk-a-beteg-nagy-valtozas A tulajdonos régi foglalkozása: ápoló. Most egy tyúk a beteg, nagy változás!
+s7/s7-a-vacsora-hagyomany-elsobbseget-kap-az-e-mail-varhat A vacsora hagyomány, elsőbbséget kap, az e-mail várhat.
+s7/s7-a-vendegszeretet-miatt-a-levesre-nem-lehet-nemet-mondani A vendégszeretet miatt a levesre nem lehet nemet mondani.
+s7/s7-adj-meg-egy-eselyt-penteken-mindent-elolrol-csinalunk Adj még egy esélyt, pénteken mindent elölről csinálunk!
+s7/s7-adsz-engedelyt-meg-egy-mesere-ha-megigerem-hogy-elalszom Adsz engedélyt még egy mesére, ha megígérem, hogy elalszom?
+s7/s7-ahelyett-hogy-aludna-ugyved-akar-lenni-es-mindent-tagad Ahelyett, hogy aludna, ügyvéd akar lenni, és mindent tagad.
+s7/s7-ahelyett-hogy-zsebpenzt-kerne-a-gyerek-dolgozik-felnott Ahelyett, hogy zsebpénzt kérne, a gyerek dolgozik: felnőtt!
+s7/s7-akarmilyen-kimerult-vagy-egy-gyenged-puszi-meg-megy Akármilyen kimerült vagy, egy gyengéd puszi még megy.
+s7/s7-akarmilyen-makacs-a-szamar-hozzad-kepest-nagyon-szofogado Akármilyen makacs a szamár, hozzád képest nagyon szófogadó.
+s7/s7-akarmilyen-pimasz-a-beka-vegul-atvaltozik-kiralyfiva Akármilyen pimasz a béka, végül átváltozik királyfivá.
+s7/s7-aki-becsomagol-tudja-lesz-e-tolto-a-borondben Aki becsomagol, tudja, lesz-e töltő a bőröndben.
+s7/s7-aki-engem-nevelt-minden-unnep-elott-ugyanazt-a-nepdalt-enekelte Aki engem nevelt, minden ünnep előtt ugyanazt a népdalt énekelte.
+s7/s7-aki-legyoz-egy-oriast-barmit-megerdemel Aki legyőz egy óriást, bármit megérdemel!
+s7/s7-aki-nem-erti-a-receptet-az-rakerdez-es-ez-nem-baj Aki nem érti a receptet, az rákérdez, és ez nem baj.
+s7/s7-akkor-cserelunk-a-szerda-a-tied-a-csutortok-az-enyem Akkor cserélünk: a szerda a tiéd, a csütörtök az enyém.
+s7/s7-akkoriban-engedely-nelkul-is-fent-maradhattunk-ha-vendeg-jott Akkoriban engedély nélkül is fent maradhattunk, ha vendég jött.
+s7/s7-akkoriban-meg-fent-maradhattunk-most-a-felnott-alszik-el-eloszor Akkoriban még fent maradhattunk, most a felnőtt alszik el először.
+s7/s7-aligha-hiszem-hogy-egy-felnott-barat-orokre-megvaltoztat-mindent Aligha hiszem, hogy egy felnőtt barát örökre megváltoztat mindent.
+s7/s7-aligha-hiszen-a-sajat-haza-egeszen-csendes-es-baratsagos Aligha, hiszen a saját háza egészen csendes és barátságos.
+s7/s7-allitolag-onallo-pedig-anya-adja-a-reggelit Állítólag önálló, pedig anya adja a reggelit.
+s7/s7-amig-a-hivatal-hallgat-az-ugyintezes-all-az-urlap-var Amíg a hivatal hallgat, az ügyintézés áll, az űrlap vár.
+s7/s7-amig-nem-irjuk-ala-nem-a-mienk-es-barmi-lehet Amíg nem írjuk alá, nem a miénk, és bármi lehet.
+s7/s7-amig-nem-tisztazzuk-ki-fizet-a-szerzodes-var Amíg nem tisztázzuk, ki fizet, a szerződés vár.
+s7/s7-amikor-majdnem-leestem-a-hintarol-nagymama-megszidott-ahogy-szokott Amikor majdnem leestem a hintáról, nagymama megszidott, ahogy szokott.
+s7/s7-anya-szerint-az-a-pihenes-ha-kot Anya szerint az a pihenés, ha köt.
+s7/s7-anya-tanarkent-dolgozott-ezert-mindent-ketszer-magyaraz-el Anya tanárként dolgozott, ezért mindent kétszer magyaráz el.
+s7/s7-apa-erett-ember-de-december-ota-egyre-jobban-raszokik-a-csokira Apa érett ember, de december óta egyre jobban rászokik a csokira.
+s7/s7-apa-fogyokura-alatt-is-csokit-eszik-ez-nem-igazsag Apa fogyókúra alatt is csokit eszik, ez nem igazság!
+s7/s7-apa-torol-minden-e-mailt-aztan-csodalkozik Apa töröl minden e-mailt, aztán csodálkozik.
+s7/s7-aratas-alatt-nagypapa-koran-kelt-es-a-traktor-volt-az-iroda Aratás alatt nagypapa korán kelt, és a traktor volt az iroda.
+s7/s7-attol-fugg-hova-megyunk-eszakon-esik-delen-meg-naptej-kell Attól függ, hova megyünk: északon esik, délen meg naptej kell.
+s7/s7-az-a-vicc-serto-volt-es-most-zavarban-vagyok Az a vicc sértő volt, és most zavarban vagyok.
+s7/s7-az-akkumulator-rossz-apa-ujra-meg-ujra-ujraindit-mindent Az akkumulátor rossz, apa újra meg újra újraindít mindent.
+s7/s7-az-altalad-irt-level-meg-mindig-a-fiokban-fekszik Az általad írt levél még mindig a fiókban fekszik.
+s7/s7-az-altalad-kuldott-datum-november-de-a-naptar-szerint-meg-oktober-van Az általad küldött dátum november, de a naptár szerint még október van.
+s7/s7-az-az-en-konyvem-nemreg-meg-az-agy-alatt-volt Az az én könyvem! Nemrég még az ágy alatt volt.
+s7/s7-az-edzo-szerint-a-mozgas-egyre-fontosabb-kulonosen-negyven-felett Az edző szerint a mozgás egyre fontosabb, különösen negyven felett.
+s7/s7-az-egeszseg-vedelme-fontosabb-mint-meg-egy-ora-tulora Az egészség védelme fontosabb, mint még egy óra túlóra.
+s7/s7-az-egyik-baratom-nagylelku-megbizhato-es-mindenkit-megnevettet Az egyik barátom nagylelkű, megbízható, és mindenkit megnevettet.
+s7/s7-az-elado-nevetett-amikor-kenyer-helyett-zoknit-mondtam Az eladó nevetett, amikor kenyér helyett zoknit mondtam.
+s7/s7-az-irodaban-hoseg-es-szarazsag-van-es-elloptak-a-kavet Az irodában hőség és szárazság van, és ellopták a kávét.
+s7/s7-az-munka-volt-egy-e-mail-nem-egy-uj-koveto Az munka volt, egy e-mail, nem egy új követő.
+s7/s7-az-olvasas-neki-nem-tantargy-ritkan-van-konyv-nelkul Az olvasás neki nem tantárgy: ritkán van könyv nélkül.
+s7/s7-az-oroszlan-megment-mindenkit-a-kigyo-atvaltozik-es-elvarazsol-engem Az oroszlán megment mindenkit, a kígyó átváltozik, és elvarázsol engem.
+s7/s7-az-urlap-keri-a-cimet-de-a-regit Az űrlap kéri a címet, de a régit?
+s7/s7-az-utasitast-nemcsak-olvastam-hanem-kovettem-is-megsem-sikerult Az utasítást nemcsak olvastam, hanem követtem is, mégsem sikerült.
+s7/s7-az-utlevel-a-fiokban-van-remelem-apa-nem-keveri-el Az útlevél a fiókban van, remélem, apa nem keveri el.
+s7/s7-az-utolso-kerdes-elott-veget-er-a-folyamat-mert-valaki-csonget Az utolsó kérdés előtt véget ér a folyamat, mert valaki csönget.
+s7/s7-az-utolso-koltozes-utan-eltunt-az-utlevelem-es-a-naptej Az utolsó költözés után eltűnt az útlevelem és a naptej.
+s7/s7-azt-hittem-hogy-olvas-de-kiderult-hogy-rosszalkodik Azt hittem, hogy olvas, de kiderült, hogy rosszalkodik.
+s7/s7-bar-a-keses-hosszu-az-utazas-szuper-mert-a-teendo-otthon-marad Bár a késés hosszú, az utazás szuper, mert a teendő otthon marad.
+s7/s7-bar-a-palota-gazdag-a-kiralyno-a-kunyhoban-szeret-aludni Bár a palota gazdag, a királynő a kunyhóban szeret aludni.
+s7/s7-bar-nincs-utlevelem-a-borondbe-becsomagolom-a-macit-es-a-fogkremet Bár nincs útlevelem, a bőröndbe becsomagolom a macit és a fogkrémet.
+s7/s7-bar-zarva-van-a-var-a-szamar-megis-megszokik-az-osvenyen Bár zárva van a vár, a szamár mégis megszökik az ösvényen.
+s7/s7-barcsak-ez-ne-alberlet-lenne-hanem-a-mi-sajat-hazunk Bárcsak ez ne albérlet lenne, hanem a mi saját házunk!
+s7/s7-barki-aki-csufol-vagy-megut-valakit-ma-nem-kap-zsebpenzt Bárki, aki csúfol vagy megüt valakit, ma nem kap zsebpénzt.
+s7/s7-batoritsuk-mert-a-kockazat-kicsi-es-ha-sikerul-utana-konnyu Bátorítsuk, mert a kockázat kicsi, és ha sikerül, utána könnyű.
+s7/s7-bevallom-lusta-lettem-a-szomszed-is-jobban-edz Bevallom, lusta lettem, a szomszéd is jobban edz.
+s7/s7-bizom-de-remeg-a-gyomrom-ha-apa-foz Bízom, de remeg a gyomrom, ha apa főz!
+s7/s7-csak-az-almodozik-aki-raer-nekem-egyre-tobb-a-teendo Csak az álmodozik, aki ráér, nekem egyre több a teendő!
+s7/s7-csutortokon-tancol-es-nagymamanak-a-szabadido-nagyon-fontos Csütörtökön táncol, és nagymamának a szabadidő nagyon fontos.
+s7/s7-egy-kakas-az-aligha-szereny-allat-foleg-reggel-otkor Egy kakas? Az aligha szerény állat, főleg reggel ötkor!
+s7/s7-egy-konny-egy-puszi-anya-megbocsat-es-a-csiny-mar-a-mult Egy könny, egy puszi, anya megbocsát, és a csíny már a múlt.
+s7/s7-egy-pletyka-egy-pillanat-alatt-elterjed-az-interneten Egy pletyka egy pillanat alatt elterjed az interneten.
+s7/s7-egyezzunk-ki-a-nyomozo-pihen-a-tanu-viszont-mindent-eszben-tart Egyezzünk ki: a nyomozó pihen, a tanú viszont mindent észben tart.
+s7/s7-egyezzunk-ki-tuntetes-nelkul-a-vacsora-a-tied-a-mosas-az-enyem Egyezzünk ki tüntetés nélkül: a vacsora a tiéd, a mosás az enyém!
+s7/s7-egyreszt-december-draga-masreszt-karacsonykor-mindenki-otthon-van Egyrészt december drága, másrészt karácsonykor mindenki otthon van.
+s7/s7-egyszeru-nincs-kockazat-ha-elalszom-meg-egy-foldrenges-sem-zavar Egyszerű, nincs kockázat: ha elalszom, még egy földrengés sem zavar.
+s7/s7-elismerem-hogy-jogos-az-erved-habar-egyaltalan-nem-tetszik Elismerem, hogy jogos az érved, habár egyáltalán nem tetszik!
+s7/s7-elismerem-ketsegtelen-hogy-pihenes-nelkul-minden-otlet-butasag Elismerem: kétségtelen, hogy pihenés nélkül minden ötlet butaság.
+s7/s7-elkezdem-a-mosast-habar-a-nyugalom-jobb-lenne Elkezdem a mosást, habár a nyugalom jobb lenne.
+s7/s7-elobb-el-kellett-volna-indulnom-a-tanar-utal-varni Előbb el kellett volna indulnom, a tanár utál várni.
+s7/s7-eloszor-vacsora-jon-aztan-lecke-vegul-egy-tortenet-ahol-a-torpe-nyer Először vacsora jön, aztán lecke, végül egy történet, ahol a törpe nyer.
+s7/s7-elterjedt-a-pletyka-hogy-a-tanar-is-nyolckor-fekszik Elterjedt a pletyka, hogy a tanár is nyolckor fekszik.
+s7/s7-en-is-de-ettol-meg-holnap-felvaltva-kelunk Én is, de ettől még holnap felváltva kelünk!
+s7/s7-engedekeny-anya-volt-nem-olyan-aki-mindent-korlatoz-es-megtilt Engedékeny anya volt, nem olyan, aki mindent korlátoz és megtilt.
+s7/s7-erdes-a-keze-megis-puha-kenyeret-sut Érdes a keze, mégis puha kenyeret süt.
+s7/s7-ertekelem-az-erofeszitest-habar-a-rizs-egy-kicsit-kemeny-lett Értékelem az erőfeszítést, habár a rizs egy kicsit kemény lett.
+s7/s7-es-a-rezsi-egy-regi-haz-telen-biztosan-draga És a rezsi? Egy régi ház télen biztosan drága.
+s7/s7-es-az-iskola-a-gyerek-minden-reggel-busszal-utazik-majd És az iskola? A gyerek minden reggel busszal utazik majd?
+s7/s7-este-ne-a-dolgozatrol-beszeljunk-inkabb-olvassunk-egyutt Este ne a dolgozatról beszéljünk, inkább olvassunk együtt.
+s7/s7-ez-a-harmadik-e-mail-megint-ugyanazt-az-ingatlant-csatoltad Ez a harmadik e-mail: megint ugyanazt az ingatlant csatoltad.
+s7/s7-ez-a-leves-nemcsak-vacsora-hanem-egeszseges-eletmod-is Ez a leves nemcsak vacsora, hanem egészséges életmód is!
+s7/s7-ez-a-serpenyo-nemcsak-gyors-hanem-hatekony-is Ez a serpenyő nemcsak gyors, hanem hatékony is.
+s7/s7-ez-meg-nem-kudarc-holnap-ezt-is-jovateszem Ez még nem kudarc, holnap ezt is jóváteszem.
+s7/s7-ez-nem-allergia-csak-utanoz-ha-apa-viszket-o-is Ez nem allergia, csak utánoz: ha apa viszket, ő is.
+s7/s7-ez-nemzedekek-ota-igy-van-tehat-nem-csiny-hanem-hagyomany Ez nemzedékek óta így van, tehát nem csíny, hanem hagyomány!
+s7/s7-ezt-a-rejtelyt-csak-kulonosen-okos-ember-oldja-meg-peldaul-en Ezt a rejtélyt csak különösen okos ember oldja meg, például én!
+s7/s7-ezt-nem-tagadom-igaz-es-most-zavarban-vagyok Ezt nem tagadom, igaz, és most zavarban vagyok.
+s7/s7-felhivom-de-a-naptara-egesz-juliusban-tele-van Felhívom, de a naptára egész júliusban tele van.
+s7/s7-felreerted-a-gyereket-szeretem-csak-a-zajt-nem Félreérted: a gyereket szeretem, csak a zajt nem.
+s7/s7-felujittatod-az-altalad-kuldott-ingatlant-ha-mar-eltort-a-csempe Felújíttatod az általad küldött ingatlant, ha már eltört a csempe?
+s7/s7-furcsa-ez-a-szazad-mig-alszom-az-e-mail-csak-jon Furcsa ez a század: míg alszom, az e-mail csak jön.
+s7/s7-gyakorlassal-az-ember-nemcsak-enni-hanem-fozni-is-megtanul Gyakorlással az ember nemcsak enni, hanem főzni is megtanul.
+s7/s7-gyakran-de-aki-rakerdez-az-gyorsan-ugyesedik Gyakran, de aki rákérdez, az gyorsan ügyesedik.
+s7/s7-gyakran-rosszalkodtam-es-tobbszor-bajba-kerultem Gyakran rosszalkodtam, és többször bajba kerültem.
+s7/s7-gyanus-eltunt-a-csoki-a-tolvaj-teged-utanoz Gyanús: eltűnt a csoki, a tolvaj téged utánoz.
+s7/s7-ha-a-dolgozat-miatt-jon-a-szorongas-elmeselem-anyanak Ha a dolgozat miatt jön a szorongás, elmesélem anyának.
+s7/s7-ha-a-fonok-duhos-a-palotaban-disznova-valtozik Ha a főnök dühös, a palotában disznóvá változik.
+s7/s7-ha-a-gyereknek-tetszik-megkonnyebbulok-te-meg-elegedett-leszel Ha a gyereknek tetszik, megkönnyebbülök, te meg elégedett leszel.
+s7/s7-ha-a-gyogyszer-miatt-szedulsz-szolj-azonnal Ha a gyógyszer miatt szédülsz, szólj azonnal!
+s7/s7-ha-a-jelmez-megis-felresikerul-holnap-jovateszem Ha a jelmez mégis félresikerül, holnap jóváteszem.
+s7/s7-ha-a-ket-iroda-egyuttmukodik-pentekig-minden-kesz Ha a két iroda együttműködik, péntekig minden kész.
+s7/s7-ha-a-nagylelku-bacsi-itt-vacsorazik-hoz-valami-edeset Ha a nagylelkű bácsi itt vacsorázik, hoz valami édeset?
+s7/s7-ha-anya-elhataroz-valamit-az-mar-kesz-dontes Ha anya elhatároz valamit, az már kész döntés.
+s7/s7-ha-anya-frissit-valamit-mindket-gep-mukodik Ha anya frissít valamit, mindkét gép működik.
+s7/s7-ha-apa-foz-a-vacsora-altalaban-felresikerul Ha apa főz, a vacsora általában félresikerül.
+s7/s7-ha-apa-megint-elveszit-egy-kulcsot-az-surgos Ha apa megint elveszít egy kulcsot, az sürgős!
+s7/s7-ha-apa-megnevettet-anya-rogton-megbocsat-neki Ha apa megnevettet, anya rögtön megbocsát neki.
+s7/s7-ha-apa-mindent-bevall-es-mindent-megkeres-az-nagy-lepes Ha apa mindent bevall és mindent megkeres, az nagy lépés.
+s7/s7-ha-apa-titokban-megfigyel-valakit-nagy-lesz-a-csalodas Ha apa titokban megfigyel valakit, nagy lesz a csalódás.
+s7/s7-ha-barki-sir-anya-mindenkit-meghallgat-aztan-megnevettet Ha bárki sír, anya mindenkit meghallgat, aztán megnevettet.
+s7/s7-ha-del-es-nyugat-draga-marad-meg-kelet-es-eszak Ha dél és nyugat drága, marad még kelet és észak.
+s7/s7-ha-egy-boszorkany-elvarazsol-mindenkit-es-apa-bekava-valtozik-ki-fizet Ha egy boszorkány elvarázsol mindenkit, és apa békává változik, ki fizet?
+s7/s7-ha-elobb-megnevettetem-megkonnyebbul-es-utana-jobban-figyel Ha előbb megnevettetem, megkönnyebbül, és utána jobban figyel.
+s7/s7-ha-eltorod-nem-kell-szegyellni-inkabb-rogton-szolj Ha eltöröd, nem kell szégyellni, inkább rögtön szólj!
+s7/s7-ha-epp-nincs-valasz-szorong-mert-nagy-a-nyomas Ha épp nincs válasz, szorong, mert nagy a nyomás.
+s7/s7-ha-jon-a-szamla-a-kiralyno-a-palotaban-atvaltozik-es-hitelt-ker Ha jön a számla, a királynő a palotában átváltozik, és hitelt kér.
+s7/s7-ha-kapok-meg-egy-eselyt-elolrol-elkezdem-es-nem-adom-fel Ha kapok még egy esélyt, elölről elkezdem, és nem adom fel.
+s7/s7-ha-nagypapa-nepdalt-enekel-meg-a-gyerek-is-figyel Ha nagypapa népdalt énekel, még a gyerek is figyel.
+s7/s7-ha-nem-ilyen-rosszkor-hanem-nappal-szolsz-segitett-volna-nagypapa Ha nem ilyen rosszkor, hanem nappal szólsz, segített volna nagypapa?
+s7/s7-ha-pimasz-leszel-bekava-valtozol-fagylalt-nelkul Ha pimasz leszel, békává változol fagylalt nélkül!
+s7/s7-ha-sikerul-jovatenni-az-mar-siker Ha sikerül jóvátenni, az már siker.
+s7/s7-ha-valaki-meghallgat-a-szivem-lassan-dobog-a-gyomrom-megnyugszik Ha valaki meghallgat, a szívem lassan dobog, a gyomrom megnyugszik.
+s7/s7-ha-valami-megvaltozik-apa-mindent-elolrol-tervez-es-ez-hosszu-folyamat Ha valami megváltozik, apa mindent elölről tervez, és ez hosszú folyamat.
+s7/s7-habar-a-kiralyfi-megint-atvaltozik-a-huseges-szamar-nem-csodalkozik Habár a királyfi megint átváltozik, a hűséges szamár nem csodálkozik.
+s7/s7-habar-kezdo-vagyok-a-vacsora-nem-kudarc-es-ez-szamit Habár kezdő vagyok, a vacsora nem kudarc, és ez számít.
+s7/s7-habar-mernok-vagy-a-mosogep-megsem-mukodik Habár mérnök vagy, a mosógép mégsem működik.
+s7/s7-habar-nincs-benzin-az-autopalyan-nincs-dugo-tehat-odaerunk Habár nincs benzin, az autópályán nincs dugó, tehát odaérünk.
+s7/s7-habar-tegnap-mar-zuhanyoztam-elismerem-hogy-a-terdem-meg-piszkos Habár tegnap már zuhanyoztam, elismerem, hogy a térdem még piszkos.
+s7/s7-habar-tegnap-te-keltel-fel-nyilvanvalo-hogy-ma-is-te-jossz Habár tegnap te keltél fel, nyilvánvaló, hogy ma is te jössz!
+s7/s7-halk-zene-mellett-hagymat-hamoz-aztan-sajtot-reszel Halk zene mellett hagymát hámoz, aztán sajtot reszel.
+s7/s7-hiaba-a-szemrehanyas-a-tolvaj-nem-erez-semmit Hiába a szemrehányás, a tolvaj nem érez semmit.
+s7/s7-hiaba-kerdezem-hogy-megmostad-e-a-fogad-nem-valaszol-senki Hiába kérdezem, hogy megmostad-e a fogad, nem válaszol senki.
+s7/s7-hiaba-keresem-eltunt-az-e-mail-a-cim-es-a-nevjegy-is Hiába keresem: eltűnt az e-mail, a cím és a névjegy is.
+s7/s7-hiaba-minden-megbanas-gyurassal-sem-lett-jobb-a-teszta Hiába minden megbánás, gyúrással sem lett jobb a tészta.
+s7/s7-hiaba-mondom-hogy-eleg-a-ket-gyerek-veszekszik-tovabb Hiába mondom, hogy elég, a két gyerek veszekszik tovább.
+s7/s7-hiaba-szol-a-telefon-anya-epp-egy-pletykat-hallgat Hiába szól a telefon, anya épp egy pletykát hallgat.
+s7/s7-hiaba-uzen-anya-apa-nem-valaszol-csak-a-cica Hiába üzen anya, apa nem válaszol, csak a cica.
+s7/s7-hiba-eseten-eloszor-ujrainditom-a-gepet-hatha-mukodik Hiba esetén először újraindítom a gépet, hátha működik.
+s7/s7-hozzam-kepest-nagymama-jo-peldakep-mert-barhova-gyorsan-odaer Hozzám képest nagymama jó példakép, mert bárhova gyorsan odaér.
+s7/s7-hozzam-kepest-nyugodt-csecsemo-volt-a-tenger-mellett-sem-sirt Hozzám képest nyugodt csecsemő volt, a tenger mellett sem sírt.
+s7/s7-hozzam-kepest-te-jol-tudod-hol-van-eszak-del-kelet-es-nyugat Hozzám képest te jól tudod, hol van észak, dél, kelet és nyugat.
+s7/s7-hozzam-kepest-te-lassan-eszel-megis-nekem-kell-sietni Hozzám képest te lassan eszel, mégis nekem kell sietni.
+s7/s7-hozzam-kepest-te-nyugodt-vagy-utazas-elott-a-szorongas-ram-marad Hozzám képest te nyugodt vagy, utazás előtt a szorongás rám marad.
+s7/s7-jo-de-alairas-nelkul-es-az-igazolvany-a-fiokban-marad Jó, de aláírás nélkül, és az igazolvány a fiókban marad!
+s7/s7-jo-de-ami-ott-szol-ott-marad Jó, de ami ott szól, ott marad.
+s7/s7-jo-dontes-es-vacsora-utan-az-elso-nepdal-a-tied Jó döntés, és vacsora után az első népdal a tiéd!
+s7/s7-jo-lenne-otthon-naponta-ot-percet-gyakorolni-nyomas-nelkul Jó lenne otthon naponta öt percet gyakorolni, nyomás nélkül.
+s7/s7-jo-otlet-hatha-a-gyerek-is-orul-neki Jó ötlet, hátha a gyerek is örül neki!
+s7/s7-jobb-lenne-ha-most-nem-valaszolnal-az-e-mail-varhat Jobb lenne, ha most nem válaszolnál, az e-mail várhat.
+s7/s7-jobb-lenne-ha-otkor-hazaernel-kulonben-megint-kesik-a-vacsora Jobb lenne, ha ötkor hazaérnél, különben megint késik a vacsora.
+s7/s7-jobb-lenne-ha-pihennel-mielott-tenyleg-beteg-leszel Jobb lenne, ha pihennél, mielőtt tényleg beteg leszel.
+s7/s7-jott-egy-e-mail-de-a-tanar-semmit-sem-csatolt Jött egy e-mail, de a tanár semmit sem csatolt.
+s7/s7-juniusban-juliusban-vagy-augusztusban-mehettunk-volna-de-mar-szeptember-is-elmult Júniusban, júliusban vagy augusztusban mehettünk volna, de már szeptember is elmúlt.
+s7/s7-kap-telefont-attol-fugg-mit-tervez-apa-az-utazas-alatt Kap telefont? Attól függ, mit tervez apa az utazás alatt.
+s7/s7-kekszet-enni-is-taplalkozas-nem Kekszet enni is táplálkozás, nem?
+s7/s7-kerdezd-meg-a-macit-van-e-laza-mert-nagyon-forro Kérdezd meg a macit, van-e láza, mert nagyon forró!
+s7/s7-keses-eseten-uzenj-es-nem-kell-azonnal-valaszolni Késés esetén üzenj, és nem kell azonnal válaszolni.
+s7/s7-ketsegtelen-hogy-ez-jo-valtozas-ma-apa-mosogat Kétségtelen, hogy ez jó változás: ma apa mosogat!
+s7/s7-kezdo-mernokkent-feltem-de-a-csapat-gyorsan-befogad-mindenkit Kezdő mérnökként féltem, de a csapat gyorsan befogad mindenkit.
+s7/s7-ki-tamogat-ha-azt-mondom-hogy-ma-nincs-kad Ki támogat, ha azt mondom, hogy ma nincs kád?
+s7/s7-ki-tervez-utazast-nekem-a-kert-is-eleg Ki tervez utazást? Nekem a kert is elég.
+s7/s7-ki-tette-a-serpenyot-a-sutobe-ezt-meg-tisztazni-kell Ki tette a serpenyőt a sütőbe? Ezt még tisztázni kell!
+s7/s7-kotni-is-tanul-van-fonal-meg-minta-csak-turelem-nincs Kötni is tanul: van fonal meg minta, csak türelem nincs.
+s7/s7-kuldhettel-volna-egy-e-mailt-mielott-veget-er-a-nap Küldhettél volna egy e-mailt, mielőtt véget ér a nap!
+s7/s7-lattam-egy-allast-a-fovarosban-hatha-erdemes-palyazni Láttam egy állást a fővárosban, hátha érdemes pályázni.
+s7/s7-letoltottem-volna-ha-elobb-jon-a-belatas-hogy-nem-tudok-varrni Letöltöttem volna, ha előbb jön a belátás, hogy nem tudok varrni.
+s7/s7-ma-en-fozok-igy-jovateszem-es-javitom-a-hibat Ma én főzök, így jóváteszem és javítom a hibát.
+s7/s7-magabiztosabb-lettem-hetvegen-nem-olvasok-e-mailt-ez-a-hatar Magabiztosabb lettem: hétvégén nem olvasok e-mailt, ez a határ.
+s7/s7-marcius-elsejen-valasztas-lesz-az-osztalyban-ez-is-tortenelem Március elsején választás lesz az osztályban, ez is történelem.
+s7/s7-marcius-ota-sporolunk-de-a-megtakaritas-meg-alig-latszik Március óta spórolunk, de a megtakarítás még alig látszik.
+s7/s7-matekbol-egyre-jobb-a-zsebpenzt-mindig-pontosan-tudja Matekból egyre jobb, a zsebpénzt mindig pontosan tudja.
+s7/s7-matekbol-tehetseges-de-azt-hiszi-gyakorolni-csak-a-kezdo-szokott Matekból tehetséges, de azt hiszi, gyakorolni csak a kezdő szokott.
+s7/s7-meg-tudtam-volna-varrni-ha-lett-volna-anyag-minta-es-tu Meg tudtam volna varrni, ha lett volna anyag, minta és tű.
+s7/s7-megjavittattuk-a-gepet-de-most-meg-elfogyott-a-kave Megjavíttattuk a gépet, de most meg elfogyott a kávé.
+s7/s7-megjavittattuk-a-tetot-es-most-nem-esik-be-az-eso Megjavíttattuk a tetőt, és most nem esik be az eső.
+s7/s7-megkerdezem-este-hatha-magatol-is-mesel-valamit Megkérdezem este, hátha magától is mesél valamit.
+s7/s7-megkeresem-a-zoknit-mert-senki-sem-hallgat-ram Megkeresem a zoknit, mert senki sem hallgat rám.
+s7/s7-megkereste-a-nagymama-altal-varrt-macit-es-megtalalta Megkereste a nagymama által varrt macit, és megtalálta.
+s7/s7-meglepett-hogy-kedves-volt-a-fonok-ez-ritkan-tortenik Meglepett, hogy kedves volt a főnök, ez ritkán történik.
+s7/s7-megoldom-a-rejtelyt-van-tanu-es-van-bizonyitek Megoldom a rejtélyt: van tanú, és van bizonyíték!
+s7/s7-melyik-irany-eszak-es-hol-a-hegy Melyik irány észak, és hol a hegy?
+s7/s7-melyik-szakkor-tetszene-neki-a-foci-vagy-a-varras Melyik szakkör tetszene neki, a foci vagy a varrás?
+s7/s7-menj-el-nekem-is-hianyzik-a-vidam-hangod Menj el, nekem is hiányzik a vidám hangod.
+s7/s7-mig-en-ruhat-hajtogattam-nagypapa-a-naptart-nezte Míg én ruhát hajtogattam, nagypapa a naptárt nézte.
+s7/s7-mig-nagymama-varrja-a-nadragom-nagypapa-keresi-a-tut Míg nagymama varrja a nadrágom, nagypapa keresi a tűt.
+s7/s7-mindenesetre-a-gyerek-alszik-es-ez-tenyleg-nagy-siker Mindenesetre a gyerek alszik, és ez tényleg nagy siker.
+s7/s7-mindenesetre-az-akkumulator-is-kimerult-nem-csak-en Mindenesetre az akkumulátor is kimerült, nem csak én.
+s7/s7-mindenesetre-az-irany-eszak-mert-ott-alszik-a-farkas-a-barlangban Mindenesetre az irány észak, mert ott alszik a farkas a barlangban.
+s7/s7-minel-kesobb-fekszem-le-annal-tobb-meset-kerek-a-tunderrol Minél később fekszem le, annál több mesét kérek a tündérről.
+s7/s7-minel-melegebb-a-strand-annal-tobb-naptej-es-furdoruha-kell Minél melegebb a strand, annál több naptej és fürdőruha kell.
+s7/s7-minel-nagyobb-a-borond-annal-nehezebb-becsomagolni Minél nagyobb a bőrönd, annál nehezebb becsomagolni.
+s7/s7-minel-szebb-a-taj-annal-dragabb-a-fagylalt Minél szebb a táj, annál drágább a fagylalt.
+s7/s7-mint-egy-nyomozo-rajottem-miert-olcso-ez-a-haz Mint egy nyomozó, rájöttem, miért olcsó ez a ház.
+s7/s7-nagymama-gyenged-hangja-ismeros-pedig-a-viccet-alig-ertem Nagymama gyengéd hangja ismerős, pedig a viccet alig értem.
+s7/s7-nagymama-is-egyetert-emlitette-hogy-a-gyerek-meg-fiatal Nagymama is egyetért: említette, hogy a gyerek még fiatal.
+s7/s7-nagymama-nemcsak-mesel-hanem-levessel-gyogyit-is Nagymama nemcsak mesél, hanem levessel gyógyít is.
+s7/s7-nagymama-nemcsak-pek-volt-hanem-elado-is-figyelj-ha-mesel Nagymama nemcsak pék volt, hanem eladó is, figyelj, ha mesél!
+s7/s7-nagymama-ugy-kot-ahogy-regen-minta-nelkul-a-teve-elott Nagymama úgy köt, ahogy régen: minta nélkül, a tévé előtt.
+s7/s7-nagymama-varr-es-kot-tu-es-fonal-van-az-agyban Nagymama varr és köt: tű és fonal van az ágyban!
+s7/s7-nagypapa-a-mult-szazadban-szuletett-de-ma-is-fut Nagypapa a múlt században született, de ma is fut.
+s7/s7-nagypapa-szerint-minden-uj-ruha-pazarlas-meg-a-zokni-is Nagypapa szerint minden új ruha pazarlás, még a zokni is.
+s7/s7-nekem-ugy-tunik-a-tiltas-hatas-nelkul-marad Nekem úgy tűnik, a tiltás hatás nélkül marad.
+s7/s7-nem-erdemes-meghamozni-az-almat-mert-ugy-is-finom Nem érdemes meghámozni az almát, mert úgy is finom.
+s7/s7-nem-erdemes-most-varrni-mert-az-hosszu-folyamat-es-holnap-farsang Nem érdemes most varrni, mert az hosszú folyamat, és holnap farsang.
+s7/s7-nem-kell-szegyellni-ha-neha-osszeveszunk Nem kell szégyellni, ha néha összeveszünk.
+s7/s7-nem-kell-tanu-a-meleg-telefon-egyertelmu-bizonyitek Nem kell tanú, a meleg telefon egyértelmű bizonyíték.
+s7/s7-nem-kellett-volna-vacsora-elott-sok-csokit-ennem Nem kellett volna vacsora előtt sok csokit ennem.
+s7/s7-nem-mernok-hanem-tuzolto-akartam-lenni Nem mérnök, hanem tűzoltó akartam lenni.
+s7/s7-nem-szep-ha-valaki-a-bocsanatkeres-utan-meg-mindent-elvar-es-kovetel Nem szép, ha valaki a bocsánatkérés után még mindent elvár és követel.
+s7/s7-nemcsak-a-fuszer-szamit-hanem-az-is-hogy-valaki-megegye Nemcsak a fűszer számít, hanem az is, hogy valaki megegye.
+s7/s7-nemcsak-egy-hozzavalo-hianyzik-hanem-a-turelmem-is-elfogyott Nemcsak egy hozzávaló hiányzik, hanem a türelmem is elfogyott.
+s7/s7-nemcsak-hamoztam-es-reszeltem-hanem-a-tesztat-is-en-gyurtam Nemcsak hámoztam és reszeltem, hanem a tésztát is én gyúrtam.
+s7/s7-nyilvanvalo-ha-egy-orszagban-haboru-van-mindenki-fel Nyilvánvaló: ha egy országban háború van, mindenki fél.
+s7/s7-nyomozo-vagyok-a-szamla-a-bizonyitek-a-bank-pedig-a-tanu Nyomozó vagyok: a számla a bizonyíték, a bank pedig a tanú.
+s7/s7-o-volt-a-gol-utan-kiabalo-gondor-haju-ember Ő volt a gól után kiabáló, göndör hajú ember?
+s7/s7-orulok-de-a-hatarido-nalam-is-elsobbseget-kap Örülök, de a határidő nálam is elsőbbséget kap.
+s7/s7-oszinte-bocsanatkeres-jon-hibaztam-es-nincs-semmi-de Őszinte bocsánatkérés jön: hibáztam, és nincs semmi de.
+s7/s7-ott-hagyomany-hogy-a-vendeg-soha-nem-mosogat Ott hagyomány, hogy a vendég soha nem mosogat.
+s7/s7-regen-segitenem-kellett-es-ha-rosszalkodtam-anya-megszidott Régen segítenem kellett, és ha rosszalkodtam, anya megszidott.
+s7/s7-reggel-futni-szoktam-o-viszont-kisse-gyorsabb Reggel futni szoktam, ő viszont kissé gyorsabb.
+s7/s7-segithettem-volna-de-meccs-volt-es-ezt-is-elszalasztottuk Segíthettem volna, de meccs volt, és ezt is elszalasztottuk.
+s7/s7-semmi-egy-rovid-mese-sem-ez-azert-nagyon-szigoru Semmi? Egy rövid mese sem? Ez azért nagyon szigorú.
+s7/s7-sir-es-azt-keri-hogy-bekuljunk-ki-apa-rogton-megbocsat Sír, és azt kéri, hogy béküljünk ki: apa rögtön megbocsát.
+s7/s7-soha-hozzam-kepest-akkor-ez-a-gyerek-nyugodtan-alszik Soha? Hozzám képest akkor ez a gyerek nyugodtan alszik?
+s7/s7-soha-itt-a-kepen-alszom-ez-bizonyitek Soha? Itt a képen alszom, ez bizonyíték.
+s7/s7-sokat-valtoztam-azota-a-felenk-hangom-mar-csak-emlek Sokat változtam, azóta a félénk hangom már csak emlék.
+s7/s7-szabadido-akkor-van-amikor-augusztusban-bezar-a-vallalat Szabadidő akkor van, amikor augusztusban bezár a vállalat.
+s7/s7-szalvetat-is-hajtogat-de-a-pizsama-a-szeken-marad Szalvétát is hajtogat, de a pizsama a széken marad.
+s7/s7-szeptember-van-a-stressz-kezdodik-es-senki-sem-raer-pihenni Szeptember van, a stressz kezdődik, és senki sem ráér pihenni.
+s7/s7-talan-felreertem-a-bank-tartozik-nekunk-nem-mi-neki Talán félreértem: a bank tartozik nekünk, nem mi neki?
+s7/s7-te-meg-merlegelsz-es-kozben-a-szemetet-ki-viszi-le Te még mérlegelsz, és közben a szemetet ki viszi le?
+s7/s7-te-ugy-varrsz-ahogy-a-nagypapa-a-tu-mindig-eltunik Te úgy varrsz, ahogy a nagypapa: a tű mindig eltűnik.
+s7/s7-udvarias-voltam-akkor-a-gyakorlas-mar-mukodik Udvarias voltam? Akkor a gyakorlás már működik!
+s7/s7-ugy-hajtogat-szalvetat-ahogy-nagymama-nagyon-lassan Úgy hajtogat szalvétát, ahogy nagymama: nagyon lassan.
+s7/s7-ugy-veszekszik-mint-egy-igazan-magabiztos-ugyved Úgy veszekszik, mint egy igazán magabiztos ügyvéd.
+s7/s7-ugyan-nagy-a-problema-de-mindenesetre-nem-ma-kell-eldonteni Ugyan nagy a probléma, de mindenesetre nem ma kell eldönteni.
+s7/s7-urhajos-mernok-akarok-lenni-ez-a-foglalkozas-soha-nem-alszik Űrhajós mérnök akarok lenni, ez a foglalkozás soha nem alszik!
+s7/s7-van-anyag-meg-minta-tehat-a-jelmez-felesleges-kiadas Van anyag meg minta, tehát a jelmez felesleges kiadás.
+s7/s7-varj-amig-hazaerunk-a-tulajdonos-mindent-hall Várj, amíg hazaérünk, a tulajdonos mindent hall.
+s7/s7-varj-eppen-harcol-a-roka-es-egy-farkas-uldozi-a-szamarat Várj, éppen harcol a róka, és egy farkas üldözi a szamarat!
+s7/s7-varrni-tanul-a-tu-es-az-anyag-mar-az-agyban-van Varrni tanul: a tű és az anyag már az ágyban van.
+s7/s7-vigyazz-nemcsak-a-suto-forro-hanem-a-serpenyo-is Vigyázz, nemcsak a sütő forró, hanem a serpenyő is!
+s7/s7-viszket-a-karom-de-egyaltalan-nem-bant-amig-nem-nezem Viszket a karom, de egyáltalán nem bánt, amíg nem nézem.
+s7/w-a-csempe-es-a-futes-regi-de-fel-lehet-ujitani A csempe és a fűtés régi, de fel lehet újítani.
+s7/w-a-konyhaban-is-lehet-tanulni-a-fuszer-es-a-hozzavalo-is-matek A konyhában is lehet tanulni: a fűszer és a hozzávaló is matek.
+s7/w-a-tiltas-legalabb-egyertelmu-es-mukodik-ezt-mindenki-tudja A tiltás legalább egyértelmű, és működik, ezt mindenki tudja.
+s7/w-akarmilyen-merges-voltam-melletted-voltam-amig-el-nem-aludtal Akármilyen mérges voltam, melletted voltam, amíg el nem aludtál.
+s7/w-aki-ejszaka-sajtot-reszel-az-csak-nagyon-ehes-lehet Aki éjszaka sajtot reszel, az csak nagyon éhes lehet.
+s7/w-akkor-a-szabaly-nekunk-is-szol-nem-csak-neki-rendben Akkor a szabály nekünk is szól, nem csak neki, rendben?
+s7/w-akkoriban-ritkan-dicsertunk-mert-senki-sem-mondta-hogy-kell Akkoriban ritkán dicsértünk, mert senki sem mondta, hogy kell.
+s7/w-csakhogy-az-enek-most-szerdan-van-es-szerda-pont-a-te-hosszu-napod Csakhogy az ének most szerdán van, és szerda pont a te hosszú napod.
+s7/w-egy-faluban-van-erdo-mellett-ahol-csendes-minden Egy faluban van, erdő mellett, ahol csendes minden.
+s7/w-en-meg-mar-feloltoztem-es-a-szoknya-is-uj Én meg már felöltöztem, és a szoknya is új!
+s7/w-hozzad-kepest-o-angyal-meg-a-hiszti-is-halk Hozzád képest ő angyal, még a hiszti is halk.
+s7/w-jo-a-szerda-rendben-de-koran-nem-fogok-lefekudni Jó, a szerda rendben, de korán nem fogok lefeküdni!
+s7/w-kicsikem-koran-van-de-enekelni-mindig-szabad-kezdj-csak Kicsikém, korán van, de énekelni mindig szabad, kezdj csak!
+s7/w-lesz-meg-panasz-de-elobb-kernek-egy-tanyer-levest Lesz még panasz, de előbb kérnek egy tányér levest?
+s7/w-meg-valami-van-egy-kakasa-es-a-konyhaban-lakik Még valami: van egy kakasa, és a konyhában lakik.
+s7/w-nagymama-tudja-hogy-ma-este-o-vigyaz-a-gyerekre Nagymama tudja, hogy ma este ő vigyáz a gyerekre?
+s7/w-olcso-is-a-lakber-kevesebb-mint-ebben-az-alberletben Olcsó is: a lakbér kevesebb, mint ebben az albérletben.
+s7/w-ott-egyre-magabiztosabb-vagyok-jol-teljesitek-es-hatekony-is Ott egyre magabiztosabb vagyok, jól teljesítek, és hatékony is.
+s7/w-regen-csutortok-este-enekeltem-es-ott-mindig-feltoltodtem Régen csütörtök este énekeltem, és ott mindig feltöltődtem.
+s7/w-van-egy-hasznalt-auto-ket-ev-garanciaval-raadasul-nagy-az-arengedmeny Van egy használt autó két év garanciával, ráadásul nagy az árengedmény!
