@@ -1171,3 +1171,634 @@ s7/w-olcso-is-a-lakber-kevesebb-mint-ebben-az-alberletben Olcsó is: a lakbér k
 s7/w-ott-egyre-magabiztosabb-vagyok-jol-teljesitek-es-hatekony-is Ott egyre magabiztosabb vagyok, jól teljesítek, és hatékony is.
 s7/w-regen-csutortok-este-enekeltem-es-ott-mindig-feltoltodtem Régen csütörtök este énekeltem, és ott mindig feltöltődtem.
 s7/w-van-egy-hasznalt-auto-ket-ev-garanciaval-raadasul-nagy-az-arengedmeny Van egy használt autó két év garanciával, ráadásul nagy az árengedmény!
+s8/c-a-futes-mellett-van-egy-rajz-es-mutatja-hol-kell-megutni-a-futest A fűtés mellett van egy rajz, és mutatja, hol kell megütni a fűtést!
+s8/c-a-medve-is-kipusztul-mire-nagy-leszek A medve is kipusztul, mire nagy leszek?
+s8/c-akkor-menjunk-a-postara-most-hacsak-nem-haragszol-meg Akkor menjünk a postára most, hacsak nem haragszol még!
+s8/c-alku-ket-mese-es-akkor-lefekszem-elfogadod-vagy-anya-mindent-elvet Alku: két mese, és akkor lefekszem. Elfogadod, vagy anya mindent elvet?
+s8/c-es-letezik-akkor-holnap-ne-felejtsd-el-kinyitni És létezik? Akkor holnap ne felejtsd el kinyitni!
+s8/c-gyere-bagoly-a-to-most-osszehasonlit-minket-ki-a-nagyfeju Gyere, bagoly, a tó most összehasonlít minket: ki a nagyfejű?
+s8/c-ilyen-furcsa-alak-ez-nem-valami-mesterseges-intelligencia Ilyen furcsa alak? Ez nem valami mesterséges intelligencia?
+s8/c-nagymama-ez-a-level-regi-olyan-mint-egy-regeny Nagymama, ez a levél régi? Olyan, mint egy regény!
+s8/m-a-kerelem-harom-hete-var-a-lo-meg-ket-perc-alatt-kesz A kérelem három hete vár, a ló meg két perc alatt kész?
+s8/m-azaz-szerszam-de-mindig-a-konyhaban-hagyom-mert-figyelmetlen-vagyok Azaz szerszám, de mindig a konyhában hagyom, mert figyelmetlen vagyok.
+s8/m-egeszsegedre-nagypapa-koccintsunk-arra-hogy-ma-senki-sem-siet Egészségedre, nagypapa! Koccintsunk arra, hogy ma senki sem siet!
+s8/m-en-ott-tanultam-uszni-ha-jonnek-az-autok-meghal-a-to Én ott tanultam úszni! Ha jönnek az autók, meghal a tó.
+s8/m-ez-rendkivul-halk-gep-egy-csecsemo-is-alszik-mellette Ez rendkívül halk gép: egy csecsemő is alszik mellette.
+s8/m-hiaba-keresed-itt-volt-a-nadragomban-holnap-korulirnad-az-egesz-fiokot-kerlek Hiába keresed, itt volt a nadrágomban! Holnap körülírnád az egész fiókot, kérlek?
+s8/m-hosszu-fem-ket-foga-van-siess-mert-nem-tudok-igy-osszpontositani Hosszú, fém, két foga van, siess, mert nem tudok így összpontosítani!
+s8/m-latom-hogy-erdekel-akkor-meg-egyszer-elolrol Látom, hogy érdekel! Akkor még egyszer, elölről.
+s8/m-mindenesetre-izgalmas-ez-a-tarsasag-es-a-beszelgetes-maradok-meg Mindenesetre izgalmas ez a társaság és a beszélgetés, maradok még.
+s8/m-na-most-mar-tenyleg-lefekszunk-jo-ejt Na, most már tényleg lefekszünk, jó éjt!
+s8/m-nalam-nem-tud-megallni-senki-igy-a-vallalkozas-tonkremegy-erted Nálam nem tud megállni senki, így a vállalkozás tönkremegy. Érted?
+s8/m-nemcsak-hatekony-allergia-eseten-is-hasznos-a-gep Nemcsak hatékony: allergia esetén is hasznos a gép!
+s8/m-oszinte-leszek-a-merete-hatalmas-es-nem-meltanyos-az-ar Őszinte leszek: a mérete hatalmas, és nem méltányos az ár.
+s8/m-talan-egy-gomb-kell-ide-egy-fem-csavar Talán egy gomb kell ide? Egy fém csavar?
+s8/m-ugy-volt-hogy-ot-perc-az-egesz-es-most-harom-ora-van Úgy volt, hogy öt perc az egész, és most három óra van!
+s8/p-a-bagoly-a-sima-vizre-nezett-meglehetosen-hatalmas-fej-nezett-vissza A bagoly a sima vízre nézett: meglehetősen hatalmas fej nézett vissza.
+s8/p-a-beka-elohelye-maradjon-meg-mert-ha-tonkremegy-nem-lehet-megjavitani A béka élőhelye maradjon meg, mert ha tönkremegy, nem lehet megjavítani.
+s8/p-a-boldogsag-nalunk-kicsi-egy-kis-melegseg-egy-csendes-este-vagy-amikor-a-gyerek-nevet A boldogság nálunk kicsi: egy kis melegség, egy csendes este, vagy amikor a gyerek nevet.
+s8/p-a-gyerek-nem-vart-csak-vette-a-targyat-es-vagta-a-tortat A gyerek nem várt, csak vette a tárgyat, és vágta a tortát.
+s8/p-a-hivatal-olyan-mint-a-szinhaz-sok-a-szereplo-keves-a-tortenet A hivatal olyan, mint a színház: sok a szereplő, kevés a történet.
+s8/p-a-ketsegbeeses-nem-megoldas-az-egyutterzes-viszont-sokat-szamit A kétségbeesés nem megoldás, az együttérzés viszont sokat számít.
+s8/p-a-kovetkeztetes-egyszeru-ma-jon-a-mester-kulonben-reklamalok A következtetés egyszerű: ma jön a mester, különben reklamálok.
+s8/p-a-kovetkeztetes-tanulsagos-aki-esernyot-ajanl-az-nem-teved A következtetés tanulságos: aki esernyőt ajánl, az nem téved.
+s8/p-a-kutya-meg-mindig-sonkat-evett-es-a-sok-bolhaja-is-boldog-volt A kutya még mindig sonkát evett, és a sok bolhája is boldog volt.
+s8/p-a-level-bocsanatkeres-volt-de-a-buszkeseg-miatt-nem-kuldte-el A levél bocsánatkérés volt, de a büszkeség miatt nem küldte el.
+s8/p-a-mese-halk-es-kimeletes-es-mindket-szulo-elalszik-a-padlon A mese halk és kíméletes, és mindkét szülő elalszik a padlón.
+s8/p-a-regi-vitat-senki-sem-emlitette-vegul-megis-kiegyeztek A régi vitát senki sem említette, végül mégis kiegyeztek.
+s8/p-a-tanar-is-humoros-es-egy-rajzolt-baglyot-kuldott-vissza A tanár is humoros, és egy rajzolt baglyot küldött vissza.
+s8/p-a-vereb-szerint-a-to-tokeletes-teny-hogy-a-te-fejed-nagy A veréb szerint a tó tökéletes, tény, hogy a te fejed nagy.
+s8/p-addigra-apa-a-konyhaban-is-kereste-pedig-a-maci-a-kad-mellett-ult Addigra apa a konyhában is kereste, pedig a maci a kád mellett ült.
+s8/p-ajanlott-hiszen-ritkan-van-ilyen-hatasos-es-eredeti-befejezes Ajánlott, hiszen ritkán van ilyen hatásos és eredeti befejezés.
+s8/p-aki-feltalal-egy-gombot-ami-minden-uzenetet-torol-gazdag-lesz Aki feltalál egy gombot, ami minden üzenetet töröl, gazdag lesz.
+s8/p-akkor-koccintsunk-egeszsegedre-es-arra-hogy-most-mar-tegezodunk Akkor koccintsunk: egészségedre, és arra, hogy most már tegeződünk!
+s8/p-alighogy-elindult-a-busz-esni-kezdett-es-ez-volt-meg-a-jo-hir Alighogy elindult a busz, esni kezdett, és ez volt még a jó hír.
+s8/p-amugy-szombaton-vendegseg-lesz-nalunk-koccintsunk Amúgy szombaton vendégség lesz nálunk, koccintsunk!
+s8/p-anya-szerint-ez-a-nap-tanulsagos-volt-a-rajz-pedig-lebilincselo Anya szerint ez a nap tanulságos volt, a rajz pedig lebilincselő.
+s8/p-anya-vegul-megkerdezi-hogy-a-fiu-hazaer-e Anya végül megkérdezi, hogy a fiú hazaér-e.
+s8/p-apa-is-azt-hiszi-hogy-o-nyert-ezert-boldog-es-koccint Apa is azt hiszi, hogy ő nyert, ezért boldog, és koccint.
+s8/p-apa-mesel-a-gyerek-belemerul-egy-torpe-talalmanya-minden-bolha-nevet-tudja Apa mesél, a gyerek belemerül: egy törpe találmánya minden bolha nevét tudja.
+s8/p-apa-talalgatott-de-kozben-a-foci-jutott-eszebe Apa találgatott, de közben a foci jutott eszébe.
+s8/p-az-apa-azt-mondta-hogy-a-kapu-nemcsak-ajto-hanem-nagyon-fontos-kerdes Az apa azt mondta, hogy a kapu nemcsak ajtó, hanem nagyon fontos kérdés.
+s8/p-aztan-jott-a-hazassag-meg-egy-uj-szereplo-es-a-karom-fajni-kezdett Aztán jött a házasság meg egy új szereplő, és a karom fájni kezdett.
+s8/p-aztan-szamlat-irt-egy-keksz-annyi-forint-amennyi-egy-torta-indok-nelkul Aztán számlát írt: egy keksz, annyi forint, amennyi egy torta, indok nélkül.
+s8/p-bemutatom-a-csaladot-a-gyerek-kisse-pimasz-de-nagyon-baratsagos Bemutatom a családot: a gyerek kissé pimasz, de nagyon barátságos.
+s8/p-ciki-volt-a-tanarnak-kuldtem-egy-uzenetet-hogy-kosz-haver Ciki volt: a tanárnak küldtem egy üzenetet, hogy kösz, haver.
+s8/p-egy-bagoly-eszrevett-egy-verebet-es-csufolni-kezdte-ami-nem-volt-tapintatos Egy bagoly észrevett egy verebet, és csúfolni kezdte, ami nem volt tapintatos.
+s8/p-egy-beka-a-to-mellett-csak-sohajtott-mindent-latott-mar Egy béka a tó mellett csak sóhajtott: mindent látott már.
+s8/p-egyszer-csak-egy-meno-csaj-is-ott-van-es-ugratja-klassz-lab-haver-kosz Egyszer csak egy menő csaj is ott van, és ugratja: klassz láb, haver, kösz!
+s8/p-eloszor-a-fiu-felmond-es-elmegy-es-csak-aztan-erti-meg-mit-veszit Először a fiú felmond és elmegy, és csak aztán érti meg, mit veszít.
+s8/p-este-a-kadban-a-gyerek-ervel-mint-egy-ugyved-piszkos-meg-a-korom-es-a-nyak Este a kádban a gyerek érvel, mint egy ügyvéd: piszkos még a köröm és a nyak.
+s8/p-ez-a-hosszu-tortenet-negyven-perc-volt-es-apa-mar-nagyon-almos Ez a hosszú történet negyven perc volt, és apa már nagyon álmos.
+s8/p-ezert-elolrol-kezdte-es-a-hatas-nem-maradt-el-a-bacsi-elaludt-nagymama-is Ezért elölről kezdte, és a hatás nem maradt el: a bácsi elaludt, nagymama is.
+s8/p-fem-nem-nagy-olyasmi-mint-egy-torony-es-kisse-budos Fém, nem nagy, olyasmi, mint egy torony, és kissé büdös.
+s8/p-ha-elromlik-a-reggel-felresikerul-azaz-senki-nem-baratsagos Ha elromlik, a reggel félresikerül, azaz senki nem barátságos.
+s8/p-ha-este-raersz-megnezzuk-egyutt-esetleg-utana-tarsalgunk Ha este ráérsz, megnézzük együtt, esetleg utána társalgunk.
+s8/p-hacsak-nem-esik-a-gyerek-is-szalad-egy-kicsit-es-koran-elalszik Hacsak nem esik, a gyerek is szalad egy kicsit, és korán elalszik.
+s8/p-koszonom-mondta-nagymama-es-aludt-tovabb Köszönöm, mondta nagymama, és aludt tovább.
+s8/p-kozben-elment-a-boltba-mert-a-regi-toll-nem-irt Közben elment a boltba, mert a régi toll nem írt.
+s8/p-lekapcsolja-a-lampat-es-azt-mondja-jo-ejt-holnap-magyarul-folytatjuk Lekapcsolja a lámpát, és azt mondja: jó éjt, holnap magyarul folytatjuk.
+s8/p-mindenesetre-itt-nem-ket-part-harcol-hanem-egy-falu-beszelget-es-ez-szamit Mindenesetre itt nem két párt harcol, hanem egy falu beszélget, és ez számít.
+s8/p-mire-megint-ott-volt-elmult-a-sorszam-es-jott-minden-elolrol Mire megint ott volt, elmúlt a sorszám, és jött minden elölről.
+s8/p-most-jon-a-kritika-aki-mindent-megfontol-tudja-hogy-esernyo-nelkul-menni-nem-ajanlott Most jön a kritika: aki mindent megfontol, tudja, hogy esernyő nélkül menni nem ajánlott.
+s8/p-nagymama-nem-mondja-el-a-velemenyet-csak-kisse-mosolyog Nagymama nem mondja el a véleményét, csak kissé mosolyog.
+s8/p-nagypapa-egy-gyertya-mellett-jatszott-es-a-sotetben-mindig-nyert Nagypapa egy gyertya mellett játszott, és a sötétben mindig nyert.
+s8/p-olyan-volt-mint-egy-regeny-csak-a-cselekmeny-egyszeru-vacsora-mese-jo-ejt Olyan volt, mint egy regény, csak a cselekmény egyszerű: vacsora, mese, jó éjt.
+s8/p-orulok-hogy-megismerhettem-az-apadat-mert-nagylelku-ember-volt Örülök, hogy megismerhettem az apádat, mert nagylelkű ember volt.
+s8/p-osszefoglalva-a-dij-legyen-visszateritheto-es-ez-nem-alku Összefoglalva: a díj legyen visszatéríthető, és ez nem alku.
+s8/p-rogton-irtam-meg-egyet-elnezest-neha-felresikerul-a-poen Rögtön írtam még egyet: elnézést, néha félresikerül a poén!
+s8/p-rugalmas-es-higgadt-maradok-de-elvarom-hogy-ne-varassanak Rugalmas és higgadt maradok, de elvárom, hogy ne várassanak.
+s8/p-tiszteletben-tartom-ha-nem-jossz-de-a-termeszet-gyogyit Tiszteletben tartom, ha nem jössz, de a természet gyógyít.
+s8/p-tobb-buszt-szeretnek-mert-ritkan-jon-es-zsufolt Több buszt szeretnék, mert ritkán jön, és zsúfolt.
+s8/p-vegul-az-elado-is-elvet-mindent-amit-eddig-mondott Végül az eladó is elvet mindent, amit eddig mondott.
+s8/s8-a-bacsi-a-szemuveget-keresi-pedig-az-orran-van-a-gyerek-meg-nevet A bácsi a szemüvegét keresi, pedig az orrán van, a gyerek meg nevet.
+s8/s8-a-bacsi-koccint-mosolyog-es-azt-mondja-haver-tegezodjunk A bácsi koccint, mosolyog, és azt mondja: Haver, tegeződjünk!
+s8/s8-a-bacsi-szerint-negyven-ev-hazassag-utan-is-van-szerelem-komolyan A bácsi szerint negyven év házasság után is van szerelem, komolyan!
+s8/s8-a-bagoly-meg-a-vereb-nevet-csak-a-bolha-sertodott-meg A bagoly meg a veréb nevet, csak a bolha sértődött meg.
+s8/s8-a-baratom-felretesz-minden-adatot-ami-nem-tetszik-neki-aztan-feltesz-meg-egy-kerdest A barátom félretesz minden adatot, ami nem tetszik neki, aztán feltesz még egy kérdést.
+s8/s8-a-baratom-reszletez-a-kabatja-tiszta-lekvar-volt-es-a-feszultseg-egyre-nott A barátom részletez: a kabátja tiszta lekvár volt, és a feszültség egyre nőtt.
+s8/s8-a-baratom-szerint-a-falu-nyolcvan-szazaleka-az-iskola-mellett-van A barátom szerint a falu nyolcvan százaléka az iskola mellett van.
+s8/s8-a-baratom-szerint-aki-varat-az-sem-kimeletes-sem-tapintatos A barátom szerint aki várat, az sem kíméletes, sem tapintatos.
+s8/s8-a-beke-erdekeben-elfogadom-hogy-a-konyhaban-ellenzek-vagyok A béke érdekében elfogadom, hogy a konyhában ellenzék vagyok.
+s8/s8-a-bevetel-a-tonak-megy-tehat-ha-eszem-onkentes-vagyok A bevétel a tónak megy, tehát ha eszem, önkéntes vagyok.
+s8/s8-a-biciklit-garancia-alatt-megjavittatom-amig-lehet A biciklit garancia alatt megjavíttatom, amíg lehet.
+s8/s8-a-boldogsag-az-amikor-a-haz-lecsillapodik-es-az-iskola-sem-ertesit-minket A boldogság az, amikor a ház lecsillapodik, és az iskola sem értesít minket.
+s8/s8-a-bolha-csak-vicc-volt-de-nagymama-szo-szerint-vette-es-viszket-a-nyaka A bolha csak vicc volt, de nagymama szó szerint vette, és viszket a nyaka.
+s8/s8-a-cselekmeny-egy-mernok-felmond-aztan-nem-talal-allast A cselekmény: egy mérnök felmond, aztán nem talál állást.
+s8/s8-a-cselekmeny-kovetheto-de-a-hangnem-neha-kisse-serto A cselekmény követhető, de a hangnem néha kissé sértő.
+s8/s8-a-fejlodesnek-koszonhetoen-a-hatekony-porszivo-is-feltoltodik-magatol-csak-te-nem A fejlődésnek köszönhetően a hatékony porszívó is feltöltődik magától, csak te nem.
+s8/s8-a-felmeres-szerint-csak-tiz-szazalek-kap-karteritest-ez-rossz-arany A felmérés szerint csak tíz százalék kap kártérítést, ez rossz arány.
+s8/s8-a-ferfi-csak-akkor-jon-ha-raer-azaz-addig-a-konyha-to A férfi csak akkor jön, ha ráér, azaz addig a konyha tó.
+s8/s8-a-fiokban-van-egy-furcsa-targy-talan-eszkoz-mindenki-talalgat A fiókban van egy furcsa tárgy, talán eszköz, mindenki találgat.
+s8/s8-a-fonok-surget-de-ma-a-tonak-van-elsobbsege A főnök sürget, de ma a tónak van elsőbbsége.
+s8/s8-a-gyerek-bekoltozik-a-szekrenybe-es-ott-halk-mint-egy-eger A gyerek beköltözik a szekrénybe, és ott halk, mint egy egér.
+s8/s8-a-gyerek-csak-ugrat-nem-a-takaro-a-baj-csak-a-maci-megsertodott A gyerek csak ugrat: nem a takaró a baj, csak a maci megsértődött.
+s8/s8-a-gyerek-ejfelkor-is-ebren-van-mi-a-halal-hol-van-az-elhunyt-vereb A gyerek éjfélkor is ébren van: mi a halál, hol van az elhunyt veréb?
+s8/s8-a-gyerek-nem-alszik-el-hacsak-nincs-ott-a-maci A gyerek nem alszik el, hacsak nincs ott a maci.
+s8/s8-a-gyerek-nyaron-felzarkozik-hacsak-olvasas-helyett-nem-hisztizik A gyerek nyáron felzárkózik, hacsak olvasás helyett nem hisztizik.
+s8/s8-a-gyerek-ugy-vanszorgott-le-a-lepcson-mintha-minden-tantargy-tortenelem-volna A gyerek úgy vánszorgott le a lépcsőn, mintha minden tantárgy történelem volna.
+s8/s8-a-gyerekek-nyolcvan-szazaleka-feltehetoen-mar-alszik-mondja-a-baratom A gyerekek nyolcvan százaléka feltehetően már alszik, mondja a barátom.
+s8/s8-a-gyereknek-mas-szempont-fontos-az-a-jo-szerszam-amivel-jatszani-lehet A gyereknek más szempont fontos: az a jó szerszám, amivel játszani lehet.
+s8/s8-a-halal-mindig-rosszkor-jon-es-utolag-sok-a-megbanas A halál mindig rosszkor jön, és utólag sok a megbánás.
+s8/s8-a-hangnem-fontos-a-higgadt-hang-mindenkit-megnyugtat A hangnem fontos: a higgadt hang mindenkit megnyugtat.
+s8/s8-a-hiany-nagy-volt-de-lassan-megbirkoztunk-volt-elszantsag-es-sirni-nem-gyengeseg A hiány nagy volt, de lassan megbirkóztunk: volt elszántság, és sírni nem gyengeség.
+s8/s8-a-hirdetes-szerint-hatasos-a-szolgaltatas-de-atterek-oda-ahol-faj-az-ar A hirdetés szerint hatásos a szolgáltatás, de áttérek oda, ahol fáj: az ár.
+s8/s8-a-hirdetes-szerint-tagas-de-kilenc-ember-mellett-ez-a-haz-kicsi A hirdetés szerint tágas, de kilenc ember mellett ez a ház kicsi.
+s8/s8-a-hivatal-eddig-hallgat-de-en-majd-surgetem A hivatal eddig hallgat, de én majd sürgetem.
+s8/s8-a-hivatal-felelos-azert-hogy-ellenorizze-ki-figyel-meg-minket A hivatal felelős azért, hogy ellenőrizze, ki figyel meg minket.
+s8/s8-a-hivatal-reszerol-az-a-kovetkeztetes-hogy-a-nepesseg-aligha-no A hivatal részéről az a következtetés, hogy a népesség aligha nő.
+s8/s8-a-hivatal-reszerol-ez-aligha-potolhato-mulasztas A hivatal részéről ez aligha pótolható mulasztás.
+s8/s8-a-holgy-lassan-rag-en-pedig-figyelem-mint-tudos-a-kiserletet A hölgy lassan rág, én pedig figyelem, mint tudós a kísérletet.
+s8/s8-a-javitas-elmarad-mert-a-mester-masik-allasra-palyazik-hihetetlen A javítás elmarad, mert a mester másik állásra pályázik, hihetetlen.
+s8/s8-a-jelentes-szerint-a-hoseg-karos-az-erdoben-viszont-aligha A jelentés szerint a hőség káros, az erdőben viszont aligha.
+s8/s8-a-jelentes-ugyanaz-csak-a-szokincs-hianyzik-ez-ketsegtelen A jelentés ugyanaz, csak a szókincs hiányzik, ez kétségtelen.
+s8/s8-a-jolet-erdekeben-reform-kell-a-konyhaban-de-apa-ellenzi A jólét érdekében reform kell a konyhában, de apa ellenzi.
+s8/s8-a-karterites-nem-alku-szerintem-ez-csak-meltanyos A kártérítés nem alku, szerintem ez csak méltányos.
+s8/s8-a-keksz-ha-nem-lett-volna-keksz-a-gyerek-talan-be-sem-engedett-volna A keksz: ha nem lett volna keksz, a gyerek talán be sem engedett volna.
+s8/s8-a-kerelem-mellett-igazolvany-is-kell-meg-egy-regi-arajanlat A kérelem mellett igazolvány is kell, meg egy régi árajánlat.
+s8/s8-a-kimeletes-hangnem-a-kiut-a-vita-lecsillapodik-es-kozeledik-a-megegyezes A kíméletes hangnem a kiút: a vita lecsillapodik, és közeledik a megegyezés.
+s8/s8-a-kislany-csak-utanoz-ezert-ma-este-mindenki-bagoly A kislány csak utánoz, ezért ma este mindenki bagoly.
+s8/s8-a-kislany-netan-szo-szerint-erti-es-baglyot-var-a-kertben A kislány netán szó szerint érti, és baglyot vár a kertben?
+s8/s8-a-kiut-egyszeru-volt-minel-tobb-penzt-kolt-az-ember-annal-elobb-menekul-haza A kiút egyszerű volt: minél több pénzt költ az ember, annál előbb menekül haza.
+s8/s8-a-kollega-is-mindent-elvet-itt-viszont-egyetertes-van A kolléga is mindent elvet, itt viszont egyetértés van.
+s8/s8-a-kornyeken-van-egy-elerheto-kad-a-szomszedsag-befogad-minket A környéken van egy elérhető kád: a szomszédság befogad minket.
+s8/s8-a-kovetkeztetes-elfogadjuk-a-javaslatot-hacsak-te-nem-ellenzed A következtetés: elfogadjuk a javaslatot, hacsak te nem ellenzed.
+s8/s8-a-kozossegi-mediaban-ez-hatasos-de-itt-valaki-rakerdez A közösségi médiában ez hatásos, de itt valaki rákérdez.
+s8/s8-a-legjobb-szolgaltatas-sem-potol-egy-tarsat-aki-este-otthon-van A legjobb szolgáltatás sem pótol egy társat, aki este otthon van.
+s8/s8-a-lelkiismerete-nem-hagyja-aludni-ezert-ma-este-engem-hiv A lelkiismerete nem hagyja aludni, ezért ma este engem hív.
+s8/s8-a-lelkiismeretem-szerint-akarok-szavazni-nem-ugy-ahogy-a-szomszed-akarja A lelkiismeretem szerint akarok szavazni, nem úgy, ahogy a szomszéd akarja.
+s8/s8-a-lustasag-azzal-jar-hogy-a-zoknid-holnap-is-a-padlon-lesz A lustaság azzal jár, hogy a zoknid holnap is a padlón lesz.
+s8/s8-a-medve-itt-vedett-vagyis-a-jog-is-mellette-van A medve itt védett, vagyis a jog is mellette van.
+s8/s8-a-melleklet-egy-fenykep-a-nagymama-altal-sutott-torta-meg-egy-beka A melléklet egy fénykép: a nagymama által sütött torta meg egy béka.
+s8/s8-a-munkanelkuli-szomszed-erdekeben-egy-vallalkozas-is-segit-a-faluban A munkanélküli szomszéd érdekében egy vállalkozás is segít a faluban.
+s8/s8-a-munkanelkuli-unokatestverem-oneletrajza-szerint-mindent-megjavit-isten-tudja-hogyan A munkanélküli unokatestvérem önéletrajza szerint mindent megjavít, isten tudja, hogyan.
+s8/s8-a-nagymama-szerint-a-haza-egy-tanyer-leves-es-ez-talan-igaz A nagymama szerint a haza egy tányér leves, és ez talán igaz.
+s8/s8-a-nepdal-a-haza-jelkepe-mondja-es-az-identitas-gyokere A népdal a haza jelképe, mondja, és az identitás gyökere.
+s8/s8-a-nyaralas-arnyalt-kerdes-kerlek-legyel-kimeletes-velem A nyaralás árnyalt kérdés, kérlek, legyél kíméletes velem!
+s8/s8-a-nyomtatvany-nem-kovetheto-es-hogy-hol-kell-alairni-rejtely A nyomtatvány nem követhető, és hogy hol kell aláírni, rejtély.
+s8/s8-a-poharkoszonto-legyen-melto-hiszen-nevnap-van-nem-meccs A pohárköszöntő legyen méltó, hiszen névnap van, nem meccs.
+s8/s8-a-regi-szerzodes-kell-vagy-pontositsam-melyik A régi szerződés kell? Vagy pontosítsam, melyik?
+s8/s8-a-rendezo-nagylelku-volt-harom-orat-adott-egy-helyett A rendező nagylelkű volt: három órát adott egy helyett.
+s8/s8-a-repulo-elment-az-elso-napot-elszalasztottuk-es-ezt-nehez-jovatenni A repülő elment, az első napot elszalasztottuk, és ezt nehéz jóvátenni.
+s8/s8-a-srac-azt-mondta-kosz-haver-klassz-volt-pedig-o-ritkan-dicser A srác azt mondta, kösz, haver, klassz volt, pedig ő ritkán dicsér.
+s8/s8-a-srac-felsorol-tiz-fajta-zoldseget-amit-utal-ez-mar-szinhaz A srác felsorol tíz fajta zöldséget, amit utál, ez már színház.
+s8/s8-a-srac-klassz-annyi-kavet-hoz-amennyit-csak-kersz A srác klassz: annyi kávét hoz, amennyit csak kérsz.
+s8/s8-a-srac-mar-kohog-holnap-talan-az-egesz-haz-megbetegszik A srác már köhög, holnap talán az egész ház megbetegszik.
+s8/s8-a-srac-szerint-az-ur-meno-de-reggel-egy-zoknit-sem-talal A srác szerint az űr menő, de reggel egy zoknit sem talál.
+s8/s8-a-srac-szerint-nem-meno-a-fogyokura-de-a-torta-az A srác szerint nem menő a fogyókúra, de a torta az.
+s8/s8-a-sracok-klassz-rugalmas-tarsasag-a-koltozes-alatt-sokat-segitettek A srácok klassz, rugalmas társaság, a költözés alatt sokat segítettek.
+s8/s8-a-szabadsag-biztos-hacsak-a-vallalat-nem-ellenzi A szabadság biztos, hacsak a vállalat nem ellenzi.
+s8/s8-a-szakitas-utan-nem-ketsegbeeses-jott-hanem-nagy-megkonnyebbules A szakítás után nem kétségbeesés jött, hanem nagy megkönnyebbülés.
+s8/s8-a-szamla-alatamasztja-ketszer-kiszallt-mindket-javitas-rossz-volt A számla alátámasztja: kétszer kiszállt, mindkét javítás rossz volt.
+s8/s8-a-szerelem-nem-alku-de-a-jo-hazassag-mindig-megegyezes-is A szerelem nem alku, de a jó házasság mindig megegyezés is.
+s8/s8-a-szokincs-nott-a-kiejtes-is-jobb-mar-folyekonyan-mondod-hogy-inditvany A szókincs nőtt, a kiejtés is jobb: már folyékonyan mondod, hogy indítvány.
+s8/s8-a-szomszed-humora-kicsit-erdes-de-a-jelleme-rendben-van A szomszéd humora kicsit érdes, de a jelleme rendben van.
+s8/s8-a-szomszed-kislany-is-johet-hacsak-nem-hisztizik-a-kocsiban A szomszéd kislány is jöhet, hacsak nem hisztizik a kocsiban.
+s8/s8-a-szomszed-megeloz-minket-neki-ma-jon-a-mester-ez-nem-elfogadhato A szomszéd megelőz minket: neki ma jön a mester, ez nem elfogadható!
+s8/s8-a-szomszed-munkanelkuli-lett-de-hajlando-segiteni-es-nem-ker-penzt A szomszéd munkanélküli lett, de hajlandó segíteni, és nem kér pénzt.
+s8/s8-a-szomszeddal-csinaltatom-meg-o-nagylelku-es-mindig-raer A szomszéddal csináltatom meg, ő nagylelkű, és mindig ráér.
+s8/s8-a-szorongas-nalam-azzal-jar-hogy-ejszaka-az-oneletrajzom-felett-ulok A szorongás nálam azzal jár, hogy éjszaka az önéletrajzom felett ülök.
+s8/s8-a-szuloknek-is-van-joguk-hozzaszolni-ez-aligha-vitathato A szülőknek is van joguk hozzászólni, ez aligha vitatható.
+s8/s8-a-targy-alakja-furcsa-viszonylag-hosszu-vekony-es-erdes A tárgy alakja furcsa: viszonylag hosszú, vékony és érdes.
+s8/s8-a-technologia-segit-e-mailben-egy-perc-alatt-odaer-posta-nelkul A technológia segít: e-mailben egy perc alatt odaér, posta nélkül.
+s8/s8-a-technologianak-koszonhetoen-jott-a-gyorsasag-a-videot-mar-harminc-koveto-latta A technológiának köszönhetően jött a gyorsaság: a videót már harminc követő látta.
+s8/s8-a-temetes-penteken-lesz-rovid-csendes-szertartas A temetés pénteken lesz, rövid, csendes szertartás.
+s8/s8-a-terv-felresikerult-mert-osszekevertem-a-napot-es-elhanyagoltuk-a-terkepet A terv félresikerült, mert összekevertem a napot, és elhanyagoltuk a térképet.
+s8/s8-a-tisztelt-szep-kifejezes-de-az-ajtoban-furcsa-nem-ugyfel-jott-hanem-vendeg A tisztelt szép kifejezés, de az ajtóban furcsa: nem ügyfél jött, hanem vendég.
+s8/s8-a-tudomany-szerint-melegebb-a-tel-vagyis-tobbszor-esik-eso-mint-ho A tudomány szerint melegebb a tél, vagyis többször esik eső, mint hó.
+s8/s8-a-tukor-merete-egeszen-furcsa-ezert-nem-potolhato A tükör mérete egészen furcsa, ezért nem pótolható.
+s8/s8-a-tunet-furcsa-a-terde-csak-eso-eseten-faj-meg-ha-mosogatni-kell A tünet furcsa: a térde csak eső esetén fáj, meg ha mosogatni kell.
+s8/s8-a-vacsorat-mindenesetre-en-viszem-hogy-ne-legyen-meg-egy-teendo A vacsorát mindenesetre én viszem, hogy ne legyen még egy teendő.
+s8/s8-a-varos-es-a-falu-kozott-nagy-a-kulonbseg-itt-alberlet-is-alig-van A város és a falu között nagy a különbség, itt albérlet is alig van.
+s8/s8-a-vege-gyenged-egy-nepdal-marad-amit-nagymama-enekel A vége gyengéd: egy népdal marad, amit nagymama énekel.
+s8/s8-a-vege-kozhely-a-boszorkany-jovatesz-mindent-es-mindenki-egyetert A vége közhely: a boszorkány jóvátesz mindent, és mindenki egyetért.
+s8/s8-a-vegeredmeny-a-szomszed-marad-mi-meg-koltozunk A végeredmény: a szomszéd marad, mi meg költözünk.
+s8/s8-a-villanyszerelo-arajanlata-olyan-volt-hogy-gyertya-mellett-vacsoraztunk A villanyszerelő árajánlata olyan volt, hogy gyertya mellett vacsoráztunk.
+s8/s8-a-villanyszerelo-megvaratott-ennek-ellenere-elkoszont-de-csak-kave-utan A villanyszerelő megváratott, ennek ellenére elköszönt, de csak kávé után.
+s8/s8-a-villanyszerelot-majd-en-hivom-mert-meg-egy-hiba-es-a-baratom-kiborul A villanyszerelőt majd én hívom, mert még egy hiba, és a barátom kiborul.
+s8/s8-a-viselkedes-sokat-valtozott-mar-nem-uvolt-hanem-ervel-es-nevetes-a-vege A viselkedés sokat változott: már nem üvölt, hanem érvel, és nevetés a vége.
+s8/s8-addigra-az-egesz-nepesseg-a-termofoldjen-allt-es-minden-noveny-eltunt Addigra az egész népesség a termőföldjén állt, és minden növény eltűnt.
+s8/s8-addigra-ez-a-takaro-tonkremegy-de-a-macid-meg-itt-lesz Addigra ez a takaró tönkremegy, de a macid még itt lesz.
+s8/s8-addigra-minden-megvaltozik-az-is-ki-mosogat Addigra minden megváltozik, az is, ki mosogat.
+s8/s8-addigra-talan-alberlet-var-rad-de-a-mosast-hozzam-hozod Addigra talán albérlet vár rád, de a mosást hozzám hozod.
+s8/s8-agy-kosz-ez-nem-velemeny-hanem-tiltas-nincs-tobb-vita Ágy, kösz. Ez nem vélemény, hanem tiltás: nincs több vita.
+s8/s8-ajanlott-konyv-ez-es-a-mi-korosztalyunk-is-elvezi Ajánlott könyv ez, és a mi korosztályunk is élvezi?
+s8/s8-aki-munkanelkuli-nem-szemrehanyast-var-hanem-egy-jo-allast Aki munkanélküli, nem szemrehányást vár, hanem egy jó állást.
+s8/s8-aki-okos-fontolgat-egy-masik-helyet-is-mielott-elvet-barmit Aki okos, fontolgat egy másik helyet is, mielőtt elvet bármit.
+s8/s8-aki-tovabblep-az-kiprobal-egy-nagy-konyvet-is-ez-a-regeny-eleg-vastag Aki továbblép, az kipróbál egy nagy könyvet is: ez a regény elég vastag.
+s8/s8-alairni-sem-tud-semmit-nemhogy-a-lakber-miatt-vitatkozni Aláírni sem tud semmit, nemhogy a lakbér miatt vitatkozni.
+s8/s8-alighogy-atutaltam-a-penzt-jott-az-uzenet-a-szolgaltatas-kesik-a-munkat-halasztjuk Alighogy átutaltam a pénzt, jött az üzenet: a szolgáltatás késik, a munkát halasztjuk.
+s8/s8-alighogy-bekoltoztunk-elromlott-a-futes-a-koltozes-januarban-nem-vicc Alighogy beköltöztünk, elromlott a fűtés: a költözés januárban nem vicc.
+s8/s8-alighogy-elindult-a-busz-kiderult-hogy-testneveles-is-lesz-de-nincs-zokni Alighogy elindult a busz, kiderült, hogy testnevelés is lesz, de nincs zokni.
+s8/s8-alighogy-elindult-a-letran-lezuhant-es-a-kapunal-allo-no-megbamulta Alighogy elindult a létrán, lezuhant, és a kapunál álló nő megbámulta.
+s8/s8-alighogy-felhivtam-az-ugyfelszolgalatot-egy-hang-azt-mondta-otven-a-sorszamom Alighogy felhívtam az ügyfélszolgálatot, egy hang azt mondta, ötven a sorszámom.
+s8/s8-alighogy-kint-voltam-a-szel-becsukta-az-ajtot-es-a-kulcs-bent-maradt Alighogy kint voltam, a szél becsukta az ajtót, és a kulcs bent maradt.
+s8/s8-alighogy-megerkezett-a-villanyszerelo-elment-az-aram-es-azert-is-fizetni-kellett-hogy-kiszallt Alighogy megérkezett a villanyszerelő, elment az áram, és azért is fizetni kellett, hogy kiszállt.
+s8/s8-alighogy-veget-ert-a-mese-a-baratom-mar-kert-egy-masikat Alighogy véget ért a mese, a barátom már kért egy másikat.
+s8/s8-aludj-az-alom-gyogyit-es-megelozzuk-hogy-reggel-sirj Aludj, az álom gyógyít, és megelőzzük, hogy reggel sírj.
+s8/s8-aludjunk-kint-az-erdoben-az-nemcsak-olcso-hanem-csodalatos-is Aludjunk kint az erdőben, az nemcsak olcsó, hanem csodálatos is!
+s8/s8-amennyiben-a-kerdes-szemelyes-kuldje-a-levelet-ne-az-e-mailt Amennyiben a kérdés személyes, küldje a levelet, ne az e-mailt.
+s8/s8-amennyiben-az-elohely-tonkremegy-a-hivatal-minden-bekat-befogad Amennyiben az élőhely tönkremegy, a hivatal minden békát befogad.
+s8/s8-amugy-a-kieges-miatt-mondtam-fel-ez-nem-butasag Amúgy a kiégés miatt mondtam fel, ez nem butaság.
+s8/s8-annyira-belemerultem-hogy-mese-kozben-elaludt-a-gyerek-de-a-sarkany-meg-nem Annyira belemerültem, hogy mese közben elaludt a gyerek, de a sárkány még nem.
+s8/s8-annyira-regi-a-mosogep-hogy-mindjart-tonkremegy-es-mar-nem-javithato Annyira régi a mosógép, hogy mindjárt tönkremegy, és már nem javítható.
+s8/s8-annyira-sok-a-teendo-hogy-apa-sem-halogat-osszeszedi-magat Annyira sok a teendő, hogy apa sem halogat, összeszedi magát.
+s8/s8-anya-egyik-ugyfele-ma-is-nehez-volt-balszerencse-de-anya-vegul-elerte-amit-akart Anya egyik ügyfele ma is nehéz volt: balszerencse, de anya végül elérte, amit akart.
+s8/s8-anya-kiprobal-mindent-ujrahasznosit-is-ez-nalunk-a-kornyezetvedelem Anya kipróbál mindent, újrahasznosít is: ez nálunk a környezetvédelem.
+s8/s8-apa-agyara-megy-ez-a-fejlodes-mar-a-huto-is-uzenetet-kuld Apa agyára megy ez a fejlődés: már a hűtő is üzenetet küld.
+s8/s8-apa-csak-bolint-pedig-neki-a-nyelvtan-egyaltalan-nem-izgalmas Apa csak bólint, pedig neki a nyelvtan egyáltalán nem izgalmas.
+s8/s8-apa-nyakig-van-a-munkaban-a-gyerek-meg-az-ur-miatt-nem-alszik Apa nyakig van a munkában, a gyerek meg az űr miatt nem alszik.
+s8/s8-apa-ugratja-a-szerelmes-kamaszt-ez-nalunk-zaklatas Apa ugratja a szerelmes kamaszt? Ez nálunk zaklatás!
+s8/s8-apanak-elsobbsege-van-a-furdoszobaban-mig-neked-varni-kell Apának elsőbbsége van a fürdőszobában, míg neked várni kell.
+s8/s8-apanak-nincs-lelkiismerete-a-konyhaban-eszik-amig-mi-tarsalgunk-ez-egyenloseg Apának nincs lelkiismerete: a konyhában eszik, amíg mi társalgunk. Ez egyenlőség?
+s8/s8-aterzem-mert-egy-halal-utan-nalunk-is-jott-a-ketsegbeeses Átérzem, mert egy halál után nálunk is jött a kétségbeesés.
+s8/s8-autoval-a-boltba-meg-mit-nem-busszal-kisebb-a-kibocsatas Autóval a boltba? Még mit nem, busszal kisebb a kibocsátás.
+s8/s8-az-a-csaj-olyan-magabiztos-hogy-oneletrajz-helyett-viccet-kuldott Az a csaj olyan magabiztos, hogy önéletrajz helyett viccet küldött.
+s8/s8-az-a-dolog-amivel-az-ajtot-szoktad-megjavitani Az a dolog, amivel az ajtót szoktad megjavítani?
+s8/s8-az-a-dolog-kell-amivel-nagymama-a-tesztat-szokta-gyurni Az a dolog kell, amivel nagymama a tésztát szokta gyúrni.
+s8/s8-az-ajanlatom-meltanyos-nehany-ejszaka-kint-utana-kad Az ajánlatom méltányos: néhány éjszaka kint, utána kád.
+s8/s8-az-akcentusa-eros-a-kiejtese-furcsa-de-angolul-folyekonyan-beszel Az akcentusa erős, a kiejtése furcsa, de angolul folyékonyan beszél.
+s8/s8-az-alkatreszt-potoljak-de-a-serto-hangnem-nem-elfogadhato Az alkatrészt pótolják, de a sértő hangnem nem elfogadható.
+s8/s8-az-arajanlat-csak-ma-ervenyes-es-a-dij-elkerulhetetlen-annyi-mint-egy-nyaralas-ara Az árajánlat csak ma érvényes, és a díj elkerülhetetlen: annyi, mint egy nyaralás ára.
+s8/s8-az-egeszseges-taplalkozas-erdekeben-nincs-tobb-csoki-amit-apa-azonnal-ellenez Az egészséges táplálkozás érdekében nincs több csoki, amit apa azonnal ellenez.
+s8/s8-az-egyenloseg-erdekeben-ma-apa-kotelessege-mosogatni Az egyenlőség érdekében ma apa kötelessége mosogatni.
+s8/s8-az-egyutterzes-jo-dolog-de-a-szamla-attol-nem-lesz-kisebb Az együttérzés jó dolog, de a számla attól nem lesz kisebb.
+s8/s8-az-egyutterzes-megnyugtat-a-szomszed-is-aggodik Az együttérzés megnyugtat, a szomszéd is aggódik.
+s8/s8-az-elhunyt-igazgato-mindig-azt-mondta-hogy-az-iskola-halala-a-falu-halala Az elhunyt igazgató mindig azt mondta, hogy az iskola halála a falu halála.
+s8/s8-az-elhunyt-sutot-sokaig-kellett-nelkulozni-nagy-hiany-volt-es-anya-meg-mindig-emlegeti Az elhunyt sütőt sokáig kellett nélkülözni: nagy hiány volt, és anya még mindig emlegeti.
+s8/s8-az-elmelet-szerint-aki-setal-nem-hajlamos-vitatkozni-jo-lenne Az elmélet szerint aki sétál, nem hajlamos vitatkozni? Jó lenne.
+s8/s8-az-elony-nyilvanvalo-az-ajto-mogott-senki-sem-hall-semmit Az előny nyilvánvaló: az ajtó mögött senki sem hall semmit.
+s8/s8-az-elszantsag-nagy-volt-a-torta-viszont-kicsi-es-ez-most-lelki-teher Az elszántság nagy volt, a torta viszont kicsi, és ez most lelki teher.
+s8/s8-az-en-teendom-a-telefon-azaz-a-feladat-neked-marad Az én teendőm a telefon, azaz a feladat neked marad.
+s8/s8-az-erdoben-bar-minden-felresikerult-meg-a-kekszet-sem-sikerult-beosztani Az erdőben, bár minden félresikerült, még a kekszet sem sikerült beosztani.
+s8/s8-az-ilyen-pletyka-karos-sok-embert-megbant-nem-adom-tovabb Az ilyen pletyka káros, sok embert megbánt, nem adom tovább.
+s8/s8-az-inflacio-miatt-no-a-kiadas-raadasul-a-futes-is-draga Az infláció miatt nő a kiadás, ráadásul a fűtés is drága.
+s8/s8-az-intelligencia-nem-minden-a-technologia-sem-er-sokat-gyenged-szo-nelkul Az intelligencia nem minden, a technológia sem ér sokat gyengéd szó nélkül.
+s8/s8-az-irigyseg-elmulik-a-hiany-viszont-marad-es-ez-igy-termeszetes Az irigység elmúlik, a hiány viszont marad, és ez így természetes.
+s8/s8-az-irigyseg-rossz-tulajdonsag-attol-a-szomszed-kertje-nem-lesz-a-mienk Az irigység rossz tulajdonság: attól a szomszéd kertje nem lesz a miénk.
+s8/s8-az-iskola-azt-irta-az-elhunyt-tehetseges-tanar-volt-es-sok-nepdalt-tovabbadott Az iskola azt írta: az elhunyt tehetséges tanár volt, és sok népdalt továbbadott.
+s8/s8-az-iskola-nem-ajandek-hanem-jog-ezt-aligha-ellenzi-barki Az iskola nem ajándék, hanem jog, ezt aligha ellenzi bárki.
+s8/s8-az-iskolaban-nem-annyira-a-tantargy-a-fontos-mint-inkabb-a-kozosseg Az iskolában nem annyira a tantárgy a fontos, mint inkább a közösség.
+s8/s8-az-olvasas-jo-a-szokincs-nagy-de-a-nyelvtan-meg-nem-felzarkoznia-kell Az olvasás jó, a szókincs nagy, de a nyelvtan még nem: felzárkóznia kell.
+s8/s8-az-oneletrajzat-sem-tudja-befejezni-nemhogy-allasra-palyazni Az önéletrajzát sem tudja befejezni, nemhogy állásra pályázni.
+s8/s8-az-orvos-szerint-nemcsak-a-terde-beteg-a-szorongas-is-lelki-baj Az orvos szerint nemcsak a térde beteg: a szorongás is lelki baj.
+s8/s8-az-ugyintezo-szerint-az-elhunyt-alberletben-lakott-ezert-a-lakber-miatt-is-intezkedni-kell Az ügyintéző szerint az elhunyt albérletben lakott, ezért a lakbér miatt is intézkedni kell.
+s8/s8-az-ur-is-erdekes-foleg-ha-a-gyerek-felfedez-egy-uj-csillagot Az űr is érdekes, főleg ha a gyerek felfedez egy új csillagot.
+s8/s8-az-utasitast-lefordittatom-a-gyerekkel-mert-nekem-tul-bonyolult Az utasítást lefordíttatom a gyerekkel, mert nekem túl bonyolult.
+s8/s8-az-uveg-nem-hulladek-hanem-ertek-ezert-ujrahasznositjuk Az üveg nem hulladék, hanem érték, ezért újrahasznosítjuk.
+s8/s8-azert-jo-mert-itt-senki-sem-kovetel-semmit-csak-a-kutya-var-el-sonkat Azért jó, mert itt senki sem követel semmit, csak a kutya vár el sonkát.
+s8/s8-azt-hiszed-hogy-a-gyerek-lecsillapodik-ha-csak-varatnak Azt hiszed, hogy a gyerek lecsillapodik, ha csak váratnak?
+s8/s8-azt-irtam-oszinte-reszvetem-akarmilyen-teendo-van-segitek Azt írtam: őszinte részvétem, akármilyen teendő van, segítek.
+s8/s8-azt-is-irjak-hogy-csizma-ajanlott-es-torta-is-lesz-ez-hatasos-indok Azt is írják, hogy csizma ajánlott, és torta is lesz: ez hatásos indok.
+s8/s8-azt-mondja-leszokik-a-sorrol-viszont-raszokott-a-csokira-ami-egeszsegtelen Azt mondja, leszokik a sörről, viszont rászokott a csokira, ami egészségtelen.
+s8/s8-azt-mondjak-a-pek-a-hazassag-elott-meg-pimasz-is-volt Azt mondják, a pék a házasság előtt még pimasz is volt.
+s8/s8-azt-mondta-az-elhunyt-bator-volt-es-nagyon-fog-hianyozni-a-kertben Azt mondta, az elhunyt bátor volt, és nagyon fog hiányozni a kertben.
+s8/s8-azt-mondtam-balszerencse-a-tarsam-meg-altalanosit-hibazik-aki-nem-figyel Azt mondtam, balszerencse, a társam meg általánosít: hibázik, aki nem figyel.
+s8/s8-aztan-a-baratom-a-szakitasrol-meselt-a-tars-irigy-volt-az-uj-allas-miatt Aztán a barátom a szakításról mesélt: a társ irigy volt az új állás miatt.
+s8/s8-aztan-osszeszedi-magat-es-tovabblep-ez-pedig-nagy-megkonnyebbules Aztán összeszedi magát, és továbblép, ez pedig nagy megkönnyebbülés.
+s8/s8-balszerencse-felhaborodik-a-kozossegi-media-es-megsertodik-a-szomszed Balszerencse: felháborodik a közösségi média, és megsértődik a szomszéd!
+s8/s8-bantja-a-lelkiismeret-mert-az-apja-hivta-de-nem-vette-fel Bántja a lelkiismeret, mert az apja hívta, de nem vette fel.
+s8/s8-barmi-legyen-is-a-hetvegen-a-szabadidom-a-tied Bármi legyen is a hétvégén, a szabadidőm a tiéd.
+s8/s8-barmi-tortenjen-is-nalunk-egyutterzes-var-rad-nem-szemrehanyas Bármi történjen is, nálunk együttérzés vár rád, nem szemrehányás.
+s8/s8-beleegyezem-holnap-lehet-temetes-a-kertben-de-te-hozod-a-viragot Beleegyezem: holnap lehet temetés a kertben, de te hozod a virágot.
+s8/s8-beleegyezem-meg-halas-is-vagyok-ez-a-legjobb-alku Beleegyezem, még hálás is vagyok, ez a legjobb alku.
+s8/s8-bocsanat-melyik-megszolitas-illik-a-maga-vagy-az-on Bocsánat, melyik megszólítás illik: a maga vagy az ön?
+s8/s8-borond-nelkul-konnyebb-mondani-mint-megtenni-haver Bőrönd nélkül? Könnyebb mondani, mint megtenni, haver!
+s8/s8-bovitem-amit-tudok-ma-egy-szovicc-holnap-talan-meg-humor-is Bővítem, amit tudok: ma egy szóvicc, holnap talán még humor is.
+s8/s8-csak-egy-szereny-otlet-rosszkor-jott-a-bocsanatkeres-kezdem-ujra Csak egy szerény ötlet: rosszkor jött a bocsánatkérés, kezdem újra.
+s8/s8-csak-finoman-mert-a-gyenged-hang-jobban-segit Csak finoman, mert a gyengéd hang jobban segít.
+s8/s8-de-ez-nyolcvan-negyzetmeter-tagas-es-apa-ragaszkodik-hozza De ez nyolcvan négyzetméter, tágas, és apa ragaszkodik hozzá.
+s8/s8-ebben-nincs-alku-mert-a-ho-akkor-jon-amikor-akar Ebben nincs alku, mert a hó akkor jön, amikor akar.
+s8/s8-egeszsegedre-ez-a-fiok-egy-eve-zarva-van Egészségedre! Ez a fiók egy éve zárva van.
+s8/s8-egy-csempe-javithato-de-szaz-negyzetmeter-mar-mas-kerdes Egy csempe javítható, de száz négyzetméter már más kérdés.
+s8/s8-egy-elfogadhato-kompromisszum-legyen-hely-a-templom-mogott-a-to-meg-maradjon Egy elfogadható kompromisszum: legyen hely a templom mögött, a tó meg maradjon.
+s8/s8-egy-kanal-ellentete-pontositsd-kerlek Egy kanál ellentéte? Pontosítsd, kérlek!
+s8/s8-egy-kicsit-enyhiti-a-lelkiismeretem-hogy-az-uveget-ujrahasznositjuk Egy kicsit enyhíti a lelkiismeretem, hogy az üveget újrahasznosítjuk.
+s8/s8-egy-kiralynorol-szol-aki-mindent-ellenez-amig-nincs-jo-alku Egy királynőről szól, aki mindent ellenez, amíg nincs jó alku.
+s8/s8-egy-kiserlet-meg-nem-megoldas-de-a-tudosok-sok-mindent-felfedeznek Egy kísérlet még nem megoldás, de a tudósok sok mindent felfedeznek.
+s8/s8-egy-mese-este-mindig-megnyugtatja-es-enyhiti-a-fajdalmat Egy mese este mindig megnyugtatja, és enyhíti a fájdalmat.
+s8/s8-egy-mese-nincs-engedmeny-hacsak-anya-nem-mond-mast Egy mese, nincs engedmény, hacsak anya nem mond mást.
+s8/s8-egy-rovid-es-nincs-tobb-alku-mert-mindjart-hajnal-es-alszunk Egy rövid, és nincs több alku, mert mindjárt hajnal, és alszunk.
+s8/s8-egy-vita-neha-elmelyit-egy-kapcsolatot-ha-utana-kibekul-az-ember Egy vita néha elmélyít egy kapcsolatot, ha utána kibékül az ember.
+s8/s8-egyebkent-jojjon-be-a-gyorsasag-nem-fontos-de-az-ismeretseg-igen Egyébként jöjjön be: a gyorsaság nem fontos, de az ismeretség igen.
+s8/s8-egyebkent-melyik-izet-a-fiokban-husz-hasonlo-szerszam-van Egyébként melyik izét? A fiókban húsz hasonló szerszám van.
+s8/s8-egyedul-nehez-de-a-baratom-biztosan-megbirkozik-ha-segitek Egyedül nehéz, de a barátom biztosan megbirkózik, ha segítek.
+s8/s8-egyedul-nehez-megbirkozni-kell-valaki-aki-gondoskodik-a-gyerekrol Egyedül nehéz megbirkózni, kell valaki, aki gondoskodik a gyerekről.
+s8/s8-egyre-magabiztosabb-lettem-pedig-eloszor-majdnem-nem-is-szoltam Egyre magabiztosabb lettem, pedig először majdnem nem is szóltam.
+s8/s8-egyszer-csak-ott-ul-mellettem-egy-vereb-a-masik-szereplo Egyszer csak ott ül mellettem egy veréb, a másik szereplő!
+s8/s8-egyutt-megtettunk-egy-hosszu-utat-es-az-elso-nagy-merfoldko-a-jo-ejt-volt Együtt megtettünk egy hosszú utat, és az első nagy mérföldkő a jó éjt volt.
+s8/s8-elfogadhato-az-arajanlat-szerinted-kell-egy-masik-mester Elfogadható az árajánlat? Szerinted kell egy másik mester?
+s8/s8-elfogadom-de-ha-ez-elhuzodik-reggel-megint-surgetem-a-mestert Elfogadom, de ha ez elhúzódik, reggel megint sürgetem a mestert.
+s8/s8-elkepeszto-nagymama-szaz-nepdalt-tud-es-mindet-megorzi Elképesztő! Nagymama száz népdalt tud, és mindet megőrzi?
+s8/s8-elkoszont-mar-szomszed-vagy-most-jon-a-terde-meg-a-mutet Elköszönt már, szomszéd, vagy most jön a térde meg a műtét?
+s8/s8-elobb-atutalod-a-penzt-ez-nala-elv-ragaszkodik-hozza-a-szolgaltatas-raer Előbb átutalod a pénzt: ez nála elv, ragaszkodik hozzá, a szolgáltatás ráér.
+s8/s8-elobb-kiemelem-hogy-itt-senki-sem-rossz-csak-mast-akar Előbb kiemelem, hogy itt senki sem rossz, csak mást akar.
+s8/s8-eloszor-a-neni-kap-levest-mert-itt-az-idos-vendegnek-elsobbsege-van Először a néni kap levest, mert itt az idős vendégnek elsőbbsége van.
+s8/s8-eloszor-egy-csendes-perc-lesz-az-elhunyt-kepviseloert-aztan-jon-a-to Először egy csendes perc lesz az elhunyt képviselőért, aztán jön a tó.
+s8/s8-eloszor-meghallgatsz-aztan-lehet-vita-vegul-kiegyezunk Először meghallgatsz, aztán lehet vita, végül kiegyezünk.
+s8/s8-en-is-a-tulzott-tiltas-ellen-vagyok-de-nem-a-video-mellett Én is a túlzott tiltás ellen vagyok, de nem a videó mellett.
+s8/s8-en-meg-mit-nem-na-jo-nincs-kifogas-ez-a-fog-meg-fajni-fog Én? Még mit nem... Na jó, nincs kifogás: ez a fog még fájni fog.
+s8/s8-eppen-amikor-elaludtam-csongetett-a-villanyszerelo-hozta-a-szamlat-ez-volt-a-csattano Éppen amikor elaludtam, csöngetett: a villanyszerelő hozta a számlát, ez volt a csattanó.
+s8/s8-erdekel-a-vege-jovatesz-valaki-mindent-es-ki-fizet Érdekel a vége: jóvátesz valaki mindent? És ki fizet?
+s8/s8-erdekes-gondolat-de-felesleges-elmelet-nem-mosogat-el-semmit Érdekes gondolat, de felesleges elmélet: nem mosogat el semmit.
+s8/s8-erdemes-visszatekinteni-a-gyerek-csecsemo-volt-es-nekem-egyetlen-kifejezes-sem-sikerult Érdemes visszatekinteni: a gyerek csecsemő volt, és nekem egyetlen kifejezés sem sikerült.
+s8/s8-ertem-tehat-szerszam-es-nem-a-levest-keveri Értem, tehát szerszám, és nem a levest keveri.
+s8/s8-esetleg-kiegyezunk-most-eszunk-a-vitat-pedig-felretesszuk Esetleg kiegyezünk: most eszünk, a vitát pedig félretesszük.
+s8/s8-eszben-tartom-azaz-a-naptarban-lesz-ahol-senki-nem-nezi-meg Észben tartom, azaz a naptárban lesz, ahol senki nem nézi meg.
+s8/s8-eszrevetted-hogy-ennek-nincs-neve-csak-alakja-elkepeszto Észrevetted, hogy ennek nincs neve, csak alakja? Elképesztő!
+s8/s8-ez-a-bagoly-akkora-mint-egy-csecsemo-es-nagyon-halk Ez a bagoly akkora, mint egy csecsemő, és nagyon halk.
+s8/s8-ez-a-cipo-bor-ezert-otthon-marad-mert-vizes-a-fu Ez a cipő bőr, ezért otthon marad, mert vizes a fű.
+s8/s8-ez-a-fajta-kerdes-arnyalt-mert-a-hiszti-lehet-tunet-is Ez a fajta kérdés árnyalt, mert a hiszti lehet tünet is.
+s8/s8-ez-az-ugynevezett-ize-komolyan-senki-sem-ismeri Ez az úgynevezett izé: komolyan, senki sem ismeri.
+s8/s8-ez-csak-egy-szolas-de-apa-szo-szerint-ertelmez-mindent Ez csak egy szólás, de apa szó szerint értelmez mindent.
+s8/s8-ez-e-mailben-is-elintezheto-nem-kell-hozza-szabadsag Ez e-mailben is elintézhető, nem kell hozzá szabadság.
+s8/s8-ez-elony-az-oneletrajzban-is-ma-az-egesz-falu-szerint-igazam-volt Ez előny az önéletrajzban is: ma az egész falu szerint igazam volt.
+s8/s8-ez-lustasag-vagy-tenyleg-faradt-vagy-az-oszinte-valaszt-kerem Ez lustaság, vagy tényleg fáradt vagy? Az őszinte választ kérem!
+s8/s8-ez-megnyugtat-akkor-aludj-holnap-megnezzuk Ez megnyugtat? Akkor aludj, holnap megnézzük.
+s8/s8-ez-nagyon-erdekel-milyen-ha-ket-anyanyelv-van-egy-csaladban Ez nagyon érdekel: milyen, ha két anyanyelv van egy családban?
+s8/s8-ez-nem-ironia-volt-csak-irigyseg-mert-a-kollega-gyorsan-ugyesedik Ez nem irónia volt, csak irigység, mert a kolléga gyorsan ügyesedik.
+s8/s8-ez-nem-kutatas-hanem-pletyka-a-forras-megint-a-baratom Ez nem kutatás, hanem pletyka: a forrás megint a barátom.
+s8/s8-ez-nem-szemelyes-de-van-egy-mertek-ha-nem-tudod-anya-korlatoz-teged Ez nem személyes, de van egy mérték: ha nem tudod, anya korlátoz téged.
+s8/s8-ez-nem-szovicc-a-szeken-ulo-nagypapa-a-bizonyitek-az-alom-elkerulhetetlen Ez nem szóvicc: a széken ülő nagypapa a bizonyíték, az álom elkerülhetetlen.
+s8/s8-ez-nem-tokeletes-megoldas-azaz-a-tal-marad-a-padlon Ez nem tökéletes megoldás, azaz a tál marad a padlón.
+s8/s8-ezt-ki-mondja-biztos-hogy-nem-csak-pletyka Ezt ki mondja? Biztos, hogy nem csak pletyka?
+s8/s8-ezt-nem-engedhetjuk-meg-magunknak-tehat-alku-kell-nem-kivansag Ezt nem engedhetjük meg magunknak, tehát alku kell, nem kívánság.
+s8/s8-ezt-szo-szerint-kell-erteni-netan-ez-atvitt-jelentes Ezt szó szerint kell érteni? Netán ez átvitt jelentés?
+s8/s8-ezt-visszautasitom-de-legyen-alku-harom-kint-es-tied-a-jo-parna Ezt visszautasítom, de legyen alku: három kint, és tiéd a jó párna.
+s8/s8-faradt-vagyok-de-buszke-tud-ervelni-es-ebben-ugyesedik-sajnos Fáradt vagyok, de büszke: tud érvelni, és ebben ügyesedik, sajnos.
+s8/s8-felszabadult-vagyok-elsajatitottam-mindent-bar-a-gyerek-szerint-ez-meg-nem-anyanyelv Felszabadult vagyok: elsajátítottam mindent, bár a gyerek szerint ez még nem anyanyelv.
+s8/s8-fogyokura-erdemes-megprobalni-szomszed-ha-megbetegszik-ki-gondoskodik-magarol Fogyókúra? Érdemes megpróbálni, szomszéd: ha megbetegszik, ki gondoskodik magáról?
+s8/s8-gyorsan-koccintsunk-mielott-apa-kezd-mert-a-hallgatosag-mar-nem-fog Gyorsan koccintsunk, mielőtt apa kezd, mert a hallgatóság már nem fog.
+s8/s8-ha-a-gep-kepet-is-feltolt-a-maganelet-miatt-aggodom Ha a gép képet is feltölt, a magánélet miatt aggódom.
+s8/s8-ha-a-kerelem-jo-visszateritik-a-dijat-de-anya-meg-targyal Ha a kérelem jó, visszatérítik a díjat, de anya még tárgyal.
+s8/s8-ha-a-papirt-ujrahasznositjuk-mar-az-is-nagy-kulonbseg Ha a papírt újrahasznosítjuk, már az is nagy különbség.
+s8/s8-ha-a-regi-gep-hibas-ragaszkodom-hozza-hogy-potoljak Ha a régi gép hibás, ragaszkodom hozzá, hogy pótolják.
+s8/s8-ha-a-to-meghal-a-szennyezes-miatt-ki-akar-mellette-reggelizni Ha a tó meghal a szennyezés miatt, ki akar mellette reggelizni?
+s8/s8-ha-adattal-alatamasztod-igerem-nem-cafolom Ha adattal alátámasztod, ígérem, nem cáfolom.
+s8/s8-ha-anya-hozzajarul-jo-addig-tiltas-van-se-teve-se-torta Ha anya hozzájárul, jó, addig tiltás van: se tévé, se torta.
+s8/s8-ha-apa-felhaborodik-anya-mosogat-es-var-amig-apa-lecsillapodik Ha apa felháborodik, anya mosogat, és vár, amíg apa lecsillapodik.
+s8/s8-ha-egy-vedett-noveny-kipusztul-a-gyoker-sem-marad-meg-es-ez-nem-potolhato Ha egy védett növény kipusztul, a gyökér sem marad meg, és ez nem pótolható.
+s8/s8-ha-egyuttmukodunk-minden-megoldhato-meg-a-kerelem-meg-a-rezsi-is Ha együttműködünk, minden megoldható, még a kérelem meg a rezsi is.
+s8/s8-ha-eltunik-az-erdo-a-medve-elohelye-is-eltunik-ez-nyilvanvalo Ha eltűnik az erdő, a medve élőhelye is eltűnik, ez nyilvánvaló.
+s8/s8-ha-ez-kompromisszum-kuldje-el-e-mailben-amit-iger Ha ez kompromisszum, küldje el e-mailben, amit ígér!
+s8/s8-ha-itt-ut-lesz-nem-marad-termofold-csak-zaj-meg-szennyezes Ha itt út lesz, nem marad termőföld, csak zaj meg szennyezés.
+s8/s8-ha-kesz-ez-a-szakasz-johet-az-en-teendom Ha kész ez a szakasz, jöhet az én teendőm.
+s8/s8-ha-kiborul-nem-surgetem-higgadt-maradok-amig-osszeszedi-magat Ha kiborul, nem sürgetem, higgadt maradok, amíg összeszedi magát.
+s8/s8-ha-kiviszed-a-hulladekot-az-mar-cselekedet-nem-csak-elmelet Ha kiviszed a hulladékot, az már cselekedet, nem csak elmélet.
+s8/s8-ha-kozbevagsz-elakadok-es-elolrol-kezdem Ha közbevágsz, elakadok, és elölről kezdem.
+s8/s8-ha-kozbevagsz-elobb-visszaterek-es-csak-utana-atterek Ha közbevágsz, előbb visszatérek, és csak utána áttérek.
+s8/s8-ha-kozeledik-a-kompromisszum-a-duhos-varos-is-megnyugszik Ha közeledik a kompromisszum, a dühös város is megnyugszik.
+s8/s8-ha-mar-itt-tartunk-az-allergia-miatt-most-is-viszket-a-karom Ha már itt tartunk, az allergia miatt most is viszket a karom.
+s8/s8-ha-mar-itt-tartunk-nagypapa-a-mutet-utan-gyorsan-felepult Ha már itt tartunk, nagypapa a műtét után gyorsan felépült.
+s8/s8-ha-mar-itt-tartunk-nekem-a-reggeli-kave-szertartas-nem-eletmod Ha már itt tartunk, nekem a reggeli kávé szertartás, nem életmód.
+s8/s8-ha-mar-itt-tartunk-te-meg-mindig-edzel-hetente Ha már itt tartunk, te még mindig edzel hetente?
+s8/s8-ha-megcsinaltatom-a-futest-is-a-rezsi-telen-alacsony-lesz Ha megcsináltatom a fűtést is, a rezsi télen alacsony lesz.
+s8/s8-ha-nagymama-meghatodik-rogton-atterek-arra-hogy-ki-ker-tortat Ha nagymama meghatódik, rögtön áttérek arra, hogy ki kér tortát.
+s8/s8-ha-nagypapa-kiabal-utana-megbanas-jon-es-turelmes-lesz-egy-percre Ha nagypapa kiabál, utána megbánás jön, és türelmes lesz egy percre.
+s8/s8-ha-nem-alszol-hivhatsz-talan-egy-komoly-beszelgetes-megnyugtat Ha nem alszol, hívhatsz, talán egy komoly beszélgetés megnyugtat.
+s8/s8-ha-nem-indulunk-a-pek-mindenkit-meggyoz-mielott-odaerunk Ha nem indulunk, a pék mindenkit meggyőz, mielőtt odaérünk.
+s8/s8-ha-netan-engedekeny-leszel-felretehetjuk-a-szabalyt-de-csak-ma Ha netán engedékeny leszel, félretehetjük a szabályt, de csak ma.
+s8/s8-ha-nincs-alku-vitat-kezdemenyezel-mennyi-az-eszszeru-ar Ha nincs alku, vitát kezdeményezel? Mennyi az észszerű ár?
+s8/s8-ha-nincs-egyetertes-kiegyezunk-es-kesz Ha nincs egyetértés, kiegyezünk, és kész.
+s8/s8-ha-senki-sem-nevet-jon-a-ketsegbeeses-es-apa-temat-valt Ha senki sem nevet, jön a kétségbeesés, és apa témát vált.
+s8/s8-ha-te-kezdemenyezel-minden-feladat-a-tied-ebben-megegyeztunk Ha te kezdeményezel, minden feladat a tiéd, ebben megegyeztünk?
+s8/s8-ha-tonkremegy-az-elohely-a-beka-kipusztul-es-a-tamogatas-sem-segit Ha tönkremegy az élőhely, a béka kipusztul, és a támogatás sem segít.
+s8/s8-ha-valaki-hibazik-jovatenni-is-lehet-ez-a-tanulsag Ha valaki hibázik, jóvátenni is lehet, ez a tanulság.
+s8/s8-ha-valaki-kozbevag-az-sem-lesz-baj-higgadt-maradok Ha valaki közbevág, az sem lesz baj, higgadt maradok.
+s8/s8-ha-valami-fenyes-uj-fajta-dolgot-felfedezel-ne-kostold-meg Ha valami fényes, új fajta dolgot felfedezel, ne kóstold meg!
+s8/s8-habar-meg-szerelmes-a-baratom-most-nem-hajlando-vitatkozni Habár még szerelmes, a barátom most nem hajlandó vitatkozni.
+s8/s8-hacsak-nem-esik-egesz-heten-ez-nem-nagy-hatrany-csak-vizes-zokni Hacsak nem esik egész héten, ez nem nagy hátrány, csak vizes zokni.
+s8/s8-hacsak-nem-esik-kint-eszunk-es-megfigyeljuk-a-termeszetet Hacsak nem esik, kint eszünk, és megfigyeljük a természetet.
+s8/s8-hacsak-nem-korlatozod-a-telefont-a-fuggoseg-marad Hacsak nem korlátozod a telefont, a függőség marad.
+s8/s8-hacsak-nem-lesz-ott-kave-mert-azert-mindenki-szivesen-setal Hacsak nem lesz ott kávé, mert azért mindenki szívesen sétál.
+s8/s8-hacsak-nem-rossz-a-halozat-minden-koveto-latja-hogy-felsz-a-pokoktol Hacsak nem rossz a hálózat, minden követő látja, hogy félsz a pókoktól.
+s8/s8-hacsak-valaki-nem-batorit-ejszaka-nincs-onbizalmam-a-sotetben Hacsak valaki nem bátorít, éjszaka nincs önbizalmam a sötétben.
+s8/s8-hajnalban-majd-jon-es-nem-halk-lesz-hanem-nagyon-hangos Hajnalban majd jön, és nem halk lesz, hanem nagyon hangos.
+s8/s8-halas-vagyok-hogy-megismerhettem-nagylelku-szereny-peldakep-volt Hálás vagyok, hogy megismerhettem, nagylelkű, szerény példakép volt.
+s8/s8-harminc-husz-otven-meg-negy-ahogy-tegnap-is-mondtam Harminc, húsz, ötven, meg négy, ahogy tegnap is mondtam.
+s8/s8-harom-mese-mar-nem-mertek-hanem-ketsegbeeses-kerdezd-meg-apat Három mese már nem mérték, hanem kétségbeesés, kérdezd meg apát!
+s8/s8-haromszaz-a-sorszamom-az-ugyfelszolgalat-varat-minket-es-mindent-halogat Háromszáz a sorszámom, az ügyfélszolgálat várat minket, és mindent halogat.
+s8/s8-haver-ma-te-leszel-a-kornyezetvedelem-kiviszed-a-dobozt-es-egyutt-ujrahasznositjuk Haver, ma te leszel a környezetvédelem: kiviszed a dobozt, és együtt újrahasznosítjuk.
+s8/s8-hiaba-ismetled-ez-az-indok-tegnap-sem-volt-eleg Hiába ismétled, ez az indok tegnap sem volt elég.
+s8/s8-hiaba-mondom-hogy-tele-vagyok-nagymama-tovabb-kinal Hiába mondom, hogy tele vagyok, nagymama tovább kínál.
+s8/s8-higgadt-maradok-pedig-anya-ervel-es-nagy-az-indulat Higgadt maradok, pedig anya érvel, és nagy az indulat.
+s8/s8-hiheto-ez-azert-nem-edz-mondja-mert-a-letran-allni-is-egeszsegtelen Hihető ez? Azért nem edz, mondja, mert a létrán állni is egészségtelen.
+s8/s8-hogy-hol-a-masik-zoknid-azt-csak-isten-tudja-meg-talan-a-kutya Hogy hol a másik zoknid, azt csak isten tudja, meg talán a kutya.
+s8/s8-hogyan-tud-a-pek-megbirkozni-az-inflacioval-ha-hitelt-is-fizet Hogyan tud a pék megbirkózni az inflációval, ha hitelt is fizet?
+s8/s8-hol-az-a-dolog-amivel-a-poharakat-szoktad-mosni-mielott-koccint-a-tarsasag Hol az a dolog, amivel a poharakat szoktad mosni, mielőtt koccint a társaság?
+s8/s8-holnap-dolgozat-miert-baj-a-szennyezes-es-mi-az-ami-kipusztul Holnap dolgozat: miért baj a szennyezés, és mi az, ami kipusztul?
+s8/s8-hozzatehetek-valamit-az-izet-a-gyerek-vitte-el-jatszani Hozzátehetek valamit? Az izét a gyerek vitte el játszani.
+s8/s8-hozzateszem-hogy-a-tanulsag-ugyanaz-minden-tortenet-elolrol-kezdodik Hozzáteszem, hogy a tanulság ugyanaz: minden történet elölről kezdődik.
+s8/s8-hozzateszem-hogy-nagymama-video-nelkul-is-mindent-tovabbad Hozzáteszem, hogy nagymama videó nélkül is mindent továbbad.
+s8/s8-humoros-volt-csak-nehez-hatha-holnap-reggel-nevet-valaki Humoros volt, csak nehéz: hátha holnap reggel nevet valaki?
+s8/s8-igaz-ugyan-hogy-a-szabaly-bonyolult-de-az-igazgato-is-erti Igaz ugyan, hogy a szabály bonyolult, de az igazgató is érti.
+s8/s8-igy-alszik-a-tiszta-lelek-a-vere-is-lassabban-jar-egy-bolha-sem-zavarja Így alszik a tiszta lélek: a vére is lassabban jár, egy bolha sem zavarja.
+s8/s8-illik-szoviccet-mondani-az-elso-este-vagy-az-nevetseges-es-ciki Illik szóviccet mondani az első este, vagy az nevetséges és ciki?
+s8/s8-ilyen-alkatresz-aligha-van-mert-a-gep-olyan-regi-mint-ez-az-ingatlan Ilyen alkatrész aligha van, mert a gép olyan régi, mint ez az ingatlan.
+s8/s8-inditvany-harom-ejszaka-kint-es-reggel-en-hozom-a-kavet Indítvány: három éjszaka kint, és reggel én hozom a kávét.
+s8/s8-itt-nincs-hulladek-mondja-a-csaj-mert-a-falu-mindent-ujrahasznosit Itt nincs hulladék, mondja a csaj, mert a falu mindent újrahasznosít.
+s8/s8-jo-a-szolgaltatas-mondja-a-hirdetes-de-az-ugyfel-csak-zenet-hall Jó a szolgáltatás, mondja a hirdetés, de az ügyfél csak zenét hall.
+s8/s8-jo-akkor-ma-ejszaka-a-tal-a-harmadik-ember-a-szobaban Jó. Akkor ma éjszaka a tál a harmadik ember a szobában.
+s8/s8-jo-alku-tied-a-nyugalom-enyem-a-puha-parna Jó alku: tiéd a nyugalom, enyém a puha párna.
+s8/s8-jo-hibaztam-a-sapkad-a-taskamban-volt-nevess-csak Jó, hibáztam: a sapkád a táskámban volt, nevess csak!
+s8/s8-jo-hir-hogy-van-megoldas-es-egyre-tobb-hulladekot-ujrahasznosit-a-tarsadalom Jó hír, hogy van megoldás, és egyre több hulladékot újrahasznosít a társadalom.
+s8/s8-jogos-a-bekanak-is-kell-elohely-nem-csak-bevetel Jogos: a békának is kell élőhely, nem csak bevétel.
+s8/s8-jogos-de-az-a-meggyozodesem-hogy-a-zsufolt-strand-megterhelo Jogos, de az a meggyőződésem, hogy a zsúfolt strand megterhelő.
+s8/s8-jott-egy-ajanlat-a-szinhaz-szerint-kezdo-is-lehet-szereplo-nem-szalasztom-el Jött egy ajánlat: a színház szerint kezdő is lehet szereplő, nem szalasztom el.
+s8/s8-jovatesszuk-amit-elhanyagoltunk-szombaton-tobb-regi-fenykep-uj-mese-es-semmi-telefon Jóvátesszük, amit elhanyagoltunk: szombaton több régi fénykép, új mese, és semmi telefon.
+s8/s8-kaptam-egy-arajanlatot-annyi-amennyi-a-fizetesem-de-lehet-reszletfizetes Kaptam egy árajánlatot: annyi, amennyi a fizetésem, de lehet részletfizetés.
+s8/s8-kerek-arajanlatot-mert-nem-biztos-hogy-ezt-megengedhetjuk-magunknak Kérek árajánlatot, mert nem biztos, hogy ezt megengedhetjük magunknak.
+s8/s8-ketsegbeeses-nincs-ma-este-aludni-sem-lehet-nemhogy-mindent-megoldani Kétségbeesés nincs: ma este aludni sem lehet, nemhogy mindent megoldani.
+s8/s8-klassz-illat-eros-a-leves-konnyu-raszokni-es-nehez-leszokni Klassz illat: erős a leves, könnyű rászokni, és nehéz leszokni.
+s8/s8-koccintsunk-egeszsegedre-es-arra-is-aki-a-tortat-sutotte Koccintsunk? Egészségedre, és arra is, aki a tortát sütötte!
+s8/s8-koccintsunk-egeszsegedre-nagypapa-aztan-mindenki-elvegez-egy-feladatot-te-is Koccintsunk, egészségedre, nagypapa, aztán mindenki elvégez egy feladatot, te is!
+s8/s8-koccintsunk-ez-aztan-a-vendegszeretet-egeszsegedre Koccintsunk! Ez aztán a vendégszeretet: egészségedre!
+s8/s8-koccintsunk-mert-a-baratom-holnap-bekoltozik-es-kesz-az-alberlet Koccintsunk, mert a barátom holnap beköltözik, és kész az albérlet!
+s8/s8-komolyan-igaz-hogy-a-gyerekek-nyolcvan-szazaleka-kint-jobban-alszik Komolyan igaz, hogy a gyerekek nyolcvan százaléka kint jobban alszik?
+s8/s8-komolyan-pedig-husvetkor-megjavittattuk-ugye Komolyan? Pedig húsvétkor megjavíttattuk, ugye?
+s8/s8-kosz-a-segitseget-de-ha-most-kiborulsz-a-zokni-miatt-elkesunk Kösz a segítséget, de ha most kiborulsz a zokni miatt, elkésünk.
+s8/s8-koszontsd-nagymamat-roviden-a-bevezetes-ne-legyen-hosszabb-mint-a-leves Köszöntsd nagymamát röviden: a bevezetés ne legyen hosszabb, mint a leves!
+s8/s8-kozbevagok-vilagos-hogy-tele-van-a-tal-es-uszik-a-szonyeg Közbevágok: világos, hogy tele van a tál, és úszik a szőnyeg.
+s8/s8-kutatast-javaslok-hova-tunik-a-sok-zokni-mosas-kozben Kutatást javaslok: hova tűnik a sok zokni mosás közben?
+s8/s8-lebilincselo-a-regeny-gyors-a-cselekmeny-a-srac-meg-unatkozik Lebilincselő a regény, gyors a cselekmény, a srác meg unatkozik.
+s8/s8-leforditod-amit-mond-vagy-lefordittatom-a-nagymamaval Lefordítod, amit mond, vagy lefordíttatom a nagymamával?
+s8/s8-legyel-kimeletes-es-tapintatos-a-dackorszak-nem-konnyu Legyél kíméletes és tapintatos, a dackorszak nem könnyű.
+s8/s8-legyen-kompromisszum-most-torta-a-hihetetlen-vita-pedig-varhat Legyen kompromisszum: most torta, a hihetetlen vita pedig várhat.
+s8/s8-lehet-hogy-kozhely-de-a-gyerek-mindent-megjegyez-es-sokat-ismetel Lehet, hogy közhely, de a gyerek mindent megjegyez, és sokat ismétel.
+s8/s8-lenne-olyan-kedves-felretenni-a-poharat-a-gyereknek-ma-sok-az-energiaja Lenne olyan kedves félretenni a poharat? A gyereknek ma sok az energiája.
+s8/s8-lesz-egy-nagy-tal-meleg-viz-es-felvaltva-segit-mindenki Lesz egy nagy tál meleg víz, és felváltva segít mindenki.
+s8/s8-maradj-higgadt-a-masik-nezet-kutatas-nelkul-is-elfogadhato Maradj higgadt: a másik nézet kutatás nélkül is elfogadható.
+s8/s8-maradj-higgadt-mert-egy-serto-szo-utan-nehez-a-bocsanatkeres Maradj higgadt, mert egy sértő szó után nehéz a bocsánatkérés.
+s8/s8-maradj-higgadt-ne-legyen-indulat-nem-a-part-szamit-hanem-a-tiszta-to Maradj higgadt, ne legyen indulat: nem a párt számít, hanem a tiszta tó.
+s8/s8-meg-jo-hogy-nagypapa-temat-valt-a-verebekrol-mesel-es-ez-megnyugtat-mindenkit Még jó, hogy nagypapa témát vált: a verebekről mesél, és ez megnyugtat mindenkit.
+s8/s8-meg-jol-hallgatni-sem-tudok-nemhogy-megnyugtatni-valakit Még jól hallgatni sem tudok, nemhogy megnyugtatni valakit.
+s8/s8-meg-mindig-azt-gondolom-hogy-a-legjobb-tanar-a-vacsora-ahol-mindenki-beszel Még mindig azt gondolom, hogy a legjobb tanár a vacsora, ahol mindenki beszél.
+s8/s8-megfontolom-ami-ajanlott-kevesebb-video-es-tobb-felfedezes-a-kertben Megfontolom, ami ajánlott: kevesebb videó, és több felfedezés a kertben.
+s8/s8-megint-temat-valtasz-pedig-a-zaklatas-nagyon-komoly Megint témát váltasz? Pedig a zaklatás nagyon komoly.
+s8/s8-megjavittattuk-a-futest-ez-merfoldko-volt-pedig-a-szerelo-sokaig-varatott-minket Megjavíttattuk a fűtést, ez mérföldkő volt, pedig a szerelő sokáig váratott minket.
+s8/s8-megjavittattuk-a-tetot-most-egy-auto-is-ne-ugrass-meg-mit-nem Megjavíttattuk a tetőt, most egy autó is? Ne ugrass! Még mit nem!
+s8/s8-megkostolna-uram-nagymama-csontbol-fozott-levest-nalunk-ez-mar-kultura Megkóstolná, uram? Nagymama csontból főzött levest, nálunk ez már kultúra.
+s8/s8-megnevettetni-valakit-nagy-kepesseg-nekem-ez-meg-nem-megy Megnevettetni valakit nagy képesség, nekem ez még nem megy.
+s8/s8-megtisztel-hogy-itt-van-uram-es-a-zokni-is-klassz Megtisztel, hogy itt van, uram, és a zokni is klassz.
+s8/s8-menjunk-ki-amig-nem-esik-a-mozgas-meg-a-levego-egeszseges Menjünk ki, amíg nem esik: a mozgás meg a levegő egészséges.
+s8/s8-messze-van-hasonlo-a-hegyhez-hiaba-megyunk-ott-marad-de-en-csak-talalgatok Messze van, hasonló a hegyhez: hiába megyünk, ott marad, de én csak találgatok.
+s8/s8-mi-a-kovetkeztetes-a-szomszed-bekoltozik-ugye Mi a következtetés: a szomszéd beköltözik, ugye?
+s8/s8-micsoda-gazdasag-a-szerelo-kiszall-es-ahelyett-hogy-javit-szamlat-hoz Micsoda gazdaság: a szerelő kiszáll, és ahelyett, hogy javít, számlát hoz!
+s8/s8-micsoda-kompromisszum-a-maci-az-ablak-mellett-ul-en-a-porszivo-mellett Micsoda kompromisszum: a maci az ablak mellett ül, én a porszívó mellett.
+s8/s8-micsoda-megkonnyebbules-mindenesetre-a-torta-jo-volt-es-senki-sem-sertodott-meg Micsoda megkönnyebbülés! Mindenesetre a torta jó volt, és senki sem sértődött meg.
+s8/s8-micsoda-rendetlenseg-a-hulladekot-legalabb-ujrahasznositjuk Micsoda rendetlenség! A hulladékot legalább újrahasznosítjuk.
+s8/s8-miert-vita-ez-ha-csak-annyit-mondtam-hogy-irany-a-kad Miért vita ez, ha csak annyit mondtam, hogy irány a kád?
+s8/s8-miert-zavar-ez-netan-mar-neked-is-kellett-fizetni Miért zavar ez? Netán már neked is kellett fizetni?
+s8/s8-mig-te-alszol-en-mosogatok-meg-mit-nem-itt-egyenloseg-van Míg te alszol, én mosogatok? Még mit nem, itt egyenlőség van!
+s8/s8-mind-a-ketto-kell-az-az-egyensuly-becsulet-nappal-turelem-este Mind a kettő kell, az az egyensúly: becsület nappal, türelem este.
+s8/s8-minden-polgar-fizet-adot-ezert-a-falu-is-elvar-valami-segitseget Minden polgár fizet adót, ezért a falu is elvár valami segítséget.
+s8/s8-mindenesetre-erdemes-pihenni-mert-itt-nagy-a-nyomas Mindenesetre érdemes pihenni, mert itt nagy a nyomás.
+s8/s8-mindenesetre-kapcsold-ki-a-mosogepet-mielott-a-szomszed-hozzaszol Mindenesetre kapcsold ki a mosógépet, mielőtt a szomszéd hozzászól!
+s8/s8-mindenki-rohant-a-szomszed-kislany-integetett-en-meg-hoztam-a-zoknit Mindenki rohant, a szomszéd kislány integetett, én meg hoztam a zoknit.
+s8/s8-mindent-megjegyez-ha-nagymama-rakerdez-mar-mondja-is-hogy-en-uvoltottem Mindent megjegyez: ha nagymama rákérdez, már mondja is, hogy én üvöltöttem.
+s8/s8-minel-tobb-teendo-jut-nekunk-annal-jobban-pihen-a-baratom Minél több teendő jut nekünk, annál jobban pihen a barátom.
+s8/s8-mit-jelent-hogy-bent-esik-a-teto-nem-jo Mit jelent, hogy bent esik? A tető nem jó?
+s8/s8-miutan-ez-is-kesz-vege-a-napnak-tied-a-kad Miután ez is kész, vége a napnak, tiéd a kád.
+s8/s8-miutan-ezt-tisztaztuk-terjunk-at-ki-gondoskodik-a-gyerekrol Miután ezt tisztáztuk, térjünk át: ki gondoskodik a gyerekről?
+s8/s8-mosd-meg-a-kezed-a-fertozes-karos-es-nem-ker-engedelyt Mosd meg a kezed: a fertőzés káros, és nem kér engedélyt.
+s8/s8-most-az-ugyfelszolgalat-jon-reklamalok-de-higgadt-hangnem-kell Most az ügyfélszolgálat jön: reklamálok, de higgadt hangnem kell.
+s8/s8-most-megcsinaltatjuk-a-szomszeddal-mert-azt-mondja-az-alkatresz-potolhato Most megcsináltatjuk a szomszéddal, mert azt mondja, az alkatrész pótolható.
+s8/s8-most-semmit-sem-kell-eldonteni-az-ugyintezes-nem-surgos-ma-este Most semmit sem kell eldönteni, az ügyintézés nem sürgős ma este.
+s8/s8-na-ez-aztan-vendegszeretet-harom-tanyer-leves-es-meg-nincs-vege Na, ez aztán vendégszeretet: három tányér leves, és még nincs vége!
+s8/s8-na-megint-osszezavarsz-azaz-kezdem-elolrol-lassabban Na, megint összezavarsz, azaz kezdem elölről, lassabban.
+s8/s8-nagy-a-kulonbseg-a-nagymama-altal-varrt-takaro-jo-a-masik-nem Nagy a különbség: a nagymama által varrt takaró jó, a másik nem.
+s8/s8-nagy-az-indulat-erdes-a-hangnem-pedig-csak-egy-butor-volt Nagy az indulat, érdes a hangnem, pedig csak egy bútor volt.
+s8/s8-nagy-felfedezes-hogy-apa-osszeszedi-magat-es-elvegez-valamit Nagy felfedezés, hogy apa összeszedi magát, és elvégez valamit.
+s8/s8-nagymama-annyira-marasztal-hogy-a-fogyokura-ma-biztosan-elmarad Nagymama annyira marasztal, hogy a fogyókúra ma biztosan elmarad.
+s8/s8-nagymama-soha-nem-varat-meg-minket-nala-ilyen-a-vendegszeretet Nagymama soha nem várat meg minket, nála ilyen a vendégszeretet.
+s8/s8-nagymama-sokaig-tarsalog-a-szertartas-utan-es-ez-engem-is-erdekel Nagymama sokáig társalog a szertartás után, és ez engem is érdekel.
+s8/s8-nagymama-szerint-a-jo-alku-minden-vitat-megeloz Nagymama szerint a jó alku minden vitát megelőz.
+s8/s8-nagymama-szerint-kiszinezi-a-kulonbseg-csak-annyi-hogy-a-robot-egy-elhunyt-porszivo-volt Nagymama szerint kiszínezi: a különbség csak annyi, hogy a robot egy elhunyt porszívó volt.
+s8/s8-nagymama-visszaemlekezik-es-kozben-elkenyeztet-mindenkit-igy-osztonoz-minket Nagymama visszaemlékezik, és közben elkényeztet mindenkit: így ösztönöz minket.
+s8/s8-nagymama-visszaemlekezik-regen-a-gyerek-evett-es-hallgatott-ez-volt-a-neveles Nagymama visszaemlékezik: régen a gyerek evett és hallgatott, ez volt a nevelés.
+s8/s8-nagypapa-mindent-elvet-de-utolag-jon-a-megbanas Nagypapa mindent elvet, de utólag jön a megbánás.
+s8/s8-nagypapa-szerint-jo-alku-utan-mindenki-kisse-csalodott Nagypapa szerint jó alku után mindenki kissé csalódott.
+s8/s8-nalunk-apa-engedekeny-de-anya-nyolc-utan-mindent-megtilt Nálunk apa engedékeny, de anya nyolc után mindent megtilt.
+s8/s8-ne-bolints-amig-nem-tudod-mit-ker-a-tanar Ne bólints, amíg nem tudod, mit kér a tanár!
+s8/s8-ne-irja-hogy-a-masik-falu-szebb-mert-az-irigyseg-es-eloitelet Ne írja, hogy a másik falu szebb, mert az irigység és előítélet.
+s8/s8-ne-legyel-sertodott-de-az-indok-forras-nelkul-nem-adat Ne legyél sértődött, de az indok forrás nélkül nem adat.
+s8/s8-ne-marasztald-tovabb-a-kollega-koran-megy-mert-ertekezlet-van Ne marasztald tovább, a kolléga korán megy, mert értekezlet van.
+s8/s8-ne-utanozd-nagypapat-mert-hajlamos-a-kadban-is-elaludni Ne utánozd nagypapát, mert hajlamos a kádban is elaludni!
+s8/s8-negyzetmeter-szerint-takaritani-meg-mit-nem-az-igazsagtalan Négyzetméter szerint takarítani? Még mit nem, az igazságtalan!
+s8/s8-nehez-osszeegyeztetni-a-ket-nezetet-de-a-belatas-segit Nehéz összeegyeztetni a két nézetet, de a belátás segít.
+s8/s8-nekem-a-nepdal-a-haza-jelkepe-es-nalunk-a-husvet-bensoseges-szertartas Nekem a népdal a haza jelképe, és nálunk a húsvét bensőséges szertartás.
+s8/s8-nekem-a-nepdal-jelkep-es-ha-hallom-komolyan-sirok Nekem a népdal jelkép, és ha hallom, komolyan sírok.
+s8/s8-nem-akarok-talalgatni-inkabb-rakerdezek-mire-kell-milyen-az-alakja Nem akarok találgatni, inkább rákérdezek: mire kell, milyen az alakja?
+s8/s8-nem-akarom-nelkulozni-a-meleg-vizet-inkabb-megjavittatom-a-kadat Nem akarom nélkülözni a meleg vizet, inkább megjavíttatom a kádat.
+s8/s8-nem-alkatresz-hanem-egesz-eszkoz-kell-mert-elromlott-a-futes Nem alkatrész, hanem egész eszköz kell, mert elromlott a fűtés.
+s8/s8-nem-annyira-irigyseg-ez-mint-inkabb-teny-a-varosban-harom-iskola-van Nem annyira irigység ez, mint inkább tény: a városban három iskola van.
+s8/s8-nem-annyira-ketsegbeeses-ez-mint-inkabb-csalodas-a-hivatal-halogatja-a-valaszt Nem annyira kétségbeesés ez, mint inkább csalódás: a hivatal halogatja a választ.
+s8/s8-nem-annyira-tamogatas-kell-mint-inkabb-egyetertes-mert-elszantsag-mar-van Nem annyira támogatás kell, mint inkább egyetértés, mert elszántság már van.
+s8/s8-nem-eleg-a-bocsanatkeres-a-hibat-jovatenni-is-kell-ez-felelosseg Nem elég a bocsánatkérés, a hibát jóvátenni is kell, ez felelősség.
+s8/s8-nem-erdekes-megis-mesel-a-rendezo-eleterol-is Nem érdekes, mégis mesél a rendező életéről is.
+s8/s8-nem-irigy-de-neha-bantja-az-irigyseg-ha-valaki-mellette-az-apjat-hivja Nem irigy, de néha bántja az irigység, ha valaki mellette az apját hívja.
+s8/s8-nem-irigyseg-ez-a-torta-az-identitasom-es-most-nincs Nem irigység ez: a torta az identitásom, és most nincs.
+s8/s8-nem-kell-a-kormodet-ragni-a-humor-nem-tantargy-nincs-ertekeles-se-osztalyzat Nem kell a körmödet rágni: a humor nem tantárgy, nincs értékelés, se osztályzat!
+s8/s8-nem-kell-urhajo-egy-tudos-a-to-mellett-is-felfedez-valamit Nem kell űrhajó: egy tudós a tó mellett is felfedez valamit.
+s8/s8-nem-megyek-hacsak-a-csalad-nem-tartja-tiszteletben-a-maganeletemet Nem megyek, hacsak a család nem tartja tiszteletben a magánéletemet.
+s8/s8-nem-mintha-baj-lenne-de-ez-a-hangnem-nem-segit-nagypapa Nem mintha baj lenne, de ez a hangnem nem segít, nagypapa.
+s8/s8-nem-mintha-elsobbseget-kernek-de-a-torta-mellett-en-ulok Nem mintha elsőbbséget kérnék, de a torta mellett én ülök.
+s8/s8-nem-mintha-kifogasom-lenne-de-minden-ugyintezes-az-en-teendom Nem mintha kifogásom lenne, de minden ügyintézés az én teendőm.
+s8/s8-nem-mintha-szamitana-de-a-hangnem-elront-egy-hangulatos-vacsorat Nem mintha számítana, de a hangnem elront egy hangulatos vacsorát.
+s8/s8-nem-mulasztas-ha-valaki-nem-tudja-mit-kell-most-mondani Nem mulasztás, ha valaki nem tudja, mit kell most mondani.
+s8/s8-nem-rovid-a-gyasz-este-nagy-a-hiany-de-a-beszelgetes-enyhiti Nem rövid a gyász, este nagy a hiány, de a beszélgetés enyhíti.
+s8/s8-nem-szamit-inkabb-koccintsunk-egeszsegedre Nem számít, inkább koccintsunk, egészségedre!
+s8/s8-nem-talan-ez-eloitelet-de-szerintem-udvarias-ember-nem-kiabal Nem: talán ez előítélet, de szerintem udvarias ember nem kiabál.
+s8/s8-nem-tudja-a-novered-hogy-a-lelkiismeret-bantja-vagy-a-buszkeseg Nem tudja a nővéred, hogy a lelkiismeret bántja vagy a büszkeség.
+s8/s8-nem-tudos-mondja-de-olyan-magabiztos-vagy-hogy-majdnem-elfogadom Nem tudós mondja, de olyan magabiztos vagy, hogy majdnem elfogadom.
+s8/s8-netan-ugy-erted-hogy-a-szoba-furdoszoba-is Netán úgy érted, hogy a szoba fürdőszoba is?
+s8/s8-nevetseges-a-pek-nevet-de-nem-a-poen-hanem-a-kabatom-miatt Nevetséges: a pék nevet, de nem a poén, hanem a kabátom miatt.
+s8/s8-nevetseges-ez-az-ugynevezett-szovicc-de-apa-nagyon-nevet Nevetséges ez az úgynevezett szóvicc, de apa nagyon nevet.
+s8/s8-nincs-megoldas-hacsak-meg-nem-csinaltatom-masik-szerelovel-akar-igazolvany-nelkul-is Nincs megoldás, hacsak meg nem csináltatom másik szerelővel, akár igazolvány nélkül is.
+s8/s8-nos-hat-egyreszt-igaza-van-masreszt-nem-ezert-olyan-nehez Nos, hát... egyrészt igaza van, másrészt nem, ezért olyan nehéz.
+s8/s8-nos-masreszt-sok-a-szabadido-es-jol-alszik-az-ember Nos, másrészt sok a szabadidő, és jól alszik az ember.
+s8/s8-nos-megnezted-mit-irt-a-bank-a-hitel-miatt Nos, megnézted, mit írt a bank a hitel miatt?
+s8/s8-nyakig-vagyok-a-munkaban-es-te-ahelyett-hogy-segitesz-humoros-vagy Nyakig vagyok a munkában, és te ahelyett, hogy segítesz, humoros vagy?
+s8/s8-nyilvanvalo-hogy-a-villanyszerelo-mindent-elront-de-arra-most-nem-terek-ki Nyilvánvaló, hogy a villanyszerelő mindent elront, de arra most nem térek ki.
+s8/s8-nyilvanvalo-viz-van-a-padlon-de-honnan-jon Nyilvánvaló: víz van a padlón, de honnan jön?
+s8/s8-nyugalom-azaz-ne-kiabalj-es-hagyd-hogy-a-gyerek-aludjon Nyugalom, azaz ne kiabálj, és hagyd, hogy a gyerek aludjon!
+s8/s8-orulok-hogy-lathattam-jobban-megbirkozott-mint-mi-es-a-lelkiismerete-tiszta Örülök, hogy láthattam: jobban megbirkózott, mint mi, és a lelkiismerete tiszta.
+s8/s8-orulok-hogy-lathattam-milyen-nagy-volt-nala-a-vendegszeretet Örülök, hogy láthattam, milyen nagy volt nála a vendégszeretet.
+s8/s8-orulok-hogy-megismerhettelek-mert-te-is-olyan-nagylelku-vagy-mint-o-volt Örülök, hogy megismerhettelek, mert te is olyan nagylelkű vagy, mint ő volt.
+s8/s8-orulok-hogy-megismerhettem-igazan-baratsagos-es-nagylelku-ember-volt Örülök, hogy megismerhettem, igazán barátságos és nagylelkű ember volt.
+s8/s8-osszefoglalom-a-nyomas-miatt-sok-gyerek-szorong Összefoglalom: a nyomás miatt sok gyerek szorong.
+s8/s8-osszehasonlitottam-ez-az-arajanlat-elfogadhato-es-van-garancia-is Összehasonlítottam: ez az árajánlat elfogadható, és van garancia is.
+s8/s8-osszuk-be-a-munkat-te-atutalod-a-penzt-en-sutok Osszuk be a munkát: te átutalod a pénzt, én sütök.
+s8/s8-oszinte-leszek-a-nyul-mar-a-kocsiban-var-es-nem-halas Őszinte leszek: a nyúl már a kocsiban vár, és nem hálás.
+s8/s8-ott-a-kultura-is-fontos-a-nepdal-szertartas-es-jelkep Ott a kultúra is fontos: a népdal szertartás és jelkép.
+s8/s8-ott-rossz-a-vizvezetek-es-a-villanyszerelo-sem-jott Ott rossz a vízvezeték, és a villanyszerelő sem jött.
+s8/s8-persze-szo-szerint-erti-a-gyerek-es-baglyot-var-az-ablaknal Persze szó szerint érti a gyerek, és baglyot vár az ablaknál.
+s8/s8-pimasz-vagy-de-tudsz-ervelni-a-beka-tenyleg-soha-nem-ker-zoknit Pimasz vagy, de tudsz érvelni: a béka tényleg soha nem kér zoknit.
+s8/s8-pontositok-a-to-nem-a-maga-kertje-hanem-kozos-hely Pontosítok: a tó nem a maga kertje, hanem közös hely.
+s8/s8-pontositok-nem-a-kek-fiok-hanem-az-ami-mindig-elakad Pontosítok: nem a kék fiók, hanem az, ami mindig elakad.
+s8/s8-rabeszeltem-apat-hogy-ne-o-csinalja-es-vegul-megjavittattuk-a-futest Rábeszéltem apát, hogy ne ő csinálja, és végül megjavíttattuk a fűtést.
+s8/s8-regen-feltalalt-egy-robotot-ami-allitolag-minden-hulladekot-ujrahasznositott Régen feltalált egy robotot, ami állítólag minden hulladékot újrahasznosított.
+s8/s8-reklamalni-sem-akarok-nemhogy-vitatkozni-de-az-arajanlat-draga Reklamálni sem akarok, nemhogy vitatkozni, de az árajánlat drága.
+s8/s8-remelem-hogy-lesz-de-aligha-annyi-mint-amikor-nagypapa-volt-kamasz Remélem, hogy lesz, de aligha annyi, mint amikor nagypapa volt kamasz.
+s8/s8-reszvetem-nagy-az-egyutterzes-de-a-torta-a-te-arcodon-van Részvétem, nagy az együttérzés, de a torta a te arcodon van.
+s8/s8-rossz-benyomas-tudom-de-fontolgatom-hogy-mig-te-beszelsz-en-lefekszem Rossz benyomás, tudom, de fontolgatom, hogy míg te beszélsz, én lefekszem.
+s8/s8-roviden-a-szel-becsukta-az-ajtot-es-a-vege-egy-nevetseges-reggel Röviden: a szél becsukta az ajtót, és a vége egy nevetséges reggel.
+s8/s8-sajnos-nem-vagyok-a-tiltas-mellett-pedig-egy-korlat-jo-lett-volna Sajnos nem vagyok a tiltás mellett, pedig egy korlát jó lett volna.
+s8/s8-senki-sem-emliti-a-szekrenyt-a-novered-kerdes-nelkul-kidobta Senki sem említi a szekrényt: a nővéred kérdés nélkül kidobta.
+s8/s8-setalni-sem-akar-nemhogy-a-vernyomas-miatt-orvoshoz-menni Sétálni sem akar, nemhogy a vérnyomás miatt orvoshoz menni.
+s8/s8-sirj-nyugodtan-van-idonk-senki-sem-var-el-toled-semmit Sírj nyugodtan, van időnk, senki sem vár el tőled semmit.
+s8/s8-sok-a-szabadido-nalunk-tarsalog-kikapcsolodik-es-marad-amig-feltoltodik Sok a szabadidő: nálunk társalog, kikapcsolódik, és marad, amíg feltöltődik.
+s8/s8-sokaig-tart-a-kad-mellett-ul-egy-turelmetlen-pimasz-gyerek Sokáig tart? A kád mellett ül egy türelmetlen, pimasz gyerek.
+s8/s8-surgesd-a-mestert-finoman-de-legyel-kovetkezetes-amig-nem-intezkedik Sürgesd a mestert finoman, de legyél következetes, amíg nem intézkedik!
+s8/s8-szavazni-nemcsak-jog-hanem-felelosseg-is-akkor-is-ha-esik Szavazni nemcsak jog, hanem felelősség is, akkor is, ha esik.
+s8/s8-szerelmes-volt-de-irigyseg-mellett-egy-ilyen-kapcsolat-nem-tart-sokaig Szerelmes volt, de irigység mellett egy ilyen kapcsolat nem tart sokáig.
+s8/s8-szerinted-erdemes-megprobalni-asitani-hatha-latja-hogy-mar-ejszaka-van Szerinted érdemes megpróbálni ásítani, hátha látja, hogy már éjszaka van?
+s8/s8-szomszed-a-tisztelet-az-hogy-a-letrat-nem-este-tiz-utan-hozza-vissza Szomszéd, a tisztelet az, hogy a létrát nem este tíz után hozza vissza.
+s8/s8-szomszed-maga-is-foglalkozik-lampaval-a-regi-nagymamatol-van-es-nem-potolhato Szomszéd, maga is foglalkozik lámpával? A régi nagymamától van, és nem pótolható.
+s8/s8-szorongas-ellen-jo-a-mozgas-de-o-inkabb-nalunk-tarsalog-es-jol-elbeszelget-anyaval Szorongás ellen jó a mozgás, de ő inkább nálunk társalog, és jól elbeszélget anyával.
+s8/s8-szoval-hosszu-fem-es-foga-van-ertem Szóval hosszú, fém, és foga van. Értem.
+s8/s8-szoval-meg-mindig-alberletben-laksz-es-megint-magasabb-a-lakber Szóval még mindig albérletben laksz, és megint magasabb a lakbér?
+s8/s8-tamogatas-nelkul-az-iskola-aligha-tud-megbirkozni-a-futessel Támogatás nélkül az iskola aligha tud megbirkózni a fűtéssel.
+s8/s8-tapintatos-akartam-lenni-de-a-hangnem-mindent-elront Tapintatos akartam lenni, de a hangnem mindent elront.
+s8/s8-tartsd-tiszteletben-a-maganeletemet-mondja-es-kozben-a-videot-nezi Tartsd tiszteletben a magánéletemet, mondja, és közben a videót nézi.
+s8/s8-te-csak-bolints-ha-nagypapa-mesel-kulonben-elolrol-kezdodik Te csak bólints, ha nagypapa mesél, különben elölről kezdődik.
+s8/s8-te-csak-bolints-ha-nem-erted-a-kifejezest-senki-sem-haragszik Te csak bólints, ha nem érted a kifejezést, senki sem haragszik.
+s8/s8-te-hajlando-lennel-a-polc-ala-maszni-azaz-oda-ahol-a-pok-lakik Te hajlandó lennél a polc alá mászni, azaz oda, ahol a pók lakik?
+s8/s8-tegyuk-fel-hogy-a-bank-ad-hitelt-utana-ki-fizet Tegyük fel, hogy a bank ad hitelt: utána ki fizet?
+s8/s8-tegyuk-fel-hogy-anya-rabeszel-elvegzed-te-a-feladatot Tegyük fel, hogy anya rábeszél: elvégzed te a feladatot?
+s8/s8-tegyuk-fel-hogy-elromlik-a-kocsi-raer-a-szerelo-ha-surgos Tegyük fel, hogy elromlik a kocsi: ráér a szerelő, ha sürgős?
+s8/s8-tegyuk-fel-hogy-felresikerul-attol-meg-lehet-csodalatos-nyaralas Tegyük fel, hogy félresikerül: attól még lehet csodálatos nyaralás.
+s8/s8-tegyuk-fel-hogy-igazad-van-akkor-is-marad-hetven-szazalek-napsutes Tegyük fel, hogy igazad van: akkor is marad hetven százalék napsütés.
+s8/s8-tegyuk-fel-hogy-kapsz-fizetesemelest-anya-lebeszel-errol Tegyük fel, hogy kapsz fizetésemelést: anya lebeszél erről?
+s8/s8-tegyuk-fel-hogy-nagypapa-a-szallas-mellett-ervel-ki-cafolja Tegyük fel, hogy nagypapa a szállás mellett érvel: ki cáfolja?
+s8/s8-tessek-bemutatom-a-szomszedot-zokniban-jott-de-nagyon-illedelmes-srac Tessék, bemutatom a szomszédot: zokniban jött, de nagyon illedelmes srác.
+s8/s8-tevedsz-ha-azt-hiszed-hogy-a-hiszti-itt-megoldas Tévedsz, ha azt hiszed, hogy a hiszti itt megoldás.
+s8/s8-ugy-volt-hogy-a-villanyszerelo-nappal-kiszall-es-mindent-megjavit Úgy volt, hogy a villanyszerelő nappal kiszáll, és mindent megjavít.
+s8/s8-ugy-volt-hogy-az-ugyintezes-egyszeru-lesz-most-meg-minden-elolrol-megy Úgy volt, hogy az ügyintézés egyszerű lesz, most meg minden elölről megy.
+s8/s8-ugy-volt-hogy-egy-ajanlott-mester-jon-nem-egy-figyelmetlen-kezdo Úgy volt, hogy egy ajánlott mester jön, nem egy figyelmetlen kezdő.
+s8/s8-ugy-volt-hogy-felvaltva-varunk-de-oszinte-leszek-elaludtam Úgy volt, hogy felváltva várunk, de őszinte leszek: elaludtam.
+s8/s8-ugye-a-gyerek-nem-hisztizik-ha-az-utolso-palacsinta-az-enyem Ugye a gyerek nem hisztizik, ha az utolsó palacsinta az enyém?
+s8/s8-ugye-egyetertesz-hogy-az-arengedmeny-nem-ok-a-pazarlasra Ugye egyetértesz, hogy az árengedmény nem ok a pazarlásra?
+s8/s8-ugye-nem-serto-ha-a-porkolt-elott-kenyeret-kerek Ugye nem sértő, ha a pörkölt előtt kenyeret kérek?
+s8/s8-ujrahasznositjuk-amit-lehet-es-nem-kell-annyi-felesleges-targy Újrahasznosítjuk, amit lehet, és nem kell annyi felesleges tárgy.
+s8/s8-vacsora-ota-magyarul-elbeszelget-velem-mindenki-es-meg-egyetlen-tevedes-sem-volt Vacsora óta magyarul elbeszélget velem mindenki, és még egyetlen tévedés sem volt.
+s8/s8-vagyis-a-mertek-arnyalt-dolog-a-tulzott-fegyelem-sem-egeszseges Vagyis a mérték árnyalt dolog: a túlzott fegyelem sem egészséges.
+s8/s8-valaki-itt-feltesz-egy-kerdest-netan-van-forras-is Valaki itt feltesz egy kérdést: netán van forrás is?
+s8/s8-van-egy-javaslatom-aludjunk-kint-a-to-mellett-es-johet-a-gyerek-is Van egy javaslatom: aludjunk kint a tó mellett, és jöhet a gyerek is!
+s8/s8-van-egy-masik-viccem-is-vereb-meg-bagoly-de-elfelejtettem-mi-a-vege Van egy másik viccem is, veréb meg bagoly, de elfelejtettem, mi a vége.
+s8/s8-veget-ert-a-tanev-megvan-az-osztalyzat-a-gyerek-felszabadult-mar-nem-vanszorog Véget ért a tanév, megvan az osztályzat, a gyerek felszabadult, már nem vánszorog.
+s8/s8-vegul-megusztuk-mert-a-bankkartya-a-cipoben-volt-egesz-heten Végül megúsztuk, mert a bankkártya a cipőben volt egész héten!
+s8/s8-vilagos-tehat-tal-kell-vagyis-az-amiben-a-salatat-szoktuk-keverni Világos, tehát tál kell, vagyis az, amiben a salátát szoktuk keverni.
+s8/s8-visszaterek-meg-ha-felresikerul-valami-nagypapa-biciklivel-megy-a-boltba Visszatérek még: ha félresikerül valami, nagypapa biciklivel megy a boltba.
+s8/s8-visszautasitom-hacsak-nem-teszel-engedmenyt-mondjuk-meg-egy-parnat Visszautasítom, hacsak nem teszel engedményt, mondjuk még egy párnát.
+s8/s8-vita-helyett-elfogadod-hogy-igy-viselkedik-aki-nagyon-faradt Vita helyett elfogadod, hogy így viselkedik, aki nagyon fáradt?
+s8/w-a-buszkeseg-meg-az-irigyseg-miatt-azt-akartam-hogy-te-legyel-az-elso A büszkeség meg az irigység miatt: azt akartam, hogy te legyél az első.
+s8/w-a-falu-nyolcvan-szazaleka-mellette-van-ezt-biztosan-tudom A falu nyolcvan százaléka mellette van, ezt biztosan tudom.
+s8/w-a-kis-lampat-nem-lehet-lekapcsolni-elromlott-na-most-mit-csinalunk A kis lámpát nem lehet lekapcsolni, elromlott. Na, most mit csinálunk?
+s8/w-a-pek-a-vallalkozas-erdekeben-helyet-ker-a-to-mellett-ki-szol-hozza A pék a vállalkozás érdekében helyet kér a tó mellett. Ki szól hozzá?
+s8/w-akkor-koccintsunk-egeszsegedre Akkor koccintsunk! Egészségedre!
+s8/w-az-elmeletem-ez-egy-gep-alkatresze-a-tudosok-kilencven-szazaleka-egyetert Az elméletem: ez egy gép alkatrésze, a tudósok kilencven százaléka egyetért.
+s8/w-egy-felmeres-szerint-a-falu-hetven-szazaleka-autoval-megy-kenyerert Egy felmérés szerint a falu hetven százaléka autóval megy kenyérért.
+s8/w-egy-tanyer-levest-meg-elfogad-ugye-ez-nalunk-vendegszeretet Egy tányér levest még elfogad, ugye? Ez nálunk vendégszeretet.
+s8/w-eldontottem-a-kanape-a-tied-ott-tagas-es-csendes Eldöntöttem: a kanapé a tiéd, ott tágas és csendes.
+s8/w-en-meg-mindig-azt-hiszem-hogy-alkatresz-de-a-torta-finom Én még mindig azt hiszem, hogy alkatrész, de a torta finom.
+s8/w-ertem-es-mikor-jovunk-mi-az-elsobbseg-nem-a-mienk-ugye Értem. És mikor jövünk mi? Az elsőbbség nem a miénk, ugye?
+s8/w-es-ha-esik-egy-felmeres-szerint-harminc-szazalek-az-esely És ha esik? Egy felmérés szerint harminc százalék az esély!
+s8/w-es-ki-epit-nekunk-tetot-ha-megis-jon-a-vihar És ki épít nekünk tetőt, ha mégis jön a vihar?
+s8/w-es-te-mi-a-te-nezeted-meg-nem-mondtad-el És te? Mi a te nézeted? Még nem mondtad el.
+s8/w-jo-otlet-es-ki-viszi-el-minden-hazba-te Jó ötlet. És ki viszi el minden házba? Te?
+s8/w-melyik-alkatresz-hibas-meg-tudja-mondani Melyik alkatrész hibás, meg tudja mondani?
+s8/w-miert-kiabalsz-te-tiz-eve-nem-ulsz-kocsiban Miért kiabálsz? Te tíz éve nem ülsz kocsiban!
+s8/w-milyen-szep-lo-ezt-rogton-alairom-ez-hatasos-kerelem Milyen szép ló! Ezt rögtön aláírom, ez hatásos kérelem.
+s8/w-mit-csinal-a-kiralylany-egesz-nap-a-varban-hat-var Mit csinál a királylány egész nap a várban? Hát vár!
+s8/w-na-de-miert-nem-lehet-kinyitni-tudod-korulirni-mi-tartja Na de miért nem lehet kinyitni? Tudod körülírni, mi tartja?
+s8/w-na-figyelj-a-kiralylany-a-varban-var-most-mar-vilagos Na, figyelj: a királylány a várban vár. Most már világos?
+s8/w-na-most-te-jossz-veled-is-tortent-valami-hihetetlen-es-van-csattano Na, most te jössz! Veled is történt valami hihetetlen, és van csattanó?
+s8/w-nekem-ervelni-sem-kellett-aki-egyedul-vitatkozik-egyedul-veszit Nekem érvelni sem kellett: aki egyedül vitatkozik, egyedül veszít.
+s8/w-nem-vettem-fel-amikor-apa-hivott-es-most-bant-a-lelkiismeret Nem vettem fel, amikor apa hívott, és most bánt a lelkiismeret.
+s8/w-nyaron-szallas-kell-ugye-nekem-kad-kell-nem-pokok Nyáron szállás kell, ugye? Nekem kád kell, nem pókok!
+s8/w-rendben-es-akkor-ki-kezd-en-nem-faj-a-labam Rendben. És akkor ki kezd? Én nem, fáj a lábam.
+s8/w-rendben-kiegyezunk-a-kis-szoba-a-tied-a-gyerek-velunk-alszik Rendben, kiegyezünk: a kis szoba a tiéd, a gyerek velünk alszik.
+s8/w-szerintem-a-matematika-egyszeru-hetven-szazalek-veletlen-harminc-sors Szerintem a matematika egyszerű: hetven százalék véletlen, harminc sors.
+s8/w-targyaljunk-egy-ejszaka-kint-es-hat-ejszaka-meleg-kad-mellett Tárgyaljunk: egy éjszaka kint, és hat éjszaka meleg kád mellett!
+s8/w-te-onzo-vagy-meg-a-veceben-is-nyerni-akarsz Te önző vagy, még a vécében is nyerni akarsz!
