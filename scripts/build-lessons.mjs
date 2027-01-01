@@ -176,14 +176,18 @@ for (const no of live) {
 const NO_CLIP = new Set(fs.readFileSync(path.join(ROOT, "docs/curriculum/lessons/no-clip.txt"), "utf8").split("\n").filter(l => l && !l.startsWith("#")).map(l => l.split(/\s/)[0]));
 const quiet = x => ({ ...x, ...(NO_CLIP.has(`${x.audio}/${x.id}`) ? { noClip: true } : {}), ...(x.lines ? { lines: x.lines.map(l => NO_CLIP.has(`${x.audio}/${l.id}`) ? { ...l, noClip: true } : l) } : {}) });
 const lines = list => list.map(x => `  ${JSON.stringify(quiet(x))},`).join("\n");
+const stageOf = n => {
+  const text = fs.readFileSync(path.join(ROOT, `docs/curriculum/course-map/stage-${n}.md`), "utf8");
+  return { id: `stage-${n}`, title: text.match(/^# Stage \d: (.+)$/m)[1], can: cap(text.match(/Goal: (.+)$/m)[1]), ...(+n > 3 ? { planned: map.filter(l => l.stage === +n).length } : {}) };
+};
 function write(n) {
-  const p = stages[n], before = Object.keys(stages).filter(k => +k < +n), text = fs.readFileSync(path.join(ROOT, `docs/curriculum/course-map/stage-${n}.md`), "utf8");
+  const p = stages[n], before = Object.keys(stages).filter(k => +k < +n);
   const refs = (list, keys) => list.map(x => ({ ...x, ...Object.fromEntries(keys.map(k => [k, x[k]])) }));
   // A step may use a line from any earlier Stage. One that is nowhere would be built as an empty line, so stop.
   const here = new Set([...s2.SENTENCES, ...Object.keys(stages).filter(k => +k <= +n).flatMap(k => stages[k].SENTENCES)].map(x => x.id));
   const S = ids => (ids.forEach(i => here.has(i) || fail(`stage ${n}: no sentence "${i}"`)), `S(${ids.map(i => JSON.stringify(i)).join(",")})`);
   const block = (name, list, keys) => `export const ${name}=[\n${refs(list, keys).map(x => "  {" + Object.entries(x).map(([k, v]) => `${JSON.stringify(k)}:${keys.includes(k) ? S(v) : JSON.stringify(v)}`).join(",") + "},").join("\n")}\n];`;
-  const stage = FIRST[n] ? "" : `export const STAGE=${JSON.stringify({ id: `stage-${n}`, title: text.match(/^# Stage \d: (.+)$/m)[1], can: cap(text.match(/Goal: (.+)$/m)[1]), ...(+n > 3 ? { planned: map.filter(l => l.stage === +n).length } : {}) })};\n`;
+  const stage = FIRST[n] ? "" : `export const STAGE=${JSON.stringify(stageOf(n))};\n`;
   return `// Made by scripts/build-lessons.mjs from docs/curriculum/lessons/${n}.*.md. Don't edit: change the draft, review it, and build again.
 export const from=${JSON.stringify(live.filter(d => d.startsWith(`${n}.`)))};
 ${stage}export const WORDS=[\n${lines(p.WORDS)}\n];
@@ -199,6 +203,18 @@ export const STORIES=[\n${lines(p.STORIES)}\n];
 ${p.TALKS.length ? `export const TALKS=[\n${lines(p.TALKS)}\n];\n` : ""}export const LEVELS=[\n${lines(p.LEVELS)}\n];
 `.replace("const S=(", `import {SENTENCES as OLD} from "../stage-2.mjs";${before.map(k => `\nimport {SENTENCES as OLD${k}} from "./stage-${k}.mjs";`).join("")}\nconst EARLIER=Object.fromEntries([...OLD${before.map(k => `,...OLD${k}`).join("")}].map(s=>[s.id,s]));\nconst S=(`);
 }
+// The list of every step from Stage 3 on, which the app always has (ADR 0016). `show` holds the words that stand for a step in
+// the lesson list: those with a picture, or all of them. stepWords() in App.jsx picks the same ones once the Stage is loaded.
+function writeOutline() {
+  const byId = new Map(words.map(w => [w.id, w.hu])), plain = list => [...new Set(list)].map(hu => [hu, hu]), named = ids => ids.map(id => [id, byId.get(id) || fail(`outline: no word "${id}"`)]);
+  const show = (kind, x) => kind === "w" ? named(x.words) : kind === "p" ? (x.forms.length ? named(x.forms) : x.pairs.map(([, hu]) => [hu, hu])) : kind === "x" ? plain(x.gaps.map(g => g[1])) : [];
+  const out = Object.keys(stages).filter(n => !FIRST[n]).map(n => {
+    const p = stages[n], kinds = { w: p.WORD_LESSONS, p: p.PATTERNS, x: p.MIXES, c: p.CHATS, t: p.STORIES, o: p.TALKS };
+    return { stage: stageOf(n), levels: p.LEVELS, words: p.WORDS.length,
+      steps: p.LEVELS.flatMap(l => l.steps).map(([kind, id]) => { const x = kinds[kind].find(x => x.id === id); return { kind, id, title: x.title, ...(x.picture ? { picture: x.picture } : {}), show: show(kind, x) }; }) };
+  });
+  return `// Made by scripts/build-lessons.mjs. Don't edit. The lesson list for Stages loaded later: names, pictures and a few words.\nexport const OUTLINE=[\n${out.map(o => `{"stage":${JSON.stringify(o.stage)},"words":${o.words},\n"levels":[\n${o.levels.map(l => "  " + JSON.stringify(l)).join(",\n")}\n],"steps":[\n${o.steps.map(s => "  " + JSON.stringify(s)).join(",\n")}\n]}`).join(",\n")}\n];\n`;
+}
 const mode = process.argv[2], stale = [];
 if (mode === "--gaps") for (const p of Object.values(stages)) for (const x of [...p.PATTERNS, ...p.MIXES]) console.log(`${x.id}: ${x.gaps.map(([id, w, wrong]) => `${sentenceIds.get(id).replace(w, `[${w}/${wrong.join("/")}]`)}`).join("  ") || "NONE"}`);
 else {
@@ -208,6 +224,9 @@ else {
     if (mode === "--check") { if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) stale.push(`src/content/built/stage-${n}.mjs does not match its drafts: run node scripts/build-lessons.mjs`); }
     else if (!stale.length) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(file, text); console.log(`stage ${n}: ${stages[n].LEVELS.length} Levels, ${stages[n].WORDS.length} words and forms, ${stages[n].SHAPES.length} words with endings, ${stages[n].SENTENCES.length} sentences, ${(text.length / 1024).toFixed(0)} KB`); }
   }
+  const file = path.join(OUT, "outline.mjs"), text = writeOutline();
+  if (mode === "--check") { if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) stale.push("src/content/built/outline.mjs does not match the drafts: run node scripts/build-lessons.mjs"); }
+  else if (!stale.length) { fs.writeFileSync(file, text); console.log(`lesson list: ${(text.length / 1024).toFixed(0)} KB`); }
   if (stale.length) { console.error(stale.join("\n")); process.exit(1); }
   if (mode === "--check") console.log("Built lessons match their reviewed drafts");
   if (live.length < drafted().length) console.log(`Not in the app yet, waiting for Tom: ${drafted().filter(no => !live.includes(no)).join(", ")}`);

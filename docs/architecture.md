@@ -19,7 +19,7 @@ accounts can back it up (see Accounts).
 
 ## Data
 
-Lesson data sits in `// ─── LESSON DATA` in `App.jsx`. The Path's data sits in `src/content/`, one file per Stage, joined by `src/content/index.mjs`:
+Lesson data sits in `// ─── LESSON DATA` in `App.jsx`. The Path's data sits in `src/content/`, one file per Stage. `src/content/path.mjs` joins them and loads Stages 3 up when they are needed (ADR 0016); `index.mjs` is the same with every Stage loaded, for the scripts:
 
 - `LESSONS[]`: the 30 Bath Time quiz lessons, now called **Word practice**. Each has phrases,
   question types and a rung on the progression ladder.

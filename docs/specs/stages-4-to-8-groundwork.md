@@ -35,7 +35,7 @@ and `course-map.mjs` passes. The map itself is unchanged until Tom agrees.
 - [ ] Saved progress kept. No id renumbered or reused
 
 ### Nice to have
-- [ ] Lessons loaded by Stage. Useful by Stage 6, not needed for Stage 4 (see Size)
+- [x] Lessons loaded by Stage (ADR 0016)
 
 ### Out of scope
 - New question types, and the one player in [course-architecture](course-architecture.md) part B. Nothing here waits for them
@@ -130,7 +130,7 @@ So **draft ahead, but build one Stage at a time**. A draft is cheap to change, w
 - [x] "Your own words" screen in `src/App.jsx`, and its saved marks merged over the defaults
 - [x] Other adult voices (`imre` for men, `berta` at her own pitch for women) in `src/shared/people.mjs`, the build and the voice script
 - [x] ADR for "Your own words" and the rule figures
-- [ ] Lessons loaded by Stage
+- [x] Lessons loaded by Stage (ADR 0016)
 - [x] `CONTEXT.md`, `docs/app-map.md`
 
 ## Open questions
