@@ -89,7 +89,7 @@ The secret key never goes in the repo or the app.
 |---|---|---|
 | `progress` | `user_id` (key), `data` jsonb, `version`, `updated_at` | read, add and change their own row |
 | `events` | `id` (made on the phone), `user_id`, `name`, `step_id`, `build`, `happened_at`, `received_at` | add their own |
-| `feedback` | `id` (made on the phone), `user_id`, `kind`, `text`, `context`, `created_at` | add their own |
+| `feedback` | `id` (made on the phone), `user_id`, `kind`, `text`, `context`, `created_at`; `status` (`open` or `closed`), `resolution`, `resolved_at`, which only the owner of the project sets | add their own |
 
 - Every table has row-level security on, and every `user_id` is removed along with the account.
 - `progress.data` is today's `stats` object without `report`. One record per person keeps the move simple: new lessons and

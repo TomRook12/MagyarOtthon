@@ -10,6 +10,8 @@ What this is for: [accounts-and-sync](../docs/specs/accounts-and-sync.md).
 - `migrations/`: every table and access rule. File names match the versions recorded in the test project. Never change one that
   has been applied; add a new file.
 - `queries/`: what to paste into the SQL editor to see who comes back, where people stop, and what they report.
+- Reports are tracked in `feedback`, like GitHub issues: a new one is `open`. When one is fixed and live, set `status` to `closed`
+  and fill in `resolution` and `resolved_at`. `queries/reports.sql` lists the open ones first and has both commands.
 - `functions/delete-account/`: deletes the account of whoever asks. Deployed with the sign-in check (`verify_jwt`) on.
 - `tests/`: `npm run test:db` runs the migrations and access tests on a throwaway local Postgres. Run it before applying
   anything, and apply to the test project before the live one.
