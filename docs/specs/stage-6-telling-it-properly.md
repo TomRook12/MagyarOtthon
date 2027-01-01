@@ -70,7 +70,7 @@ Drawn as concepts, with their frames, in [scene-art-stages-4-to-8](scene-art-sta
 - [x] Draft and review 6.8 to 6.11, and the Look back
 - [x] Key words for retelling in the draft format, and a last story screen that uses them
 - [ ] `owed` list for Stage 5 down to none
-- [ ] New endings, build, clips, pictures
+- [ ] New endings, build, clips, pictures. Built and clips made; live 2027-01-01 (#94). New pictures still to do
 - [x] Every new step played at 375 x 620, with right and wrong answers. 2026-12-31: twice each, once mostly right and once at random; all finish, no page errors
 - [ ] Docs and step counts
 
