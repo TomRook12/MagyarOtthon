@@ -519,3 +519,297 @@ s8/vanszorog vánszorog
 s8/visszaemlekezik visszaemlékezik
 s8/tovabblep továbblép
 s8/elmelyit elmélyít
+s6/c-a-baratom-csufolt-es-nagyon-merges-vagyok A barátom csúfolt, és nagyon mérges vagyok!
+s6/c-a-beka-azt-mondja-brekeke-jo-ejt A béka azt mondja: brekeke, jó éjt!
+s6/c-a-kutya-ette-meg-nincs-ketseg A kutya ette meg, nincs kétség!
+s6/c-anya-hol-van-a-furdoruham Anya, hol van a fürdőruhám?
+s6/c-barlangban-lakik-es-van-egy-kigyoja Barlangban lakik, és van egy kígyója!
+s6/c-csak-megutottem-a-taskat-mast-nem Csak megütöttem a táskát, mást nem!
+s6/c-en-vagyok-a-nyomozo-es-megkeresem Én vagyok a nyomozó, és megkeresem!
+s6/c-es-megszidtak-neha-te-mindig-angyal-voltal És megszidtak néha? Te mindig angyal voltál?
+s6/c-es-mi-volt-szabad-sokaig-fent-maradhattal És mi volt szabad? Sokáig fent maradhattál?
+s6/c-megvan-itt-a-torta-a-parna-alatt Megvan! Itt a torta, a párna alatt!
+s6/c-meselj-egy-uj-meset-ne-a-regit Mesélj egy új mesét, ne a régit!
+s6/c-nagymama-hogy-kell-ezt-abbahagyni-mar-nincs-tobb-hely Nagymama, hogy kell ezt abbahagyni? Már nincs több hely!
+s6/c-ne-farkas-legyen-legyen-diszno-egy-kover Ne farkas legyen! Legyen disznó, egy kövér!
+s6/c-nevettem-mert-elpirul-ha-nem-jut-eszebe-a-szo Nevettem, mert elpirul, ha nem jut eszébe a szó.
+s6/c-semmi-baj-ot-torta-van-csak-tal-nincs Semmi baj, öt torta van, csak tál nincs!
+s6/m-en-mar-egy-honappal-ezelott-foglaltam-szallast-eszakon Én már egy hónappal ezelőtt foglaltam szállást, északon!
+s6/m-epp-a-kadban-volt-amikor-valaki-kopogott Épp a kádban volt, amikor valaki kopogott.
+s6/m-es-a-tuz-elfelejtettek-egy-palacsintat-az-volt-minden És a tűz? Elfelejtettek egy palacsintát, az volt minden!
+s6/m-jo-december-de-regen-vagy-nemreg Jó, december. De régen vagy nemrég?
+s6/m-komoly-es-a-tanyer-is-eltort-ki-torte-el Komoly? És a tányér is eltört? Ki törte el?
+s6/m-mi-a-baj-nem-alszol-rossz-alom-volt Mi a baj? Nem alszol? Rossz álom volt?
+s6/m-nem-baj-ilyen-hosszu-salat-meg-a-polgarmester-sem-kapott Nem baj, ilyen hosszú sálat még a polgármester sem kapott!
+s6/m-otven-ev-es-meg-ma-is-minden-kaput-nyitva-hagy Ötven év, és még ma is minden kaput nyitva hagy!
+s6/m-varj-megint-csonget-valaki-kinyitod Várj, megint csönget valaki! Kinyitod?
+s6/p-a-gyerek-nevetett-a-szulo-meg-az-esernyo-alatt-allt A gyerek nevetett, a szülő meg az esernyő alatt állt.
+s6/p-a-kacsa-nem-kert-engedelyt-csak-uszott-a-labda-utan A kacsa nem kért engedélyt, csak úszott a labda után.
+s6/p-a-kiralylany-megszokott-a-palotabol-szaladt-es-megkereste A királylány megszökött a palotából, szaladt, és megkereste.
+s6/p-a-kutya-is-a-sal-alatt-alszik-es-nem-akar-felkelni A kutya is a sál alatt alszik, és nem akar felkelni.
+s6/p-anya-ma-egyedul-akar-zuhanyozni Anya ma egyedül akar zuhanyozni.
+s6/p-anya-vidam-es-elmeseli-a-szomszednak-hogy-buli-lesz Anya vidám, és elmeséli a szomszédnak, hogy buli lesz.
+s6/p-apa-hozza-a-letrat-de-az-urhajos-nem-keri Apa hozza a létrát, de az űrhajós nem kéri.
+s6/p-az-e-mail-es-a-pletyka-pontosan-egy-ora-alatt-elterjed Az e-mail és a pletyka pontosan egy óra alatt elterjed.
+s6/p-aztan-olyan-nagy-eso-jott-hogy-a-meccset-abbahagytak Aztán olyan nagy eső jött, hogy a meccset abbahagyták.
+s6/p-csakhogy-most-nem-tud-visszajonni-mert-nagyon-fel Csakhogy most nem tud visszajönni, mert nagyon fél.
+s6/p-egy-fa-csak-all-mint-egy-lusta-ko Egy fa csak áll, mint egy lusta kő.
+s6/p-egy-kekszet-is-visz-hatha-fent-ehes-lesz Egy kekszet is visz, hátha fent éhes lesz.
+s6/p-eloszor-egy-eles-csavar-jon-ki-aztan-a-naptej-is Először egy éles csavar jön ki, aztán a naptej is.
+s6/p-maci-ul-a-borondben-egy-alma-es-harom-keksz-kozott Maci ül a bőröndben, egy alma és három keksz között!
+s6/p-mindenki-azt-hitte-hogy-a-cica-torte-el Mindenki azt hitte, hogy a cica törte el!
+s6/p-nevnap-van-lufi-van-de-eltunt-nagypapa-tortaja Névnap van, lufi van, de eltűnt nagypapa tortája.
+s6/p-nyaralas-elott-apa-azt-mondja-egy-borond-eleg Nyaralás előtt apa azt mondja: egy bőrönd elég!
+s6/p-olyan-tele-volt-hogy-a-kanapen-aludt-el Olyan tele volt, hogy a kanapén aludt el.
+s6/p-probalkozom-hatha-sikerul-es-nem-adom-fel Próbálkozom, hátha sikerül, és nem adom fel!
+s6/p-szombaton-sokaig-fent-maradhattunk-ez-szep-emlek Szombaton sokáig fent maradhattunk, ez szép emlék.
+s6/p-vasarnap-ot-vendeg-jon-es-mindenki-tortat-hoz Vasárnap öt vendég jön, és mindenki tortát hoz.
+s6/p-vegul-anya-zuhanyozni-kezdett-es-hirtelen-valaki-kopogott Végül anya zuhanyozni kezdett, és hirtelen valaki kopogott.
+s6/p-vegul-mindenki-megnyugszik-es-tortat-eszik-tal-nelkul Végül mindenki megnyugszik, és tortát eszik, tál nélkül.
+s6/p-volt-egyszer-egy-boszorkany-es-egy-kigyo-egy-barlangban Volt egyszer egy boszorkány és egy kígyó egy barlangban.
+s6/s6-a-biciklit-elloptak-de-egy-ollo-ott-maradt A biciklit ellopták, de egy olló ott maradt!
+s6/s6-a-boszorkany-is-johet-ha-kedves-es-hoz-egy-lufit A boszorkány is jöhet, ha kedves, és hoz egy lufit!
+s6/s6-a-boszorkany-keleten-lakott-a-hatarnal-ahol-minden-torony-fem A boszorkány keleten lakott, a határnál, ahol minden torony fém!
+s6/s6-a-boszorkany-mindenkit-elvarazsol-aki-kiborit-egy-pohar-bort A boszorkány mindenkit elvarázsol, aki kiborít egy pohár bort!
+s6/s6-a-cica-torte-el-ez-egyertelmu A cica törte el, ez egyértelmű!
+s6/s6-a-diszno-karacsonyfat-diszit-a-roka-meg-kockabol-tornyot-epit A disznó karácsonyfát díszít, a róka meg kockából tornyot épít!
+s6/s6-a-farkas-sirva-jon-mert-nincs-vacsora A farkas sírva jön, mert nincs vacsora!
+s6/s6-a-farsang-januarban-van-es-meg-nincs-jelmez A farsang januárban van, és még nincs jelmez!
+s6/s6-a-felenk-kiralylanyt-csak-egy-vicc-tudja-megnevettetni A félénk királylányt csak egy vicc tudja megnevettetni!
+s6/s6-a-gep-oreg-csak-apa-nelkul-mukodik A gép öreg, csak apa nélkül működik.
+s6/s6-a-gyerek-utal-vesziteni-ezert-allandoan-cserel-szabalyt A gyerek utál veszíteni, ezért állandóan cserél szabályt!
+s6/s6-a-gyerek-utlevele-eltunt-allitolag-a-cica-a-tolvaj A gyerek útlevele eltűnt, állítólag a cica a tolvaj!
+s6/s6-a-hintat-kolcsonadtam-egy-rokonnak-azota-nem-lattam A hintát kölcsönadtam egy rokonnak, azóta nem láttam!
+s6/s6-a-kakas-szerint-o-a-tulajdonos-a-fu-is-az-ove A kakas szerint ő a tulajdonos, a fű is az övé!
+s6/s6-a-keresztanya-azt-uzeni-hogy-ez-kulonosen-fontos-torta A keresztanya azt üzeni, hogy ez különösen fontos torta!
+s6/s6-a-keresztanyam-mernok-mindig-ujraindit-valamit-es-mukodik A keresztanyám mérnök, mindig újraindít valamit, és működik!
+s6/s6-a-kigyo-vigyaz-a-kincsre-de-az-csak-muanyag A kígyó vigyáz a kincsre, de az csak műanyag!
+s6/s6-a-kiralyno-ferje-a-palotaban-alszik-ezert-o-harcol A királynő férje a palotában alszik, ezért ő harcol!
+s6/s6-a-kornyezet-vedelme-miatt-apa-ma-nem-sut-egyedul A környezet védelme miatt apa ma nem süt egyedül!
+s6/s6-a-kover-diszno-nem-fel-a-sotettol-csak-unatkozik A kövér disznó nem fél a sötéttől, csak unatkozik.
+s6/s6-a-kutnal-a-kunyho-mellett-kincs-van-egy-uveg-zsebpenz A kútnál, a kunyhó mellett, kincs van: egy üveg zsebpénz!
+s6/s6-a-kutya-erzi-ha-aggodom-ezert-nem-megy-el A kutya érzi, ha aggódom, ezért nem megy el.
+s6/s6-a-kutya-huseges-csakhogy-a-pokoktol-mindig-megijed A kutya hűséges, csakhogy a pókoktól mindig megijed!
+s6/s6-a-medve-elpirult-mintha-o-is-szegyellne A medve elpirult, mintha ő is szégyellné!
+s6/s6-a-minta-konnyu-csakhogy-nagymama-otven-eve-gyakorol A minta könnyű, csakhogy nagymama ötven éve gyakorol!
+s6/s6-a-pek-koran-felkel-ezert-most-azonnal-lefekszel A pék korán felkel, ezért most azonnal lefekszel!
+s6/s6-a-pletyka-szerint-a-ket-fiu-tavasz-elott-kibekul A pletyka szerint a két fiú tavasz előtt kibékül!
+s6/s6-a-problema-az-hogy-a-pek-nem-szeret-koran-felkelni A probléma az, hogy a pék nem szeret korán felkelni!
+s6/s6-a-rizs-sos-a-salata-keseru-es-savanyu-megis-mindenki-eszik A rizs sós, a saláta keserű és savanyú, mégis mindenki eszik!
+s6/s6-a-sarkany-almodik-csirke-rizs-es-egy-salata A sárkány álmodik: csirke, rizs és egy saláta!
+s6/s6-a-szakall-mindent-megvaltoztat-apa-mar-nem-ismeros A szakáll mindent megváltoztat, apa már nem ismerős!
+s6/s6-a-szamar-megall-a-hidon-mert-sos-repat-akar A szamár megáll a hídon, mert sós répát akar!
+s6/s6-a-szamar-megnevettetett-mert-csizmaban-csuszik-es-elesik A szamár megnevettetett, mert csizmában csúszik és elesik!
+s6/s6-a-szegeny-ember-kiraly-lett-ez-volt-a-nagy-alom A szegény ember király lett, ez volt a nagy álom!
+s6/s6-a-teszta-kemeny-mert-a-pek-ma-csak-almodozik A tészta kemény, mert a pék ma csak álmodozik!
+s6/s6-a-torpe-sirva-szaladt-haza-mert-a-farkas-elfujta-a-lufit A törpe sírva szaladt haza, mert a farkas elfújta a lufit!
+s6/s6-a-tortat-kostoltam-meg-nem-a-rizst-vagy-a-hust A tortát kóstoltam meg, nem a rizst vagy a húst!
+s6/s6-aki-csufol-valakit-nem-kap-palacsintat Aki csúfol valakit, nem kap palacsintát!
+s6/s6-aki-megoldja-a-rejtelyt-megerdemel-egy-palacsintat Aki megoldja a rejtélyt, megérdemel egy palacsintát!
+s6/s6-aki-nevelt-az-tudja-nyolc-utan-sotet-volt-a-lakas Aki nevelt, az tudja: nyolc után sötét volt a lakás!
+s6/s6-akkor-ki-ette-meg-aruld-el-a-kutya Akkor ki ette meg? Áruld el! A kutya?
+s6/s6-akkor-meg-sajat-szonyeg-se-volt-csak-egy-lampa Akkor még saját szőnyeg se volt, csak egy lámpa!
+s6/s6-alig-varom-a-bulit-mert-lesz-lufi-es-meghivjuk-nagymamat-is Alig várom a bulit, mert lesz lufi, és meghívjuk nagymamát is!
+s6/s6-alig-varom-hogy-szilveszter-legyen-es-lassam-a-tuzijatekot Alig várom, hogy szilveszter legyen, és lássam a tűzijátékot!
+s6/s6-allitolag-a-gondor-ismeros-megjavitja-ha-kolcsonker-egy-szerszamot Állítólag a göndör ismerős megjavítja, ha kölcsönkér egy szerszámot!
+s6/s6-allitolag-erdekes-ev-lesz-hosszu-evszak-magas-homerseklet Állítólag érdekes év lesz: hosszú évszak, magas hőmérséklet!
+s6/s6-altalaban-tesztat-eszunk-mert-a-porkolt-tul-csipos Általában tésztát eszünk, mert a pörkölt túl csípős!
+s6/s6-aludj-es-holnap-megnyugszik-a-gyomor-es-a-sziv-is Aludj, és holnap megnyugszik a gyomor és a szív is!
+s6/s6-amig-beagyaztam-apa-takaritott-a-baba-meg-aludt-a-fiokban Amíg beágyaztam, apa takarított, a baba meg aludt a fiókban!
+s6/s6-amig-varunk-anya-egy-szalvetat-hajtogat-es-megnyugszik Amíg várunk, anya egy szalvétát hajtogat, és megnyugszik.
+s6/s6-anya-gyur-apa-meg-rendel-biztos-ami-biztos Anya gyúr, apa meg rendel, biztos, ami biztos.
+s6/s6-anya-megint-azt-irta-kiviszed-a-szemetet Anya megint azt írta: kiviszed a szemetet?
+s6/s6-anya-szorgalmas-apa-lusta-a-kovetkezmeny-egy-kemeny-torta Anya szorgalmas, apa lusta: a következmény egy kemény torta!
+s6/s6-anya-varr-apa-vasal-ez-nagy-esemeny Anya varr, apa vasal, ez nagy esemény!
+s6/s6-apa-elegedett-mert-minden-kepen-alszik-valaki Apa elégedett, mert minden képen alszik valaki!
+s6/s6-apa-hetente-egyszer-beagyaz-ez-nem-eleg-gyakorlas Apa hetente egyszer beágyaz, ez nem elég gyakorlás!
+s6/s6-apa-is-tunderre-valtozik-ha-edes-tortat-eszik Apa is tündérré változik, ha édes tortát eszik?
+s6/s6-apa-megkert-hogy-ne-bantsam-a-felenk-cicat Apa megkért, hogy ne bántsam a félénk cicát!
+s6/s6-apa-meglepett-mert-virag-nott-a-regi-csizmaban Apa meglepett, mert virág nőtt a régi csizmában!
+s6/s6-apa-megnevettetett-mert-a-nagymama-szemuvege-volt-az-orran Apa megnevettetett, mert a nagymama szemüvege volt az orrán!
+s6/s6-apa-nem-olvas-e-mailt-mert-nincs-meg-a-szemuvege Apa nem olvas e-mailt, mert nincs meg a szemüvege!
+s6/s6-apa-ritkan-sohajt-csak-a-pinceben-de-ott-naponta Apa ritkán sóhajt, csak a pincében, de ott naponta!
+s6/s6-apa-zavarban-van-mert-a-puloveren-egy-pok-ul Apa zavarban van, mert a pulóverén egy pók ül!
+s6/s6-apolo-nehez-de-fontos-foglalkozas-es-sok-turelem-kell Ápoló? Nehéz, de fontos foglalkozás, és sok türelem kell!
+s6/s6-az-az-igazsag-hogy-nem-tudom-mit-jelent-ez-a-rejtely Az az igazság, hogy nem tudom, mit jelent ez a rejtély!
+s6/s6-az-az-igazsag-hogy-nem-vagyok-kover-csak-kicsi-a-furdoruham Az az igazság, hogy nem vagyok kövér, csak kicsi a fürdőruhám!
+s6/s6-az-ok-a-lakasunk-kicsi-es-egyedul-te-voltal-ott Az ok: a lakásunk kicsi, és egyedül te voltál ott!
+s6/s6-az-orias-lusta-volt-megis-nagy-borravalot-adott Az óriás lusta volt, mégis nagy borravalót adott!
+s6/s6-az-orias-ne-kiabaljon-en-folytatom-es-befejezem Az óriás ne kiabáljon, én folytatom és befejezem!
+s6/s6-az-orias-ujra-uldoz-egy-torpet-a-barlangban Az óriás újra üldöz egy törpét a barlangban!
+s6/s6-az-unokatestverem-elado-egy-boltban-de-nem-o-a-tulajdonos Az unokatestvérem eladó egy boltban, de nem ő a tulajdonos.
+s6/s6-azt-almodtam-hogy-a-kormany-egy-toronyban-lakik Azt álmodtam, hogy a kormány egy toronyban lakik!
+s6/s6-azt-mondta-hogy-beagyaz-ha-megigerem-a-fagylaltot Azt mondta, hogy beágyaz, ha megígérem a fagylaltot!
+s6/s6-azt-mondta-hogy-jon-ebedre-kiveve-ha-jeg-esik Azt mondta, hogy jön ebédre, kivéve ha jég esik!
+s6/s6-azt-mondta-hogy-kell-a-sal-hogy-ne-fazz Azt mondta, hogy kell a sál, hogy ne fázz!
+s6/s6-baleset-volt-egy-rendor-es-a-mikulas-mento-nem-kellett Baleset volt: egy rendőr és a Mikulás, mentő nem kellett!
+s6/s6-barki-veszit-az-mosogat-es-te-kiviszed-a-szemetet Bárki veszít, az mosogat, és te kiviszed a szemetet!
+s6/s6-be-tudom-bizonyitani-hogy-nem-en-voltam Be tudom bizonyítani, hogy nem én voltam!
+s6/s6-becsomagolok-de-segitseg-kell-hol-az-utlevel Becsomagolok, de segítség kell: hol az útlevél?
+s6/s6-benzin-kell-mielott-elfogy-az-autopalyan Benzin kell, mielőtt elfogy az autópályán!
+s6/s6-betartom-de-egy-feltetel-van-zsebpenzt-kapok Betartom, de egy feltétel van: zsebpénzt kapok!
+s6/s6-brekeke-a-beka-a-palota-tetejen-integet-szep-az-elet Brekeke! A béka a palota tetején integet: szép az élet!
+s6/s6-brekeke-jo-ejt-most-mar-aludj Brekeke, jó éjt! Most már aludj!
+s6/s6-buszke-vagyok-mert-segitseg-nelkul-soportem-es-beagyaztam Büszke vagyok, mert segítség nélkül söpörtem és beágyaztam!
+s6/s6-csak-egy-torulkozoben-es-vizes-lett-a-szonyeg Csak egy törülközőben? És vizes lett a szőnyeg?
+s6/s6-csiposebb-a-porkolt-es-egyre-kevesebb-de-apa-csak-kostolta Csípősebb a pörkölt, és egyre kevesebb, de apa csak kóstolta!
+s6/s6-csodalkozol-hogy-a-varazslo-a-var-mellett-elaludt Csodálkozol, hogy a varázsló a vár mellett elaludt?
+s6/s6-egy-barlangban-nem-felsz-a-sotetben Egy barlangban? Nem félsz a sötétben?
+s6/s6-egy-hozzavalo-hianyzik-de-ez-titok-nem-arulom-el Egy hozzávaló hiányzik, de ez titok, nem árulom el!
+s6/s6-egy-szigeten-senki-nem-ontoz-megis-minden-no Egy szigeten senki nem öntöz, mégis minden nő!
+s6/s6-egyszerre-rag-nyel-es-beszel-szalveta-nelkul Egyszerre rág, nyel és beszél, szalvéta nélkül!
+s6/s6-elaludt-de-nehany-kocka-meg-a-hutoben-van Elaludt, de néhány kocka még a hűtőben van!
+s6/s6-en-nem-felek-a-villamtol-csakhogy-a-kutya-igen Én nem félek a villámtól, csakhogy a kutya igen!
+s6/s6-epret-ultetek-te-meg-menni-akarsz Epret ültetek, te meg menni akarsz?
+s6/s6-es-a-tuzoltokat-ki-hivta-a-pincer És a tűzoltókat ki hívta? A pincér?
+s6/s6-es-koran-felkelni-ez-nagy-akadaly És korán felkelni? Ez nagy akadály!
+s6/s6-este-tizkor-emliti-hogy-valoszinuleg-elfogyott-a-zsebpenz Este tízkor említi, hogy valószínűleg elfogyott a zsebpénz!
+s6/s6-eszakon-akkor-sok-benzin-kell-es-meleg-pulover Északon? Akkor sok benzin kell, és meleg pulóver!
+s6/s6-eszrevettem-barna-nyom-van-a-padlon-a-fiok-mellett Észrevettem: barna nyom van a padlón, a fiók mellett!
+s6/s6-ez-a-dontes-nehez-rizs-teszta-vagy-mind-a-ketto Ez a döntés nehéz: rizs, tészta vagy mind a kettő?
+s6/s6-ez-a-hagyomany-a-kicsi-megnyugszik-ha-anyukam-enekel Ez a hagyomány: a kicsi megnyugszik, ha anyukám énekel!
+s6/s6-ez-a-polo-mar-a-mult-de-nemreg-meg-jo-volt-ram Ez a póló már a múlt, de nemrég még jó volt rám!
+s6/s6-ez-a-rizs-sos-edes-vagy-csipos-nem-tudom-eldonteni Ez a rizs sós, édes vagy csípős? Nem tudom eldönteni!
+s6/s6-ez-a-sovany-szoke-bacsi-ismeros-mindig-integet-nekunk Ez a sovány, szőke bácsi ismerős, mindig integet nekünk.
+s6/s6-ez-a-zaj-zavar-utoljara-figyelmeztetlek Ez a zaj zavar, utoljára figyelmeztetlek!
+s6/s6-ez-csak-pletyka-de-gyorsan-elterjed-a-vilagon Ez csak pletyka, de gyorsan elterjed a világon!
+s6/s6-ez-nem-igazsagos-abbahagyom-megint-en-vasaltam-es-soportem Ez nem igazságos, abbahagyom: megint én vasaltam és söpörtem!
+s6/s6-farsang-van-a-szamar-angyal-a-farkas-meg-csirke Farsang van: a szamár angyal, a farkas meg csirke!
+s6/s6-farsangra-meg-nincs-jelmez-de-ez-egyelore-nem-problema Farsangra még nincs jelmez, de ez egyelőre nem probléma!
+s6/s6-fent-maradhattunk-mert-a-felnott-a-kanapen-aludt Fent maradhattunk, mert a felnőtt a kanapén aludt!
+s6/s6-foldrenges-volt-amikor-apa-a-kanapera-ult Földrengés volt, amikor apa a kanapéra ült?
+s6/s6-frissit-a-gep-es-ker-meg-negyven-percet Frissít a gép, és kér még negyven percet!
+s6/s6-gomb-nelkul-nem-jo-ez-a-szoknya-az-a-tied-kolcsonadod Gomb nélkül nem jó ez a szoknya! Az a tiéd? Kölcsönadod?
+s6/s6-gyakorlassal-megtanulod-nagymama-is-igy-kezdte-regen Gyakorlással megtanulod, nagymama is így kezdte régen.
+s6/s6-gyakorlassal-sem-lehet-negyven-percet-varni Gyakorlással sem lehet negyven percet várni!
+s6/s6-ha-apa-almat-reszel-nem-szabad-sietni Ha apa almát reszel, nem szabad sietni!
+s6/s6-ha-apa-torol-egy-e-mailt-a-kovetkezmeny-nagyon-komoly Ha apa töröl egy e-mailt, a következmény nagyon komoly!
+s6/s6-ha-befejezem-a-levest-kapok-zsebpenzt Ha befejezem a levest, kapok zsebpénzt?
+s6/s6-ha-elado-akarsz-lenni-elobb-visszaadod-a-penzt-amit-kolcsonadtam Ha eladó akarsz lenni, előbb visszaadod a pénzt, amit kölcsönadtam!
+s6/s6-ha-nem-rag-a-maci-hanem-csak-nyel-baj-lesz Ha nem rág a maci, hanem csak nyel, baj lesz!
+s6/s6-ha-onallo-vagy-a-pizsama-a-kanapen-van-vedd-fel Ha önálló vagy, a pizsama a kanapén van, vedd fel!
+s6/s6-ha-pincer-leszek-a-borravalo-az-enyem-a-szamla-a-tied Ha pincér leszek, a borravaló az enyém, a számla a tiéd!
+s6/s6-ha-polgarmester-lennek-minden-meccs-utan-tuzijatek-lenne Ha polgármester lennék, minden meccs után tűzijáték lenne!
+s6/s6-ha-rosszalkodtam-a-kakas-a-traktor-tetejen-ult Ha rosszalkodtam, a kakas a traktor tetején ült!
+s6/s6-ha-ugyved-leszel-minden-rokon-gratulal-es-kolcsonker-egy-kis-penzt Ha ügyvéd leszel, minden rokon gratulál, és kölcsönkér egy kis pénzt!
+s6/s6-ha-urhajos-leszel-nagymama-buszke-lesz-de-aggodik-is Ha űrhajós leszel, nagymama büszke lesz, de aggódik is!
+s6/s6-ha-valaki-kolcsonad-egy-salat-mindenki-kibekul Ha valaki kölcsönad egy sálat, mindenki kibékül!
+s6/s6-ha-valaki-megijed-vagy-verzik-szolj-es-megvigasztalom Ha valaki megijed vagy vérzik, szólj, és megvigasztalom!
+s6/s6-ha-valami-eltorik-megjavitom-van-szerszam-meg-letra-is Ha valami eltörik, megjavítom: van szerszám, még létra is!
+s6/s6-ha-van-napsutes-apa-ultet-neki-minden-evszak-tavasz Ha van napsütés, apa ültet, neki minden évszak tavasz!
+s6/s6-hanyadikan-szuletett-a-keresztanya-elsejen-vagy-harmadikan Hányadikán született a keresztanya, elsején vagy harmadikán?
+s6/s6-hazaertem-es-apa-a-sajat-zsebpenzet-kereste Hazaértem, és apa a saját zsebpénzét kereste!
+s6/s6-het-piszkos-kanal-es-a-szamla-ez-bizonyitek Hét piszkos kanál és a számla: ez bizonyíték!
+s6/s6-hetente-egyszer-van-porkolt-de-apa-naponta-keri Hetente egyszer van pörkölt, de apa naponta kéri!
+s6/s6-hol-a-serpenyo-veletlenul-a-kanape-alatt-van Hol a serpenyő? Véletlenül a kanapé alatt van?
+s6/s6-hol-van-eszak-a-terkep-szerint-a-lampa-es-a-tukor-kozott Hol van észak? A térkép szerint a lámpa és a tükör között?
+s6/s6-idonkent-a-gyomor-is-sohajt-ha-sok-a-porkolt Időnként a gyomor is sóhajt, ha sok a pörkölt!
+s6/s6-igen-nyaron-sokaig-fent-maradhattunk Igen, nyáron sokáig fent maradhattunk!
+s6/s6-itt-foglaltam-asztalt-te-meghivtal-megis-en-fizettem Itt foglaltam asztalt: te meghívtál, mégis én fizettem!
+s6/s6-itt-hagyom-a-lampat-hatha-a-maci-fel-a-zajtol Itt hagyom a lámpát, hátha a maci fél a zajtól!
+s6/s6-januarban-kolcsonadtam-valamit-de-mar-nem-tudom-mit Januárban kölcsönadtam valamit, de már nem tudom, mit!
+s6/s6-javaslom-hogy-folytassuk-most-nem-lehet-abbahagyni Javaslom, hogy folytassuk, most nem lehet abbahagyni!
+s6/s6-jeg-esik-apa-megis-ontoz-mert-igy-no-a-fu Jég esik, apa mégis öntöz, mert így nő a fű!
+s6/s6-jo-akkor-anya-gyur-a-gyerek-meg-hamoz Jó, akkor anya gyúr, a gyerek meg hámoz.
+s6/s6-jo-en-voltam-hozna-valaki-egy-nagy-sapkat Jó, én voltam. Hozna valaki egy nagy sapkát?
+s6/s6-jo-hogy-most-nem-nekunk-hoz-tanyert Jó, hogy most nem nekünk hoz tányért!
+s6/s6-jo-majdnem-jo-gyerek-de-mindig-volt-ok Jó, majdnem jó gyerek, de mindig volt ok!
+s6/s6-jon-a-karacsony-a-sal-meg-kesik-mint-mindig Jön a karácsony, a sál meg késik, mint mindig.
+s6/s6-juliusban-a-baba-a-tuzijatek-alatt-is-aludt Júliusban a baba a tűzijáték alatt is aludt!
+s6/s6-kell-a-tolto-is-hatha-nem-mukodik-az-akkumulator Kell a töltő is, hátha nem működik az akkumulátor!
+s6/s6-kerdezd-meg-hogy-ker-e-rizst-es-melyik-talban-fem-vagy-uveg Kérdezd meg, hogy kér-e rizst, és melyik tálban: fém vagy üveg!
+s6/s6-kezdo-pek-vagy-ezert-egyelore-anya-gyur Kezdő pék vagy, ezért egyelőre anya gyúr!
+s6/s6-ki-kopogott-megint-a-szorgalmas-szomszed Ki kopogott? Megint a szorgalmas szomszéd?
+s6/s6-ki-ontoz-majd-a-mehecske-az-eper-szomjas Ki öntöz majd, a méhecske? Az eper szomjas!
+s6/s6-kicsikem-ha-anya-ad-egy-puszit-minden-gond-elmulik Kicsikém, ha anya ad egy puszit, minden gond elmúlik!
+s6/s6-kivagom-a-kepet-ragaszd-be-ha-van-kedved Kivágom a képet, ragaszd be, ha van kedved!
+s6/s6-kivagom-es-csatolom-itt-a-barna-nyom Kivágom és csatolom: itt a barna nyom!
+s6/s6-kozben-haromnegyed-kilenc-van-es-meg-fent-van Közben háromnegyed kilenc van, és még fent van!
+s6/s6-le-van-irva-a-feltetel-ha-nyitva-marad-a-huto-apa-mosogat Le van írva a feltétel: ha nyitva marad a hűtő, apa mosogat!
+s6/s6-ma-apa-a-felelos-ezert-a-suto-nagyon-ideges Ma apa a felelős, ezért a sütő nagyon ideges.
+s6/s6-ma-van-az-edzo-nevnapja-a-verseny-utan-tuzijatek-lesz Ma van az edző névnapja, a verseny után tűzijáték lesz!
+s6/s6-macit-barhova-elviheted-csak-etterembe-ne Macit bárhova elviheted, csak étterembe ne!
+s6/s6-majus-elsejen-szuletett-a-gyerek-es-kicsi-lett-a-lakas Május elsején született a gyerek, és kicsi lett a lakás!
+s6/s6-marciusban-ritkan-volt-konny-juniusban-mar-naponta Márciusban ritkán volt könny, júniusban már naponta!
+s6/s6-meg-a-padlon-van-minden-fem-es-muanyag-jatek Még a padlón van minden fém és műanyag játék!
+s6/s6-meg-nem-de-egy-honappal-ezelott-elkuldtem-az-e-mailt-ismeros-a-tulajdonos Még nem, de egy hónappal ezelőtt elküldtem az e-mailt, ismerős a tulajdonos!
+s6/s6-meg-ott-a-konny-latom-hogy-kimerult-vagy Még ott a könny, látom, hogy kimerült vagy.
+s6/s6-megkerdezte-hogy-ehes-e-a-mehecske-vagy-csak-lusta Megkérdezte, hogy éhes-e a méhecske, vagy csak lusta!
+s6/s6-megkerdezte-hogy-van-e-letrank-mert-a-lufi-a-fan-van Megkérdezte, hogy van-e létránk, mert a lufi a fán van!
+s6/s6-megkonnyebbultem-de-a-kivancsisag-maradt-hol-a-szerszam Megkönnyebbültem, de a kíváncsiság maradt: hol a szerszám?
+s6/s6-meglepett-voltal-amikor-az-ismeros-kiraly-megbocsatott Meglepett voltál, amikor az ismerős király megbocsátott?
+s6/s6-megnevettetett-ma-valaki-vagy-csak-komoly-nap-volt Megnevettetett ma valaki, vagy csak komoly nap volt?
+s6/s6-megtalaltak-a-pinceben-a-nagy-kincs-egy-uveg-bor-volt Megtalálták a pincében: a nagy kincs egy üveg bor volt!
+s6/s6-megvan-a-cim-egy-maganyos-haz-a-fovaros-mellett Megvan a cím: egy magányos ház a főváros mellett!
+s6/s6-mennyi-liszt-egy-kilo-egy-pohar-vagy-egy-csizma Mennyi liszt? Egy kiló, egy pohár vagy egy csizma?
+s6/s6-mernok-leszel-akkor-tied-a-polc-ami-leesett Mérnök leszel? Akkor tiéd a polc, ami leesett!
+s6/s6-mi-a-jelszo-hatha-a-szellem-is-tudja Mi a jelszó? Hátha a szellem is tudja!
+s6/s6-mielott-hazaertel-meg-nem-volt-fu-a-padlon Mielőtt hazaértél, még nem volt fű a padlón!
+s6/s6-mindent-tagad-de-csoki-van-a-kezen Mindent tagad, de csoki van a kezén!
+s6/s6-mire-a-ket-iker-felebred-minden-borond-kesz-lesz Mire a két iker felébred, minden bőrönd kész lesz!
+s6/s6-mit-csinaltal-amikor-itt-volt-a-keresztanya Mit csináltál, amikor itt volt a keresztanya?
+s6/s6-mit-gondolsz-a-tel-is-jo-evszak Mit gondolsz, a tél is jó évszak?
+s6/s6-miutan-elaludt-jon-a-megszokott-fagylalt-a-kanapen Miután elaludt, jön a megszokott fagylalt a kanapén!
+s6/s6-nagy-csalodas-hogy-egy-honap-alatt-csak-fu-nott Nagy csalódás, hogy egy hónap alatt csak fű nőtt!
+s6/s6-nagy-lehetoseg-holnap-eldontjuk-ki-alszik-fent Nagy lehetőség: holnap eldöntjük, ki alszik fent!
+s6/s6-nagymama-kedves-de-a-sal-gondor-mint-apa-szakalla Nagymama kedves, de a sál göndör, mint apa szakálla!
+s6/s6-nagymama-megert-engem-varrni-egyszeru-de-a-gep-lehetetlen Nagymama megért engem: varrni egyszerű, de a gép lehetetlen!
+s6/s6-nagymama-sokat-varr-es-neki-minden-minta-egyszeru Nagymama sokat varr, és neki minden minta egyszerű.
+s6/s6-nagymama-varr-de-az-nem-foglalkozas-hanem-orom Nagymama varr, de az nem foglalkozás, hanem öröm!
+s6/s6-nagyon-rosszalkodtam-es-a-teto-volt-a-legjobb-hely Nagyon rosszalkodtam, és a tető volt a legjobb hely!
+s6/s6-nagypapa-asit-a-szakalla-alatt-es-ez-megnevettetett Nagypapa ásít a szakálla alatt, és ez megnevettetett!
+s6/s6-nagypapa-figyelmeztet-a-tuz-megeget-a-kalapacs-nem-jatek Nagypapa figyelmeztet: a tűz megéget, a kalapács nem játék!
+s6/s6-nekem-van-tapasztalatom-en-is-elkezdek-mindent-aztan-abbahagyom Nekem van tapasztalatom: én is elkezdek mindent, aztán abbahagyom!
+s6/s6-nem-emlekszem-hogy-a-szorgalmas-szomszed-eszik-e-halat Nem emlékszem, hogy a szorgalmas szomszéd eszik-e halat!
+s6/s6-nem-en-toroltem-az-e-mailt-hanem-a-tulajdonos Nem én töröltem az e-mailt, hanem a tulajdonos!
+s6/s6-nem-en-tortem-el-legalabbis-szilveszterkor-nem Nem én törtem el, legalábbis szilveszterkor nem!
+s6/s6-nem-kell-mento-anya-mindjart-megnyugszik Nem kell mentő, anya mindjárt megnyugszik.
+s6/s6-nem-kell-szegyellni-ha-feltekeny-vagy-buszke-vagyok-rad Nem kell szégyellni, ha féltékeny vagy, büszke vagyok rád.
+s6/s6-nem-kell-szegyellni-ha-valaki-veletlenul-sirva-szaladt-haza Nem kell szégyellni, ha valaki véletlenül sírva szaladt haza.
+s6/s6-nem-nagymama-a-tolvaj-hanem-nagypapa Nem nagymama a tolvaj, hanem nagypapa!
+s6/s6-nem-verzik-ezert-tapasz-helyett-eleg-egy-puszi Nem vérzik, ezért tapasz helyett elég egy puszi!
+s6/s6-nem-veszekszik-csak-magyaraz-es-nagyon-gyorsan-beszel Nem veszekszik, csak magyaráz, és nagyon gyorsan beszél!
+s6/s6-nem-vittem-el-semmit-a-borravalo-az-uveg-alatt-van Nem vittem el semmit, a borravaló az üveg alatt van!
+s6/s6-nem-volt-benzin-es-csatlakozas-sem Nem volt benzin? És csatlakozás sem?
+s6/s6-nezzunk-be-a-szekrenybe-hatha-ott-ul-egy-szellem Nézzünk be a szekrénybe, hátha ott ül egy szellem!
+s6/s6-nincs-ketseg-csoki-van-apa-puloveren Nincs kétség: csoki van apa pulóverén!
+s6/s6-nyaron-minden-rokon-delre-utazik-miert-ne-mi Nyáron minden rokon délre utazik, miért ne mi?
+s6/s6-nyitva-hagyom-az-ajtot-hatha-a-maci-megijed-a-sotetben Nyitva hagyom az ajtót, hátha a maci megijed a sötétben!
+s6/s6-oktober-ota-a-zsebpenz-a-fiokban-van-mert-nem-talaljuk-a-kulcsot Október óta a zsebpénz a fiókban van, mert nem találjuk a kulcsot!
+s6/s6-pek-tegnap-meg-ugyved-voltal-es-nagyon-buszke Pék? Tegnap még ügyvéd voltál, és nagyon büszke!
+s6/s6-regen-akkoriban-meg-nem-volt-ilyen-szakall Régen, akkoriban még nem volt ilyen szakáll!
+s6/s6-regen-ot-forint-zsebpenzt-is-meg-kellett-erdemelni Régen öt forint zsebpénzt is meg kellett érdemelni!
+s6/s6-reggel-kod-volt-most-meg-vihar-jon Reggel köd volt, most meg vihar jön!
+s6/s6-remegett-a-kezem-a-letran-es-a-gyomrom-is-faj Remegett a kezem a létrán, és a gyomrom is fáj!
+s6/s6-remelem-a-nyar-is-eszebe-jut-nem-csak-a-fagylalt Remélem, a nyár is eszébe jut, nem csak a fagylalt!
+s6/s6-rendelek-meg-edeset-hatha-apa-is-ehes Rendelek még édeset, hátha apa is éhes!
+s6/s6-savanyu-az-arcod-milyen-az-alma-ize Savanyú az arcod: milyen az alma íze?
+s6/s6-se-zsebpenz-se-fagylalt-mert-a-boltot-bezartak Se zsebpénz, se fagylalt, mert a boltot bezárták!
+s6/s6-segitseg-megint-elromlik-a-gep-hol-a-csavar Segítség, megint elromlik a gép, hol a csavar?
+s6/s6-senki-ne-egye-meg-legalabbis-ne-most-ez-jutalom Senki ne egye meg, legalábbis ne most, ez jutalom!
+s6/s6-senki-nem-emliti-a-szamlat-mert-a-borravalo-is-kell Senki nem említi a számlát, mert a borravaló is kell!
+s6/s6-soha-a-hibas-mindig-az-unokatestver-volt-kerdezd-meg Soha, a hibás mindig az unokatestvér volt, kérdezd meg!
+s6/s6-szep-emlek-az-elso-csiny-tiz-tyuk-a-szobaban Szép emlék az első csíny: tíz tyúk a szobában!
+s6/s6-szeptember-ota-mondom-gyakran-hogy-adj-borravalot Szeptember óta mondom gyakran, hogy adj borravalót!
+s6/s6-szerintem-a-masodik-pletyka-jobb-mint-az-elso-vicc Szerintem a második pletyka jobb, mint az első vicc!
+s6/s6-tobb-szalveta-kell-mert-apa-kiboritotta-a-bort Több szalvéta kell, mert apa kiborította a bort!
+s6/s6-tudsz-varrni-itt-egy-gomb-de-hol-a-polo Tudsz varrni? Itt egy gomb, de hol a póló?
+s6/s6-tul-keseru-ahhoz-hogy-megegyem-de-azert-probalkozom Túl keserű ahhoz, hogy megegyem, de azért próbálkozom!
+s6/s6-unatkozom-ha-a-farkas-nem-uldoz-csak-ul Unatkozom, ha a farkas nem üldöz, csak ül!
+s6/s6-utal-zuhanyozni-de-a-kutyat-szivesen-megmossa Utál zuhanyozni, de a kutyát szívesen megmossa!
+s6/s6-valahol-van-egy-e-mail-es-hosszu-a-cim Valahol van egy e-mail, és hosszú a cím!
+s6/s6-van-anyag-meg-minta-a-jelmez-urhajos-is-lehet Van anyag meg minta, a jelmez űrhajós is lehet!
+s6/s6-varj-egy-pillanat-hadd-nezzem-meg-faj-a-karom Várj egy pillanat, hadd nézzem meg: fáj a karom!
+s6/s6-verzik-a-terde-megvigasztalom-es-mar-megnyugszik Vérzik a térde, megvigasztalom, és már megnyugszik!
+s6/s6-vigyel-egy-lampat-a-pincebe-hatha-sotet-lesz Vigyél egy lámpát a pincébe, hátha sötét lesz!
+s6/s6-vigyel-kabatot-hatha-hideg-lesz-a-teton Vigyél kabátot, hátha hideg lesz a tetőn!
+s6/s6-vigyel-vizet-hatha-ejszaka-szomjas-leszel Vigyél vizet, hátha éjszaka szomjas leszel!
+s6/s6-visszaadom-a-labdat-hatha-a-tulajdonos-mar-aggodik Visszaadom a labdát, hátha a tulajdonos már aggódik!
+s6/s6-volt-egyszer-egy-kiralyno-aki-utalta-a-salatat Volt egyszer egy királynő, aki utálta a salátát!
+s6/s6-zuhanyozom-tele-van-a-hajam-lekvarral Zuhanyozom, tele van a hajam lekvárral!
+s6/w-igaz-is-elobb-gyur-az-ember-aztan-almat-reszel-a-suto-var Igaz is! Előbb gyúr az ember, aztán almát reszel, a sütő vár!
+s6/w-ki-hagyta-nyitva-a-kaput-a-tyuk-a-templom-mellett-van Ki hagyta nyitva a kaput? A tyúk a templom mellett van!
+s6/w-naponta-viszont-sokaig-fent-pontosan-egyszer-maradhattal Naponta! Viszont sokáig fent pontosan egyszer maradhattál!
+s6/w-tiz-eve-tudom-de-senki-nem-kerdez-meg Tíz éve tudom, de senki nem kérdez meg!
+s6/w-vasarnap-hozzatok-vissza-a-talat-jo Vasárnap hozzátok vissza a tálat, jó?
+s6/zavarban-van zavarban van
