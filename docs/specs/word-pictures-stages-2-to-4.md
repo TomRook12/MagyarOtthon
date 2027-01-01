@@ -70,5 +70,5 @@ Each part ends with a sheet of pictures for Tom to look at before the next begin
 ## Acceptance criteria
 
 - [x] (Stage 4 done: 107 of 114 first time. The seven misses were redrawn, and each was then named right by a new reader. Stage 3 done: 94 of 99 first time. The misses were dropped or redrawn, and each redrawn one was then named right by a new reader. Stage 2 done: 51 of 51. Two were unsure, *tej* and *iskola*, and were redrawn until a new reader was sure) A second reader, shown each picture without its word and given the lesson's other words, names at least 9 in 10. The rest are redrawn or dropped
-- [ ] Tom has seen each part's sheet and said yes
+- [x] Tom has seen each part's sheet and said yes
 - [ ] No lesson text, review or approval changed
