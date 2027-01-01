@@ -31,7 +31,7 @@ Grep the exact banner text to jump to any region of App.jsx.
 | Banner (grep for this exact string)      | What lives here                                             |
 |------------------------------------------|-------------------------------------------------------------|
 | `// ─── LESSON DATA`                     | `BANDS`, `TRACKS[]`, `LESSONS[]` (Word practice). The Path's data is not here: it is in `src/content/` (see below) |
-| `src/content/` (not `App.jsx`)           | The Path, joined by `index.mjs`. `stage-1.mjs`: `MOMENTS[]`, `WORDS[]`, `WORD_LESSONS[]`, `SOUND_WORDS[]`, `SOUND_LESSONS[]`, `LEVELS[]`. `stage-2.mjs`: `SENTENCES[]`, `PATTERNS[]`, `MIXES[]`, `CHATS[]`, `STORIES[]`, `THREADS[]`. `index.mjs` also exports `STAGES[]`. See C2–C4 |
+| `src/content/` (not `App.jsx`)           | The Path. The app reads `path.mjs`, which loads Stages 3 up when needed (ADR 0016); scripts read `index.mjs`, the same with every Stage loaded. `stage-1.mjs`: `MOMENTS[]`, `WORDS[]`, `WORD_LESSONS[]`, `SOUND_WORDS[]`, `SOUND_LESSONS[]`, `LEVELS[]`. `stage-2.mjs`: `SENTENCES[]`, `PATTERNS[]`, `MIXES[]`, `CHATS[]`, `STORIES[]`, `THREADS[]`. `path.mjs` also exports `STAGES[]`, `loadStages(n)`, `stagesLoaded()`, `onStages(fn)`, `sketchOf(kind, id)` and `wordsToCome()`. See C2–C4 |
 | `// ─── UTILITIES`                       | `shuffle()`, `normalize()`, `getPrevLesson()`, `isUnlocked()`, Moment helpers incl. `suggestMoment()` (`// ── Moments:` block), Sound helpers (`getSoundWord()`, `getSoundLesson()`, `buildSoundLesson()`, `cutWord()`), `deviceInfo()`, `REPORT_KINDS`, `reportContext()`, `reportText()` (`// ── Reports:` block), Path helpers (`// ── Path and progress.` block: `boxLevel()`, endings, `stampComplete()`, `getStep()`, `nextStep()`, `buildWordLesson()`), Stage 2 review helpers (`// ── Review by sentence:` block: `getSentence()`, `BANK`, `wordSpots()`, `wordsIn()`, `canUse()`, `getBank()`, `creditWords()`, `getDuePractice()`), and Stage 2 builders (`// ── Pattern lessons and Mixes:` block: `buildPattern()`, `buildMix()`, `saysIt()`, `replyTiles()`) |
 | `// ─── STATS HOOK`                            | `STORAGE_KEY`, `loadStats()`, `saveStats()`, `useStats()` (incl. `moments` with `endings` and `complete`, `lines`, `words`, `wordLessons`, `days`) |
 | `// ─── QUESTION GENERATORS`             | All `gen*` functions, `generateQuestions()`                 |
@@ -205,12 +205,12 @@ spot is never inside another spot in the same picture.
 ## C3. Path: SOUND_WORDS, SOUND_LESSONS, WORDS, WORD_LESSONS, LEVELS
 
 `src/content/stage-1.mjs` (Stage 1, "First words") and `src/content/stage-2.mjs` (Stage 2, "Asking and answering"), joined by
-`src/content/index.mjs`. The Lessons tab is the Path: Levels, each a list of Steps. A Step is a Sound lesson, a Word lesson, a Scene, or a
+`src/content/path.mjs`. The Lessons tab is the Path: Levels, each a list of Steps. A Step is a Sound lesson, a Word lesson, a Scene, or a
 Stage 2 Pattern, Mix, Chat or Story (section C4). Nothing is locked; the Path only sets the order Home suggests (ADR 0010).
 
 ```js
 // WORDS[]: `hu` is the form a Scene uses. `pic` (optional) is [moment, frame, spot], a close-up of that picture, drawn as public/art/words/<id>.webp.
-// `pic: true` is a word drawn alone, from art/wordPics.ts. It is not written here: src/content/index.mjs adds it for each id in src/shared/word-pictures.mjs.
+// `pic: true` is a word drawn alone, from art/wordPics.ts. It is not written here: src/content/path.mjs adds it for each id in src/shared/word-pictures.mjs.
 // WORDS may also carry `also`, `unless`, `only`, `form` and `audio` (its clip folder; default words). See C4.
 { id:"kacsa", hu:"kacsa", pr:"KO-cho", en:"duck", pic:["bath-in","curious","duck"] },
 
@@ -259,7 +259,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 
 ## C4. Stages, sentences and the Stage 2 step kinds
 
-`src/content/stage-2.mjs` holds Stage 2, "Asking and answering". `src/content/index.mjs` joins it to Stage 1 and exports `STAGES` (one `{ id, title, can, levels }` per Stage), the lists below and `THREADS`. Each step is one of these kinds, listed as `[kind, id]` in `LEVELS[].steps`:
+`src/content/stage-2.mjs` holds Stage 2, "Asking and answering". `src/content/path.mjs` joins it to Stage 1 and exports `STAGES` (one `{ id, title, can, levels }` per Stage), the lists below and `THREADS`. Each step is one of these kinds, listed as `[kind, id]` in `LEVELS[].steps`:
 
 | Kind | List | Step |
 |---|---|---|
@@ -275,7 +275,7 @@ runs each way (P5); every clip file exists (P6). P7 checks the sound words and l
 In `stage-2.mjs`, ids are written in full (`s2-more-q`). `S("more-q")` finds one by its short name; a missing one is kept as `{ missing: true }` so the validator reports it.
 
 `src/content/built/stage-N.mjs` holds the Levels made from drafts (from 2.2 on), in the same shapes. **Never edit it by hand**: change `docs/curriculum/lessons/N.N.md`, review it, and run
-`node scripts/build-lessons.mjs`. It differs from `stage-2.mjs` in this:
+`node scripts/build-lessons.mjs`. That also writes `built/outline.mjs`, the lesson list the app shows before a Stage is loaded. It differs from `stage-2.mjs` in this:
 
 | Field | Meaning |
 |---|---|

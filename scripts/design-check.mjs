@@ -34,10 +34,6 @@ try {
   const built = await run(["build-lessons.mjs", "--draft"], { BUILT_DIR: path.join(src, "content/built") });
   if (!built.ok) late("4. The app's rules", false, built.err.split("\n").filter(l => /Error|error/.test(l)).slice(0, 3).join("\n") || built.err);
   else {
-    const index = path.join(src, "content/index.mjs"), stages = [...new Set(drafted().map(n => +n.split(".")[0]))];
-    let text = fs.readFileSync(index, "utf8");
-    for (const n of stages) if (!text.includes(`built/stage-${n}.mjs`)) text = text.replace(`import { PICTURES }`, `import * as b${n} from "./built/stage-${n}.mjs";\nimport { PICTURES }`).replace(/(const STAGE_PARTS=\[.*)\];/, `$1,[b${n}]];`);
-    fs.writeFileSync(index, text);
     r = await run(["validate-curriculum.mjs", "--design"], { TRIAL_SRC: src });
     const line = r.out.split("\n").find(l => l.startsWith("@@"));
     if (!line) late("4. The app's rules", false, r.err.split("\n").slice(0, 8).join("\n"));

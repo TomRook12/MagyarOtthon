@@ -1,6 +1,6 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { flushSync } from "react-dom";
-import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, STAGES, LEVELS } from "./content/index.mjs";
+import { MOMENTS, WORDS, SHAPES, WORD_LESSONS, SOUND_WORDS, SOUND_LESSONS, SENTENCES, PATTERNS, MIXES, CHATS, STORIES, TALKS, STAGES, LEVELS, stagesLoaded, wordsToCome, sketchOf, onStages, loadStages } from "./content/path.mjs";
 import { syncOnce, signedIn, signedOut, forgotten, isSomeoneElses } from "./account/sync.mjs";
 import { needsSync } from "./account/merge.mjs";
 import { newId, queueReport, queueEvent, setSharing, waitingReports, sendOutbox } from "./account/outbox.mjs";
@@ -635,7 +635,9 @@ function requeueMissed(moment,rest,q){
 
 // ── Path and progress. Pure, so the validator can run them. ──
 function boxLevel(rec){const b=rec?.box||0;return b===0?0:b<3?1:b<5?2:3;}
-const WORD_BY_ID=new Map(WORDS.map(w=>[w.id,w]));
+// Look-ups made from the Path's lists. Later Stages are added to those lists while the app runs (ADR 0016), so onStages
+// makes these again each time.
+let WORD_BY_ID, SENTENCE_BY_ID, BANK, SPELLINGS, SPOTS;
 function getWord(id){return WORD_BY_ID.get(id)||null;}
 function getSoundWord(id){return getWord(id)||SOUND_WORDS.find(w=>w.id===id)||null;}
 function getSoundLesson(id){return SOUND_LESSONS.find(l=>l.id===id)||null;}
@@ -683,29 +685,43 @@ function goalState(seconds,goal){
 }
 // Where each kind of step lives. s sound, w word, m scene, p pattern, x mix, c chat, t story, o your own words.
 const STEP_KINDS={s:SOUND_LESSONS,w:WORD_LESSONS,m:MOMENTS,p:PATTERNS,x:MIXES,c:CHATS,t:STORIES,o:TALKS};
-function getStep([kind,id]){const item=STEP_KINDS[kind].find(x=>x.id===id);return{kind,id,item,title:item.title};}
+// Before its Stage is loaded, a step has only what the lesson list shows of it. openStep loads the Stage first.
+function getStep([kind,id]){const item=STEP_KINDS[kind].find(x=>x.id===id)||sketchOf(kind,id);return{kind,id,item,title:item.title};}
 // Scenes and chats are saved in `moments`, because they end with a Tonight line. The rest are in `wordLessons`.
 function stepDone(stats,[kind,id]){return((kind==="m"||kind==="c"?stats.moments:stats.wordLessons)[id]?.runs||0)>0;}
 function levelDone(stats,level){return level.steps.filter(x=>stepDone(stats,x)).length;}
 function nextStep(stats){for(const level of LEVELS)for(const x of level.steps)if(!stepDone(stats,x))return{level,...getStep(x)};return null;}
 function levelOf(kind,id){return LEVELS.find(l=>l.steps.some(x=>x[0]===kind&&x[1]===id));}
+// The Stage a Level is in, counted from 1.
+function stageOf(level){return STAGES.findIndex(s=>s.levels.includes(level))+1;}
+// How many Stages this learner needs at once: up to the one they are on, or a later one they have already started a step in.
+function stagesNeeded(stats){
+  const next=nextStep(stats), on=next?stageOf(next.level):STAGES.length;
+  const begun=x=>stepDone(stats,x)||(x[0]==="w"&&getStep(x).item.words.some(id=>stats.words[id]));
+  for(let n=STAGES.length;n>on;n--)if(STAGES[n-1].levels.some(l=>l.steps.some(begun)))return n;
+  return on;
+}
 // ── Review by sentence: a due word comes back inside a sentence, and the sentence credits every word in it. ──
-const SENTENCE_BY_ID=new Map(SENTENCES.map(x=>[x.id,x]));
 function getSentence(id){return SENTENCE_BY_ID.get(id)||null;}
-// Every sentence that can be used in review, once each.
-const BANK=[...SENTENCES,...WORD_LESSONS.flatMap(l=>l.phrases)].filter((p,i,all)=>all.findIndex(x=>x.hu===p.hu)===i);
 // The words in a sentence: `at` are its places in the sentence. A word can be several tokens ("kóstold meg").
 // `by` is the pattern whose ending the word wears there (asztalon: asztal, on-the-table).
 // Two words spelled alike are told apart by a pattern (vagy, you are; vagy, or) or by the sentence's own `sense`,
 // which marks the places that hold the second one (az, that).
-// Every spelling, by its first word, so a sentence only looks at spellings that could start there.
-const SPELLINGS=new Map();
-[...WORDS.flatMap(w=>[w.hu,...(w.also||[])].map(hu=>({hu,id:w.id,twin:w.twin||"",unless:w.unless,only:w.only}))),
-  ...SHAPES.map(x=>({hu:x.hu,id:x.word,twin:"",by:x.by}))].forEach(x=>{
-  const want=plainTokens(x.hu);
-  SPELLINGS.set(want[0],[...(SPELLINGS.get(want[0])||[]),{...x,want}]);
+onStages(()=>{
+  WORD_BY_ID=new Map(WORDS.map(w=>[w.id,w]));
+  SENTENCE_BY_ID=new Map(SENTENCES.map(x=>[x.id,x]));
+  // Every sentence that can be used in review, once each.
+  const seen=new Set();
+  BANK=[...SENTENCES,...WORD_LESSONS.flatMap(l=>l.phrases)].filter(p=>!seen.has(p.hu)&&seen.add(p.hu));
+  // Every spelling, by its first word, so a sentence only looks at spellings that could start there.
+  SPELLINGS=new Map();
+  [...WORDS.flatMap(w=>[w.hu,...(w.also||[])].map(hu=>({hu,id:w.id,twin:w.twin||"",unless:w.unless,only:w.only}))),
+    ...SHAPES.map(x=>({hu:x.hu,id:x.word,twin:"",by:x.by}))].forEach(x=>{
+    const want=plainTokens(x.hu), first=SPELLINGS.get(want[0]);
+    if(first)first.push({...x,want});else SPELLINGS.set(want[0],[{...x,want}]);
+  });
+  SPOTS=new WeakMap();   // what wordSpots has worked out already
 });
-const SPOTS=new WeakMap();   // sentences never change while the app runs
 function wordSpots(p){
   if(SPOTS.has(p))return SPOTS.get(p);
   const own=plainTokens(p.hu), sense=p.sense||{}, has=id=>PATTERNS.find(x=>x.id===id).find.test(p.hu), out=[];
@@ -2298,7 +2314,7 @@ function useSettled(){
 function playWord(word,opts){playLine({audio:word.audio||"words"},word,opts);}
 // The recording of one word in a sentence, or null. Only recordings: the phone's voice would sound like someone else.
 const CLIPS=new Map();
-WORDS.forEach(w=>{const k=plainTokens(w.hu).join(" ");if(!w.noClip&&!CLIPS.has(k))CLIPS.set(k,w);});
+onStages(()=>WORDS.forEach(w=>{const k=plainTokens(w.hu).join(" ");if(!w.noClip&&!CLIPS.has(k))CLIPS.set(k,w);}));
 function playTile(hu){const w=CLIPS.get(hu.toLowerCase());if(w)playWord(w);else stopAudio();}
 function playPhrase(p,opts){p.clip?playLine({audio:p.clip[0]},{id:p.clip[1],hu:p.hu},opts):playLine({audio:p.audio||"words"},p,opts);}
 
@@ -3550,6 +3566,7 @@ function suggestPlayed(stats,now=new Date()){
 
 // The words that stand for a step in its picture. A Mix shows the words its gaps are about.
 function stepWords({kind,item}){
+  if(item.show)return item.show;   // its Stage is not loaded yet
   if(kind==="w")return item.words.map(getWord);
   if(kind==="p"&&item.forms.length)return item.forms.map(getWord);
   if(kind==="p")return item.pairs.map(([,hu])=>({id:hu,hu}));
@@ -3801,8 +3818,8 @@ function LessonsScreen({statsApi,onOpenStep,onOpenPractice,onOpenSettings}){
 function ProgressScreen({statsApi,onBack,onPractise,onOpenSounds}){
   const {stats}=statsApi;
   const lines=MOMENTS.flatMap(m=>sayLines(m).map(l=>({m,l})));
-  const total=WORDS.length+lines.length;
-  const levels=[...WORDS.map(w=>boxLevel(stats.words[w.id])),...lines.map(({m,l})=>boxLevel(stats.lines[lineKey(m,l)]))];
+  const total=WORDS.length+wordsToCome()+lines.length;   // words still to come are all new
+  const levels=[...WORDS.map(w=>boxLevel(stats.words[w.id])),...lines.map(({m,l})=>boxLevel(stats.lines[lineKey(m,l)])),...Array(wordsToCome()).fill(0)];
   const segs=[3,2,1,0].map(n=>({n,name:LEVEL_NAMES[n],count:levels.filter(x=>x===n).length}));
   const started=total-segs[3].count;
   const week=weekDays(stats), weekN=week.filter(Boolean).length;
@@ -4382,6 +4399,20 @@ function useBackButton(depth,onBack){
   });
 }
 
+// Shown while a Stage's lessons are fetched. The text waits a moment, so a quick fetch is only a blink.
+function Fetching({failed,onBack}){
+  const ref=useRef(null), [late,setLate]=useState(false);
+  useEffect(()=>{const d=ref.current;d.showModal();const t=setTimeout(()=>setLate(true),400);return()=>{clearTimeout(t);d.close();};},[]);
+  return <dialog ref={ref} aria-label="Lessons" onCancel={e=>{e.preventDefault();onBack?.();}}
+    style={{position:"fixed",inset:0,width:"100%",maxWidth:480,height:"100%",maxHeight:"none",margin:"0 auto",padding:16,border:"none",boxSizing:"border-box",background:C.bg,color:C.text,fontFamily:"inherit"}}>
+    <div style={{display:"flex",flexDirection:"column",justifyContent:"center",gap:16,height:"100%"}}>
+      <div role="status" style={{fontSize:20,fontWeight:800,lineHeight:1.35,textAlign:"center",minHeight:54}}>{failed?"This lesson isn't on your phone yet. Connect to the internet and try again.":late?(onBack?"Getting this lesson…":"Getting your lessons…"):""}</div>
+      {failed&&<button onClick={()=>window.location.reload()} style={bigBtn("primary")}>Try again</button>}
+      {onBack&&(failed||late)&&<button onClick={onBack} style={bigBtn("card")}>Back</button>}
+    </div>
+  </dialog>;
+}
+
 // The screens whose minutes count as study.
 const TIMED_SCREENS=["moment","words","sound","step","practise","quiz","bandreview"];
 
@@ -4411,7 +4442,23 @@ export default function App(){
   const account=useAccount(bareStats);
   const statsApi=useUsage(bareStats,{moment:momentId,words:wordLessonId,sound:soundLessonId,step:step?.item?.id}[screen]||null,runId);
   const huVoiceAvail=useHuVoiceAvailable();
-  useStudyTime(TIMED_SCREENS.includes(screen)&&!reportPlace,`${screen}.${runId}`,statsApi.addTime);
+  // Lessons come Stage by Stage (ADR 0016): at once up to the Stage this learner needs, then quietly the one after it.
+  const needed=useMemo(()=>stagesNeeded(statsApi.stats),[statsApi.stats]);
+  const [loaded,setLoaded]=useState(stagesLoaded);
+  const [fetchFailed,setFetchFailed]=useState(false);   // then the app opens with the Stages it has
+  const [waiting,setWaiting]=useState(null);   // the step that was tapped, while its Stage is fetched
+  const wanted=useRef(null);   // the same, read when the fetch ends
+  const getStages=n=>loadStages(n).then(()=>setLoaded(stagesLoaded()));
+  useEffect(()=>{
+    if(loaded>needed||loaded===STAGES.length)return;
+    const quiet=()=>getStages(needed+1).catch(()=>{}), t=loaded<needed?null:setTimeout(quiet,2000);
+    if(loaded<needed)getStages(needed).catch(()=>setFetchFailed(true));
+    window.addEventListener("online",quiet);
+    return()=>{clearTimeout(t);window.removeEventListener("online",quiet);};
+  },[needed,loaded]);
+  function stopWaiting(){wanted.current=null;setWaiting(null);}
+  const starting=screen==="tab"&&loaded<needed&&!fetchFailed;
+  useStudyTime(TIMED_SCREENS.includes(screen)&&!reportPlace&&!waiting,`${screen}.${runId}`,statsApi.addTime);
   // Keeps the sound of this Stage and the next on the phone (ADR 0013). Asked again whenever the phone comes back online.
   const next=nextStep(statsApi.stats), stageAt=next?STAGES.findIndex(x=>x.levels.includes(next.level)):STAGES.length-1;
   useEffect(()=>{
@@ -4438,7 +4485,17 @@ export default function App(){
   function backToTab(){setScreen("tab");window.scrollTo(0,0);}
   function openTab(id){setTab(id);window.scrollTo(0,0);}
   function startMoment(m){setMomentId(m.id);setWarmup(getDueLines(statsApi.stats));setRunId(r=>r+1);setScreen("moment");}
-  function openStep(step){
+  function openStep({kind,id}){
+    const n=stageOf(levelOf(kind,id));
+    if(n>stagesLoaded()){
+      const ask={kind,id,failed:false};
+      wanted.current=ask;setWaiting(ask);
+      getStages(n).then(()=>{if(wanted.current===ask){stopWaiting();beginStep(getStep([kind,id]));}},()=>{if(wanted.current===ask)setWaiting({...ask,failed:true});});
+      return;
+    }
+    beginStep(getStep([kind,id]));
+  }
+  function beginStep(step){
     if(step.kind==="m"){startMoment(step.item);return;}
     if(step.kind==="s"){setSoundLessonId(step.id);setRunId(r=>r+1);setScreen("sound");return;}
     if(step.kind==="w"){setWordLessonId(step.id);setRunId(r=>r+1);setScreen("words");return;}
@@ -4456,9 +4513,10 @@ export default function App(){
   // The screen each one goes back to, for the phone's Back button. Anything not listed goes back to the tab it was opened from.
   const parentOf=s=>({soundlist:"progress",practise:practiceFrom,quiz:"track",bandreview:"track",account:accountFrom,privacy:privacyFrom})[s]||"tab";
   const parent=parentOf(screen);
-  let depth=reportPlace?1:0;
+  let depth=reportPlace||waiting?1:0;
   for(let s=screen;s!=="tab";s=parentOf(s))depth++;
   useBackButton(depth,home=>{
+    if(waiting){stopWaiting();if(!home)return;}
     if(reportPlace){setReportPlace(null);if(!home)return;}
     if(home||parent==="tab")backToTab();
     else if(parent==="track")backToTrack();
@@ -4467,8 +4525,10 @@ export default function App(){
 
   return <div style={{fontFamily:"'Nunito',sans-serif",background:C.bg,color:C.text,minHeight:"100vh",maxWidth:480,margin:"0 auto"}}>
 
-    {screen==="tab"&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")} onAccount={()=>openAccount("tab")}/>}
-    {screen==="tab"&&tab==="lessons"&&<LessonsScreen statsApi={statsApi} onOpenStep={openStep} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
+    {starting&&<Fetching/>}
+    {waiting&&<Fetching failed={waiting.failed} onBack={stopWaiting}/>}
+    {screen==="tab"&&!starting&&tab==="home"&&<HomeScreen statsApi={statsApi} onOpenStep={openStep} onOpenProgress={()=>setScreen("progress")} onOpenSettings={()=>setScreen("settings")} onPractise={()=>startPractice("tab")} onAccount={()=>openAccount("tab")}/>}
+    {screen==="tab"&&!starting&&tab==="lessons"&&<LessonsScreen statsApi={statsApi} onOpenStep={openStep} onOpenPractice={openPractice} onOpenSettings={()=>setScreen("settings")}/>}
     {screen==="tab"&&<TabBar tab={tab} onTab={openTab}/>}
     {screen==="moment"&&getMoment(momentId)&&<MomentPlayer key={runId} moment={getMoment(momentId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} warmup={warmup} onDone={backToTab} onExit={backToTab} onAgain={()=>startMoment(getMoment(momentId))} onNext={openStep} onReport={setReportPlace}/>}
     {screen==="words"&&getWordLesson(wordLessonId)&&<WordLessonPlayer key={runId} lesson={getWordLesson(wordLessonId)} statsApi={statsApi} huVoiceAvail={huVoiceAvail} onDone={backToTab} onExit={backToTab} onNext={openStep} onReport={setReportPlace}/>}

@@ -184,7 +184,7 @@ agents can each take a Level. It hands Hungarian to `hungarian-teacher`, clips t
 **C. New**
 - [x] "Find the word" and "What does the ending do?"
 - [x] Sound downloaded by Stage (ADR 0013)
-- [ ] Lessons loaded by Stage
+- [x] Lessons loaded by Stage (ADR 0016)
 - [x] `lesson-builder` turns an approved draft into Stage data by script
 - [x] `scripts/design-check.mjs` holds the plan and the drafts to every app rule before review; a Level that fails can't be reviewed, approved or built
 - [x] Tom's approval of a Level ends when its English changes

@@ -207,6 +207,9 @@ function testSiteLook() {
 export default defineConfig({
   plugins: [react(), testSiteLook(), serviceWorkerPlugin()],
   base: '/MagyarOtthon/',
+  // Stages 1 and 2 get a file of their own. The later Stages' files refer to it, so if it were part of the app's own file,
+  // every small fix would change all their names and each phone would fetch every lesson again (ADR 0016).
+  build: { rollupOptions: { output: { manualChunks: (id) => (/content\/(stage-\d|built\/stage-2)\.mjs$/.test(id) ? 'stages-1-2' : undefined) } } },
   define: {
     __BUILD_SHA__: JSON.stringify(buildSha()),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),

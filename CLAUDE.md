@@ -20,7 +20,7 @@ A family Hungarian language learning PWA. The goal is natural, daily language us
 | Path | Purpose |
 |------|---------|
 | `src/App.jsx` | Screens, logic and old Word practice data (single file by design) |
-| `src/content/` | The Path's lessons, data only, joined by `index.mjs`. `stage-1.mjs` and `stage-2.mjs` are written by hand; `built/` is made from the drafts by `node scripts/build-lessons.mjs`, never by hand |
+| `src/content/` | The Path's lessons, data only. The app reads `path.mjs`, which loads later Stages when needed (ADR 0016); scripts read `index.mjs`. `stage-1.mjs` and `stage-2.mjs` are written by hand; `built/` is made from the drafts by `node scripts/build-lessons.mjs`, never by hand |
 | `src/shared/` | Parts every screen shares: colours, wording, people, endings |
 | `src/account/` | Progress merge rules, syncing, and the only file that calls Supabase. `npm run test:account` |
 | `supabase/` | Database tables and access rules. `npm run test:db` must pass before they go live. Never put a secret key in the repo |
