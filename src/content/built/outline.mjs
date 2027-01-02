@@ -91,7 +91,7 @@ export const OUTLINE=[
   {"kind":"t","id":"two-children-one-ball","title":"Two children, one ball","picture":"park-home","show":[]},
   {"kind":"x","id":"look-back-3","title":"Look back: a whole day","picture":"bed-in","show":[["széke","széke"],["sapkám","sapkám"],["napod","napod"],["nevettem","nevettem"]]}
 ]},
-{"stage":{"id":"stage-4","title":"Getting things done","can":"Handle a shop, a doctor, a school gate and a call to grandma.","planned":8},"words":286,
+{"stage":{"id":"stage-4","title":"Getting things done","can":"Handle a shop, a doctor, a school gate and a call to grandma.","planned":8},"words":285,
 "levels":[
   {"id":"we-do-it","title":"We do it together","sub":"Say what we and they do, and share the jobs out","steps":[["w","we-you-they"],["p","we-do"],["w","jobs"],["x","saturday-jobs"],["p","they-do"],["w","sort-it-out"],["c","whose-turn"],["p","we-did"],["p","lets-do-it"],["w","all-nothing"],["x","nearly-tidy"],["t","tidiest-room"],["o","what-we-did"]]},
   {"id":"school-gate","title":"At the school gate","sub":"Talk to a teacher and another parent","steps":[["w","school-things"],["p","polite-you"],["w","other-parents"],["x","by-the-fence"],["p","polite-asking"],["w","talking"],["c","very-lively"],["w","school-events"],["p","did-they-tell"],["x","a-school-week"],["t","bottom-of-the-bag"],["x","school-morning"],["o","say-hello-at-the-gate"]]},
@@ -120,7 +120,7 @@ export const OUTLINE=[
   {"kind":"w","id":"other-parents","title":"Other parents","show":[["szulo","szülő"],["ember","ember"],["ferfi","férfi"],["no","nő"],["szomszed","szomszéd"],["ismer","ismer"],["bemutatkozik","bemutatkozik"]]},
   {"kind":"x","id":"by-the-fence","title":"By the fence","picture":"school","show":[["szomszédok","szomszédok"],["megtalálta","megtalálta"],["hagytam","hagytam"]]},
   {"kind":"p","id":"polite-asking","title":"Asking politely","picture":"market","show":[["ert","ért"],["magyarul","magyarul"],["angolul","angolul"],["tudna","tudna"]]},
-  {"kind":"w","id":"talking","title":"Talking","show":[["beszel","beszél"],["mond","mond"],["kerdez","kérdez"],["valaszol","válaszol"],["hogy","hogy"],["tessek","tessék"],["viszlat","viszlát"]]},
+  {"kind":"w","id":"talking","title":"Talking","show":[["beszel","beszél"],["mond","mond"],["kerdez","kérdez"],["valaszol","válaszol"],["hogy","hogy"],["viszlat","viszlát"]]},
   {"kind":"c","id":"very-lively","title":"Your child was very… lively today","picture":"school","show":[]},
   {"kind":"w","id":"school-events","title":"School events","show":[["szuloi-ertekezlet","szülői értekezlet"],["kirandulas","kirándulás"],["unnep","ünnep"],["belepo","belépő"],["alair","aláír"],["elfelejt","elfelejt"],["hely","hely"]]},
   {"kind":"p","id":"did-they-tell","title":"We've got one too","picture":"school","show":[["kutyánk","kutyánk"],["esernyőtök","esernyőtök"],["kutyájuk","kutyájuk"],["tanárunk","tanárunk"],["házatok","házatok"]]},
