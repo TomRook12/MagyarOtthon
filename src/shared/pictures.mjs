@@ -184,12 +184,16 @@ export const PICTURES={
     },
   },
   restaurant:{
-    art:"restaurant", frames:["order","hot","spill","bill"],
+    art:"restaurant", frames:["order","hot","spill","bill","menu","soup","sorry","spoon"],
     alt:{
       order:"A parent and a child sit at a table with a checked cloth and empty plates. The child points at the waiter, who holds a notepad.",
       hot:"The food has come. Steam rises from the child's plate, and the child leans back with an open mouth.",
       spill:"The glass has fallen over and there is water on the table. The parent, the child and the waiter all look surprised.",
       bill:"The plates are empty and there are coins on the table. The waiter smiles and holds the notepad.",
+      menu:"Grandpa sits beside a parent at the table with the checked cloth. He points at the waiter's notepad. There is no food yet.",
+      soup:"The waiter has brought Grandpa a bowl of hot red soup, and holds out a hand towards it. Everyone smiles.",
+      sorry:"Grandpa holds up a hand and looks unhappy. His soup is still steaming. The parent and the waiter look surprised.",
+      spoon:"Grandpa holds up a spoon and laughs. So do the parent and the waiter. The soup has stopped steaming.",
     },
   },
   suitcase:{

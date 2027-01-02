@@ -434,8 +434,8 @@ export const spoon = (k: Kit, B: P, T: P, rx: number, ry: number, col: string = 
     S(ell(B[0], B[1], rx, ry, rot, 22), col); L(ell(B[0], B[1], rx, ry, rot, 22), 1.5);
   };
 
-// The big bowl of tomato soup, steaming, 236 wide. x: its middle. y: the table.
-export const soupBowl = (k: Kit, x = 610, y = 626, s = 1) => at(k, 610, 626, x, y, s, () => {
+// The big bowl of tomato soup, steaming unless hot is false, 236 wide. x: its middle. y: the table.
+export const soupBowl = (k: Kit, x = 610, y = 626, s = 1, hot = true) => at(k, 610, 626, x, y, s, () => {
   const { S, L } = k;
     S(sm([[492, 566], [512, 604], [560, 626], [660, 626], [708, 604], [728, 566]]), C.white);
     S(sm([[630, 584], [708, 604], [728, 566], [712, 614], [660, 626]]), C.shade);
@@ -443,7 +443,7 @@ export const soupBowl = (k: Kit, x = 610, y = 626, s = 1) => at(k, 610, 626, x, 
     S(ell(610, 566, 118, 26), C.white); L(ell(610, 566, 118, 26, 0, 28), 2.2);
     S(ell(610, 566, 104, 19), SOUP);
     S(ell(592, 560, 34, 5), mix(SOUP, C.white, 0.3));
-    [572, 610, 648].forEach((x, i) => L(sm([[x, 528 - i * 4], [x - 14, 506], [x + 10, 486], [x - 6, 462]], false), 2.6, C.white)); // pale steam
+    if (hot) [572, 610, 648].forEach((x, i) => L(sm([[x, 528 - i * 4], [x - 14, 506], [x + 10, 486], [x - 6, 462]], false), 2.6, C.white)); // pale steam
 });
 
 // The empty bowl upside down, worn as a hat. (x, y): the middle of its rim.
