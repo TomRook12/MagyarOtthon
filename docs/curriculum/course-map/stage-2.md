@@ -16,7 +16,7 @@ Can: ask who and what, count to five, and offer a choice
 - w who-what | Who and what | mi=what; ki=who; ez=this; anya=mum; apa=dad
 - w one-to-five | One to five | egy=one, a; kettő=two; három=three; négy=four; öt=five; hány=how many
 - p how-many | How many apples? | Hány alma van itt?=How many apples are here?
-- w toys-snacks | Toys and snacks | kutya=dog; könyv=book; autó=car; banán=banana; keksz=biscuit
+- w toys-snacks | Toys and snacks | kutya=dog; könyv=book; autó=car; banán=banana; keksz=biscuit; tessék=here you are, pardon?
 - p what-would-you-like | What would you like? | Mit kérsz?=What would you like?
 - w big-small | Big, small, red, blue | nagy=big; kicsi=small; piros=red; kék=blue; sárga=yellow
 - chat: Snack time. There may not be any biscuits

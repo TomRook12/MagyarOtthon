@@ -24,7 +24,7 @@ Can: talk to a teacher and another parent
 - w other-parents | Other parents | szülő=parent; ember=person; férfi=man; nő=woman; szomszéd=neighbour; ismer=know (a person); bemutatkozik=introduce yourself
 - p polite-asking | Asking politely | Tudna segíteni?=Could you help me?
 - extra: ért=understand; magyarul=in Hungarian; angolul=in English
-- w talking | Talking | beszél=speak; mond=say; kérdez=ask; válaszol=answer; hogy=how, that; tessék=here you are, pardon?; viszlát=goodbye
+- w talking | Talking | beszél=speak; mond=say; kérdez=ask; válaszol=answer; hogy=how, that; viszlát=goodbye
 - w school-events | School events | szülői értekezlet=parents' evening; kirándulás=trip, outing; ünnep=holiday, celebration; belépő=ticket, entry; aláír=sign; elfelejt=forget; hely=place, room
 - p did-they-tell | We, you all, they: having | Van egy kutyánk.=We have a dog.
 - chat: Your child was very… lively today
