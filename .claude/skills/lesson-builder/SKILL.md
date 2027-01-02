@@ -85,6 +85,7 @@ Word lists are **not** repeated in the draft. They come from the map. The last p
 Two words spelt the same: write `#2` after the second one, as in the map (`Az#2 a fiú`, `built: félek < fél#2 + i-do-you-do`). The app never shows it.
 A chat ends by offering three or four of its shortest replies to say at home. Give it some that stand on their own, or write `- tonight: none` where that would be wrong, as in the grief chat of 8.7.
 A chat or story names its picture with `- scene: <art folder>`. A pattern, a mix and a look back name one to open on, with its frame: `- scene: market @pay`. Mind the window: no night sky for breakfast. Look at `art/sheet.webp` for the ones there are.
+The picture must show who the chat or story is about and its main thing: Grandpa's soup needs Grandpa and soup. Read each line against the frame's `alt` text. If no scene fits, say what needs drawing; don't borrow one that shows something else.
 
 `form` is only for a shape that can't be worked out: `volt < van`, `vizet < víz`. If a taught ending explains it, it is `built`, and a word lesson
 can't use an ending before its pattern step. In a pattern step, show the ending on words the learner already knows well. At most 6 new shapes a step, both kinds together.
