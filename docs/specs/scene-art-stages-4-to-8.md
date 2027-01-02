@@ -107,7 +107,7 @@ props) and `conceptScene.ts.txt` (the frames). They are kept out of `art/` until
 - [x] Apply `cast.patch`; move people into `cast.ts` and things into `props.ts`, each with a cell on the picture sheet
 - [x] Redraw all twelve existing scenes and check that each is "same as shipped"
 - [x] Stage 4: `market`, `doctor`, `call`, 12 frames
-- [x] Stage 5: `restaurant`, `birthday`, 8 frames
+- [x] Stage 5: `restaurant`, `birthday`, 8 frames. Four more for the soup story on 2027-01-02: it is about Grandpa, and the pictures showed the child
 - [x] Stage 6: `suitcase`, `tale`, 6 frames. The frog sits on a well, as in the story
 - [x] Stage 7: `night`, `phone`, 7 frames
 - [x] Stage 8: `friends`, 4 frames
