@@ -8,26 +8,18 @@ s2/c-nincs-zoknim Nincs zoknim!
 s2/c-szomjas-vagyok-adsz-vizet Szomjas vagyok! Adsz vizet?
 s2/c-tej-kell-aztan-alszom-az-agyon Tej kell! Aztán alszom az ágyon!
 s2/c-van-tiz-macim Van tíz macim!
-s2/holnap holnap
-s2/ot öt
-s2/p-ki-van-itt-a-cica Ki van itt? A cica!
-s2/p-megvagy-cica-mi-ez Megvagy, cica! Mi ez?
 s2/s2-adok-vizet-aztan-jo-ejt Adok vizet, aztán jó éjt!
 s2/s2-egy-keksz-aztan-az-agyba Egy keksz, aztán az ágyba!
 s2/s2-hat-het-nyolc-kilenc-tiz Hat, hét, nyolc, kilenc, tíz!
 s2/s2-hat-zokni-van-itt Hat zokni van itt!
 s2/s2-hetkor-olvasok-aztan-jo-ejt Hétkor olvasok, aztán jó éjt!
 s2/s2-hol-vannak-a-zoknik Hol vannak a zoknik?
-s2/s2-holnap-mit-rajzolsz Holnap mit rajzolsz?
 s2/s2-itt-a-zoknim Itt a zoknim!
 s2/s2-kilenc-ora-jo-ejt Kilenc óra, jó éjt!
 s2/s2-megvan-a-maci-jo-ejt Megvan a maci, jó éjt!
 s2/s2-miert-nincs-zoknid Miért nincs zoknid?
-s2/s2-nem-kerek-hideg-vizet Nem kérek hideg vizet!
 s2/s2-van-ceruzad Van ceruzád?
-s2/ulsz ülsz
 s2/zoknik zoknik
-s2/zoknim zoknim
 s3/c-a-baratom-ma-merges-volt A barátom ma mérges volt!
 s3/c-a-macim-ma-az-ovodaban-volt A macim ma az óvodában volt!
 s3/c-a-takaron-alszik-nagyon-vizes A takarón alszik. Nagyon vizes!
